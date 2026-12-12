@@ -246,7 +246,7 @@ function capCollide(s) {
     if (s.pos.distanceTo(c.pos) > c.L * .7) continue;
     for (const sp of c.spheres) {
       capWorld(c, sp.off, _v1); const d = s.pos.distanceTo(_v1), rr = sp.r * .8 + s.r;
-      if (d < rr) { _v2.copy(s.pos).sub(_v1).normalize(); s.pos.copy(_v1).addScaledVector(_v2, rr); const vn = s.vel.dot(_v2); if (vn < 0) s.vel.addScaledVector(_v2, -vn * 1.6); if (s.player && -vn > 25) { damageShip(s, M.min(60, -vn * .35), null, s.pos); sfx('crash', .6) } }
+      if (d < rr) { _v2.copy(s.pos).sub(_v1).normalize(); s.pos.copy(_v1).addScaledVector(_v2, rr); const vn = s.vel.dot(_v2); if (vn < 0) s.vel.addScaledVector(_v2, -vn * 1.6); if (s.player && -vn > 25) { damageShip(s, M.min(14, -vn * .08), null, s.pos); sfx('crash', .6); sparks(_v1.copy(s.pos).addScaledVector(_v2, -s.r), [1, .8, .5], 14); addTrauma(.35) } } // ramming a warship: you bounce off with a scrape (Dec 12)
     }
   }
 }

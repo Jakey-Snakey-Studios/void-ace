@@ -26,6 +26,13 @@ function commsNext() {
   }
   const it = CM.q.shift(), el = $('comms');
   if (!it) { el.classList.remove('on'); return }
+  if (it.raw) { // an NPC on the radio (Dec 12): text only, no portrait voice, shorter hold
+    const dur = 1.6 + it.text.length * .05; CM.log.push({ who: it.name, txt: it.text, ch: SAVE.story }); if (CM.log.length > 80) CM.log.shift();
+    el.style.setProperty('--cc', it.col || '#cfd8e3');
+    el.innerHTML = `<div class="cmP"><canvas width="112" height="112"></canvas><span>${it.name.split(' ').map(w => w[0]).join('').replace(/[^A-Z]/g, '').slice(0, 2) || '?'}</span></div><div class="cmT"><b>${it.name}</b><i>${it.role}</i><p>${it.text}</p></div>`;
+    el.classList.add('on'); denBusy = M.max(denBusy, performance.now() / 1000 + dur + .3); CM.until = 0;
+    CM.cur = setTimeout(commsNext, (dur + .35) * 1000); cmDraw(); return;
+  }
   const [who, key] = it, S = SV.spk && SV.spk[who], txt = S && S.t[key] ? S.t[key][0] : '', o = S && S.i[key] ? S.i[key][0] : null;
   const dur = o ? o[1] : 1.4 + txt.length * .055, c = SV.cast[who] || { name: who, role: '' };
   SAVE.met = SAVE.met || {}; if (!SAVE.met[who]) { SAVE.met[who] = 1; save() }

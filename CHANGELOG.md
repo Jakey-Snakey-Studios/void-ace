@@ -2,6 +2,22 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.12.0 (Dec 12, 2026; on the test page, not public until it passes on the iPad mini)
+
+Jacob's notes from his Dec 12 play ("Amazing. Looks great, plays great.").
+
+- Auto Fire is now Auto Aim. You fire (tap the screen on touch, or hold a finger down for a stream; click, Space or the trigger elsewhere). The guns bend every shot onto the lead point of the enemy nearest the crosshair, from a wider circle than before, and when your aim is close enough they take the shot themselves. Nothing fires at empty space or rocks on its own any more. The nose pulls onto a target from a little further out.
+- Not every shot lands: about one in five of your aimed shots at a fighter streaks just past the hull (fewer up close; capital ship parts are never missed this way).
+- Ramming: fly hard into an asteroid and it cracks or breaks while you bounce off; fly into another ship and it takes the damage, gets knocked off its line and you both bounce apart. Your own ship only takes a scrape (at most 8 to 14, shields first; it used to be up to 50 or 60).
+- Cruise engine: while charging and cruising, the space dust stretches into long streaks and a faint speed tunnel fades in around the camera. A line under the crosshair reads Weapon Fire Breaks Cruise.
+- Busier systems: up to 10 freighters and 2 or 3 Coalition patrols fly the lanes in every system with stations (was 3 freighters, plus 2 patrols in Haven and Veil only). Far ones are stand-ins drawn all together (one instanced mesh per model part and one batch of engine glows); within 1.5 km a stand-in becomes a real ship (at most 4 at a time) and goes back to a stand-in past 2.3 km.
+- Ships talk: freighters and patrols passing close call out on the radio (a text line in the comms box with a radio click; no voice). Now and then one hails you with a longer call that ends in a job offer (a bounty at a nearby field; Accept Job sets the waypoint). Only when you have no job on.
+- Junk dealers: scrap barges with an amber beacon. Most station sectors have one parked about 1.5 km off the station, systems with no station have a couple out by the fields and lanes, and one always waits just inside the gate you came in by. Fly alongside and the Dock button becomes Sell Junk. They pay 32% of value for Junk (a station pays 25%) and 22% for Salvage, with no credit limit. They hail you if your hold has anything in it.
+- Fixed: with a full hold the tractor beam kept pulling crates in, and they bounced off the ship and stuck to it. A crate that can't fit (not only at 0 t free: a 1 t crate with 0.4 t free) is no longer pulled, and one near the ship drifts gently away.
+- The station's habitat module and floodlights are softer: the floodlights are 40% dimmer, the main one sits on the far side from the module, and the module reflects less.
+
+Measured on the iPad mini profile (laptop, software graphics, fixed camera, median per frame), before and after: Haven, seen from 4 km with the station ahead, 199 to 186 draw calls, 328k to 336k triangles, 141 to 123 MB graphics memory, real ships flying 6 to 2 (the traders and patrols now fly as stand-ins until you are near); Tarsis 231 to 229 draw calls, 460k to 471k triangles, 134 to 137 MB. No script errors. Fleet Battle has no changes that touch drawing (124 draw calls before). `tools/mem_budget.py` unchanged: hangar 218, ordinary system 203, busiest fleet battle 249 MB.
+
 ## 0.11.2 (Dec 12, 2026; on the test page, not public until it passes on the iPad mini)
 
 New Meshy models in the game.

@@ -126,10 +126,11 @@ function step(dt) {
   for (let i = SHIPS_LIVE.length - 1; i >= 0; i--) { const s = SHIPS_LIVE[i]; if (!s.player && s.ai) { aiThink(s, dt); if (GAME.battle) capCollide(s) } s.hitT && (s.hitT = M.max(0, s.hitT - dt)); if (!s.player && s.shT !== undefined) { s.shT -= dt; if (s.shT <= 0 && s.sh < s.shMax) s.sh = M.min(s.shMax, s.sh + s.shMax * .08 * dt) } }
   flameBegin(); for (const s of SHIPS_LIVE) { engineFx(s, dt); damageFx(s, dt) } flameEnd(dt); trailsDraw();
   updBattle(dt); updCaps(dt); updFS(dt); updTail(dt); updRaids(dt); updTurrets(dt);
-  updBolts(dt); updMissiles(dt); updWeapons(dt); updBases(dt); updFx(dt); updPods(dt); updRocks(dt);
-  if (GAME.mode === 'camp') { updMission(dt); commsTick(); updMission2(dt); updEncounters(dt); updEvents(dt); updRep(dt) }
+  updBolts(dt); updMissiles(dt); updWeapons(dt); updBases(dt); updFx(dt); updPods(dt); updRocks(dt); updTraffic(dt); updVendors(dt);
+  if (GAME.mode === 'camp') { updChatter(dt); updMission(dt); commsTick(); updMission2(dt); updEncounters(dt); updEvents(dt); updRep(dt) }
   if (GAME.mode !== 'title') updWaypoint(dt); else beacon.visible = false;
   if (GAME.jump) updJump(dt);
+  updCruiseFx(dt);
   // tutorial raid
   if (GAME.tut === 1 && !SHIPS_LIVE.some(s => s.tag === 'tut')) { GAME.tut = 2; SAVE.cash += 1000 * CR; save(); banner('Raid Repelled', '+10,000 credits. Now dock at Haven Station'); say('raid_win', true); GAME.wp = { sys: CUR.id, pos: CUR.stations[0].dock.clone(), label: 'Haven Station', kind: 'st' }; setObj() }
   // death
@@ -298,9 +299,19 @@ async function boot() {
 // test hook
 window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgts: () => targetables(), hitP: (p, d) => hitPart(p, d, PLAYER, p.wpos), fireBolt, useRepair, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, stTab: t => stTabSet(t), boom: (p, s, sh) => boom(p, s, sh), shockwave, storyMission: () => storyMission(), acceptMission: m => acceptMission(m), completeMission: () => completeMission(), commsSkip: () => commsSkip(), CM, gainXP: n => gainXP(n), grantRewards: () => grantRewards(), applyFinish: (o, k) => applyFinish(o, k), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
 Object.assign(window, { extraMissions, acceptMission, rankOf });
+Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, cargoUsed, cargoCap, dropPod, COM, CM, updCruiseFx }); // Dec 12 test hooks: far traffic, junk dealers, radio
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Auto Fire is now Auto Aim: tap the screen (or press fire) to shoot, and your guns bend onto the enemy nearest your crosshair and take the shot when you are close enough. Aiming is a little easier',
+  'Not every shot lands: about one in five streaks just past the hull, like a real dogfight',
+  'Ramming: fly hard into an asteroid and it cracks or breaks while you bounce off; hit another ship and it takes the damage. You only get a scrape',
+  'Cruise engine: the stars stretch into speed streaks, and a line on screen reminds you that weapon fire breaks cruise',
+  'Busier systems: more freighters and patrols fly the lanes. Far ones are cheap stand-ins that turn into real ships as you get close',
+  'Ships talk: freighters and patrols call out as they pass, and now and then one hails you with a job',
+  'Junk dealers: scrap barges near most stations, a couple out in the empty zones and one by the gate you came in by. Fly alongside and Sell Junk',
+  'Fixed: with a full hold the tractor beam kept pulling crates that then stuck to the hull. Now it lets go and nudges them clear',
+  'The station habitat module and floodlights are softer, so the station no longer glares',
   'New pirate ship: the Marauder, a rust-red heavy raider with rocket pods on both flanks, now flies with pirate packs',
   'Fleet Battle: the Coalition flagship Resolute is a real heavy cruiser hull with eight blue engine bays, in place of the stretched gunship',
   'Stations have a habitat module holding station off one side, solar wings out',

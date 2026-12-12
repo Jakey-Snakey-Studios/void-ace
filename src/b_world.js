@@ -425,15 +425,17 @@ function buildStation(st) {
   }
   // a detached habitat module holding station off the far side, solar wings out (Meshy, Dec 12); it hides with the parked ships past 9.5 km
   if (MODELS.st_module) {
-    const md = MODELS.st_module.clone(true), sx = rnd() < .5 ? -1 : 1; md.scale.setScalar(250); // about 115 m of module and 240 m of solar wing
+    const md = MODELS.st_module.clone(true), sx = rnd() < .5 ? -1 : 1; g.userData.mdx = sx; md.scale.setScalar(250); // about 115 m of module and 240 m of solar wing
     md.position.set(sx * 360, ST_PY + rnd(110, 170), L0 + (L1 - L0) * rnd(.2, .4)); md.rotation.set(rnd(-.12, .12), rnd(-.5, .5), rnd(-.1, .1));
-    if (!MAT.stModule) md.traverse(o => { if (o.isMesh && !MAT.stModule) { const mt = MAT.stModule = o.material.clone(); mt.envMapIntensity = 1.3; mt.side = THREE.FrontSide } });
+    if (!MAT.stModule) md.traverse(o => { if (o.isMesh && !MAT.stModule) { const mt = MAT.stModule = o.material.clone(); mt.envMapIntensity = .75; mt.color.multiplyScalar(.82); mt.side = THREE.FrontSide } }); // toned down (Jacob, Dec 12: "looked great" but too bright)
     md.traverse(o => { if (o.isMesh) { o.material = MAT.stModule; o.castShadow = false } }); g.add(md); parked.push(md);
     OBST.push({ pos: st.pos.clone().add(md.position), r: 70, obj: g });
   }
   // floodlights so the white station reads against any sky
-  const fl1 = new THREE.PointLight(0xcfe4ff, 1.6e4, 1400, 1.6); fl1.position.set(380, 240, 300); g.add(fl1);
-  const fl2 = new THREE.PointLight(0xffc890, 9e3, 1100, 1.6); fl2.position.set(-420, -160, 0); g.add(fl2);
+  // (Dec 12) the habitat module sat about 100 m from the main floodlight and blew out white: the lights are 40% softer and the main one always sits on the far side from the module
+  const mdx = g.userData.mdx || 1;
+  const fl1 = new THREE.PointLight(0xcfe4ff, 9.5e3, 1400, 1.6); fl1.position.set(-mdx * 380, 240, 300); g.add(fl1);
+  const fl2 = new THREE.PointLight(0xffc890, 5.5e3, 1100, 1.6); fl2.position.set(mdx * 420, -160, 0); g.add(fl2);
   // navigation lights at the station's extremities, blinking in turn
   const nav = [];
   for (let i = 0; i < 10; i++) { const z = L0 + (L1 - L0) * (i >> 1) / 4, sx = i % 2 ? 1 : -1, m = glowSprite(new THREE.Color(i % 4 === 0 ? 0xffffff : sx > 0 ? 0x30ff70 : 0xff3a30).multiplyScalar(1.2), 14); m.position.set(sx * 60, ST_PY + 30, z); g.add(m); nav.push({ m, i }) }

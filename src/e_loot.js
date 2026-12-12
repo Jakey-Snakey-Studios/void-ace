@@ -151,19 +151,29 @@ const tractorLine = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE
 tractorLine.frustumCulled = false; scene.add(tractorLine);
 const trBuf = new Float32Array(16 * 6); tractorLine.geometry.setAttribute('position', new THREE.BufferAttribute(trBuf, 3).setUsage(THREE.DynamicDrawUsage));
 let tractorSndT = 0;
+// can anything in this pod go into a hold with this much room?
+function podFits(o, room) {
+  if (o.kind === 'com') return room + 1e-6 >= COM[o.data.k].w;
+  if (o.kind === 'box') return o.data.items.some(([k]) => room + 1e-6 >= COM[k].w);
+  return true; // credits, weapons and mods take no hold space
+}
 function updPods(dt) {
-  const P = PLAYER && PLAYER.alive ? PLAYER : null; let lines = 0;
+  const P = PLAYER && PLAYER.alive ? PLAYER : null; let lines = 0; const room = P ? cargoCap() - cargoUsed() : 0;
   for (let i = PODS.length - 1; i >= 0; i--) {
     const o = PODS[i]; o.life -= dt;
     o.m.rotation.x += o.spin.x * dt; o.m.rotation.y += o.spin.y * dt;
     if (P) {
       const d = o.m.position.distanceTo(P.pos);
-      const full = (o.kind === 'com' || o.kind === 'box') && cargoCap() - cargoUsed() < .05;
+      // a hold that can't take anything in this pod (not only a hold at 0 t: a 0.4 t gap can't take a 1 t crate) leaves the pod alone:
+      // the beam lets go and gently pushes it clear, so it never bounces off the hull and sticks there (Jacob, Dec 12)
+      const full = !podFits(o, room);
+      if (full && o.pull) { o.pull = false; o.v.multiplyScalar(.2) }
       if (!o.pull && d < 260 + SAVE.upg.eng * 20 && !full) { o.pull = true; if (tractorSndT <= 0) { sfx('tractor', .35); tractorSndT = 1.2; say('loot') } }
+      if (full && d < 140) { _v1.copy(o.m.position).sub(P.pos); const k = M.max(1, _v1.length()); o.v.lerp(_v1.multiplyScalar((22 + P.spd * .25) / k).add(P.vel), 1 - M.exp(-dt * 1.5)) } // drift it off at an easy pace, matching our speed so it never hits the hull
       if (o.pull) {
         _v1.copy(P.pos).sub(o.m.position).normalize(); o.v.lerp(_v1.multiplyScalar(60 + (260 - M.min(260, d)) * 1.2 + P.spd), 1 - M.exp(-dt * 4));
         if (lines < 16) { trBuf.set([P.pos.x, P.pos.y - P.h * .3, P.pos.z, o.m.position.x, o.m.position.y, o.m.position.z], lines * 6); lines++ }
-        if (d < P.r + 3) { if (collect(o)) { scene.remove(o.m); PODS.splice(i, 1); continue } o.pull = false; o.v.multiplyScalar(-.3) }
+        if (d < P.r + 3) { if (collect(o)) { scene.remove(o.m); PODS.splice(i, 1); continue } o.pull = false; o.v.copy(o.m.position).sub(P.pos).normalize().multiplyScalar(25).add(P.vel) } // what didn't fit floats off, clear of the hull
       } else o.v.multiplyScalar(M.exp(-dt * .4));
       if (full && d < 200 && !o.warned) { o.warned = true; banner('Cargo Hold Full', 'Sell at a station or upgrade your ship'); say('full') }
     }

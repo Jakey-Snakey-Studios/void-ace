@@ -51,9 +51,10 @@ function updPlayer(dt) {
     const lp = leadPoint(GAME.tgt); _v1.copy(lp).sub(P.pos); const d = _v1.length();
     if (d < 1700) {
       _v1.divideScalar(d); const ang = M.acos(M.min(1, fwdOf(P, _v4).dot(_v1)));
-      if (ang < .2) {
+      const AW = SAVE.set.auto ? .26 : .2; // Auto Aim pulls the nose on from a little further out
+      if (ang < AW) {
         _v2.copy(_v1).applyQuaternion(_q1.copy(P.q).invert());
-        const k = (DEV === 'mouse' ? .55 : 1) * (1 - ang / .2) * 2.2, sticky = 1 - .25 * (1 - ang / .2);
+        const k = (DEV === 'mouse' ? .55 : 1) * (1 - ang / AW) * (SAVE.set.auto ? 2.6 : 2.2), sticky = 1 - .3 * (1 - ang / AW);
         pitch = clamp(pitch * sticky + _v2.y * k * 3, -1, 1); yaw = clamp(yaw * sticky - _v2.x * k * 3, -1, 1);
       }
     }
@@ -93,17 +94,23 @@ function updPlayer(dt) {
   if (!GAME.tgt || (GAME.tgtAuto && !GAME.tgt.isRock)) autoTarget();
   // tap to target
   if (tapAt) { let best = null, bd = 70; for (const t of targetables(true)) { const [x, y, on] = proj(t.pos || t.wpos); if (!on) continue; const d = M.hypot(x - tapAt[0], y - tapAt[1]); if (d < bd) { bd = d; best = t } } if (best) { GAME.tgt = best; GAME.tgtAuto = false; sfx('click', .45) } tapAt = null }
-  // auto fire: guns open up whenever the target sits in your sights
+  // Auto Aim (Jacob, Dec 12: Auto Fire was too much). You fire: a tap, the fire button or a trigger. The guns bend every shot onto the
+  // lead point of the enemy under the gun reticle, and when your aim is close enough on that lead point they fire by themselves,
+  // so a near miss still lands. Nothing fires at empty space or at rocks on its own any more.
   P.autoF = false;
   updPip(dt);
-  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < 1150) { IN.fire = true; P.autoF = true } // auto-fire only inside gun range
-  // auto-fire also chews through asteroids sitting in the crosshair (never while cruising, in a lane or on autopilot)
-  if (SAVE.set.auto && !IN.fire && !P.cruise && !GAME.lane && !GAME.ap && (CUR.fields.length || CHUNKS.length) && rockInSights(P, 900)) { IN.fire = true; P.autoF = true }
+  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < 1150 && PIP.near && !P.cruise && !GAME.lane && !GAME.ap) { IN.fire = true; P.autoF = true }
   // guns
   fireCd -= dt;
   if (IN.fire && fireCd <= 0 && !GAME.dock) {
     fireCd = P.def.rof * gunW().rof; let aim = null;
-    if (PIP.t) aim = leadPoint(PIP.t).clone(); // the gun reticle has a target: every shot goes to its lead point
+    if (PIP.t) { // the gun reticle has a target: shots go to its lead point
+      aim = leadPoint(PIP.t).clone();
+      // (Jacob, Dec 12) not every shot lands: about one in five streaks just past the hull, the way a real dogfight looks.
+      // Fewer miss up close; big targets (capital ship parts) are never missed this way.
+      const tr = PIP.t.r || 8;
+      if (tr < 40 && M.random() < .2 * clamp(PIP.d / 500, .4, 1)) { _v1.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).cross(_v2.copy(aim).sub(P.pos)).normalize(); aim.addScaledVector(_v1, tr * rnd(1.9, 2.8) + 4) }
+    }
     else if (mAim()) aim = aimPoint(P, new THREE.Vector3());
     shoot(P, aim);
   }
@@ -121,7 +128,9 @@ function updPlayer(dt) {
   // context: dock / exit lane
   const st = nearStation();
   GAME.ctx = st && !GAME.dock && !hostileNear(1500) ? 'dock' : null;
+  if (!GAME.ctx && !GAME.dock && GAME.mode === 'camp' && !hostileNear(1500)) { const v = nearVendor(); if (v) { GAME.ctx = 'sell'; GAME.ctxV = v } } // a junk dealer alongside
   if (PRESS.has('ctx') && GAME.ctx === 'dock') startDock(st);
+  if (PRESS.has('ctx') && GAME.ctx === 'sell') openVendor(GAME.ctxV);
   laneCheck(); gateCheck();
   // collisions with stations and rocks
   for (const o of OBST) {
@@ -131,14 +140,42 @@ function updPlayer(dt) {
       const d = P.pos.distanceTo(_v2); if (d < 26 + P.r) bump(P, _v2, 26 + P.r, d); continue;
     }
     if (o.gate || (o.rock && o.rock.gone)) continue;
-    const d = P.pos.distanceTo(o.pos); if (d < rr) bump(P, o.pos, rr, d);
+    const d = P.pos.distanceTo(o.pos); if (d < rr) bump(P, o.pos, rr, d, o);
   }
-  capCollide(P);
+  capCollide(P); ramShips(P);
 }
-function bump(P, c, rr, d) {
+// Ramming (Jacob, Dec 12): a hard enough hit damages what you hit. Asteroids crack or break and you bounce off;
+// your own ship takes only a scrape (shields first), never the big hit it used to (up to 50).
+function bump(P, c, rr, d, o) {
   _v1.copy(P.pos).sub(c).divideScalar(d || 1); P.pos.copy(c).addScaledVector(_v1, rr);
-  const vn = P.vel.dot(_v1); if (vn < 0) { P.vel.addScaledVector(_v1, -vn * 1.7); P.spd *= .5; if (-vn > 30) { damageShip(P, M.min(50, -vn * .3), null, P.pos); sfx('crash', .5, 1.2, null, .5); addTrauma(.4) } }
+  const vn = P.vel.dot(_v1); if (vn < 0) {
+    P.vel.addScaledVector(_v1, -vn * 1.7); P.spd *= .5;
+    if (-vn > 30) {
+      const at = _v2.copy(P.pos).addScaledVector(_v1, -P.r);
+      if (o && o.rock && !o.rock.gone) rockHit(o, -vn * 1.8, P, at.clone()); else sparks(at, [1, .8, .5], 14);
+      damageShip(P, M.min(10, -vn * .06), null, P.pos); sfx('crash', .5, 1.2, null, .5); addTrauma(.35); buzz(25);
+    }
+  }
   P.cruise = 0;
+}
+// fly into another fighter or freighter and it takes the hit: both bounce apart, it takes damage by the closing speed, you take a scrape
+function ramShips(P) {
+  for (const s of SHIPS_LIVE) {
+    if (s === P || !s.alive) continue; const rr = P.r * .8 + s.r * .8;
+    if (M.abs(s.pos.x - P.pos.x) > rr || M.abs(s.pos.z - P.pos.z) > rr) continue;
+    const d = s.pos.distanceTo(P.pos); if (d >= rr || d < .01) continue;
+    _v1.copy(P.pos).sub(s.pos).divideScalar(d); const close = -_v2.copy(P.vel).sub(s.vel).dot(_v1); // closing speed along the line between us
+    P.pos.addScaledVector(_v1, (rr - d) * .6); s.pos.addScaledVector(_v1, -(rr - d) * .4);
+    if (close <= 0) continue;
+    P.vel.addScaledVector(_v1, close * .9); s.vel.addScaledVector(_v1, -close * .9); P.spd *= .7;
+    if (close > 18) {
+      const at = _v3.copy(s.pos).addScaledVector(_v1, s.r * .7).clone();
+      damageShip(s, close * 1.4 * (s.team === 2 ? .5 : 1), P, at); damageShip(P, M.min(8, close * .04), null, P.pos);
+      sparks(at, [1, .75, .4], 18); sfx('crash', .55, 1.1, null, .4); addTrauma(.3); buzz(25);
+      _q1.setFromEuler(_e1.set(rnd(-.3, .3), rnd(-.3, .3), rnd(-.5, .5))); s.q.multiply(_q1); // the hit knocks it off its line
+    }
+    P.cruise = 0;
+  }
 }
 function startCruise() { const P = PLAYER; if (hostileNear(1200)) { banner('Cruise Blocked', 'Hostiles nearby'); return } P.cruise = 1; P.cruiseCh = 0; sfx('cruiseon', .6) }
 function hostileNear(r) { for (const s of SHIPS_LIVE) if (s.team === 1 && s.pos.distanceTo(PLAYER.pos) < r) return true; return false }
@@ -205,7 +242,7 @@ function cycleTarget() {
 // The big crosshair follows the mouse (or sits on the nose on touch). A small gun reticle slides inside a circle
 // around it and locks onto the lead point of the enemy nearest the crosshair; the guns fire at the reticle.
 const PIP = { x: 0, y: 0, t: null, d: 0, hold: 0, hT: null, on: false };
-function pipR() { return M.min(W, H) * .11 }
+function pipR() { return M.min(W, H) * (SAVE.set.auto ? .14 : .11) } // Auto Aim catches from a wider circle
 function pipCenter() { if (mAim()) return [IN.px, IN.py]; const P = PLAYER; const [x, y] = proj(_v3.copy(fwdOf(P, _v4)).multiplyScalar(500).add(P.pos)); return [x, y] }
 function updPip(dt) {
   const P = PLAYER, [cx, cy] = pipCenter(), R = pipR(); let best = null, bd = R, bx = cx, by = cy;
@@ -214,7 +251,7 @@ function updPip(dt) {
     const [x, y, on] = proj(lp); if (!on) continue; let d = M.hypot(x - cx, y - cy); if (t === GAME.tgt) d -= R * .35; if (t === PIP.t) d -= R * .2; // stick to what you're already on
     if (d < bd) { bd = d; best = t; bx = x; by = y }
   }
-  PIP.t = best; PIP.d = best ? (best.pos || best.wpos).distanceTo(P.pos) : 0;
+  PIP.t = best; PIP.d = best ? (best.pos || best.wpos).distanceTo(P.pos) : 0; PIP.near = !!best && M.hypot(bx - cx, by - cy) < R * .3; // aim close enough: the guns take the shot
   if (!PIP.on) { PIP.x = cx; PIP.y = cy; PIP.on = true }
   const k = 1 - M.exp(-dt * 22); PIP.x += (bx - PIP.x) * k; PIP.y += (by - PIP.y) * k;
   // holding the reticle on a different enemy for half a second makes it the target (missiles follow it)
@@ -283,9 +320,9 @@ function updHud(dt) {
     $('bMisN').textContent = P.misN; $('bRepN').textContent = P.repCd > 0 ? M.ceil(P.repCd) : '✓'; $('bRep').classList.toggle('cd', P.repCd > 0);
     const sp = $('spd'); sp.innerHTML = `${M.round(P.vel.length())}<small>M/S${GAME.lane ? ' · LANE' : P.cruise === 2 ? ' · CRUISE' : P.cruise === 1 ? ' · CHARGING' : ''}</small>`; sp.classList.toggle('cruise', P.cruise > 0 || !!GAME.lane);
     { const sb = appRect($('stat')), cb = $('bCruise'), top = M.round(sb[3] + 10) + 'px'; if (sb[3] > sb[1] && cb.style.top !== top) cb.style.top = top } // sit just under the status panel, never on it
-    $('bCruise').classList.toggle('on', P.cruise > 0); $('bEvade').classList.toggle('cd', P.evadeCd > 0); $('bMis').classList.toggle('cd', P.misN <= 0); $('bMis').classList.toggle('lock', P.lockT >= 1); $('afire').classList.toggle('on', !!P.autoF);
+    $('bCruise').classList.toggle('on', P.cruise > 0); $('bEvade').classList.toggle('cd', P.evadeCd > 0); $('bMis').classList.toggle('cd', P.misN <= 0); $('bMis').classList.toggle('lock', P.lockT >= 1); $('afire').classList.toggle('on', !!P.autoF); $('crTip').classList.toggle('on', P.cruise === 2 && !GAME.ap);
     const cb = $('ctxB'), h = $('hint');
-    if (GAME.lane) { cb.textContent = 'Exit Lane'; cb.classList.remove('hide') } else if (GAME.ctx === 'dock') { cb.textContent = 'Dock'; cb.classList.remove('hide') } else cb.classList.add('hide');
+    if (GAME.lane) { cb.textContent = 'Exit Lane'; cb.classList.remove('hide') } else if (GAME.ctx === 'dock') { cb.textContent = 'Dock'; cb.classList.remove('hide') } else if (GAME.ctx === 'sell') { cb.textContent = 'Sell Junk'; cb.classList.remove('hide') } else cb.classList.add('hide');
     const [hint, pulse] = hintFor(P); h.innerHTML = hint; h.classList.toggle('hide', !hint || !!GAME.jump); h.classList.toggle('pulse', !!pulse); cb.classList.toggle('low', !hint);
   }
   HUDS.dmgFlash = M.max(0, HUDS.dmgFlash - dt * 2); HUDS.shHit = M.max(0, (HUDS.shHit || 0) - dt * 4); if (RM()) HUDS.dmgFlash = M.min(HUDS.dmgFlash, .3); HUDS.hitMark = M.max(0, HUDS.hitMark - dt); HUDS.shielded = M.max(0, HUDS.shielded - dt); HUDS.beamWarn = M.max(0, (HUDS.beamWarn || 0) - dt); HUDS.white = M.max(0, (HUDS.white || 0) - dt * .7);
@@ -296,7 +333,7 @@ const GLY = {
   pad: { fire: 'RT', mis: 'RB', boost: 'LT', cruise: 'L3', evade: 'B', rep: 'X', tgt: 'LB', ctx: 'A', view: 'R3', map: 'Y' },
   mouse: { fire: 'Click', mis: 'Right Click', boost: 'Shift', cruise: 'Z', evade: 'X', rep: 'R', tgt: 'T', ctx: 'F', view: 'V', map: 'M' },
   keys: { fire: 'Space', mis: 'E', boost: 'Shift', cruise: 'Z', evade: 'X', rep: 'R', tgt: 'T', ctx: 'F', view: 'V', map: 'M' },
-  touch: { fire: 'Auto', mis: 'Missile', boost: 'Boost', cruise: 'Cruise', evade: 'Evade', rep: 'Repair', tgt: 'Tap', ctx: 'Dock', view: 'Eye', map: 'Map' },
+  touch: { fire: 'Tap', mis: 'Missile', boost: 'Boost', cruise: 'Cruise', evade: 'Evade', rep: 'Repair', tgt: 'Tap', ctx: 'Dock', view: 'Eye', map: 'Map' },
 };
 const chip = (a, t, am) => `<span class="hk${am ? ' am' : ''}"><b>${GLY[DEV][a]}</b>${t}</span>`;
 let straightT = 0;
@@ -305,6 +342,7 @@ function hintFor(P) {
   if (GAME.lane) return [chip('ctx', 'Exit Lane'), 0];
   if (P.plWarn > 0) return ['<span class="tx">Too close to the planet. Pull up.</span>', 0];
   if (GAME.ctx === 'dock') return [DEV === 'touch' ? '' : chip('ctx', 'Dock', 1), 0];
+  if (GAME.ctx === 'sell') return [DEV === 'touch' ? '' : chip('ctx', 'Sell Junk', 1) + `<span class="tx">${GAME.ctxV.name}</span>`, 0];
   if (GAME.ap) return [`<span class="tx">Autopilot: ${GAME.apLabel || ''}</span>${P.cruise === 0 && !hostileNear(1500) ? chip('cruise', 'Cruise') : ''}<span class="tx">Steer to take over</span>`, 0];
   if (HUDS.shielded > 0) return ['<span class="tx">Shields up. Take out the shield generators first.</span>', 0];
   if (P.lockT >= 1 && P.misN > 0) return [chip('mis', 'Fire Missile', 1), 0];
@@ -363,14 +401,15 @@ function drawMarks(P) {
   for (const g of CUR.gates) if (!g.gt.hole || holeFound(g.gt)) pois.push([g.gt.pos, g.gt.name, 'gate']);
   for (const L of CUR.lanes) { pois.push([L.ln.a, L.ln.name, 'lane']); pois.push([L.ln.b, L.ln.name, 'lane']) }
   for (const F of CUR.fields) pois.push([F.f.pos, F.f.name, 'field']);
+  for (const v of VENDORS) pois.push([v.pos, 'Junk Dealer', 'jv']);
   let nearLane = null, nl = 1e9; for (const p of pois) if (p[2] === 'lane') { const d = p[0].distanceTo(P.pos); if (d < nl) { nl = d; nearLane = p } }
   for (const [pos, name, kind] of pois) {
     if (wp && pos.distanceTo(wp) < 400) continue; const d = pos.distanceTo(P.pos); if (d < (kind === 'field' ? 2600 : 350)) continue;
-    const [x, y, on, bh] = proj(pos); const col = kind === 'field' ? '#c9b48a' : '#7fd8ff';
+    const [x, y, on, bh] = proj(pos); const col = kind === 'field' ? '#c9b48a' : kind === 'jv' ? '#ffb040' : '#7fd8ff';
     if (on) {
       oc.strokeStyle = col; oc.globalAlpha = .7; oc.lineWidth = 1.4;
-      if (kind === 'st') { oc.strokeRect(x - 6, y - 6, 12, 12) } else if (kind === 'gate') { oc.beginPath(); oc.arc(x, y, 7, 0, TAU); oc.stroke() } else if (kind === 'lane') { oc.beginPath(); oc.moveTo(x - 7, y + 4); oc.lineTo(x, y - 5); oc.lineTo(x + 7, y + 4); oc.stroke() } else { oc.setLineDash([3, 3]); oc.beginPath(); oc.arc(x, y, 9, 0, TAU); oc.stroke(); oc.setLineDash([]) }
-      if (inFocus(x, y) || (kind === 'st' && d < 2500)) tagText(`${name} · ${fmtD(d)}`, x, y - 12, col, .85);
+      if (kind === 'st' || kind === 'jv') { oc.strokeRect(x - 6, y - 6, 12, 12) } else if (kind === 'gate') { oc.beginPath(); oc.arc(x, y, 7, 0, TAU); oc.stroke() } else if (kind === 'lane') { oc.beginPath(); oc.moveTo(x - 7, y + 4); oc.lineTo(x, y - 5); oc.lineTo(x + 7, y + 4); oc.stroke() } else { oc.setLineDash([3, 3]); oc.beginPath(); oc.arc(x, y, 9, 0, TAU); oc.stroke(); oc.setLineDash([]) }
+      if (inFocus(x, y) || ((kind === 'st' || kind === 'jv') && d < 2500)) tagText(`${name} · ${fmtD(d)}`, x, y - 12, col, .85);
     } else if ((kind === 'st' || kind === 'gate' || (kind === 'lane' && nearLane && pos === nearLane[0])) && d < 9000 && arrowFree(x, y, bh, .14)) edgeArrow(x, y, bh, col, null, .55, .55);
   }
   // pirate bases

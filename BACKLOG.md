@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.11.2 (on the test page; the public game is 0.9.0 until the iPad mini test passes)
+Current version: 0.12.0 (on the test page; the public game is 0.9.0 until the iPad mini test passes)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -9,6 +9,23 @@ Live: https://jakey-snakey-studios.github.io/void-ace/
 Jacob's rule (Dec 11): get the graphics right. The studio does not go for realism over performance, and it all needs to look right.
 
 Jacob's rule (Dec 11): every game has to run flawlessly on the iPad mini. It is the target device and his final test. No build changes the public page until it has run on his iPad mini from the test page.
+
+Jacob's notes, Dec 12 (after his play: "Amazing. Looks great, plays great."):
+- [x] 0.12.0: station habitat module light too intense: floodlights 40% softer, main one moved off the module, module reflects less
+- [x] 0.12.0: full hold: the tractor beam kept pulling crates that bounced off and stuck to the hull. Now it stops pulling and nudges them clear
+- [x] 0.12.0: cruise drive: speed streaks and a speed tunnel, and Weapon Fire Breaks Cruise on screen
+- [x] 0.12.0: Auto Fire replaced with Auto Aim (tap to fire on touch, guns bend onto the target and fire when aim is close enough; a little easier)
+- [x] 0.12.0: about one aimed shot in five misses, for the look of a dogfight
+- [x] 0.12.0: ramming: asteroids crack or break, ships take damage, the player takes a scrape
+- [x] 0.12.0: more NPC ships per system as instanced stand-ins that turn into real ships near you (pool of 4)
+- [x] 0.12.0: radio chatter in passing and hails that lead to jobs
+- [x] 0.12.0: junk dealers near most stations, a couple in empty zones, one by the gate you came in by
+- [ ] iPad mini test of 0.12.0 from the test page: tap-to-fire feel and Auto Aim on touch (a tap also targets the ship under it), the miss rate (20% may want tuning), ramming damage, the cruise streaks (one extra see-through cylinder while cruising), the softer station light, a junk dealer sale, a hail and its job offer, and the frame rate in a busy lane
+- [ ] Ramming a capital ship still only bounces you off (the warship takes no damage): needs a hull-section hit, like the bolt hits
+- [ ] Radio chatter and hails are text with a radio click, no voices. Record lines (Kokoro, like the story cast) if Jacob wants them heard
+- [ ] Hail jobs are always bounties at a field in the same system. More kinds (escort a freighter, recover a lost pod) would make them drive more of the game
+- [ ] Fleet Battle and the warzone systems get no extra traffic (the battle is already the busiest scene)
+- [ ] Full demo reel of every area, ship and upgrade: Jacob asked for a short one instead (Dec 12, "make it quicker"); the short reel covers ships and weapons only
 
 - [x] 0.11.1: Performance pass (Jacob, Dec 12: XCOM tricks): far warships swap to a baked stand-in, beams are one instanced strip, hull sections blow off as pooled chunks, wreck halves use the baked pieces, title fleet no longer built twice. Fleet Battle 326 to ~125 draw calls, title 249 to 109 (iPad mini profile, laptop software graphics)
 - [x] 0.11.2: Meshy models: Marauder pirate raider, Coalition cruiser Resolute in Fleet Battle, station habitat module. Fleet Battle 114 to 129 draw calls (iPad mini profile, laptop software graphics), memory unchanged

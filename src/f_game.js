@@ -36,11 +36,10 @@ function enterSystem(id, how) {
   $('sysNm').textContent = sys.name;
   if (sys.battle) startBattle(false);
   // traders and patrols bring the lanes to life
+  if (sys.battle) { ftClear(); VENDORS.length = 0 }
   if (!sys.battle) {
     spawnCaches(id);
-    const pts = [...CUR.stations.map(s => s.dock), ...CUR.lanes.flatMap(l => [l.ln.a, l.ln.b]), ...CUR.gates.map(g => g.exit)];
-    for (let i = 0; i < 3; i++) { const [t, tx] = pick(FAC.trd.ships); const s = spawnShip({ type: t, tex: tx, fac: 'trd', pos: pick(pts).clone().add(V3(rnd(-300, 300), rnd(-60, 60), rnd(-300, 300))), skill: .3 }); s.route = { pts: pts.slice().sort(() => M.random() - .5), i: 0 }; s.wp = s.route.pts[0]; s.cap = 70 }
-    if (id === 'haven' || id === 'veil') for (let i = 0; i < 2; i++) { const [t, tx] = pick(FAC.coal.ships); const c = CUR.stations[0].st.pos; const s = spawnShip({ type: t, tex: tx, fac: 'coal', pos: c.clone().add(V3(rnd(-900, 900), rnd(-100, 100), rnd(-900, 900))), home: c, skill: .55, name: 'Coalition Patrol' }); s.wp = c.clone().add(V3(600, 0, 600)) }
+    ftSpawn(id); spawnVendors(id); // far traffic (instanced stand-ins that turn into real ships near you) and junk dealers (Dec 12)
   }
   if (TRIM && !GAME.hangar && gfxMB() > GFX_BUDGET - 40) texTrim(scene); // a new system near the budget: let go of what the last one drew and this one does not
   return CUR;
@@ -259,7 +258,7 @@ function updJump(dt) {
     $('veil').classList.add('on');
     if (J.t > 1.8) {
       const from = CUR.id; enterSystem(J.to); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0];
-      spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 420);
+      spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 420); vendorAtGate(g);
       warmCompile();
       J.built = true; J.t = 2.2; $('veil').classList.remove('on');
       if (SYS[J.to].battle && !GAME.battle.quiet) { setTimeout(() => say('hostile', true), 1800) }
@@ -277,6 +276,16 @@ const tunnel = new THREE.Mesh(new THREE.CylinderGeometry(30, 30, 1600, 32, 1, tr
   fragmentShader: `varying vec2 vU;uniform float t,a;float h(float x){return fract(sin(x*91.3)*437.5);}void main(){float c=floor(vU.x*220.);float fx=fract(vU.x*220.);float sp=.6+h(c)*1.6;float y=fract(vU.y*2.+t*sp+h(c+3.));float s=smoothstep(.0,.04,y)*smoothstep(.22,.02,y)*step(.55,h(c+7.))*smoothstep(.5,.1,abs(fx-.5));vec3 col=mix(vec3(.35,.65,1.),vec3(1.,.7,.35),h(c+11.))*s*2.6+vec3(.04,.08,.2)*.5;gl_FragColor=vec4(col*a,a*.55*s+a*.08);}`,
 }));
 tunnel.rotation.x = M.PI / 2; tunnel.visible = false; tunnel.frustumCulled = false; cam.add(tunnel);
+// cruise engine streaks (Jacob, Dec 12): a wider, fainter cousin of the jump tunnel, so cruise reads as real speed. One draw while cruising, none otherwise
+const cruiseFx = new THREE.Mesh(new THREE.CylinderGeometry(52, 34, 1400, 24, 1, true), tunnel.material.clone());
+cruiseFx.material.uniforms = { t: { value: 0 }, a: { value: 0 } }; cruiseFx.rotation.x = M.PI / 2; cruiseFx.position.z = -300; cruiseFx.visible = false; cruiseFx.frustumCulled = false; cam.add(cruiseFx);
+let cruiseA = 0;
+function updCruiseFx(dt) {
+  const P = PLAYER, on = P && P.alive && !GAME.jump && !GAME.lane && GAME.mode !== 'title' ? (P.cruise === 2 ? 1 : P.cruise === 1 ? M.min(1, P.cruiseCh / 1.4) * .35 : 0) : 0;
+  cruiseA += (on - cruiseA) * (1 - M.exp(-dt * (on > cruiseA ? 2.5 : 5)));
+  cruiseFx.visible = cruiseA > .01; if (!cruiseFx.visible) return;
+  const u = cruiseFx.material.uniforms; u.a.value = cruiseA * .42; u.t.value += dt * (.6 + cruiseA * 1.6);
+}
 
 // ================= docking =================
 function nearStation() { if (!CUR) return null; let best = null, bd = 1100; for (const s of CUR.stations) { const d = s.dock.distanceTo(PLAYER.pos); if (d < bd) { bd = d; best = s } } return best }
@@ -382,7 +391,7 @@ function raidIntro(st, raid) {
     { d: 2.4, f: k => ({ p: S.clone().add(V3(-700 + 120 * ease(k), 260, 1400)), l: S.clone().lerp(R, .45), fov: 44 }) },
     { d: 1.8, f: k => ({ p: R.clone().add(V3(160, 40, -260 + 60 * k)), l: R.clone().lerp(P.pos, .2), fov: 40 }) },
     { d: 1.7, lock: 1, f: k => { const e = ease(k), from = P.pos.clone().addScaledVector(fw(), P.l * 3).add(V3(P.w * 1.4, P.h, 0)); return { p: from.lerp(chaseSpot(P), e), l: P.pos.clone().addScaledVector(fw(), 160 * e), fov: 50 + 8 * e } } },
-  ], 'Pirate Raid', IS_TOUCH ? 'Steer with your left thumb. Your guns fire on their own' : 'Steer with the mouse, click to fire', () => say('hostile', true));
+  ], 'Pirate Raid', IS_TOUCH ? 'Steer with your left thumb. Tap the screen to fire' : 'Steer with the mouse, click to fire', () => say('hostile', true));
 }
 // launch cinematic: a camera parked outside the bay watches you shoot out past it, then hands back to the chase camera
 function updLaunchCam(dt) {

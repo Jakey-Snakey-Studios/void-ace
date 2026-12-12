@@ -128,6 +128,8 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 #bCruise{left:max(16px,var(--sl));top:calc(max(10px,var(--st)) + 132px);width:56px;height:56px;font-size:9px}
 #afire{position:absolute;right:calc(max(16px,var(--sr)) + 6px);bottom:calc(max(16px,var(--sb)) + clamp(176px,calc(calc(21.5 * var(--vw)) / var(--z,1)),206px));font:400 10px Orbitron;letter-spacing:.02em;color:#ff8a7a;opacity:0;transition:opacity .15s;text-shadow:0 0 6px #000}
 #afire.on{opacity:1}
+#crTip{position:absolute;left:50%;top:64%;transform:translateX(-50%);font:400 13px Orbitron;letter-spacing:.08em;color:#9fe0ff;text-shadow:0 0 8px #000,0 0 14px #1a6fff88;opacity:0;transition:opacity .35s;pointer-events:none;white-space:nowrap}
+#crTip.on{opacity:.9}
 .short #bCruise{top:calc(max(8px,var(--st)) + 112px)}
 
 /* ---------- panels ---------- */
@@ -435,7 +437,8 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
   <div class="cbtn" id="bEvade"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M17 2v4h-4"/></svg>Evade</div>
   <div class="cbtn" id="bRep"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Repair<em id="bRepN">✓</em></div>
   <div class="cbtn" id="bCruise"><svg viewBox="0 0 24 24"><path d="M4 7l6 5-6 5M12 7l6 5-6 5"/></svg>Cruise</div>
-  <div id="afire">Auto Fire</div>
+  <div id="afire">Auto Aim</div>
+  <div id="crTip">Weapon Fire Breaks Cruise</div>
 </div>
 <div id="hyper"><div><span id="hyS">Jump Gate</span><b id="hyB">Cinder</b></div></div>
 

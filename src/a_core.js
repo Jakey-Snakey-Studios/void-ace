@@ -192,7 +192,11 @@ holdBtn('bBoost', 'boost'); holdBtn('bBrake', 'slow');
 tapBtn('bMis', 'mis'); tapBtn('bEvade', 'evade'); tapBtn('bRep', 'rep'); tapBtn('bCruise', 'cruise'); tapBtn('heroBtn', 'hero');
 // tap an enemy on screen to target it
 let tapAt = null;
-cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const [x, y] = toApp(e.clientX, e.clientY); tapAt = [x, y]; unlockAudio() });
+// (Dec 12) Auto Fire is gone: on touch, tapping the picture fires a short burst (and targets the ship you tapped); keep the finger down to keep firing
+let tapFire = 0; const tapIds = new Set();
+cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const [x, y] = toApp(e.clientX, e.clientY); tapAt = [x, y]; tapFire = .32; tapIds.add(e.pointerId); TB.fire = true; unlockAudio() });
+const tapUp = e => { tapIds.delete(e.pointerId); if (!tapIds.size) TB.fire = false };
+cv.addEventListener('pointerup', tapUp); cv.addEventListener('pointercancel', tapUp);
 
 // gamepad
 let GP = null, gpPrev = {};
@@ -232,6 +236,7 @@ function gatherInput(dt) {
   }
   // touch stick
   if (DEV === 'touch' && stick.id !== null) { y += stick.x * M.abs(stick.x) * .4 + stick.x * .6; p += (stick.y * M.abs(stick.y) * .4 + stick.y * .6) * inv }
+  if (tapFire > 0) { tapFire -= dt; fire = true }
   if (TB.fire) fire = true; if (TB.boost) boost = true; if (TB.slow) slow = true;
   // controller: left stick steers, right stick rolls, RT fires, LT boosts
   if (g) { if (DEV === 'pad') { y += g.x; p += g.y * inv; r += g.rx } if (g.fire) fire = true; if (g.boost) boost = true }

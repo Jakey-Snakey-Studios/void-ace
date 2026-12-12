@@ -142,7 +142,7 @@ const dustMat = new THREE.LineBasicMaterial({ color: 0x9fd8ff, transparent: true
 const dust = new THREE.LineSegments(dustGeo, dustMat); dust.frustumCulled = false; scene.add(dust);
 const DUST = []; for (let i = 0; i < DUSTN; i++) DUST.push(V3(rnd(-300, 300), rnd(-300, 300), rnd(-300, 300)));
 function updDust(vel, dt) {
-  const c = cam.position, sp = vel.length(), streak = clamp(sp / 1000, .012, GAME.lane ? .09 : .045);
+  const c = cam.position, sp = vel.length(), streak = clamp(sp / 1000, .012, GAME.lane ? .09 : PLAYER && PLAYER.cruise === 2 ? .11 : .045); // cruise stretches the dust into long streaks
   for (let i = 0; i < DUSTN; i++) {
     const d = DUST[i];
     _pv.copy(d).sub(c);

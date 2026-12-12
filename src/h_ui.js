@@ -310,7 +310,7 @@ function settingsDlg() {
   <div class="setrow"><span>Co-Pilot Chatter</span>${seg('chat', ['Quiet', 'Normal', 'Chatty'])}</div>
   <div class="setrow"><span>Flight Assist</span>${seg('assist', ['Off', 'On'])}</div>
   <div class="setrow"><span>Camera</span>${seg('view', ['Chase', 'Cockpit'])}</div>
-  <div class="setrow"><span>Auto Fire</span>${seg('auto', ['Off', 'On'])}</div>
+  <div class="setrow"><span>Auto Aim</span>${seg('auto', ['Off', 'On'])}</div>
   <div class="setrow"><span>Aim Assist</span>${seg('aim', ['Off', 'On'])}</div>
   <div class="setrow"><span>Screen Shake</span>${seg('shake', ['Off', 'On'])}</div>
   <div class="setrow"><span>Motion</span>${seg('motion', ['Reduced', 'Full'])}</div>
@@ -328,7 +328,7 @@ function settingsDlg() {
 }
 function howDlg() {
   dialog('Controls', `<div class="kv"><b>Touch</b><span></span></div>
-  <p class="mut" style="font-size:14px">Left side: drag to steer. Your guns fire on their own whenever an enemy is in your sights. Tap an enemy to target it. Right thumb: Missile (keep the target in your sights until it says Locked), Boost (hold), Evade and Repair. Cruise is top left.</p>
+  <p class="mut" style="font-size:14px">Left side: drag to steer. Tap the screen to fire, or keep a finger down for a stream. Tap an enemy to target it and shoot. With Auto Aim on, your guns bend onto the enemy nearest your crosshair and take the shot when you are close enough. Right thumb: Missile (keep the target in your sights until it says Locked), Boost (hold), Evade and Repair. Cruise is top left.</p>
   <div class="kv" style="margin-top:6px"><b>Mouse And Keyboard</b><span></span></div>
   <p class="mut" style="font-size:14px">The mouse cursor steers. Left click or Space: fire. Right click or E: missile. Shift: boost. W/S: throttle. A/D: roll. X: evade. R: repair. T or Tab: next target. Z: cruise engine. F: dock or exit a lane. M: map. V: chase or cockpit view. Esc: pause.</p>
   <div class="kv" style="margin-top:6px"><b>Controller</b><span></span></div>

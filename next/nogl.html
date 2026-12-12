@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script><script>/* no-3D test page (tools/mknogl.py) */(function(){var q=new URLSearchParams(location.search);try{window.AudioContext=undefined;window.webkitAudioContext=undefined;HTMLMediaElement.prototype.play=function(){return Promise.resolve()}}catch(e){}if(q.get('touch')==='1')window.ontouchstart=null;if(q.get('seed')==='rich'){var R="{\"v\": 1, \"rep\": {\"coal\": 42, \"trd\": 30, \"pir\": -60, \"dom\": -80}, \"name\": \"Ace\", \"cash\": 2500000, \"ship\": \"lancer\", \"owned\": [\"striker\", \"lancer\", \"challenger\", \"omen\", \"northstar\"], \"upg\": {\"gun\": 3, \"shd\": 5, \"hull\": 2, \"eng\": 1, \"mis\": 2, \"cargo\": 1}, \"nano\": 3, \"bat\": 2, \"sys\": \"haven\", \"st\": \"haven_st\", \"mission\": null, \"done\": 14, \"kills\": 120, \"xp\": 9000, \"story\": 9, \"storyV2\": 1, \"started\": 1, \"crV2\": 1, \"supV2\": 1, \"xpV2\": 1, \"set\": {\"diff\": 1, \"music\": 0.7, \"sfx\": 0.9, \"invert\": 0, \"shake\": 1, \"glow\": 1, \"aim\": 1, \"sens\": 1, \"auto\": 1, \"view\": 0, \"copilot\": 1, \"chat\": 1, \"assist\": 1}}",g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return k==='novalanes1'?R:g.call(this,k)}}window.addEventListener('error',function(e){var d=document.getElementById('noglErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'noglErr'}));d.style.cssText='position:fixed;left:0;bottom:0;z-index:99999;background:#400;color:#fff;font:12px monospace;padding:2px 6px;max-width:100vw';d.textContent='Script error: '+e.message+' @'+e.lineno});})()</script>
-<meta name="build" content="1797081290">
+<meta name="build" content="1797101645">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -95,7 +95,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797081290","three/addons/":"./lib/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797101646","three/addons/":"./lib/jsm/"}}</script>
 <style>
 :root{--vw:1vw;--vh:1vh}/* one hundredth of the app's width and height: the screen's own, except when a device is held upright and the app is turned a quarter (set in resize) */
 @font-face{font-family:'Orbitron';font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}
@@ -225,6 +225,8 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 #bCruise{left:max(16px,var(--sl));top:calc(max(10px,var(--st)) + 132px);width:56px;height:56px;font-size:9px}
 #afire{position:absolute;right:calc(max(16px,var(--sr)) + 6px);bottom:calc(max(16px,var(--sb)) + clamp(176px,calc(calc(21.5 * var(--vw)) / var(--z,1)),206px));font:400 10px Orbitron;letter-spacing:.02em;color:#ff8a7a;opacity:0;transition:opacity .15s;text-shadow:0 0 6px #000}
 #afire.on{opacity:1}
+#crTip{position:absolute;left:50%;top:64%;transform:translateX(-50%);font:400 13px Orbitron;letter-spacing:.08em;color:#9fe0ff;text-shadow:0 0 8px #000,0 0 14px #1a6fff88;opacity:0;transition:opacity .35s;pointer-events:none;white-space:nowrap}
+#crTip.on{opacity:.9}
 .short #bCruise{top:calc(max(8px,var(--st)) + 112px)}
 
 /* ---------- panels ---------- */
@@ -533,7 +535,8 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
   <div class="cbtn" id="bEvade"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M17 2v4h-4"/></svg>Evade</div>
   <div class="cbtn" id="bRep"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Repair<em id="bRepN">✓</em></div>
   <div class="cbtn" id="bCruise"><svg viewBox="0 0 24 24"><path d="M4 7l6 5-6 5M12 7l6 5-6 5"/></svg>Cruise</div>
-  <div id="afire">Auto Fire</div>
+  <div id="afire">Auto Aim</div>
+  <div id="crTip">Weapon Fire Breaks Cruise</div>
 </div>
 <div id="hyper"><div><span id="hyS">Jump Gate</span><b id="hyB">Cinder</b></div></div>
 
@@ -788,7 +791,11 @@ holdBtn('bBoost', 'boost'); holdBtn('bBrake', 'slow');
 tapBtn('bMis', 'mis'); tapBtn('bEvade', 'evade'); tapBtn('bRep', 'rep'); tapBtn('bCruise', 'cruise'); tapBtn('heroBtn', 'hero');
 // tap an enemy on screen to target it
 let tapAt = null;
-cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const [x, y] = toApp(e.clientX, e.clientY); tapAt = [x, y]; unlockAudio() });
+// (Dec 12) Auto Fire is gone: on touch, tapping the picture fires a short burst (and targets the ship you tapped); keep the finger down to keep firing
+let tapFire = 0; const tapIds = new Set();
+cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const [x, y] = toApp(e.clientX, e.clientY); tapAt = [x, y]; tapFire = .32; tapIds.add(e.pointerId); TB.fire = true; unlockAudio() });
+const tapUp = e => { tapIds.delete(e.pointerId); if (!tapIds.size) TB.fire = false };
+cv.addEventListener('pointerup', tapUp); cv.addEventListener('pointercancel', tapUp);
 
 // gamepad
 let GP = null, gpPrev = {};
@@ -828,6 +835,7 @@ function gatherInput(dt) {
   }
   // touch stick
   if (DEV === 'touch' && stick.id !== null) { y += stick.x * M.abs(stick.x) * .4 + stick.x * .6; p += (stick.y * M.abs(stick.y) * .4 + stick.y * .6) * inv }
+  if (tapFire > 0) { tapFire -= dt; fire = true }
   if (TB.fire) fire = true; if (TB.boost) boost = true; if (TB.slow) slow = true;
   // controller: left stick steers, right stick rolls, RT fires, LT boosts
   if (g) { if (DEV === 'pad') { y += g.x; p += g.y * inv; r += g.rx } if (g.fire) fire = true; if (g.boost) boost = true }
@@ -1373,15 +1381,17 @@ function buildStation(st) {
   }
   // a detached habitat module holding station off the far side, solar wings out (Meshy, Dec 12); it hides with the parked ships past 9.5 km
   if (MODELS.st_module) {
-    const md = MODELS.st_module.clone(true), sx = rnd() < .5 ? -1 : 1; md.scale.setScalar(250); // about 115 m of module and 240 m of solar wing
+    const md = MODELS.st_module.clone(true), sx = rnd() < .5 ? -1 : 1; g.userData.mdx = sx; md.scale.setScalar(250); // about 115 m of module and 240 m of solar wing
     md.position.set(sx * 360, ST_PY + rnd(110, 170), L0 + (L1 - L0) * rnd(.2, .4)); md.rotation.set(rnd(-.12, .12), rnd(-.5, .5), rnd(-.1, .1));
-    if (!MAT.stModule) md.traverse(o => { if (o.isMesh && !MAT.stModule) { const mt = MAT.stModule = o.material.clone(); mt.envMapIntensity = 1.3; mt.side = THREE.FrontSide } });
+    if (!MAT.stModule) md.traverse(o => { if (o.isMesh && !MAT.stModule) { const mt = MAT.stModule = o.material.clone(); mt.envMapIntensity = .75; mt.color.multiplyScalar(.82); mt.side = THREE.FrontSide } }); // toned down (Jacob, Dec 12: "looked great" but too bright)
     md.traverse(o => { if (o.isMesh) { o.material = MAT.stModule; o.castShadow = false } }); g.add(md); parked.push(md);
     OBST.push({ pos: st.pos.clone().add(md.position), r: 70, obj: g });
   }
   // floodlights so the white station reads against any sky
-  const fl1 = new THREE.PointLight(0xcfe4ff, 1.6e4, 1400, 1.6); fl1.position.set(380, 240, 300); g.add(fl1);
-  const fl2 = new THREE.PointLight(0xffc890, 9e3, 1100, 1.6); fl2.position.set(-420, -160, 0); g.add(fl2);
+  // (Dec 12) the habitat module sat about 100 m from the main floodlight and blew out white: the lights are 40% softer and the main one always sits on the far side from the module
+  const mdx = g.userData.mdx || 1;
+  const fl1 = new THREE.PointLight(0xcfe4ff, 9.5e3, 1400, 1.6); fl1.position.set(-mdx * 380, 240, 300); g.add(fl1);
+  const fl2 = new THREE.PointLight(0xffc890, 5.5e3, 1100, 1.6); fl2.position.set(mdx * 420, -160, 0); g.add(fl2);
   // navigation lights at the station's extremities, blinking in turn
   const nav = [];
   for (let i = 0; i < 10; i++) { const z = L0 + (L1 - L0) * (i >> 1) / 4, sx = i % 2 ? 1 : -1, m = glowSprite(new THREE.Color(i % 4 === 0 ? 0xffffff : sx > 0 ? 0x30ff70 : 0xff3a30).multiplyScalar(1.2), 14); m.position.set(sx * 60, ST_PY + 30, z); g.add(m); nav.push({ m, i }) }
@@ -2272,7 +2282,7 @@ const dustMat = new THREE.LineBasicMaterial({ color: 0x9fd8ff, transparent: true
 const dust = new THREE.LineSegments(dustGeo, dustMat); dust.frustumCulled = false; scene.add(dust);
 const DUST = []; for (let i = 0; i < DUSTN; i++) DUST.push(V3(rnd(-300, 300), rnd(-300, 300), rnd(-300, 300)));
 function updDust(vel, dt) {
-  const c = cam.position, sp = vel.length(), streak = clamp(sp / 1000, .012, GAME.lane ? .09 : .045);
+  const c = cam.position, sp = vel.length(), streak = clamp(sp / 1000, .012, GAME.lane ? .09 : PLAYER && PLAYER.cruise === 2 ? .11 : .045); // cruise stretches the dust into long streaks
   for (let i = 0; i < DUSTN; i++) {
     const d = DUST[i];
     _pv.copy(d).sub(c);
@@ -2702,7 +2712,7 @@ function capCollide(s) {
     if (s.pos.distanceTo(c.pos) > c.L * .7) continue;
     for (const sp of c.spheres) {
       capWorld(c, sp.off, _v1); const d = s.pos.distanceTo(_v1), rr = sp.r * .8 + s.r;
-      if (d < rr) { _v2.copy(s.pos).sub(_v1).normalize(); s.pos.copy(_v1).addScaledVector(_v2, rr); const vn = s.vel.dot(_v2); if (vn < 0) s.vel.addScaledVector(_v2, -vn * 1.6); if (s.player && -vn > 25) { damageShip(s, M.min(60, -vn * .35), null, s.pos); sfx('crash', .6) } }
+      if (d < rr) { _v2.copy(s.pos).sub(_v1).normalize(); s.pos.copy(_v1).addScaledVector(_v2, rr); const vn = s.vel.dot(_v2); if (vn < 0) s.vel.addScaledVector(_v2, -vn * 1.6); if (s.player && -vn > 25) { damageShip(s, M.min(14, -vn * .08), null, s.pos); sfx('crash', .6); sparks(_v1.copy(s.pos).addScaledVector(_v2, -s.r), [1, .8, .5], 14); addTrauma(.35) } } // ramming a warship: you bounce off with a scrape (Dec 12)
     }
   }
 }
@@ -3332,19 +3342,29 @@ const tractorLine = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE
 tractorLine.frustumCulled = false; scene.add(tractorLine);
 const trBuf = new Float32Array(16 * 6); tractorLine.geometry.setAttribute('position', new THREE.BufferAttribute(trBuf, 3).setUsage(THREE.DynamicDrawUsage));
 let tractorSndT = 0;
+// can anything in this pod go into a hold with this much room?
+function podFits(o, room) {
+  if (o.kind === 'com') return room + 1e-6 >= COM[o.data.k].w;
+  if (o.kind === 'box') return o.data.items.some(([k]) => room + 1e-6 >= COM[k].w);
+  return true; // credits, weapons and mods take no hold space
+}
 function updPods(dt) {
-  const P = PLAYER && PLAYER.alive ? PLAYER : null; let lines = 0;
+  const P = PLAYER && PLAYER.alive ? PLAYER : null; let lines = 0; const room = P ? cargoCap() - cargoUsed() : 0;
   for (let i = PODS.length - 1; i >= 0; i--) {
     const o = PODS[i]; o.life -= dt;
     o.m.rotation.x += o.spin.x * dt; o.m.rotation.y += o.spin.y * dt;
     if (P) {
       const d = o.m.position.distanceTo(P.pos);
-      const full = (o.kind === 'com' || o.kind === 'box') && cargoCap() - cargoUsed() < .05;
+      // a hold that can't take anything in this pod (not only a hold at 0 t: a 0.4 t gap can't take a 1 t crate) leaves the pod alone:
+      // the beam lets go and gently pushes it clear, so it never bounces off the hull and sticks there (Jacob, Dec 12)
+      const full = !podFits(o, room);
+      if (full && o.pull) { o.pull = false; o.v.multiplyScalar(.2) }
       if (!o.pull && d < 260 + SAVE.upg.eng * 20 && !full) { o.pull = true; if (tractorSndT <= 0) { sfx('tractor', .35); tractorSndT = 1.2; say('loot') } }
+      if (full && d < 140) { _v1.copy(o.m.position).sub(P.pos); const k = M.max(1, _v1.length()); o.v.lerp(_v1.multiplyScalar((22 + P.spd * .25) / k).add(P.vel), 1 - M.exp(-dt * 1.5)) } // drift it off at an easy pace, matching our speed so it never hits the hull
       if (o.pull) {
         _v1.copy(P.pos).sub(o.m.position).normalize(); o.v.lerp(_v1.multiplyScalar(60 + (260 - M.min(260, d)) * 1.2 + P.spd), 1 - M.exp(-dt * 4));
         if (lines < 16) { trBuf.set([P.pos.x, P.pos.y - P.h * .3, P.pos.z, o.m.position.x, o.m.position.y, o.m.position.z], lines * 6); lines++ }
-        if (d < P.r + 3) { if (collect(o)) { scene.remove(o.m); PODS.splice(i, 1); continue } o.pull = false; o.v.multiplyScalar(-.3) }
+        if (d < P.r + 3) { if (collect(o)) { scene.remove(o.m); PODS.splice(i, 1); continue } o.pull = false; o.v.copy(o.m.position).sub(P.pos).normalize().multiplyScalar(25).add(P.vel) } // what didn't fit floats off, clear of the hull
       } else o.v.multiplyScalar(M.exp(-dt * .4));
       if (full && d < 200 && !o.warned) { o.warned = true; banner('Cargo Hold Full', 'Sell at a station or upgrade your ship'); say('full') }
     }
@@ -4068,11 +4088,10 @@ function enterSystem(id, how) {
   $('sysNm').textContent = sys.name;
   if (sys.battle) startBattle(false);
   // traders and patrols bring the lanes to life
+  if (sys.battle) { ftClear(); VENDORS.length = 0 }
   if (!sys.battle) {
     spawnCaches(id);
-    const pts = [...CUR.stations.map(s => s.dock), ...CUR.lanes.flatMap(l => [l.ln.a, l.ln.b]), ...CUR.gates.map(g => g.exit)];
-    for (let i = 0; i < 3; i++) { const [t, tx] = pick(FAC.trd.ships); const s = spawnShip({ type: t, tex: tx, fac: 'trd', pos: pick(pts).clone().add(V3(rnd(-300, 300), rnd(-60, 60), rnd(-300, 300))), skill: .3 }); s.route = { pts: pts.slice().sort(() => M.random() - .5), i: 0 }; s.wp = s.route.pts[0]; s.cap = 70 }
-    if (id === 'haven' || id === 'veil') for (let i = 0; i < 2; i++) { const [t, tx] = pick(FAC.coal.ships); const c = CUR.stations[0].st.pos; const s = spawnShip({ type: t, tex: tx, fac: 'coal', pos: c.clone().add(V3(rnd(-900, 900), rnd(-100, 100), rnd(-900, 900))), home: c, skill: .55, name: 'Coalition Patrol' }); s.wp = c.clone().add(V3(600, 0, 600)) }
+    ftSpawn(id); spawnVendors(id); // far traffic (instanced stand-ins that turn into real ships near you) and junk dealers (Dec 12)
   }
   if (TRIM && !GAME.hangar && gfxMB() > GFX_BUDGET - 40) texTrim(scene); // a new system near the budget: let go of what the last one drew and this one does not
   return CUR;
@@ -4291,7 +4310,7 @@ function updJump(dt) {
     $('veil').classList.add('on');
     if (J.t > 1.8) {
       const from = CUR.id; enterSystem(J.to); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0];
-      spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 420);
+      spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 420); vendorAtGate(g);
       warmCompile();
       J.built = true; J.t = 2.2; $('veil').classList.remove('on');
       if (SYS[J.to].battle && !GAME.battle.quiet) { setTimeout(() => say('hostile', true), 1800) }
@@ -4309,6 +4328,16 @@ const tunnel = new THREE.Mesh(new THREE.CylinderGeometry(30, 30, 1600, 32, 1, tr
   fragmentShader: `varying vec2 vU;uniform float t,a;float h(float x){return fract(sin(x*91.3)*437.5);}void main(){float c=floor(vU.x*220.);float fx=fract(vU.x*220.);float sp=.6+h(c)*1.6;float y=fract(vU.y*2.+t*sp+h(c+3.));float s=smoothstep(.0,.04,y)*smoothstep(.22,.02,y)*step(.55,h(c+7.))*smoothstep(.5,.1,abs(fx-.5));vec3 col=mix(vec3(.35,.65,1.),vec3(1.,.7,.35),h(c+11.))*s*2.6+vec3(.04,.08,.2)*.5;gl_FragColor=vec4(col*a,a*.55*s+a*.08);}`,
 }));
 tunnel.rotation.x = M.PI / 2; tunnel.visible = false; tunnel.frustumCulled = false; cam.add(tunnel);
+// cruise engine streaks (Jacob, Dec 12): a wider, fainter cousin of the jump tunnel, so cruise reads as real speed. One draw while cruising, none otherwise
+const cruiseFx = new THREE.Mesh(new THREE.CylinderGeometry(52, 34, 1400, 24, 1, true), tunnel.material.clone());
+cruiseFx.material.uniforms = { t: { value: 0 }, a: { value: 0 } }; cruiseFx.rotation.x = M.PI / 2; cruiseFx.position.z = -300; cruiseFx.visible = false; cruiseFx.frustumCulled = false; cam.add(cruiseFx);
+let cruiseA = 0;
+function updCruiseFx(dt) {
+  const P = PLAYER, on = P && P.alive && !GAME.jump && !GAME.lane && GAME.mode !== 'title' ? (P.cruise === 2 ? 1 : P.cruise === 1 ? M.min(1, P.cruiseCh / 1.4) * .35 : 0) : 0;
+  cruiseA += (on - cruiseA) * (1 - M.exp(-dt * (on > cruiseA ? 2.5 : 5)));
+  cruiseFx.visible = cruiseA > .01; if (!cruiseFx.visible) return;
+  const u = cruiseFx.material.uniforms; u.a.value = cruiseA * .42; u.t.value += dt * (.6 + cruiseA * 1.6);
+}
 
 // ================= docking =================
 function nearStation() { if (!CUR) return null; let best = null, bd = 1100; for (const s of CUR.stations) { const d = s.dock.distanceTo(PLAYER.pos); if (d < bd) { bd = d; best = s } } return best }
@@ -4414,7 +4443,7 @@ function raidIntro(st, raid) {
     { d: 2.4, f: k => ({ p: S.clone().add(V3(-700 + 120 * ease(k), 260, 1400)), l: S.clone().lerp(R, .45), fov: 44 }) },
     { d: 1.8, f: k => ({ p: R.clone().add(V3(160, 40, -260 + 60 * k)), l: R.clone().lerp(P.pos, .2), fov: 40 }) },
     { d: 1.7, lock: 1, f: k => { const e = ease(k), from = P.pos.clone().addScaledVector(fw(), P.l * 3).add(V3(P.w * 1.4, P.h, 0)); return { p: from.lerp(chaseSpot(P), e), l: P.pos.clone().addScaledVector(fw(), 160 * e), fov: 50 + 8 * e } } },
-  ], 'Pirate Raid', IS_TOUCH ? 'Steer with your left thumb. Your guns fire on their own' : 'Steer with the mouse, click to fire', () => say('hostile', true));
+  ], 'Pirate Raid', IS_TOUCH ? 'Steer with your left thumb. Tap the screen to fire' : 'Steer with the mouse, click to fire', () => say('hostile', true));
 }
 // launch cinematic: a camera parked outside the bay watches you shoot out past it, then hands back to the chase camera
 function updLaunchCam(dt) {
@@ -4537,9 +4566,10 @@ function updPlayer(dt) {
     const lp = leadPoint(GAME.tgt); _v1.copy(lp).sub(P.pos); const d = _v1.length();
     if (d < 1700) {
       _v1.divideScalar(d); const ang = M.acos(M.min(1, fwdOf(P, _v4).dot(_v1)));
-      if (ang < .2) {
+      const AW = SAVE.set.auto ? .26 : .2; // Auto Aim pulls the nose on from a little further out
+      if (ang < AW) {
         _v2.copy(_v1).applyQuaternion(_q1.copy(P.q).invert());
-        const k = (DEV === 'mouse' ? .55 : 1) * (1 - ang / .2) * 2.2, sticky = 1 - .25 * (1 - ang / .2);
+        const k = (DEV === 'mouse' ? .55 : 1) * (1 - ang / AW) * (SAVE.set.auto ? 2.6 : 2.2), sticky = 1 - .3 * (1 - ang / AW);
         pitch = clamp(pitch * sticky + _v2.y * k * 3, -1, 1); yaw = clamp(yaw * sticky - _v2.x * k * 3, -1, 1);
       }
     }
@@ -4579,17 +4609,23 @@ function updPlayer(dt) {
   if (!GAME.tgt || (GAME.tgtAuto && !GAME.tgt.isRock)) autoTarget();
   // tap to target
   if (tapAt) { let best = null, bd = 70; for (const t of targetables(true)) { const [x, y, on] = proj(t.pos || t.wpos); if (!on) continue; const d = M.hypot(x - tapAt[0], y - tapAt[1]); if (d < bd) { bd = d; best = t } } if (best) { GAME.tgt = best; GAME.tgtAuto = false; sfx('click', .45) } tapAt = null }
-  // auto fire: guns open up whenever the target sits in your sights
+  // Auto Aim (Jacob, Dec 12: Auto Fire was too much). You fire: a tap, the fire button or a trigger. The guns bend every shot onto the
+  // lead point of the enemy under the gun reticle, and when your aim is close enough on that lead point they fire by themselves,
+  // so a near miss still lands. Nothing fires at empty space or at rocks on its own any more.
   P.autoF = false;
   updPip(dt);
-  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < 1150) { IN.fire = true; P.autoF = true } // auto-fire only inside gun range
-  // auto-fire also chews through asteroids sitting in the crosshair (never while cruising, in a lane or on autopilot)
-  if (SAVE.set.auto && !IN.fire && !P.cruise && !GAME.lane && !GAME.ap && (CUR.fields.length || CHUNKS.length) && rockInSights(P, 900)) { IN.fire = true; P.autoF = true }
+  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < 1150 && PIP.near && !P.cruise && !GAME.lane && !GAME.ap) { IN.fire = true; P.autoF = true }
   // guns
   fireCd -= dt;
   if (IN.fire && fireCd <= 0 && !GAME.dock) {
     fireCd = P.def.rof * gunW().rof; let aim = null;
-    if (PIP.t) aim = leadPoint(PIP.t).clone(); // the gun reticle has a target: every shot goes to its lead point
+    if (PIP.t) { // the gun reticle has a target: shots go to its lead point
+      aim = leadPoint(PIP.t).clone();
+      // (Jacob, Dec 12) not every shot lands: about one in five streaks just past the hull, the way a real dogfight looks.
+      // Fewer miss up close; big targets (capital ship parts) are never missed this way.
+      const tr = PIP.t.r || 8;
+      if (tr < 40 && M.random() < .2 * clamp(PIP.d / 500, .4, 1)) { _v1.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).cross(_v2.copy(aim).sub(P.pos)).normalize(); aim.addScaledVector(_v1, tr * rnd(1.9, 2.8) + 4) }
+    }
     else if (mAim()) aim = aimPoint(P, new THREE.Vector3());
     shoot(P, aim);
   }
@@ -4607,7 +4643,9 @@ function updPlayer(dt) {
   // context: dock / exit lane
   const st = nearStation();
   GAME.ctx = st && !GAME.dock && !hostileNear(1500) ? 'dock' : null;
+  if (!GAME.ctx && !GAME.dock && GAME.mode === 'camp' && !hostileNear(1500)) { const v = nearVendor(); if (v) { GAME.ctx = 'sell'; GAME.ctxV = v } } // a junk dealer alongside
   if (PRESS.has('ctx') && GAME.ctx === 'dock') startDock(st);
+  if (PRESS.has('ctx') && GAME.ctx === 'sell') openVendor(GAME.ctxV);
   laneCheck(); gateCheck();
   // collisions with stations and rocks
   for (const o of OBST) {
@@ -4617,14 +4655,42 @@ function updPlayer(dt) {
       const d = P.pos.distanceTo(_v2); if (d < 26 + P.r) bump(P, _v2, 26 + P.r, d); continue;
     }
     if (o.gate || (o.rock && o.rock.gone)) continue;
-    const d = P.pos.distanceTo(o.pos); if (d < rr) bump(P, o.pos, rr, d);
+    const d = P.pos.distanceTo(o.pos); if (d < rr) bump(P, o.pos, rr, d, o);
   }
-  capCollide(P);
+  capCollide(P); ramShips(P);
 }
-function bump(P, c, rr, d) {
+// Ramming (Jacob, Dec 12): a hard enough hit damages what you hit. Asteroids crack or break and you bounce off;
+// your own ship takes only a scrape (shields first), never the big hit it used to (up to 50).
+function bump(P, c, rr, d, o) {
   _v1.copy(P.pos).sub(c).divideScalar(d || 1); P.pos.copy(c).addScaledVector(_v1, rr);
-  const vn = P.vel.dot(_v1); if (vn < 0) { P.vel.addScaledVector(_v1, -vn * 1.7); P.spd *= .5; if (-vn > 30) { damageShip(P, M.min(50, -vn * .3), null, P.pos); sfx('crash', .5, 1.2, null, .5); addTrauma(.4) } }
+  const vn = P.vel.dot(_v1); if (vn < 0) {
+    P.vel.addScaledVector(_v1, -vn * 1.7); P.spd *= .5;
+    if (-vn > 30) {
+      const at = _v2.copy(P.pos).addScaledVector(_v1, -P.r);
+      if (o && o.rock && !o.rock.gone) rockHit(o, -vn * 1.8, P, at.clone()); else sparks(at, [1, .8, .5], 14);
+      damageShip(P, M.min(10, -vn * .06), null, P.pos); sfx('crash', .5, 1.2, null, .5); addTrauma(.35); buzz(25);
+    }
+  }
   P.cruise = 0;
+}
+// fly into another fighter or freighter and it takes the hit: both bounce apart, it takes damage by the closing speed, you take a scrape
+function ramShips(P) {
+  for (const s of SHIPS_LIVE) {
+    if (s === P || !s.alive) continue; const rr = P.r * .8 + s.r * .8;
+    if (M.abs(s.pos.x - P.pos.x) > rr || M.abs(s.pos.z - P.pos.z) > rr) continue;
+    const d = s.pos.distanceTo(P.pos); if (d >= rr || d < .01) continue;
+    _v1.copy(P.pos).sub(s.pos).divideScalar(d); const close = -_v2.copy(P.vel).sub(s.vel).dot(_v1); // closing speed along the line between us
+    P.pos.addScaledVector(_v1, (rr - d) * .6); s.pos.addScaledVector(_v1, -(rr - d) * .4);
+    if (close <= 0) continue;
+    P.vel.addScaledVector(_v1, close * .9); s.vel.addScaledVector(_v1, -close * .9); P.spd *= .7;
+    if (close > 18) {
+      const at = _v3.copy(s.pos).addScaledVector(_v1, s.r * .7).clone();
+      damageShip(s, close * 1.4 * (s.team === 2 ? .5 : 1), P, at); damageShip(P, M.min(8, close * .04), null, P.pos);
+      sparks(at, [1, .75, .4], 18); sfx('crash', .55, 1.1, null, .4); addTrauma(.3); buzz(25);
+      _q1.setFromEuler(_e1.set(rnd(-.3, .3), rnd(-.3, .3), rnd(-.5, .5))); s.q.multiply(_q1); // the hit knocks it off its line
+    }
+    P.cruise = 0;
+  }
 }
 function startCruise() { const P = PLAYER; if (hostileNear(1200)) { banner('Cruise Blocked', 'Hostiles nearby'); return } P.cruise = 1; P.cruiseCh = 0; sfx('cruiseon', .6) }
 function hostileNear(r) { for (const s of SHIPS_LIVE) if (s.team === 1 && s.pos.distanceTo(PLAYER.pos) < r) return true; return false }
@@ -4691,7 +4757,7 @@ function cycleTarget() {
 // The big crosshair follows the mouse (or sits on the nose on touch). A small gun reticle slides inside a circle
 // around it and locks onto the lead point of the enemy nearest the crosshair; the guns fire at the reticle.
 const PIP = { x: 0, y: 0, t: null, d: 0, hold: 0, hT: null, on: false };
-function pipR() { return M.min(W, H) * .11 }
+function pipR() { return M.min(W, H) * (SAVE.set.auto ? .14 : .11) } // Auto Aim catches from a wider circle
 function pipCenter() { if (mAim()) return [IN.px, IN.py]; const P = PLAYER; const [x, y] = proj(_v3.copy(fwdOf(P, _v4)).multiplyScalar(500).add(P.pos)); return [x, y] }
 function updPip(dt) {
   const P = PLAYER, [cx, cy] = pipCenter(), R = pipR(); let best = null, bd = R, bx = cx, by = cy;
@@ -4700,7 +4766,7 @@ function updPip(dt) {
     const [x, y, on] = proj(lp); if (!on) continue; let d = M.hypot(x - cx, y - cy); if (t === GAME.tgt) d -= R * .35; if (t === PIP.t) d -= R * .2; // stick to what you're already on
     if (d < bd) { bd = d; best = t; bx = x; by = y }
   }
-  PIP.t = best; PIP.d = best ? (best.pos || best.wpos).distanceTo(P.pos) : 0;
+  PIP.t = best; PIP.d = best ? (best.pos || best.wpos).distanceTo(P.pos) : 0; PIP.near = !!best && M.hypot(bx - cx, by - cy) < R * .3; // aim close enough: the guns take the shot
   if (!PIP.on) { PIP.x = cx; PIP.y = cy; PIP.on = true }
   const k = 1 - M.exp(-dt * 22); PIP.x += (bx - PIP.x) * k; PIP.y += (by - PIP.y) * k;
   // holding the reticle on a different enemy for half a second makes it the target (missiles follow it)
@@ -4769,9 +4835,9 @@ function updHud(dt) {
     $('bMisN').textContent = P.misN; $('bRepN').textContent = P.repCd > 0 ? M.ceil(P.repCd) : '✓'; $('bRep').classList.toggle('cd', P.repCd > 0);
     const sp = $('spd'); sp.innerHTML = `${M.round(P.vel.length())}<small>M/S${GAME.lane ? ' · LANE' : P.cruise === 2 ? ' · CRUISE' : P.cruise === 1 ? ' · CHARGING' : ''}</small>`; sp.classList.toggle('cruise', P.cruise > 0 || !!GAME.lane);
     { const sb = appRect($('stat')), cb = $('bCruise'), top = M.round(sb[3] + 10) + 'px'; if (sb[3] > sb[1] && cb.style.top !== top) cb.style.top = top } // sit just under the status panel, never on it
-    $('bCruise').classList.toggle('on', P.cruise > 0); $('bEvade').classList.toggle('cd', P.evadeCd > 0); $('bMis').classList.toggle('cd', P.misN <= 0); $('bMis').classList.toggle('lock', P.lockT >= 1); $('afire').classList.toggle('on', !!P.autoF);
+    $('bCruise').classList.toggle('on', P.cruise > 0); $('bEvade').classList.toggle('cd', P.evadeCd > 0); $('bMis').classList.toggle('cd', P.misN <= 0); $('bMis').classList.toggle('lock', P.lockT >= 1); $('afire').classList.toggle('on', !!P.autoF); $('crTip').classList.toggle('on', P.cruise === 2 && !GAME.ap);
     const cb = $('ctxB'), h = $('hint');
-    if (GAME.lane) { cb.textContent = 'Exit Lane'; cb.classList.remove('hide') } else if (GAME.ctx === 'dock') { cb.textContent = 'Dock'; cb.classList.remove('hide') } else cb.classList.add('hide');
+    if (GAME.lane) { cb.textContent = 'Exit Lane'; cb.classList.remove('hide') } else if (GAME.ctx === 'dock') { cb.textContent = 'Dock'; cb.classList.remove('hide') } else if (GAME.ctx === 'sell') { cb.textContent = 'Sell Junk'; cb.classList.remove('hide') } else cb.classList.add('hide');
     const [hint, pulse] = hintFor(P); h.innerHTML = hint; h.classList.toggle('hide', !hint || !!GAME.jump); h.classList.toggle('pulse', !!pulse); cb.classList.toggle('low', !hint);
   }
   HUDS.dmgFlash = M.max(0, HUDS.dmgFlash - dt * 2); HUDS.shHit = M.max(0, (HUDS.shHit || 0) - dt * 4); if (RM()) HUDS.dmgFlash = M.min(HUDS.dmgFlash, .3); HUDS.hitMark = M.max(0, HUDS.hitMark - dt); HUDS.shielded = M.max(0, HUDS.shielded - dt); HUDS.beamWarn = M.max(0, (HUDS.beamWarn || 0) - dt); HUDS.white = M.max(0, (HUDS.white || 0) - dt * .7);
@@ -4782,7 +4848,7 @@ const GLY = {
   pad: { fire: 'RT', mis: 'RB', boost: 'LT', cruise: 'L3', evade: 'B', rep: 'X', tgt: 'LB', ctx: 'A', view: 'R3', map: 'Y' },
   mouse: { fire: 'Click', mis: 'Right Click', boost: 'Shift', cruise: 'Z', evade: 'X', rep: 'R', tgt: 'T', ctx: 'F', view: 'V', map: 'M' },
   keys: { fire: 'Space', mis: 'E', boost: 'Shift', cruise: 'Z', evade: 'X', rep: 'R', tgt: 'T', ctx: 'F', view: 'V', map: 'M' },
-  touch: { fire: 'Auto', mis: 'Missile', boost: 'Boost', cruise: 'Cruise', evade: 'Evade', rep: 'Repair', tgt: 'Tap', ctx: 'Dock', view: 'Eye', map: 'Map' },
+  touch: { fire: 'Tap', mis: 'Missile', boost: 'Boost', cruise: 'Cruise', evade: 'Evade', rep: 'Repair', tgt: 'Tap', ctx: 'Dock', view: 'Eye', map: 'Map' },
 };
 const chip = (a, t, am) => `<span class="hk${am ? ' am' : ''}"><b>${GLY[DEV][a]}</b>${t}</span>`;
 let straightT = 0;
@@ -4791,6 +4857,7 @@ function hintFor(P) {
   if (GAME.lane) return [chip('ctx', 'Exit Lane'), 0];
   if (P.plWarn > 0) return ['<span class="tx">Too close to the planet. Pull up.</span>', 0];
   if (GAME.ctx === 'dock') return [DEV === 'touch' ? '' : chip('ctx', 'Dock', 1), 0];
+  if (GAME.ctx === 'sell') return [DEV === 'touch' ? '' : chip('ctx', 'Sell Junk', 1) + `<span class="tx">${GAME.ctxV.name}</span>`, 0];
   if (GAME.ap) return [`<span class="tx">Autopilot: ${GAME.apLabel || ''}</span>${P.cruise === 0 && !hostileNear(1500) ? chip('cruise', 'Cruise') : ''}<span class="tx">Steer to take over</span>`, 0];
   if (HUDS.shielded > 0) return ['<span class="tx">Shields up. Take out the shield generators first.</span>', 0];
   if (P.lockT >= 1 && P.misN > 0) return [chip('mis', 'Fire Missile', 1), 0];
@@ -4849,14 +4916,15 @@ function drawMarks(P) {
   for (const g of CUR.gates) if (!g.gt.hole || holeFound(g.gt)) pois.push([g.gt.pos, g.gt.name, 'gate']);
   for (const L of CUR.lanes) { pois.push([L.ln.a, L.ln.name, 'lane']); pois.push([L.ln.b, L.ln.name, 'lane']) }
   for (const F of CUR.fields) pois.push([F.f.pos, F.f.name, 'field']);
+  for (const v of VENDORS) pois.push([v.pos, 'Junk Dealer', 'jv']);
   let nearLane = null, nl = 1e9; for (const p of pois) if (p[2] === 'lane') { const d = p[0].distanceTo(P.pos); if (d < nl) { nl = d; nearLane = p } }
   for (const [pos, name, kind] of pois) {
     if (wp && pos.distanceTo(wp) < 400) continue; const d = pos.distanceTo(P.pos); if (d < (kind === 'field' ? 2600 : 350)) continue;
-    const [x, y, on, bh] = proj(pos); const col = kind === 'field' ? '#c9b48a' : '#7fd8ff';
+    const [x, y, on, bh] = proj(pos); const col = kind === 'field' ? '#c9b48a' : kind === 'jv' ? '#ffb040' : '#7fd8ff';
     if (on) {
       oc.strokeStyle = col; oc.globalAlpha = .7; oc.lineWidth = 1.4;
-      if (kind === 'st') { oc.strokeRect(x - 6, y - 6, 12, 12) } else if (kind === 'gate') { oc.beginPath(); oc.arc(x, y, 7, 0, TAU); oc.stroke() } else if (kind === 'lane') { oc.beginPath(); oc.moveTo(x - 7, y + 4); oc.lineTo(x, y - 5); oc.lineTo(x + 7, y + 4); oc.stroke() } else { oc.setLineDash([3, 3]); oc.beginPath(); oc.arc(x, y, 9, 0, TAU); oc.stroke(); oc.setLineDash([]) }
-      if (inFocus(x, y) || (kind === 'st' && d < 2500)) tagText(`${name} · ${fmtD(d)}`, x, y - 12, col, .85);
+      if (kind === 'st' || kind === 'jv') { oc.strokeRect(x - 6, y - 6, 12, 12) } else if (kind === 'gate') { oc.beginPath(); oc.arc(x, y, 7, 0, TAU); oc.stroke() } else if (kind === 'lane') { oc.beginPath(); oc.moveTo(x - 7, y + 4); oc.lineTo(x, y - 5); oc.lineTo(x + 7, y + 4); oc.stroke() } else { oc.setLineDash([3, 3]); oc.beginPath(); oc.arc(x, y, 9, 0, TAU); oc.stroke(); oc.setLineDash([]) }
+      if (inFocus(x, y) || ((kind === 'st' || kind === 'jv') && d < 2500)) tagText(`${name} · ${fmtD(d)}`, x, y - 12, col, .85);
     } else if ((kind === 'st' || kind === 'gate' || (kind === 'lane' && nearLane && pos === nearLane[0])) && d < 9000 && arrowFree(x, y, bh, .14)) edgeArrow(x, y, bh, col, null, .55, .55);
   }
   // pirate bases
@@ -5425,7 +5493,7 @@ function settingsDlg() {
   <div class="setrow"><span>Co-Pilot Chatter</span>${seg('chat', ['Quiet', 'Normal', 'Chatty'])}</div>
   <div class="setrow"><span>Flight Assist</span>${seg('assist', ['Off', 'On'])}</div>
   <div class="setrow"><span>Camera</span>${seg('view', ['Chase', 'Cockpit'])}</div>
-  <div class="setrow"><span>Auto Fire</span>${seg('auto', ['Off', 'On'])}</div>
+  <div class="setrow"><span>Auto Aim</span>${seg('auto', ['Off', 'On'])}</div>
   <div class="setrow"><span>Aim Assist</span>${seg('aim', ['Off', 'On'])}</div>
   <div class="setrow"><span>Screen Shake</span>${seg('shake', ['Off', 'On'])}</div>
   <div class="setrow"><span>Motion</span>${seg('motion', ['Reduced', 'Full'])}</div>
@@ -5443,7 +5511,7 @@ function settingsDlg() {
 }
 function howDlg() {
   dialog('Controls', `<div class="kv"><b>Touch</b><span></span></div>
-  <p class="mut" style="font-size:14px">Left side: drag to steer. Your guns fire on their own whenever an enemy is in your sights. Tap an enemy to target it. Right thumb: Missile (keep the target in your sights until it says Locked), Boost (hold), Evade and Repair. Cruise is top left.</p>
+  <p class="mut" style="font-size:14px">Left side: drag to steer. Tap the screen to fire, or keep a finger down for a stream. Tap an enemy to target it and shoot. With Auto Aim on, your guns bend onto the enemy nearest your crosshair and take the shot when you are close enough. Right thumb: Missile (keep the target in your sights until it says Locked), Boost (hold), Evade and Repair. Cruise is top left.</p>
   <div class="kv" style="margin-top:6px"><b>Mouse And Keyboard</b><span></span></div>
   <p class="mut" style="font-size:14px">The mouse cursor steers. Left click or Space: fire. Right click or E: missile. Shift: boost. W/S: throttle. A/D: roll. X: evade. R: repair. T or Tab: next target. Z: cruise engine. F: dock or exit a lane. M: map. V: chase or cockpit view. Esc: pause.</p>
   <div class="kv" style="margin-top:6px"><b>Controller</b><span></span></div>
@@ -6117,6 +6185,13 @@ function commsNext() {
   }
   const it = CM.q.shift(), el = $('comms');
   if (!it) { el.classList.remove('on'); return }
+  if (it.raw) { // an NPC on the radio (Dec 12): text only, no portrait voice, shorter hold
+    const dur = 1.6 + it.text.length * .05; CM.log.push({ who: it.name, txt: it.text, ch: SAVE.story }); if (CM.log.length > 80) CM.log.shift();
+    el.style.setProperty('--cc', it.col || '#cfd8e3');
+    el.innerHTML = `<div class="cmP"><canvas width="112" height="112"></canvas><span>${it.name.split(' ').map(w => w[0]).join('').replace(/[^A-Z]/g, '').slice(0, 2) || '?'}</span></div><div class="cmT"><b>${it.name}</b><i>${it.role}</i><p>${it.text}</p></div>`;
+    el.classList.add('on'); denBusy = M.max(denBusy, performance.now() / 1000 + dur + .3); CM.until = 0;
+    CM.cur = setTimeout(commsNext, (dur + .35) * 1000); cmDraw(); return;
+  }
   const [who, key] = it, S = SV.spk && SV.spk[who], txt = S && S.t[key] ? S.t[key][0] : '', o = S && S.i[key] ? S.i[key][0] : null;
   const dur = o ? o[1] : 1.4 + txt.length * .055, c = SV.cast[who] || { name: who, role: '' };
   SAVE.met = SAVE.met || {}; if (!SAVE.met[who]) { SAVE.met[who] = 1; save() }
@@ -6347,6 +6422,159 @@ function padDir(items, dir) {
   padMove(items, dir);
 }
 
+// ================= life in the systems (Dec 12): far traffic, junk dealers, radio chatter and hails =================
+// Jacob asked for more ships in every system without costing the iPad mini anything, junk dealers to sell to out in space,
+// and NPCs that talk: short chatter as they pass, and now and then a hail that turns into a job.
+
+// ---- far traffic: XCOM-style stand-ins ----
+// Traders and patrols far from you are not ships at all: each is a row in a list, drawn with one instanced mesh per model part
+// (a few draw calls for all of them together, however many there are) plus one batch of engine glows. Within PROMOTE_R of you a
+// stand-in becomes a real ship (AI, guns, trails, chatter) from a small pool; a real one that drifts past DEMOTE_R goes back to
+// being a stand-in. So a system can hold a dozen and more ships while the game only ever flies a handful.
+const FT = [], FT_KINDS = {}, PROMOTE_R = 1500, DEMOTE_R = 2300, FT_REAL_MAX = 4, FT_DRAW_R = 9000, FT_MAX = 16;
+const FT_SHIPS = { trd: [['pancake', 'pancake_orange'], ['bob', 'bob_orange']], coal: [['striker', 'striker_blue'], ['challenger', 'challenger_green']] };
+const ftGlowGeo = new THREE.BufferGeometry(), ftGlowPos = new Float32Array(FT_MAX * 2 * 3);
+ftGlowGeo.setAttribute('position', new THREE.BufferAttribute(ftGlowPos, 3).setUsage(THREE.DynamicDrawUsage));
+const ftGlow = new THREE.Points(ftGlowGeo, new THREE.PointsMaterial({ color: new THREE.Color(.5, .8, 1.6), size: 7, sizeAttenuation: true, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+ftGlow.frustumCulled = false; scene.add(ftGlow);
+function ftKind(type, tex) {
+  const key = type + '|' + tex; if (FT_KINDS[key]) return FT_KINDS[key];
+  const def = SHIPS[type], p = PROTO[def.model + def.len] || prepModel(def.model, def.len), mat = def.own ? null : shipMat(tex);
+  p.g.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(p.g.matrixWorld).invert(), parts = [];
+  p.g.traverse(o => {
+    if (!o.isMesh) return; const rel = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+    const im = new THREE.InstancedMesh(o.geometry, mat || o.material, FT_MAX); im.count = 0; im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(im); parts.push({ im, rel });
+  });
+  return FT_KINDS[key] = { parts, n: 0, l: p.l };
+}
+function ftClear() { for (const f of FT) if (f.real && f.real.alive) removeShip(f.real); FT.length = 0 }
+function ftSpawn(id) {
+  ftClear(); if (!CUR || SYS[id].battle) return;
+  const S = SYS[id], pts = [...CUR.stations.map(s => s.dock), ...CUR.lanes.flatMap(l => [l.ln.a, l.ln.b]), ...CUR.gates.map(g => g.exit)];
+  if (pts.length < 2) return;
+  const lawful = !S.ghosts && !/hollow|scorch|harrow|gloam|rift|pale|ashgate/.test(id);
+  const nT = M.min(10, 3 + CUR.stations.length * 2 + CUR.lanes.length), nP = CUR.stations.length && lawful ? (id === 'haven' || id === 'veil' ? 3 : 2) : 0;
+  for (let i = 0; i < nT + nP && FT.length < FT_MAX; i++) {
+    const fac = i < nT ? 'trd' : 'coal', [type, tex] = pick(FT_SHIPS[fac]);
+    const route = fac === 'trd' ? pts.slice().sort(() => M.random() - .5) : [0, 1, 2, 3].map(() => pick(pts).clone().add(V3(rnd(-1500, 1500), rnd(-150, 150), rnd(-1500, 1500))));
+    const pos = route[0].clone().lerp(route[1], rnd(.05, .95)).add(V3(rnd(-200, 200), rnd(-60, 60), rnd(-200, 200)));
+    const f = { fac, type, tex, kind: ftKind(type, tex), pos, q: new THREE.Quaternion(), spd: fac === 'trd' ? rnd(55, 75) : 95, route, i: 1, real: null, dead: false, chat: 0, name: fac === 'trd' ? 'Freighter ' + pick(FT_NAMES) : 'Coalition Patrol' };
+    _m1.lookAt(route[1], f.pos, UP); f.q.setFromRotationMatrix(_m1); FT.push(f);
+  }
+}
+const FT_NAMES = ['Hesper', 'Marigold', 'Calloway', 'Brass Lantern', 'Ondine', 'Kestrel Nine', 'Old Faithful', 'Tamsin Rae', 'Goodwill', 'Saffron Line', 'Petrel', 'Wanderlust', 'Iron Mule', 'Second Chance', 'Bluebell', 'Long Haul'];
+const _ftm = new THREE.Matrix4(), _fts = V3(1, 1, 1);
+function updTraffic(dt) {
+  for (const k in FT_KINDS) FT_KINDS[k].n = 0;
+  const P = PLAYER && PLAYER.alive ? PLAYER : null; let g = 0, real = 0;
+  for (const f of FT) if (f.real && f.real.alive) real++;
+  for (const f of FT) {
+    if (f.dead) continue;
+    if (f.real) { // a real ship now: follow it, and hand it back when it is far enough away
+      if (!f.real.alive) { f.dead = true; f.real = null; continue }
+      f.pos.copy(f.real.pos); f.q.copy(f.real.q); f.i = f.real.route ? f.real.route.i : f.i;
+      if (!P || f.pos.distanceTo(P.pos) > DEMOTE_R) { removeShip(f.real); f.real = null; real-- } else continue;
+    }
+    // stand-in: fly the route at an easy pace
+    const tgt = f.route[f.i % f.route.length]; _v1.copy(tgt).sub(f.pos); const d = _v1.length();
+    if (d < 250) f.i++; else { _m1.lookAt(tgt, f.pos, UP); _q2.setFromRotationMatrix(_m1); f.q.slerp(_q2, 1 - M.exp(-dt * .5)) }
+    f.pos.addScaledVector(_v2.copy(FWD).applyQuaternion(f.q), f.spd * dt);
+    const pd = P ? f.pos.distanceTo(P.pos) : 1e9;
+    if (P && pd < PROMOTE_R && real < FT_REAL_MAX && GAME.mode === 'camp' && !GAME.jump && !GAME.ftHold) { // close in: a real ship takes its place
+      const s = spawnShip({ type: f.type, tex: f.tex, fac: f.fac, pos: f.pos, skill: f.fac === 'trd' ? .3 : .55, name: f.name });
+      s.q.copy(f.q); s.vel.copy(FWD).applyQuaternion(s.q).multiplyScalar(f.spd); s.spd = f.spd; s.amb = f;
+      if (f.fac === 'trd') { s.route = { pts: f.route, i: f.i % f.route.length }; s.wp = f.route[s.route.i]; s.cap = 70 } else { s.route = { pts: f.route, i: f.i % f.route.length }; s.wp = f.route[s.route.i] }
+      f.real = s; real++; continue;
+    }
+    if (pd > FT_DRAW_R) continue;
+    const K = f.kind; if (K.n >= FT_MAX) continue;
+    for (const pt of K.parts) { _ftm.compose(f.pos, f.q, _fts).multiply(pt.rel); pt.im.setMatrixAt(K.n, _ftm) } K.n++;
+    if (g < FT_MAX * 2) { _v1.set(0, 0, -K.l * .55).applyQuaternion(f.q).add(f.pos); ftGlowPos.set([_v1.x, _v1.y, _v1.z], g * 3); g++ }
+  }
+  for (const k in FT_KINDS) { const K = FT_KINDS[k]; for (const pt of K.parts) { pt.im.count = K.n; pt.im.instanceMatrix.needsUpdate = true } }
+  ftGlowGeo.setDrawRange(0, g); ftGlowGeo.attributes.position.needsUpdate = true;
+}
+
+// ---- junk dealers: scrap barges that buy junk and salvage out in space ----
+// Most station sectors have one parked a little way off, the empty systems have a couple out by the fields and lanes,
+// and one waits near the gate you came in by. Fly up to one and press Sell Junk (the Dock button's place).
+const VENDORS = [];
+const VEND_NAMES = ["Rusty's Salvage", 'Kessler Scrap Co.', "Old Mags' Junk Barge", 'The Rag And Bolt', "Pell's Reclaimers", 'Second Hand Sal', 'Bottom Dollar Scrap', 'The Magpie', 'Grease Monkey Salvage', "Dusty's Odds And Ends"];
+const vHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = M.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296 };
+function addVendor(pos, key) {
+  const { m } = shipMesh({ model: 'Pancake', len: 52 }, 'pancake_orange'); m.position.copy(pos); m.rotation.set(0, vHash(key + 'r') * TAU, .06); WORLD.add(m);
+  const b = glowSprite(0xffb040, 26); b.position.copy(pos).add(_v1.set(0, 18, 0)); WORLD.add(b);
+  const v = { pos: pos.clone(), m, b, name: VEND_NAMES[M.floor(vHash(key + 'n') * VEND_NAMES.length)], hailed: false };
+  OBST.push({ pos: v.pos, r: 30, obj: m }); VENDORS.push(v); return v;
+}
+function spawnVendors(id) {
+  VENDORS.length = 0; if (!CUR || SYS[id].battle) return;
+  CUR.stations.forEach((st, i) => { if (CUR.stations.length === 1 || vHash(id + i) < .75) { const a = vHash(id + 'a' + i) * TAU; addVendor(st.st.pos.clone().add(V3(M.cos(a) * 1500, 60, M.sin(a) * 1500)), id + i) } });
+  const spots = [...CUR.fields.map(F => F.f.pos.clone().add(V3(F.f.r + 500, 40, 0))), ...CUR.lanes.map(L => L.ln.a.clone().lerp(L.ln.b, .5).add(V3(600, 50, 0)))];
+  const want = CUR.stations.length ? (vHash(id + 'f') < .4 ? 1 : 0) : 2; // empty zones get a couple; station systems the odd extra one out in the field
+  for (let i = 0; i < M.min(want, spots.length); i++) addVendor(spots[i], id + 'f' + i);
+}
+function vendorAtGate(g) { if (!CUR || SYS[CUR.id].battle) return; const side = V3(-g.n.z, 0, g.n.x).normalize(); addVendor(g.gt.pos.clone().addScaledVector(g.n, 900).addScaledVector(side, 450).add(V3(0, 40, 0)), CUR.id + 'gate' + g.gt.to) } // just inside the gate you came in by
+function nearVendor() { const P = PLAYER; let best = null, bd = 380; for (const v of VENDORS) { const d = v.pos.distanceTo(P.pos); if (d < bd) { bd = d; best = v } } return best }
+function updVendors(dt) {
+  const P = PLAYER; if (!P) return; const t = performance.now() / 1000;
+  for (const v of VENDORS) {
+    const d = v.pos.distanceTo(P.pos); v.m.visible = d < FT_DRAW_R; v.b.visible = d < 14000; v.b.material.opacity = .55 + .45 * M.sin(t * 2.2 + v.pos.x);
+    v.m.rotation.y += dt * .02;
+    if (!v.hailed && d < 1400 && GAME.mode === 'camp' && P.alive) { v.hailed = true; if (cargoUsed() > 0) radio(v.name, 'Junk Dealer', '#ffb040', pick(VEND_HAIL)) }
+  }
+}
+const VEND_HAIL = ["You there! Got junk? I've got credits. Pull alongside.", 'Scrap, wiring, odd boots, I buy the lot. Come on over.', 'Your hold looks heavy, friend. I pay better than the station for junk.', "Nobody else wants that rubbish. I do. Fly over and let's deal."];
+const vendRate = k => COM[k].cat === 'Junk' ? .32 + .04 * perk('bar') : COM[k].cat === 'Salvage' ? .22 + .03 * perk('bar') : 0;
+const vendPrice = k => M.max(1, M.round(COM[k].p * vendRate(k) * repPrice(false)));
+function openVendor(v) {
+  const have = Object.entries(SAVE.cargo).filter(([k, q]) => q > 0 && COM[k] && vendRate(k) > 0);
+  const tot = cat => have.filter(([k]) => !cat || COM[k].cat === cat).reduce((a, [k, q]) => a + vendPrice(k) * q, 0);
+  const sell = cat => { let n = 0; for (const [k, q] of have) if (!cat || COM[k].cat === cat) { n += vendPrice(k) * q; delete SAVE.cargo[k] } if (n) { SAVE.cash += n; gainXP(n / 150 / CR); save(); sfx('pickup', .5); say('sold'); feed(`<b>+${fmt(n)} cr</b> Sold to ${v.name}`) } };
+  const rows = have.length ? have.sort((a, b) => vendPrice(b[0]) * b[1] - vendPrice(a[0]) * a[1]).slice(0, 8).map(([k, q]) => `<div class="kv"><span style="color:${RCOL[COM[k].r]}">${COM[k].n} <small class="mut">×${q}</small></span><b class="am">${fmt(vendPrice(k) * q)} cr</b></div>`).join('') + (have.length > 8 ? `<p class="mut" style="font-size:13px">And ${have.length - 8} more</p>` : '') : '<p class="mut" style="font-size:14px">Nothing in your hold I can use. I buy Junk and Salvage.</p>';
+  const btns = [];
+  if (tot('Junk')) btns.push([`Sell Junk · ${fmt(tot('Junk'))} cr`, 'am', () => sell('Junk')]);
+  if (tot('Salvage')) btns.push([`Sell Junk And Salvage · ${fmt(tot())} cr`, 'alt', () => sell()]);
+  btns.push(['Close', '']);
+  dialog(v.name, `<p style="font-size:14px">A scrap barge. Pays ${M.round(vendRate('bolts') * 100)}% of value for Junk (more than a station) and ${M.round(vendRate('scrap') * 100)}% for Salvage. No credit limit.</p>${rows}`, btns);
+}
+
+// ---- radio: short NPC lines in the comms box (no voice; a radio click) ----
+function radio(name, role, col, text) { CM.q.push({ raw: 1, name, role, col, text }); if (!CM.cur) commsNext(); sfx('beep', .22, .7) }
+const CHAT = {
+  trd: ['Evening, pilot. Mind the lane, we are heavy and slow.', 'Hauling medicine to the next station. Wave if you see raiders.', 'Pirates jumped a convoy near the field last week. Stay sharp.', 'Nice ship. Mine has a coffee machine, so I win.', 'Thanks for flying escort, even if you did not mean to.', 'Prices are up at the refinery. Ore pays this month.', 'If you are heading home, the dock queue is short today.', 'Careful with the cruise drive near the rocks. Ask me how I know.'],
+  coal: ['Coalition patrol. Keep it clean out here, pilot.', 'Patrol to unknown fighter: we see you. Fly safe.', 'Quiet sector so far. Let us keep it that way.', 'Report any pirate contact on this channel. We will come running.', 'Good hunting, Ace. Your kills are on the board.'],
+};
+const HAILS = [ // longer contacts that lead to work: a short scene, then a job offer
+  { fac: 'trd', lines: ['Mayday, mayday. Any ship, this is the {n}.', 'Raiders hit us near {p} and took half our cargo. They are still out there, sitting on it.', 'Clear them out and the reward is yours. Please.'], who: 'Ash Riders', title: 'Raiders At {p}' },
+  { fac: 'coal', lines: ['Coalition patrol to Ace. We have a nest of pirates near {p}.', 'We are stretched thin. Command will pay the bounty if you take it.'], who: 'Void Jackals', title: 'Patrol Request: {p}' },
+  { fac: 'trd', lines: ['Hey, pilot. The {n} here. Quiet word?', 'Some Red Fang fighters are waiting for freighters near {p}. Nobody else will touch them.', 'Do us all a favour. The traders guild will pay.'], who: 'Red Fang', title: 'Guild Job: {p}' },
+];
+let chatT = 20, hailT = 140;
+function updChatter(dt) {
+  const P = PLAYER; if (!P || !P.alive || GAME.mode !== 'camp' || GAME.jump || GAME.dock || GAME.docked) return;
+  chatT -= dt; hailT -= dt;
+  if (CM.cur || $('comms').classList.contains('on')) return; // a story scene or another call is on
+  for (const s of SHIPS_LIVE) {
+    if (!s.amb || !s.alive || s.amb.chat) continue; const d = s.pos.distanceTo(P.pos); if (d > 650) continue;
+    s.amb.chat = 1;
+    // a big contact that turns into a job: a freighter or patrol hails you, now and then, when you have no job on
+    if (hailT <= 0 && !SAVE.mission && !hostileNear(2500) && CUR.fields.length) { hailT = rnd(200, 320); hail(s); return }
+    if (chatT <= 0 && M.random() < .55) { chatT = rnd(22, 40); radio(s.name, s.fac === 'trd' ? 'Freighter' : 'Coalition Patrol', s.fac === 'trd' ? '#d0d8e0' : '#47d7ff', pick(CHAT[s.fac])) }
+    return;
+  }
+}
+function hail(s) {
+  const H = pick(HAILS.filter(h => h.fac === s.fac)) || HAILS[0], F = pick(CUR.fields).f, nm = s.name.replace(/^Freighter /, ''), fill = t => t.replace('{n}', nm).replace('{p}', F.name);
+  const col = s.fac === 'trd' ? '#d0d8e0' : '#47d7ff', role = s.fac === 'trd' ? 'Freighter' : 'Coalition Patrol';
+  for (const l of H.lines) CM.q.push({ raw: 1, name: s.name, role, col, text: fill(l) });
+  if (!CM.cur) commsNext(); sfx('beep', .3, .7);
+  const n = 2 + (SAVE.done > 4 ? 1 : 0) + (M.random() < .4 ? 1 : 0), pos = F.pos.clone().add(V3(F.r * .5, 0, -F.r * .3));
+  const m = { id: 'hail' + Date.now(), kind: 'bounty', sys: CUR.id, pos: { x: pos.x, y: pos.y, z: pos.z }, n, reward: CR * (1600 + n * 800), risk: n <= 2 ? 'Low' : n <= 3 ? 'Medium' : 'High', title: fill(H.title), desc: `${n} ${H.who} fighters near the ${F.name}. Asked for by the ${nm}.` };
+  setTimeout(() => { if (SAVE.mission || !PLAYER || !PLAYER.alive || GAME.mode !== 'camp' || anyPanel()) return; dialog('Incoming Job', `<p style="font-size:15px"><b>${m.title}</b></p><p style="font-size:14px">${m.desc}</p><p class="am" style="font-size:14px">Reward ${fmt(m.reward)} cr · Risk ${m.risk}</p>`, [['Accept Job', 'am', () => { acceptMission(m); setWaypointToMission() }], ['Decline', 'alt', () => radio(s.name, role, col, 'Understood. Fly safe.')]]) }, H.lines.length * 3600 + 600);
+}
+
 
 // ================= music follows the action =================
 function updMood(dt) {
@@ -6475,10 +6703,11 @@ function step(dt) {
   for (let i = SHIPS_LIVE.length - 1; i >= 0; i--) { const s = SHIPS_LIVE[i]; if (!s.player && s.ai) { aiThink(s, dt); if (GAME.battle) capCollide(s) } s.hitT && (s.hitT = M.max(0, s.hitT - dt)); if (!s.player && s.shT !== undefined) { s.shT -= dt; if (s.shT <= 0 && s.sh < s.shMax) s.sh = M.min(s.shMax, s.sh + s.shMax * .08 * dt) } }
   flameBegin(); for (const s of SHIPS_LIVE) { engineFx(s, dt); damageFx(s, dt) } flameEnd(dt); trailsDraw();
   updBattle(dt); updCaps(dt); updFS(dt); updTail(dt); updRaids(dt); updTurrets(dt);
-  updBolts(dt); updMissiles(dt); updWeapons(dt); updBases(dt); updFx(dt); updPods(dt); updRocks(dt);
-  if (GAME.mode === 'camp') { updMission(dt); commsTick(); updMission2(dt); updEncounters(dt); updEvents(dt); updRep(dt) }
+  updBolts(dt); updMissiles(dt); updWeapons(dt); updBases(dt); updFx(dt); updPods(dt); updRocks(dt); updTraffic(dt); updVendors(dt);
+  if (GAME.mode === 'camp') { updChatter(dt); updMission(dt); commsTick(); updMission2(dt); updEncounters(dt); updEvents(dt); updRep(dt) }
   if (GAME.mode !== 'title') updWaypoint(dt); else beacon.visible = false;
   if (GAME.jump) updJump(dt);
+  updCruiseFx(dt);
   // tutorial raid
   if (GAME.tut === 1 && !SHIPS_LIVE.some(s => s.tag === 'tut')) { GAME.tut = 2; SAVE.cash += 1000 * CR; save(); banner('Raid Repelled', '+10,000 credits. Now dock at Haven Station'); say('raid_win', true); GAME.wp = { sys: CUR.id, pos: CUR.stations[0].dock.clone(), label: 'Haven Station', kind: 'st' }; setObj() }
   // death
@@ -6647,9 +6876,19 @@ async function boot() {
 // test hook
 window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgts: () => targetables(), hitP: (p, d) => hitPart(p, d, PLAYER, p.wpos), fireBolt, useRepair, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, stTab: t => stTabSet(t), boom: (p, s, sh) => boom(p, s, sh), shockwave, storyMission: () => storyMission(), acceptMission: m => acceptMission(m), completeMission: () => completeMission(), commsSkip: () => commsSkip(), CM, gainXP: n => gainXP(n), grantRewards: () => grantRewards(), applyFinish: (o, k) => applyFinish(o, k), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
 Object.assign(window, { extraMissions, acceptMission, rankOf });
+Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, cargoUsed, cargoCap, dropPod, COM, CM, updCruiseFx }); // Dec 12 test hooks: far traffic, junk dealers, radio
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Auto Fire is now Auto Aim: tap the screen (or press fire) to shoot, and your guns bend onto the enemy nearest your crosshair and take the shot when you are close enough. Aiming is a little easier',
+  'Not every shot lands: about one in five streaks just past the hull, like a real dogfight',
+  'Ramming: fly hard into an asteroid and it cracks or breaks while you bounce off; hit another ship and it takes the damage. You only get a scrape',
+  'Cruise engine: the stars stretch into speed streaks, and a line on screen reminds you that weapon fire breaks cruise',
+  'Busier systems: more freighters and patrols fly the lanes. Far ones are cheap stand-ins that turn into real ships as you get close',
+  'Ships talk: freighters and patrols call out as they pass, and now and then one hails you with a job',
+  'Junk dealers: scrap barges near most stations, a couple out in the empty zones and one by the gate you came in by. Fly alongside and Sell Junk',
+  'Fixed: with a full hold the tractor beam kept pulling crates that then stuck to the hull. Now it lets go and nudges them clear',
+  'The station habitat module and floodlights are softer, so the station no longer glares',
   'New pirate ship: the Marauder, a rust-red heavy raider with rocket pods on both flanks, now flies with pirate packs',
   'Fleet Battle: the Coalition flagship Resolute is a real heavy cruiser hull with eight blue engine bays, in place of the stretched gunship',
   'Stations have a habitat module holding station off one side, solar wings out',
