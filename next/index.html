@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1797101645">
+<meta name="build" content="1797102993">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -536,7 +536,7 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
   <div class="cbtn" id="bRep"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Repair<em id="bRepN">✓</em></div>
   <div class="cbtn" id="bCruise"><svg viewBox="0 0 24 24"><path d="M4 7l6 5-6 5M12 7l6 5-6 5"/></svg>Cruise</div>
   <div id="afire">Auto Aim</div>
-  <div id="crTip">Weapon Fire Breaks Cruise</div>
+  <div id="crTip">Guns Locked In Cruise</div>
 </div>
 <div id="hyper"><div><span id="hyS">Jump Gate</span><b id="hyB">Cinder</b></div></div>
 
@@ -2282,7 +2282,7 @@ const dustMat = new THREE.LineBasicMaterial({ color: 0x9fd8ff, transparent: true
 const dust = new THREE.LineSegments(dustGeo, dustMat); dust.frustumCulled = false; scene.add(dust);
 const DUST = []; for (let i = 0; i < DUSTN; i++) DUST.push(V3(rnd(-300, 300), rnd(-300, 300), rnd(-300, 300)));
 function updDust(vel, dt) {
-  const c = cam.position, sp = vel.length(), streak = clamp(sp / 1000, .012, GAME.lane ? .09 : PLAYER && PLAYER.cruise === 2 ? .11 : .045); // cruise stretches the dust into long streaks
+  const c = cam.position, sp = vel.length(), streak = clamp(sp / 1000, .012, GAME.lane ? .09 : PLAYER && PLAYER.cruise === 2 ? .065 : .045); // cruise stretches the dust a little (toned down Dec 12)
   for (let i = 0; i < DUSTN; i++) {
     const d = DUST[i];
     _pv.copy(d).sub(c);
@@ -2292,7 +2292,7 @@ function updDust(vel, dt) {
     dustPos[i * 6] = d.x; dustPos[i * 6 + 1] = d.y; dustPos[i * 6 + 2] = d.z;
     dustPos[i * 6 + 3] = d.x - vel.x * streak; dustPos[i * 6 + 4] = d.y - vel.y * streak; dustPos[i * 6 + 5] = d.z - vel.z * streak;
   }
-  dustGeo.attributes.position.needsUpdate = true; dustMat.opacity = clamp(.15 + sp / 600, .15, .7);
+  dustGeo.attributes.position.needsUpdate = true; dustMat.opacity = clamp(.15 + sp / 600, .15, PLAYER && PLAYER.cruise === 2 && !GAME.lane ? .38 : .7); // fainter streaks in cruise
 }
 
 // ================= dynamic lighting for fights =================
@@ -4333,10 +4333,10 @@ const cruiseFx = new THREE.Mesh(new THREE.CylinderGeometry(52, 34, 1400, 24, 1, 
 cruiseFx.material.uniforms = { t: { value: 0 }, a: { value: 0 } }; cruiseFx.rotation.x = M.PI / 2; cruiseFx.position.z = -300; cruiseFx.visible = false; cruiseFx.frustumCulled = false; cam.add(cruiseFx);
 let cruiseA = 0;
 function updCruiseFx(dt) {
-  const P = PLAYER, on = P && P.alive && !GAME.jump && !GAME.lane && GAME.mode !== 'title' ? (P.cruise === 2 ? 1 : P.cruise === 1 ? M.min(1, P.cruiseCh / 1.4) * .35 : 0) : 0;
+  const P = PLAYER, on = P && P.alive && !GAME.jump && !GAME.lane && GAME.mode !== 'title' ? (P.cruise === 2 && P.spd > P.cruiseSpd * .85 ? 1 : 0) : 0; // only at full cruise speed (toned down Dec 12)
   cruiseA += (on - cruiseA) * (1 - M.exp(-dt * (on > cruiseA ? 2.5 : 5)));
   cruiseFx.visible = cruiseA > .01; if (!cruiseFx.visible) return;
-  const u = cruiseFx.material.uniforms; u.a.value = cruiseA * .42; u.t.value += dt * (.6 + cruiseA * 1.6);
+  const u = cruiseFx.material.uniforms; u.a.value = cruiseA * .14; u.t.value += dt * (.6 + cruiseA * 1.6);
 }
 
 // ================= docking =================
@@ -4559,7 +4559,10 @@ function updPlayer(dt) {
   // cruise engine (Freelancer): charges, then 450+ m/s until you fight
   if (PRESS.has('cruise')) { if (P.cruise) { P.cruise = 0; banner('Cruise Off', '') } else startCruise() }
   if (P.cruise === 1) { P.cruiseCh += dt; if (P.cruiseCh > 1.4) { P.cruise = 2; say('cruise'); P.cruiseSpd = 480 + SAVE.upg.eng * 25; sfx('whoosh', .55, .8) } }
-  if (P.cruise && (IN.fire || P.hitT > 0 || IN.boost)) { P.cruise = 0; if (P.hitT > 0) banner('Cruise Disrupted', '') }
+  // (Jacob, Dec 12 14:15) guns are locked while the cruise engine charges or runs: fire does nothing and never drops you out of cruise. A short hint shows when you try
+  P.gunLockT = M.max(0, (P.gunLockT || 0) - dt);
+  if (P.cruise && IN.fire) { IN.fire = false; P.gunLockT = 1.6 }
+  if (P.cruise && (P.hitT > 0 || IN.boost)) { P.cruise = 0; if (P.hitT > 0) banner('Cruise Disrupted', '') }
   P.cruiseSpdUse = P.cruise === 2;
   // aim help: when the target's lead point is near the crosshair, the nose drifts onto it and slows a little (sticky aim)
   if (SAVE.set.aim && GAME.tgt && !GAME.ap && !window.__bot && !GAME.tgt.isRock && P.cruise !== 2) {
@@ -4835,7 +4838,7 @@ function updHud(dt) {
     $('bMisN').textContent = P.misN; $('bRepN').textContent = P.repCd > 0 ? M.ceil(P.repCd) : '✓'; $('bRep').classList.toggle('cd', P.repCd > 0);
     const sp = $('spd'); sp.innerHTML = `${M.round(P.vel.length())}<small>M/S${GAME.lane ? ' · LANE' : P.cruise === 2 ? ' · CRUISE' : P.cruise === 1 ? ' · CHARGING' : ''}</small>`; sp.classList.toggle('cruise', P.cruise > 0 || !!GAME.lane);
     { const sb = appRect($('stat')), cb = $('bCruise'), top = M.round(sb[3] + 10) + 'px'; if (sb[3] > sb[1] && cb.style.top !== top) cb.style.top = top } // sit just under the status panel, never on it
-    $('bCruise').classList.toggle('on', P.cruise > 0); $('bEvade').classList.toggle('cd', P.evadeCd > 0); $('bMis').classList.toggle('cd', P.misN <= 0); $('bMis').classList.toggle('lock', P.lockT >= 1); $('afire').classList.toggle('on', !!P.autoF); $('crTip').classList.toggle('on', P.cruise === 2 && !GAME.ap);
+    $('bCruise').classList.toggle('on', P.cruise > 0); $('bEvade').classList.toggle('cd', P.evadeCd > 0); $('bMis').classList.toggle('cd', P.misN <= 0); $('bMis').classList.toggle('lock', P.lockT >= 1); $('afire').classList.toggle('on', !!P.autoF); $('crTip').classList.toggle('on', P.cruise > 0 && P.gunLockT > 0);
     const cb = $('ctxB'), h = $('hint');
     if (GAME.lane) { cb.textContent = 'Exit Lane'; cb.classList.remove('hide') } else if (GAME.ctx === 'dock') { cb.textContent = 'Dock'; cb.classList.remove('hide') } else if (GAME.ctx === 'sell') { cb.textContent = 'Sell Junk'; cb.classList.remove('hide') } else cb.classList.add('hide');
     const [hint, pulse] = hintFor(P); h.innerHTML = hint; h.classList.toggle('hide', !hint || !!GAME.jump); h.classList.toggle('pulse', !!pulse); cb.classList.toggle('low', !hint);
@@ -6883,7 +6886,7 @@ const CHANGES = [
   'Auto Fire is now Auto Aim: tap the screen (or press fire) to shoot, and your guns bend onto the enemy nearest your crosshair and take the shot when you are close enough. Aiming is a little easier',
   'Not every shot lands: about one in five streaks just past the hull, like a real dogfight',
   'Ramming: fly hard into an asteroid and it cracks or breaks while you bounce off; hit another ship and it takes the damage. You only get a scrape',
-  'Cruise engine: the stars stretch into speed streaks, and a line on screen reminds you that weapon fire breaks cruise',
+  'Cruise engine: faint speed streaks at full cruise speed. Guns are locked while cruising, so a stray tap no longer drops you out (Guns Locked In Cruise shows when you try)',
   'Busier systems: more freighters and patrols fly the lanes. Far ones are cheap stand-ins that turn into real ships as you get close',
   'Ships talk: freighters and patrols call out as they pass, and now and then one hails you with a job',
   'Junk dealers: scrap barges near most stations, a couple out in the empty zones and one by the gate you came in by. Fly alongside and Sell Junk',

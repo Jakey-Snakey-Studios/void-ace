@@ -142,7 +142,7 @@ const dustMat = new THREE.LineBasicMaterial({ color: 0x9fd8ff, transparent: true
 const dust = new THREE.LineSegments(dustGeo, dustMat); dust.frustumCulled = false; scene.add(dust);
 const DUST = []; for (let i = 0; i < DUSTN; i++) DUST.push(V3(rnd(-300, 300), rnd(-300, 300), rnd(-300, 300)));
 function updDust(vel, dt) {
-  const c = cam.position, sp = vel.length(), streak = clamp(sp / 1000, .012, GAME.lane ? .09 : PLAYER && PLAYER.cruise === 2 ? .11 : .045); // cruise stretches the dust into long streaks
+  const c = cam.position, sp = vel.length(), streak = clamp(sp / 1000, .012, GAME.lane ? .09 : PLAYER && PLAYER.cruise === 2 ? .065 : .045); // cruise stretches the dust a little (toned down Dec 12)
   for (let i = 0; i < DUSTN; i++) {
     const d = DUST[i];
     _pv.copy(d).sub(c);
@@ -152,7 +152,7 @@ function updDust(vel, dt) {
     dustPos[i * 6] = d.x; dustPos[i * 6 + 1] = d.y; dustPos[i * 6 + 2] = d.z;
     dustPos[i * 6 + 3] = d.x - vel.x * streak; dustPos[i * 6 + 4] = d.y - vel.y * streak; dustPos[i * 6 + 5] = d.z - vel.z * streak;
   }
-  dustGeo.attributes.position.needsUpdate = true; dustMat.opacity = clamp(.15 + sp / 600, .15, .7);
+  dustGeo.attributes.position.needsUpdate = true; dustMat.opacity = clamp(.15 + sp / 600, .15, PLAYER && PLAYER.cruise === 2 && !GAME.lane ? .38 : .7); // fainter streaks in cruise
 }
 
 // ================= dynamic lighting for fights =================

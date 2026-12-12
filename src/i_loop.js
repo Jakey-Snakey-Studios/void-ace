@@ -306,7 +306,7 @@ const CHANGES = [
   'Auto Fire is now Auto Aim: tap the screen (or press fire) to shoot, and your guns bend onto the enemy nearest your crosshair and take the shot when you are close enough. Aiming is a little easier',
   'Not every shot lands: about one in five streaks just past the hull, like a real dogfight',
   'Ramming: fly hard into an asteroid and it cracks or breaks while you bounce off; hit another ship and it takes the damage. You only get a scrape',
-  'Cruise engine: the stars stretch into speed streaks, and a line on screen reminds you that weapon fire breaks cruise',
+  'Cruise engine: faint speed streaks at full cruise speed. Guns are locked while cruising, so a stray tap no longer drops you out (Guns Locked In Cruise shows when you try)',
   'Busier systems: more freighters and patrols fly the lanes. Far ones are cheap stand-ins that turn into real ships as you get close',
   'Ships talk: freighters and patrols call out as they pass, and now and then one hails you with a job',
   'Junk dealers: scrap barges near most stations, a couple out in the empty zones and one by the gate you came in by. Fly alongside and Sell Junk',

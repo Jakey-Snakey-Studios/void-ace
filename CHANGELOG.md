@@ -2,6 +2,16 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.12.1 (Dec 12, 2026; on the test page, not public until it passes on the iPad mini)
+
+Jacob's follow-up on 0.12.0.
+
+- Cruise is calmer: the dust streaks are about 40% shorter and fainter, and the speed tunnel is a third as bright and shows only once you are at full cruise speed (none while charging).
+- Guns are locked while the cruise engine charges or runs. A tap, a held finger, Space, a click or the trigger does nothing and no longer drops you out of cruise; Auto Aim never fires in cruise. Guns Locked In Cruise shows for a moment when you try. Cruise still drops when you are hit, when you boost, when you turn it off, and near hostiles as before.
+- The Weapon Fire Breaks Cruise line is gone.
+
+Checked on the iPad mini profile (1133x744, touch): holding fire in cruise fired nothing, cruise stayed on and the hint showed, then cleared; out of cruise the guns fire as normal. No script errors.
+
 ## 0.12.0 (Dec 12, 2026; on the test page, not public until it passes on the iPad mini)
 
 Jacob's notes from his Dec 12 play ("Amazing. Looks great, plays great.").

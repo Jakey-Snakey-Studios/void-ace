@@ -281,10 +281,10 @@ const cruiseFx = new THREE.Mesh(new THREE.CylinderGeometry(52, 34, 1400, 24, 1, 
 cruiseFx.material.uniforms = { t: { value: 0 }, a: { value: 0 } }; cruiseFx.rotation.x = M.PI / 2; cruiseFx.position.z = -300; cruiseFx.visible = false; cruiseFx.frustumCulled = false; cam.add(cruiseFx);
 let cruiseA = 0;
 function updCruiseFx(dt) {
-  const P = PLAYER, on = P && P.alive && !GAME.jump && !GAME.lane && GAME.mode !== 'title' ? (P.cruise === 2 ? 1 : P.cruise === 1 ? M.min(1, P.cruiseCh / 1.4) * .35 : 0) : 0;
+  const P = PLAYER, on = P && P.alive && !GAME.jump && !GAME.lane && GAME.mode !== 'title' ? (P.cruise === 2 && P.spd > P.cruiseSpd * .85 ? 1 : 0) : 0; // only at full cruise speed (toned down Dec 12)
   cruiseA += (on - cruiseA) * (1 - M.exp(-dt * (on > cruiseA ? 2.5 : 5)));
   cruiseFx.visible = cruiseA > .01; if (!cruiseFx.visible) return;
-  const u = cruiseFx.material.uniforms; u.a.value = cruiseA * .42; u.t.value += dt * (.6 + cruiseA * 1.6);
+  const u = cruiseFx.material.uniforms; u.a.value = cruiseA * .14; u.t.value += dt * (.6 + cruiseA * 1.6);
 }
 
 // ================= docking =================

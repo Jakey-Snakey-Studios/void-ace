@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.12.0 (on the test page; the public game is 0.9.0 until the iPad mini test passes)
+Current version: 0.12.1 (on the test page; the public game is 0.9.0 until the iPad mini test passes)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -20,7 +20,8 @@ Jacob's notes, Dec 12 (after his play: "Amazing. Looks great, plays great."):
 - [x] 0.12.0: more NPC ships per system as instanced stand-ins that turn into real ships near you (pool of 4)
 - [x] 0.12.0: radio chatter in passing and hails that lead to jobs
 - [x] 0.12.0: junk dealers near most stations, a couple in empty zones, one by the gate you came in by
-- [ ] iPad mini test of 0.12.0 from the test page: tap-to-fire feel and Auto Aim on touch (a tap also targets the ship under it), the miss rate (20% may want tuning), ramming damage, the cruise streaks (one extra see-through cylinder while cruising), the softer station light, a junk dealer sale, a hail and its job offer, and the frame rate in a busy lane
+- [x] 0.12.1: cruise streaks and tunnel toned down; guns locked in cruise (fire no longer breaks it), Guns Locked In Cruise hint (Jacob, Dec 12 14:15)
+- [ ] iPad mini test of 0.12.1 from the test page (cruise feel included): tap-to-fire feel and Auto Aim on touch (a tap also targets the ship under it), the miss rate (20% may want tuning), ramming damage, the cruise streaks (one extra see-through cylinder while cruising), the softer station light, a junk dealer sale, a hail and its job offer, and the frame rate in a busy lane
 - [ ] Ramming a capital ship still only bounces you off (the warship takes no damage): needs a hull-section hit, like the bolt hits
 - [ ] Radio chatter and hails are text with a radio click, no voices. Record lines (Kokoro, like the story cast) if Jacob wants them heard
 - [ ] Hail jobs are always bounties at a field in the same system. More kinds (escort a freighter, recover a lost pod) would make them drive more of the game
