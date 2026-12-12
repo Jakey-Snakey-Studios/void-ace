@@ -3,9 +3,9 @@
 const CAPS = [];
 const capPartMat = () => new THREE.MeshStandardMaterial({ color: 0x8090a0, metalness: .8, roughness: .35, emissive: 0x47d7ff, emissiveIntensity: .0 });
 function buildCap(o) {
-  const def = o.team === 1 ? { model: 'Imperial', tex: 'imperial_red', len: 560 } : { model: 'Insurgent', tex: 'insurgent_blue', len: 470 };
+  const def = o.team === 1 ? { model: 'Imperial', tex: 'imperial_red', len: 560 } : MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: 480 } : { model: 'Insurgent', tex: 'insurgent_blue', len: 470 }; // the Coalition flies a real cruiser hull (Meshy, Dec 12); the old stretched gunship is the fallback
   const p = PROTO[def.model + def.len] || prepModel(def.model, def.len);
-  const L0 = def.len / p.g.children[0].scale.z, m = p.g.clone(true), mat = shipMat(def.tex, def.len / 22 / L0, 1); // one plating tile per ~22 m of hull
+  const L0 = def.len / p.g.children[0].scale.z, m = p.g.clone(true), mat = def.own ? capOwnMat(p.g) : shipMat(def.tex, def.len / 22 / L0, 1); // one plating tile per ~22 m of hull
   m.traverse(c => { if (c.isMesh) c.material = mat });
   const g = new THREE.Group(); g.add(m); g.position.copy(o.pos); g.lookAt(o.look); scene.add(g);
   const w = p.w, h = p.h, L = p.l;
@@ -36,7 +36,13 @@ function buildCap(o) {
 }
 // ----- warship lighting: engine cores and exhaust plumes, nav lights and strobes on the hull -----
 // engine bays measured from straight-on stern renders: [x, y, z] as fractions of width, height, length, bay radius as a fraction of width
-const CAP_ENG = { Imperial: [[.36, 0, -.49, .1], [-.36, 0, -.49, .1], [0, .02, -.5, .07]], Insurgent: [[.15, -.08, -.47, .085], [-.15, -.08, -.47, .085], [.41, -.27, -.43, .06], [-.41, -.27, -.43, .06]] };
+// a warship model with its own painted textures: its paint, lifted a little so the dark plating reads against space, one material shared by every copy
+let _capOwn = null;
+function capOwnMat(g) {
+  if (_capOwn) return _capOwn; let src = null; g.traverse(o => { if (o.isMesh && !src) src = o.material });
+  const m = _capOwn = src.clone(); m.color.setScalar(1.75); m.envMapIntensity = 1.6; m.metalness = M.min(m.metalness, .7); m.side = THREE.FrontSide; return m;
+}
+const CAP_ENG = { Resolute: [[0, -.05, -.49, .065], [.167, -.05, -.49, .06], [-.167, -.05, -.49, .06], [.31, -.185, -.485, .068], [-.31, -.185, -.485, .068], [0, -.28, -.49, .058], [.167, -.28, -.49, .053], [-.167, -.28, -.49, .053]], Imperial: [[.36, 0, -.49, .1], [-.36, 0, -.49, .1], [0, .02, -.5, .07]], Insurgent: [[.15, -.08, -.47, .085], [-.15, -.08, -.47, .085], [.41, -.27, -.43, .06], [-.41, -.27, -.43, .06]] };
 const CAPFX_U = { t: { value: 0 } };
 const CAP_PLUME_GEO = (() => { const g = new THREE.CylinderGeometry(1, .18, 1, 24, 6, true); g.translate(0, -.5, 0); g.rotateX(M.PI / 2); return g })(); // unit plume: starts at z=0 and runs to z=-1
 const CAP_CORE_GEO = new THREE.CircleGeometry(1, 32);

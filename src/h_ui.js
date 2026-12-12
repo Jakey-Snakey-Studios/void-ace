@@ -390,7 +390,7 @@ if (window.JSSDEV) JSSDEV.setup({
   actions: [
     { label: '+ 100,000 cr', run: () => { SAVE.cash += 100000 }, done: 'Added 100,000 credits.' },
     { label: '+ 1,000,000 cr', run: () => { SAVE.cash += 1000000 }, done: 'Added 1,000,000 credits.' },
-    { label: 'Unlock All Ships', run: () => { for (const k in SHIPS) if (!SAVE.owned.includes(k) && SHIPS[k].price !== undefined) SAVE.owned.push(k) }, done: 'Every ship is in your hangar.' },
+    { label: 'Unlock All Ships', run: () => { for (const k of SHIP_ORDER) if (!SAVE.owned.includes(k)) SAVE.owned.push(k) }, done: 'Every ship is in your hangar.' },
     { label: 'Unlock All Weapons', run: () => { const w = WS(); for (const k in WPN) if (!w.own[k]) w.own[k] = 1 }, done: 'Every weapon unlocked.' },
     { label: 'Max Upgrades', run: () => { for (const k in SAVE.upg) SAVE.upg[k] = 5; const w = WS(); for (const k in w.own) w.own[k] = 3 }, done: 'Upgrades and weapons maxed.' },
     { label: 'No Damage', toggle: { get: () => !!GAME.god, set: v => { GAME.god = !!v } } },

@@ -2,6 +2,17 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.11.2 (Dec 12, 2026; on the test page, not public until it passes on the iPad mini)
+
+New Meshy models in the game.
+
+- New pirate ship: the Marauder, a rust-red heavy raider with rocket pods on both flanks, flies with pirate packs (about one pirate in eight). Pirates only; it is not sold in the Shipyard.
+- Fleet Battle: the Coalition flagship Resolute is now a real heavy cruiser hull with eight blue engine bays, in place of the stretched gunship. Its paint keeps 1024 px on iPads so the plating stays sharp up close.
+- Every station has a habitat module holding station off one side, solar wings out. It hides with the parked freighters past 9.5 km.
+- The Meshy models' smoothing was rebuilt so hard edges stay hard (their own shading smeared light across corners and turned flat plates white), and the Marauder's paint was made less glossy.
+
+Measured on the iPad mini profile (laptop, software graphics, median per frame), before and after: Fleet Battle 114 to 129 draw calls, 323k to 355k triangles, graphics memory 148 MB both; flying at the home station with four raiders 146 draw calls both, 287k to 295k triangles, 134 to 136 MB; the station seen whole 297 to 298 draw calls. No script errors. Frame time unchanged within the laptop's noise.
+
 ## 0.11.1 (Dec 12, 2026; on the test page, not public until it passes on the iPad mini)
 
 Performance pass for the iPad mini, using the tricks XCOM uses on small devices: baked pieces instead of many small ones, and detail only where you can see it.

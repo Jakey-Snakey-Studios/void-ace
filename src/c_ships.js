@@ -17,6 +17,7 @@ const SHIPS = {
   wraith: { name: 'Wraith', cls: 'Stealth Fighter', model: 'Wraith', own: 1, len: 14, spd: 142, trn: 2.1, sh: 150, hp: 150, dmg: 14, rof: .1, mis: 3, price: 34000, blurb: 'A matte-black flying wing. Dominion aces fly these.' },
   northstar: { name: 'Northstar', cls: 'Elite Fighter', model: 'Northstar', own: 1, len: 16, spd: 138, trn: 2.0, sh: 230, hp: 220, dmg: 16, rof: .1, mis: 4, price: 44000, blurb: 'Coalition top-line fighter: twin wing pods and four cannons.' },
   insurgent: { name: 'Insurgent', cls: 'Heavy Gunship', model: 'Insurgent', tex: 'insurgent_blue', len: 18, spd: 102, trn: 1.45, sh: 320, hp: 360, dmg: 18, rof: .11, mis: 4, price: 49000, blurb: 'A flying fortress with heavy guns.' },
+  marauder: { name: 'Marauder', cls: 'Heavy Raider', model: 'Marauder', own: 1, len: 16, spd: 112, trn: 1.65, sh: 190, hp: 250, dmg: 15, rof: .12, mis: 4, price: 24000, blurb: 'A rust-red pirate brawler with rocket pods on both flanks. Pirate-built, never sold.' }, // enemy only (Meshy model, Dec 12); not in SHIP_ORDER
   lancer: { name: 'Lancer', cls: 'Strike Fighter', model: 'Lancer', own: 1, len: 18, spd: 134, trn: 1.85, sh: 280, hp: 280, dmg: 19, rof: .1, mis: 4, price: 58000, blurb: 'Long white strike ship with twin prong cannons. The best fighter money can buy.' },
 };
 for (const k in SHIPS) SHIPS[k].price *= PR; // ships cost real money
@@ -24,7 +25,7 @@ const SHIP_ORDER = ['striker', 'bob', 'corsair', 'dispatcher', 'challenger', 'de
 // AI factions
 const FAC = {
   coal: { name: 'Coalition', team: 0, col: 0x47d7ff, laser: [.35, 1, .55], ships: [['striker', 'striker_blue'], ['executioner', 'executioner_blue'], ['challenger', 'challenger_green'], ['northstar'], ['delta']] },
-  pir: { name: 'Pirate', team: 1, col: 0xff5a4a, laser: [1, .3, .2], ships: [['bob', 'bob_orange'], ['spitfire', 'spitfire_red'], ['omen', 'omen_orange'], ['dispatcher', 'dispatcher_purple'], ['reaper'], ['corsair'], ['corsair']] },
+  pir: { name: 'Pirate', team: 1, col: 0xff5a4a, laser: [1, .3, .2], ships: [['bob', 'bob_orange'], ['spitfire', 'spitfire_red'], ['omen', 'omen_orange'], ['dispatcher', 'dispatcher_purple'], ['reaper'], ['corsair'], ['corsair'], ['marauder']] },
   dom: { name: 'Dominion', team: 1, col: 0xff3a5a, laser: [1, .2, .25], ships: [['zenith', 'zenith_red'], ['insurgent', 'insurgent_red'], ['spitfire', 'spitfire_red'], ['wraith'], ['wraith']] },
   trd: { name: 'Trader', team: 2, col: 0xd0d8e0, laser: [1, 1, .5], ships: [['pancake', 'pancake_orange'], ['bob', 'bob_orange']] },
 };
@@ -83,14 +84,14 @@ function shipMat(tex, det = .16, cap = 0) {
   return SHIPMAT[key] = m;
 }
 // engine nozzles per model, measured from rear renders: [x, y, z] as fractions of width, height, length, and nozzle radius as a fraction of width
-const ENG = {"Bob":[[0.1,-0.15,-0.283,0.05],[-0.1,-0.15,-0.283,0.05]],"Challenger":[[0,-0.05,-0.491,0.07]],"Corsair":[[0.05,0.1,-0.496,0.025],[-0.05,0.1,-0.495,0.025],[0.05,-0.4,-0.496,0.025],[-0.05,-0.4,-0.495,0.025]],"Delta":[[0.1,0.03,-0.463,0.045],[-0.1,0.03,-0.463,0.045],[0.33,0.13,-0.446,0.04],[-0.33,0.13,-0.446,0.04],[0.39,-0.12,-0.447,0.04],[-0.39,-0.12,-0.447,0.04]],"Dispatcher":[[0.06,-0.08,-0.437,0.045],[-0.06,-0.08,-0.437,0.045]],"Executioner":[[0.1,0.0,-0.478,0.05],[-0.1,0.0,-0.478,0.05],[0.46,0.03,-0.5,0.045],[-0.46,0.03,-0.5,0.045]],"Insurgent":[[0.13,-0.07,-0.442,0.07],[-0.13,-0.07,-0.442,0.07],[0.46,-0.25,-0.41,0.045],[-0.46,-0.25,-0.41,0.045]],"Lancer":[[0.09,-0.1,-0.439,0.045],[-0.09,-0.1,-0.437,0.045]],"Northstar":[[0,-0.05,-0.5,0.05]],"Omen":[[0,-0.25,-0.44,0.06]],"Pancake":[[0.05,-0.1,-0.441,0.04],[-0.05,-0.1,-0.441,0.04]],"Reaper":[[0.11,-0.02,-0.496,0.04],[-0.11,-0.02,-0.496,0.04]],"Spitfire":[[0.42,0.27,-0.386,0.06],[-0.42,0.27,-0.386,0.06],[0.42,-0.27,-0.381,0.06],[-0.42,-0.27,-0.381,0.06]],"Striker":[[0,0.1,-0.472,0.05],[0.27,-0.1,-0.353,0.04],[-0.27,-0.1,-0.353,0.04]],"Wraith":[[0.05,0,-0.375,0.03],[-0.05,0,-0.375,0.03]],"Zenith":[[0.17,-0.03,-0.482,0.055],[-0.17,-0.03,-0.482,0.055]]};
+const ENG = {"Marauder":[[0.16,0.11,-0.48,0.1],[-0.16,0.11,-0.48,0.1],[0.24,-0.15,-0.47,0.07],[-0.24,-0.15,-0.47,0.07]],"Bob":[[0.1,-0.15,-0.283,0.05],[-0.1,-0.15,-0.283,0.05]],"Challenger":[[0,-0.05,-0.491,0.07]],"Corsair":[[0.05,0.1,-0.496,0.025],[-0.05,0.1,-0.495,0.025],[0.05,-0.4,-0.496,0.025],[-0.05,-0.4,-0.495,0.025]],"Delta":[[0.1,0.03,-0.463,0.045],[-0.1,0.03,-0.463,0.045],[0.33,0.13,-0.446,0.04],[-0.33,0.13,-0.446,0.04],[0.39,-0.12,-0.447,0.04],[-0.39,-0.12,-0.447,0.04]],"Dispatcher":[[0.06,-0.08,-0.437,0.045],[-0.06,-0.08,-0.437,0.045]],"Executioner":[[0.1,0.0,-0.478,0.05],[-0.1,0.0,-0.478,0.05],[0.46,0.03,-0.5,0.045],[-0.46,0.03,-0.5,0.045]],"Insurgent":[[0.13,-0.07,-0.442,0.07],[-0.13,-0.07,-0.442,0.07],[0.46,-0.25,-0.41,0.045],[-0.46,-0.25,-0.41,0.045]],"Lancer":[[0.09,-0.1,-0.439,0.045],[-0.09,-0.1,-0.437,0.045]],"Northstar":[[0,-0.05,-0.5,0.05]],"Omen":[[0,-0.25,-0.44,0.06]],"Pancake":[[0.05,-0.1,-0.441,0.04],[-0.05,-0.1,-0.441,0.04]],"Reaper":[[0.11,-0.02,-0.496,0.04],[-0.11,-0.02,-0.496,0.04]],"Spitfire":[[0.42,0.27,-0.386,0.06],[-0.42,0.27,-0.386,0.06],[0.42,-0.27,-0.381,0.06],[-0.42,-0.27,-0.381,0.06]],"Striker":[[0,0.1,-0.472,0.05],[0.27,-0.1,-0.353,0.04],[-0.27,-0.1,-0.353,0.04]],"Wraith":[[0.05,0,-0.375,0.03],[-0.05,0,-0.375,0.03]],"Zenith":[[0.17,-0.03,-0.482,0.055],[-0.17,-0.03,-0.482,0.055]]};
 const SHIPS_BY_MODEL = {}; for (const k in SHIPS) SHIPS_BY_MODEL[SHIPS[k].model] = SHIPS[k];
 const PROTO = {}; // per model: normalised group + geometry info
 function prepModel(key, len) {
   const src = MODELS['ship_' + key]; const g = src.clone(true);
   const b = new THREE.Box3().setFromObject(g), c = b.getCenter(V3()), s = b.getSize(V3());
   const k = len / s.z; g.position.sub(c).multiplyScalar(k); g.scale.setScalar(k);
-  if (SHIPS_BY_MODEL[key] && SHIPS_BY_MODEL[key].own) g.traverse(o => { if (o.isMesh) { const mt = o.material = o.material.clone(); mt.envMapIntensity = 1.15; if (mt.emissiveMap) mt.emissiveIntensity = M.max(mt.emissiveIntensity, 1.5) } }); // a model with its own painted materials (Sketchfab ships)
+  if (SHIPS_BY_MODEL[key] && SHIPS_BY_MODEL[key].own) g.traverse(o => { if (o.isMesh) { const mt = o.material = o.material.clone(); mt.envMapIntensity = 1.15; if (key === 'Marauder') { mt.roughness = 1.9; mt.envMapIntensity = .8 } /* Meshy paint: its gloss turned flat plates white under the sun */ if (mt.emissiveMap) mt.emissiveIntensity = M.max(mt.emissiveIntensity, 1.5) } }); // a model with its own painted materials (Sketchfab ships)
   const wrap = new THREE.Group(); wrap.add(g);
   PROTO[key + len] = { g: wrap, w: s.x * k, h: s.y * k, l: len };
   return PROTO[key + len];

@@ -423,6 +423,14 @@ function buildStation(st) {
   for (const [x, z, m, len, tx] of [[-150, L0 + (L1 - L0) * .45, 'Insurgent', 70, 'insurgent_blue'], [160, L0 + (L1 - L0) * .65, 'Pancake', 52, 'pancake_orange']]) {
     const sm = shipMesh({ model: m, len, tex: tx }, tx).m; sm.position.set(x, ST_PY + rnd(-10, 10), z); sm.rotation.y = x < 0 ? .08 : -.08; g.add(sm); parked.push(sm);
   }
+  // a detached habitat module holding station off the far side, solar wings out (Meshy, Dec 12); it hides with the parked ships past 9.5 km
+  if (MODELS.st_module) {
+    const md = MODELS.st_module.clone(true), sx = rnd() < .5 ? -1 : 1; md.scale.setScalar(250); // about 115 m of module and 240 m of solar wing
+    md.position.set(sx * 360, ST_PY + rnd(110, 170), L0 + (L1 - L0) * rnd(.2, .4)); md.rotation.set(rnd(-.12, .12), rnd(-.5, .5), rnd(-.1, .1));
+    if (!MAT.stModule) md.traverse(o => { if (o.isMesh && !MAT.stModule) { const mt = MAT.stModule = o.material.clone(); mt.envMapIntensity = 1.3; mt.side = THREE.FrontSide } });
+    md.traverse(o => { if (o.isMesh) { o.material = MAT.stModule; o.castShadow = false } }); g.add(md); parked.push(md);
+    OBST.push({ pos: st.pos.clone().add(md.position), r: 70, obj: g });
+  }
   // floodlights so the white station reads against any sky
   const fl1 = new THREE.PointLight(0xcfe4ff, 1.6e4, 1400, 1.6); fl1.position.set(380, 240, 300); g.add(fl1);
   const fl2 = new THREE.PointLight(0xffc890, 9e3, 1100, 1.6); fl2.position.set(-420, -160, 0); g.add(fl2);

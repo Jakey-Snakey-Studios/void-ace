@@ -52,3 +52,5 @@ Textures downsized for phones; the point-defence gun repainted in metal plating.
 - D.E.N.I.S.E.'s voice: Kokoro-82M text-to-speech, "af_heart" voice (Apache 2.0), https://github.com/hexgrad/kokoro, via kokoro-onnx. Lines are original.
 
 - Explosion fire and smoke sprites (tex/fx_atlas.webp): Kenney Particle Pack and explosion sheets by Kenney Vleugels (kenney.nl), CC0.
+
+- Marauder (pirate raider), Resolute (Coalition cruiser) and the station habitat module: generated for the studio with Meshy (Dec 12, 2026), studio-owned.

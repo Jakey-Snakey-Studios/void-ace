@@ -266,6 +266,8 @@ async function boot() {
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     try { await loadGlb('gateway') } catch (e) { console.warn('gateway', e) } // NASA Lunar Gateway: the station model
     await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
+    await Promise.all(['ship_Marauder', 'ship_Resolute', 'st_module'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Meshy models (Dec 12): pirate Marauder, the Coalition cruiser Resolute, a station module
+    if (!MODELS.ship_Marauder) FAC.pir.ships = FAC.pir.ships.filter(x => x[0] !== 'marauder'); // the file failed: pirates fly what they flew before
     { const rg = MODELS.sf_railgun, sh = rg && rg.userData.anims.find(a => a.name === 'Shooting'); if (sh) { const r = THREE.AnimationUtils.subclip(sh, 'Recoil', 15, 25, 24); r.tracks = r.tracks.filter(t => !/UGN_17|UVN_1/.test(t.name)); rg.userData.anims.push(r) } } // the model's 'Shooting' is a 6 s showreel (the head swings 100 degrees and fires 3 times); cut out one barrel kick
     for (const k of ['turret_Laser_Quad', 'turret_Laser_Doble']) MODELS[k].traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = .7; o.material.roughness = .4; o.material.opacity = 1; o.material.transparent = false } });
     T.textContent = 'Loading sound…';
@@ -299,6 +301,9 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'New pirate ship: the Marauder, a rust-red heavy raider with rocket pods on both flanks, now flies with pirate packs',
+  'Fleet Battle: the Coalition flagship Resolute is a real heavy cruiser hull with eight blue engine bays, in place of the stretched gunship',
+  'Stations have a habitat module holding station off one side, solar wings out',
   'iPad mini speed: a far-off warship swaps its turrets, shield generators and reactor for one baked stand-in, and swaps the real parts back as you close in. Fleet Battle draws about 60% less',
   'Beams are glowing strips: every beam on screen is drawn in one go, with the same white-hot core and coloured glow',
   'A turret or generator shot off a warship throws off chunks of plating, and every quarter of hull lost blows a section of plating off where it was hit. A destroyed warship breaks in two far more cheaply',
