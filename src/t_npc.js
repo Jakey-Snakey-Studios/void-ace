@@ -126,6 +126,9 @@ const HAILS = [ // longer contacts that lead to work: a short scene, then a job 
   { fac: 'trd', lines: ['Mayday, mayday. Any ship, this is the {n}.', 'Raiders hit us near {p} and took half our cargo. They are still out there, sitting on it.', 'Clear them out and the reward is yours. Please.'], who: 'Ash Riders', title: 'Raiders At {p}' },
   { fac: 'coal', lines: ['Coalition patrol to Ace. We have a nest of pirates near {p}.', 'We are stretched thin. Command will pay the bounty if you take it.'], who: 'Void Jackals', title: 'Patrol Request: {p}' },
   { fac: 'trd', lines: ['Hey, pilot. The {n} here. Quiet word?', 'Some Red Fang fighters are waiting for freighters near {p}. Nobody else will touch them.', 'Do us all a favour. The traders guild will pay.'], who: 'Red Fang', title: 'Guild Job: {p}' },
+  // escort jobs (0.12.2): the freighter's two-ship convoy needs cover as far as the next station (runs as a normal escort contract)
+  { fac: 'trd', esc: 1, lines: ['{n} to the fighter off our wing. Got a minute?', 'We are forming a two-ship convoy for {s}, and raiders have been shadowing us all day.', 'Fly cover until we dock and the guild pays you.'], title: 'Convoy To {s}' },
+  { fac: 'trd', esc: 1, lines: ['This is the {n}. Our escort turned back at the gate.', 'We still have a run to {s} and a hold full of medicine.', 'Ride along with us? Keep one of us alive and the reward is yours.'], title: 'Escort To {s}' },
 ];
 let chatT = 20, hailT = 140;
 function updChatter(dt) {
@@ -136,17 +139,31 @@ function updChatter(dt) {
     if (!s.amb || !s.alive || s.amb.chat) continue; const d = s.pos.distanceTo(P.pos); if (d > 650) continue;
     s.amb.chat = 1;
     // a big contact that turns into a job: a freighter or patrol hails you, now and then, when you have no job on
-    if (hailT <= 0 && !SAVE.mission && !hostileNear(2500) && CUR.fields.length) { hailT = rnd(200, 320); hail(s); return }
+    if (hailT <= 0 && !SAVE.mission && !hostileNear(2500) && (CUR.fields.length || escStation(s))) { hailT = rnd(200, 320); hail(s); return }
     if (chatT <= 0 && M.random() < .55) { chatT = rnd(22, 40); radio(s.name, s.fac === 'trd' ? 'Freighter' : 'Coalition Patrol', s.fac === 'trd' ? '#d0d8e0' : '#47d7ff', pick(CHAT[s.fac])) }
     return;
   }
 }
+// the station a hailing freighter's convoy would run to: the nearest one in this system that is a real run away (2.5 to 14 km)
+function escStation(s) {
+  if (s.fac !== 'trd') return null; let best = null, bd = 14000;
+  for (const st of CUR.stations) { const d = st.dock.distanceTo(s.pos); if (d > 2500 && d < bd) { bd = d; best = st } }
+  return best;
+}
 function hail(s) {
-  const H = pick(HAILS.filter(h => h.fac === s.fac)) || HAILS[0], F = pick(CUR.fields).f, nm = s.name.replace(/^Freighter /, ''), fill = t => t.replace('{n}', nm).replace('{p}', F.name);
+  const st = escStation(s), ok = h => h.fac === s.fac && (h.esc ? !!st : CUR.fields.length > 0);
+  const H = pick(HAILS.filter(ok)) || HAILS[0], F = CUR.fields.length ? pick(CUR.fields).f : null, nm = s.name.replace(/^Freighter /, '');
+  const fill = t => t.replace('{n}', nm).replace('{p}', F ? F.name : '').replace('{s}', st ? st.st.name : '');
   const col = s.fac === 'trd' ? '#d0d8e0' : '#47d7ff', role = s.fac === 'trd' ? 'Freighter' : 'Coalition Patrol';
   for (const l of H.lines) CM.q.push({ raw: 1, name: s.name, role, col, text: fill(l) });
   if (!CM.cur) commsNext(); sfx('beep', .3, .7);
-  const n = 2 + (SAVE.done > 4 ? 1 : 0) + (M.random() < .4 ? 1 : 0), pos = F.pos.clone().add(V3(F.r * .5, 0, -F.r * .3));
-  const m = { id: 'hail' + Date.now(), kind: 'bounty', sys: CUR.id, pos: { x: pos.x, y: pos.y, z: pos.z }, n, reward: CR * (1600 + n * 800), risk: n <= 2 ? 'Low' : n <= 3 ? 'Medium' : 'High', title: fill(H.title), desc: `${n} ${H.who} fighters near the ${F.name}. Asked for by the ${nm}.` };
+  let m;
+  if (H.esc) { // an escort contract: the convoy forms up beside the freighter that called and runs to the station's dock
+    const from = s.pos.clone().add(V3().copy(st.dock).sub(s.pos).normalize().cross(V3(0, 1, 0)).multiplyScalar(300)), to = st.dock, rk = rankOf();
+    m = { id: 'hail' + Date.now(), kind: 'escort', sys: CUR.id, from: { x: from.x, y: from.y, z: from.z }, to: { x: to.x, y: to.y, z: to.z }, cv: nm + ' Convoy', reward: CR * (3200 + rk * 300), risk: 'Medium', title: fill(H.title), desc: `Two freighters are running to ${st.st.name}, about ${(from.distanceTo(to) / 1000).toFixed(1)} km. Raiders will try for them on the way. Keep at least one alive. Asked for by the ${nm}.` };
+  } else {
+    const n = 2 + (SAVE.done > 4 ? 1 : 0) + (M.random() < .4 ? 1 : 0), pos = F.pos.clone().add(V3(F.r * .5, 0, -F.r * .3));
+    m = { id: 'hail' + Date.now(), kind: 'bounty', sys: CUR.id, pos: { x: pos.x, y: pos.y, z: pos.z }, n, reward: CR * (1600 + n * 800), risk: n <= 2 ? 'Low' : n <= 3 ? 'Medium' : 'High', title: fill(H.title), desc: `${n} ${H.who} fighters near the ${F.name}. Asked for by the ${nm}.` };
+  }
   setTimeout(() => { if (SAVE.mission || !PLAYER || !PLAYER.alive || GAME.mode !== 'camp' || anyPanel()) return; dialog('Incoming Job', `<p style="font-size:15px"><b>${m.title}</b></p><p style="font-size:14px">${m.desc}</p><p class="am" style="font-size:14px">Reward ${fmt(m.reward)} cr · Risk ${m.risk}</p>`, [['Accept Job', 'am', () => { acceptMission(m); setWaypointToMission() }], ['Decline', 'alt', () => radio(s.name, role, col, 'Understood. Fly safe.')]]) }, H.lines.length * 3600 + 600);
 }

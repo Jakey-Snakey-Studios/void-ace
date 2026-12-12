@@ -303,6 +303,8 @@ Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, c
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Ramming a warship now hurts it: hit an enemy capital ship hard and its hull takes damage by how fast you were going (a fast ram is worth a few seconds of gunfire), and enough of it blows plating off like gunfire does. You still bounce off with a scrape',
+  'New hail job: a freighter may ask you to escort its two-ship convoy to the nearest station. Keep one alive until it reaches the dock',
   'Auto Fire is now Auto Aim: tap the screen (or press fire) to shoot, and your guns bend onto the enemy nearest your crosshair and take the shot when you are close enough. Aiming is a little easier',
   'Not every shot lands: about one in five streaks just past the hull, like a real dogfight',
   'Ramming: fly hard into an asteroid and it cracks or breaks while you bounce off; hit another ship and it takes the damage. You only get a scrape',

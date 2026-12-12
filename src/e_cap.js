@@ -246,7 +246,16 @@ function capCollide(s) {
     if (s.pos.distanceTo(c.pos) > c.L * .7) continue;
     for (const sp of c.spheres) {
       capWorld(c, sp.off, _v1); const d = s.pos.distanceTo(_v1), rr = sp.r * .8 + s.r;
-      if (d < rr) { _v2.copy(s.pos).sub(_v1).normalize(); s.pos.copy(_v1).addScaledVector(_v2, rr); const vn = s.vel.dot(_v2); if (vn < 0) s.vel.addScaledVector(_v2, -vn * 1.6); if (s.player && -vn > 25) { damageShip(s, M.min(14, -vn * .08), null, s.pos); sfx('crash', .6); sparks(_v1.copy(s.pos).addScaledVector(_v2, -s.r), [1, .8, .5], 14); addTrauma(.35) } } // ramming a warship: you bounce off with a scrape (Dec 12)
+      if (d < rr) {
+        _v2.copy(s.pos).sub(_v1).normalize(); s.pos.copy(_v1).addScaledVector(_v2, rr); const vn = s.vel.dot(_v2); if (vn < 0) s.vel.addScaledVector(_v2, -vn * 1.6);
+        if (s.player && -vn > 25) { // ramming a warship: you bounce off with a scrape (Dec 12)
+          const at = _v1.copy(s.pos).addScaledVector(_v2, -s.r).clone();
+          damageShip(s, M.min(14, -vn * .08), null, s.pos); sfx('crash', .6); sparks(at, [1, .8, .5], 14); addTrauma(.35);
+          // ...and an enemy warship takes a hull hit by the impact speed, through the same path as a bolt on the hull (0.12.2):
+          // 3 per m/s, at most 900 (a 150 m/s ram is about three seconds of gunfire); shields up still soak 80% and flash the shell
+          if (c.team !== s.team && c.alive) { if (capShieldsUp(c) && c.shell) shellHit(c, at, s); puff(at, [1, .5, .15], 14, .8, 6); hullHit(c, M.min(900, -vn * 3), s, at) }
+        }
+      }
     }
   }
 }

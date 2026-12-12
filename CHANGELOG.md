@@ -2,6 +2,15 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.12.2 (Dec 12, 2026; on the test page, not public until it passes on the iPad mini)
+
+0.12.1 passed Jacob's iPad mini test ("The ipad testing is all good") and is now the public game, with everything from 0.10.0 on. Two items from the backlog follow on the test page.
+
+- Ramming an enemy warship damages it. A hard hit on its hull (over 25 m/s into the hull) takes off hull by your impact speed, 3 points per m/s and at most 900 (a Dominion warship has 16,000; a 150 m/s ram is about three seconds of gunfire). It goes through the same hull hit as your bolts, so it can start a fire and blows a section of plating off at each quarter of hull lost. While its shields are up the shell flashes and only a fifth gets through, as with gunfire. You still bounce off and take only a scrape (at most 14). Friendly warships take nothing.
+- A new kind of hail job: a freighter may ask you to escort its two-ship convoy to the nearest station in the system (when one is 2.5 to 14 km away). It runs as an ordinary escort contract: the convoy forms up beside the freighter that called, raiders hit it twice on the way, and the job pays when a freighter reaches the dock. Coalition patrols, and systems with no station in range, still offer bounties at a field.
+
+Checked: build syntax, galaxy, story and market checks pass; staged on the test page. Not yet flown on a real screen or the iPad mini.
+
 ## 0.12.1 (Dec 12, 2026; on the test page, not public until it passes on the iPad mini)
 
 Jacob's follow-up on 0.12.0.
