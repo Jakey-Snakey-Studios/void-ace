@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.12.1 (on the test page; the public game is 0.9.0 until the iPad mini test passes)
+Current version: 0.12.1 (public since Dec 12, after it passed Jacob's iPad mini test)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -21,7 +21,7 @@ Jacob's notes, Dec 12 (after his play: "Amazing. Looks great, plays great."):
 - [x] 0.12.0: radio chatter in passing and hails that lead to jobs
 - [x] 0.12.0: junk dealers near most stations, a couple in empty zones, one by the gate you came in by
 - [x] 0.12.1: cruise streaks and tunnel toned down; guns locked in cruise (fire no longer breaks it), Guns Locked In Cruise hint (Jacob, Dec 12 14:15)
-- [ ] iPad mini test of 0.12.1 from the test page (cruise feel included): tap-to-fire feel and Auto Aim on touch (a tap also targets the ship under it), the miss rate (20% may want tuning), ramming damage, the cruise streaks (one extra see-through cylinder while cruising), the softer station light, a junk dealer sale, a hail and its job offer, and the frame rate in a busy lane
+- [x] Passed (Jacob, Dec 12: "The ipad testing is all good"): iPad mini test of 0.12.1 from the test page (cruise feel included): tap-to-fire feel and Auto Aim on touch (a tap also targets the ship under it), the miss rate (20% may want tuning), ramming damage, the cruise streaks (one extra see-through cylinder while cruising), the softer station light, a junk dealer sale, a hail and its job offer, and the frame rate in a busy lane
 - [ ] Ramming a capital ship still only bounces you off (the warship takes no damage): needs a hull-section hit, like the bolt hits
 - [ ] Radio chatter and hails are text with a radio click, no voices. Record lines (Kokoro, like the story cast) if Jacob wants them heard
 - [ ] Hail jobs are always bounties at a field in the same system. More kinds (escort a freighter, recover a lost pod) would make them drive more of the game
@@ -30,9 +30,9 @@ Jacob's notes, Dec 12 (after his play: "Amazing. Looks great, plays great."):
 
 - [x] 0.11.1: Performance pass (Jacob, Dec 12: XCOM tricks): far warships swap to a baked stand-in, beams are one instanced strip, hull sections blow off as pooled chunks, wreck halves use the baked pieces, title fleet no longer built twice. Fleet Battle 326 to ~125 draw calls, title 249 to 109 (iPad mini profile, laptop software graphics)
 - [x] 0.11.2: Meshy models: Marauder pirate raider, Coalition cruiser Resolute in Fleet Battle, station habitat module. Fleet Battle 114 to 129 draw calls (iPad mini profile, laptop software graphics), memory unchanged
-- [ ] Look at 0.11.2 on a graphics card and the iPad mini: the Resolute close up and its engine glow, a Marauder in a dogfight (its rocket-pod flanks have some rough Meshy geometry up close), the station module from the runway
+- [ ] Look at 0.11.2 on a graphics card (the iPad mini part passed in Jacob's Dec 12 iPad test): the Resolute close up and its engine glow, a Marauder in a dogfight (its rocket-pod flanks have some rough Meshy geometry up close), the station module from the runway
 - [ ] Look at 0.11.1 on a graphics card: a beam head-on and side-on (strip edges must not show), a warship crossing the 2.5 km stand-in edge (no pop worth noticing), a shot-off turret's chunks, the wreck halves. Graphics memory with `JSS_DIAG().gfx` in Fleet Battle (the stand-in adds about 6 MB)
-- [ ] iPad mini test of 0.11.0 from the test page: title, hangar, launch, a jump through three systems, a station dock, the Sector Map, a spoken line. Nothing in 0.10.0 has been seen or heard on a real device yet
+- [x] Passed (Jacob, Dec 12: "The ipad testing is all good"): iPad mini test of 0.11.0 from the test page: title, hangar, launch, a jump through three systems, a station dock, the Sector Map, a spoken line. Nothing in 0.10.0 has been seen or heard on a real device yet
 - [x] 0.10.0 test build only (never public): planets drew blank on the laptop's graphics card because the new night-lights shader named a variable with a word GLSL reserves. Renamed it, and added `tools/check_glsl.mjs`, which compiles every shader before a build is staged.
 - [ ] Real-screen look at the graphics-check fixes (all built without a graphics card to look at them): planet night lights, the air rim, label outlines, the phone camera width and ship size, the Dock button position, the larger iPad menus and HUD. The menus and HUD were looked at on the layout page (next/ui.html) at iPad mini and phone sizes; planets and flight were not seen.
 - [x] 0.10.0: look-alike skies and the flat Tarsis haze from the graphics check. Jacob asked for the mess to be fixed (Dec 11), so Tarsis, Tarn, The Drift, Bastion, Scorch, Ashgate, The Rift and The Brink have new colours and their own nebula shapes. Needs a look on a real screen.
@@ -79,7 +79,7 @@ Jacob's notes, Dec 12 (after his play: "Amazing. Looks great, plays great."):
 - [x] 0.11.0: Story balance checked in the numbers (`tools/story_sim.js`): the story's own pay and kills carry a player to every chapter's rank except three in Act 1 (Hold The Line, Ghosts In The Veil, The Tyrant), which need about six ordinary contracts between them. Acts 2 and 3 never wait on rank, even with no kill XP. The story ends near Rank 15 to 17 with about 3.7 million credits of story pay, enough for three or four ships; the rest come from loot, trade and contracts. No change made
 - [ ] Story pace felt in play: Act 1 asks for about two side contracts before each of its last three chapters. Confirm that feels right on the iPad
 - [x] 0.11.0: Offline copy of the game (page and all files kept on the device, updates bring only changed files). Passes the pretend-browser check (`tools/check_offline.mjs`); not yet run in a real browser
-- [ ] Offline play and offline save confirmed on a Home Screen install on the iPad mini: open once online, wait for Offline Play: Ready on the title screen, turn on Airplane Mode, open again, fly, dock, close, reopen, Continue Campaign
+- [x] Passed (Jacob, Dec 12: "The ipad testing is all good"): offline play and offline save confirmed on a Home Screen install on the iPad mini: open once online, wait for Offline Play: Ready on the title screen, turn on Airplane Mode, open again, fly, dock, close, reopen, Continue Campaign
 - [ ] Jacob's device sign-off (Beta gate), then Showcase listing and version 1.0.0
 
 ## P2: Should Have
@@ -98,3 +98,4 @@ Jacob's notes, Dec 12 (after his play: "Amazing. Looks great, plays great."):
 - [x] 0.10.0: galaxy at the planned 24 systems; voices decoded one line at a time; studio device profile; Sector Map fits 24 systems on a phone; Ashgate wrecks
 - [x] 0.9.0: galaxy expansion to 16 systems, markets, ore, first-visit lines, two placement fixes
 - [x] 0.9.0: live on Dec 11 after Jacob's look at the 16-system tour
+- [x] 0.12.1: live on Dec 12 after Jacob's iPad mini test ("The ipad testing is all good"); 0.10.0 to 0.12.1 reach the public page together. Test page removed
