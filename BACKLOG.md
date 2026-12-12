@@ -25,7 +25,7 @@ Jacob's notes, Dec 12 (after his play: "Amazing. Looks great, plays great."):
 - [ ] Radio chatter and hails are text with a radio click, no voices. Record lines (Kokoro, like the story cast) if Jacob wants them heard
 - [ ] Hail jobs are always bounties at a field in the same system. More kinds (escort a freighter, recover a lost pod) would make them drive more of the game
 - [ ] Fleet Battle and the warzone systems get no extra traffic (the battle is already the busiest scene)
-- [ ] Full demo reel of every area, ship and upgrade: Jacob asked for a short one instead (Dec 12, "make it quicker"); the short reel covers ships and weapons only
+- [ ] Demo reel in the Visual Editor (Jacob's note 1, Dec 12): areas, ships, weapons and upgrades from a bot run. Dropped for now (Jacob, Dec 12 14:03: "just complete the work on the games"). A capture script was written and tried (virtual 60 fps clock, scripted scenes for every 0.12.0 fix plus five ships-and-weapons scenes); it ran out of memory in the shared cloud workspace at the iPad mini size. Pick up when asked
 
 - [x] 0.11.1: Performance pass (Jacob, Dec 12: XCOM tricks): far warships swap to a baked stand-in, beams are one instanced strip, hull sections blow off as pooled chunks, wreck halves use the baked pieces, title fleet no longer built twice. Fleet Battle 326 to ~125 draw calls, title 249 to 109 (iPad mini profile, laptop software graphics)
 - [x] 0.11.2: Meshy models: Marauder pirate raider, Coalition cruiser Resolute in Fleet Battle, station habitat module. Fleet Battle 114 to 129 draw calls (iPad mini profile, laptop software graphics), memory unchanged
