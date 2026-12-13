@@ -6,7 +6,7 @@ Newest first. Plain language: what a player would notice.
 
 - Fixed a freeze: with a warship part (generator, turret, beam, hangar) targeted below a quarter health, a D.E.N.I.S.E. check threw an error every frame and the rest of the frame was skipped. Found while testing 0.12.6. Only this one line changed in the public game.
 
-## 0.12.9 (Dec 13, 2026; on the test page)
+## 0.12.9 (Dec 13, 2026; public)
 
 - Upgrades show on your ship (Jacob: "can blender enhance the upgrades"). A small kit of parts built in Blender bolts onto whichever ship you fly, and each upgrade level adds more:
   - Laser Cannons: barrel shrouds over the wing guns, bigger from level 3, a twin heavy cannon at level 5.
