@@ -80,7 +80,7 @@ grantRewards(true); /* saves already past a reward rank get it on load */
 // metal hull finishes: tint every lit hull material toward the finish and make it read as real metal
 function applyFinish(obj, key) {
   const F = FINISH[key]; if (!F || !obj) return; const tc = new THREE.Color(F.c);
-  obj.traverse(o => { if (!o.isMesh || !o.material || o.userData.turret) return; const mats = Array.isArray(o.material) ? o.material : [o.material];
+  obj.traverse(o => { if (!o.isMesh || !o.material || o.userData.turret || (o.userData.kit && !/kit_paint/.test(o.material.name))) return; // upgrade parts: only their painted panels take the finish const mats = Array.isArray(o.material) ? o.material : [o.material];
     const out = mats.map(m => { if (!m.isMeshStandardMaterial) return m; const n = m.clone(); n.map = null; n.color.copy(tc); if (n.normalScale) n.normalScale.multiplyScalar(.18); n.metalness = F.m; /* the paint map goes; panel lines stay in the normal map */ n.roughness = F.r; n.envMapIntensity = M.max(n.envMapIntensity || 1, 1.3); if (F.e && n.emissive && !n.emissiveMap) n.emissive.setHex(F.e); return n });
     o.material = Array.isArray(o.material) ? out : out[0] });
 }

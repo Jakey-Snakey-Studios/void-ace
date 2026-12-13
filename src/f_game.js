@@ -14,7 +14,7 @@ function spawnPlayer(pos, look, spd) {
   PLAYER = spawnShip({ type: SAVE.ship, player: true, ai: false, team: 0, fac: 'coal', pos, look, name: SAVE.name });
   PLAYER.shMax = PLAYER.sh = st.sh; PLAYER.hpMax = PLAYER.hp = st.hp; PLAYER.misN = PLAYER.misMax = st.mis; PLAYER.thr = .75;
   PLAYER.spd = spd || 40; PLAYER.vel.copy(FWD).applyQuaternion(PLAYER.q).multiplyScalar(PLAYER.spd);
-  PLAYER.cruise = 0; PLAYER.cruiseSpd = 0; PLAYER.cruiseCh = 0; PLAYER.misRe = 0; PLAYER.repCd = 0; PLAYER.repT = 0; if (SAVE.fin) applyFinish(PLAYER.m, SAVE.fin); mountTail(PLAYER);
+  PLAYER.cruise = 0; PLAYER.cruiseSpd = 0; PLAYER.cruiseCh = 0; PLAYER.misRe = 0; PLAYER.repCd = 0; PLAYER.repT = 0; fitKit(PLAYER.m, PLAYER.def, SAVE.upg); if (SAVE.fin) applyFinish(PLAYER.m, SAVE.fin); mountTail(PLAYER);
   GAME.tgt = null; GAME.launchT = 25; snapCam();
   $('shipNm').textContent = SHIPS[SAVE.ship].name; if (GAME.mode === 'camp') rankHud();
   return PLAYER;

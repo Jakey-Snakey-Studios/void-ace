@@ -88,7 +88,7 @@ function stTabSet(t) {
     const U = [['gun', 'Laser Cannons', 'More damage per bolt (+15% each level).'], ['shd', 'Shield Generator', 'Stronger shields (+15% each level).'], ['hull', 'Armour Plating', 'Tougher hull (+15% each level).'], ['eng', 'Engines', 'More speed, turning and cruise speed.'], ['mis', 'Missile Rack', 'Harder-hitting missiles. Extra missile at levels 3 and 5.'], ['cargo', 'Cargo Hold', 'Expanded hold: +80 t of cargo space each level, on every ship you fly.']];
     const cost = (l, k) => PR * (k === 'cargo' ? [1200, 2600, 4500, 7000, 10500][l] : [2000, 4500, 8000, 13000, 21000][l]);
     B.innerHTML = `<div class="upg">${U.map(([k, n, d]) => { const l = SAVE.upg[k]; return `<div class="up"><h3>${n}<span class="mut">Lv ${l}/5</span></h3><div class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><p>${d}</p>${l >= 5 ? '<span class="mkTag max">Fully Upgraded</span>' : SAVE.cash < cost(l, k) ? `<span class="mkTag cash">Lv ${l + 1} · ${fmt(cost(l, k))} cr <em>(Need ${fmt(cost(l, k) - SAVE.cash)} More)</em></span>` : `<button class="btn sm am" data-k="${k}"><span class="ul">Upgrade · </span><span class="us">▲ </span>${fmt(cost(l, k))} cr</button>`}</div>` }).join('')}</div><p class="mut" style="font-size:13px;margin-top:10px">Upgrades belong to you, not the ship, so they carry over when you buy a new one.</p>`;
-    B.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, c = cost(SAVE.upg[k], k); if (SAVE.cash < c) return; SAVE.cash -= c; SAVE.upg[k]++; save(); sfx('alert', .5); say('upgrade', true); stTabSet('upg') });
+    B.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, c = cost(SAVE.upg[k], k); if (SAVE.cash < c) return; SAVE.cash -= c; SAVE.upg[k]++; save(); if (HG && HG.ship) fitKit(HG.ship.children[0], SHIPS[HG.shipK], SAVE.upg, SAVE.fin); if (PLAYER && PLAYER.alive) fitKit(PLAYER.m, PLAYER.def, SAVE.upg, SAVE.fin); sfx('alert', .5); say('upgrade', true); stTabSet('upg') });
   } else if (t === 'trade') {
     // the hold works like a Fallout pack: everything you've picked up, sorted by type, weighed in tonnes
     const mk = MARKET[STN.st.id] || { pay: {}, sell: {} }, lawless = STN.st.kind === 'free';
@@ -189,7 +189,7 @@ function pvShow(k) {
     c.onpointerup = c.onpointercancel = () => { pvDrag = null };
   }
   if (pvM) pvS.remove(pvM);
-  const d = SHIPS[k]; pvM = shipMesh(d, d.tex).m; pvM.scale.setScalar(1 / d.len * 10); pvS.add(pvM);
+  const d = SHIPS[k]; pvM = shipMesh(d, d.tex).m; fitKit(pvM, d, SAVE.upg); pvM.scale.setScalar(1 / d.len * 10); pvS.add(pvM);
   pvDraw();
 }
 function pvDraw() {

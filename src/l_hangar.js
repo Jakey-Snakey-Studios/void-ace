@@ -144,7 +144,7 @@ function buildHangar() {
 function hgSetShip(k) {
   const H0 = buildHangar(); if (H0.shipK === k && H0.ship) return;
   if (H0.ship) H0.turn.remove(H0.ship);
-  const d = SHIPS[k], sm = shipMesh(d, d.tex), g = new THREE.Group(); g.add(sm.m);
+  const d = SHIPS[k], sm = shipMesh(d, d.tex), g = new THREE.Group(); fitKit(sm.m, d, SAVE.upg); g.add(sm.m);
   H0.flames = [];
   for (const sx of [-1, 1]) { const f = new THREE.Sprite(H0.engMat); f.position.set(sx * sm.w * .2, 0, -sm.l * .5); f.scale.setScalar(sm.w * .22); g.add(f); H0.flames.push(f) }
   if (SAVE.fin) applyFinish(g, SAVE.fin); g.position.y = 3.6; g.userData = sm; H0.turn.add(g); H0.ship = g; H0.shipK = k; H0.yaw = 0;

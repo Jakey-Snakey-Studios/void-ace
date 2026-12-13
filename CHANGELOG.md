@@ -6,6 +6,17 @@ Newest first. Plain language: what a player would notice.
 
 - Fixed a freeze: with a warship part (generator, turret, beam, hangar) targeted below a quarter health, a D.E.N.I.S.E. check threw an error every frame and the rest of the frame was skipped. Found while testing 0.12.6. Only this one line changed in the public game.
 
+## 0.12.9 (Dec 13, 2026; on the test page)
+
+- Upgrades show on your ship (Jacob: "can blender enhance the upgrades"). A small kit of parts built in Blender bolts onto whichever ship you fly, and each upgrade level adds more:
+  - Laser Cannons: barrel shrouds over the wing guns, bigger from level 3, a twin heavy cannon at level 5.
+  - Missile Rack: a pylon under each side with one missile, two from level 3, three at level 5.
+  - Armour Plating: bolted plates on the flanks from level 2, a nose plate from 4, a spine plate at 5.
+  - Engines: glowing nozzle collars from level 1, booster pods on the flanks from 4.
+  - Shield Generator: a glowing emitter on the spine, wing emitters from level 3, brighter every level.
+  - Cargo Hold: a belly pod from level 2, two from 4.
+  - Every part is placed where a ray finds the real hull, so it fits all 17 ships. Painted parts take the ship's own colour and your paint finish. You see them in the hangar, the Shipyard, and in flight, and they appear the moment you buy an upgrade.
+
 ## 0.12.8 (Dec 13, 2026; public)
 
 - Three new warship hulls (Meshy, approved by Jacob): the Dominion flagship Requiem (a long crimson dagger with four engines), the Ash Fleet drone warship (a black ribbed carapace with ember glow) and the pirate carrier (a rusty patched freighter with an open hangar mouth). The Requiem chapter fights the real Requiem. A quarter of Dominion warship encounters are now Requiem-class dreadnoughts, including Admiral Kade's Castigator. Ash Fleet and pirate encounters use their own hulls. Each hull is 40k triangles with 1024 px textures (under 1 MB) and loads in the background.
