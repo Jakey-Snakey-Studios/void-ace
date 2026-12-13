@@ -114,15 +114,16 @@ function updEvents(dt) {
 // help: fight it with your wingmen, or fly away. Story chapters that talk about warships now put one in front of you.
 const WS_KIND = {
   dom: { name: 'Dominion Warship', shorts: ['Vigilant', 'Inquisitor', 'Harrier', 'Sentinel', 'Castigator'], fac: 'dom', len: 700, cash: 9000, xp: 600, fighters: 4 },
-  ash: { name: 'Ash Fleet Drone Warship', shorts: ['AF-117', 'AF-203', 'AF-341', 'AF-58'], fac: 'dom', len: 640, tint: [.3, .27, .27], cash: 11000, xp: 700, fighters: 4 },
-  pir: { name: 'Pirate Carrier', shorts: ['Bloodmoon', 'Gutter Queen', 'Black Tithe', 'Last Laugh'], fac: 'pir', style: 'pir', tint: [1.35, .72, .5], cash: 8000, xp: 500, fighters: 5 },
+  ash: { name: 'Ash Fleet Drone Warship', shorts: ['AF-117', 'AF-203', 'AF-341', 'AF-58'], fac: 'dom', model: 'AshWar', len: 640, tint: [.3, .27, .27], cash: 11000, xp: 700, fighters: 4 },
+  flag: { name: 'Dominion Dreadnought', shorts: ['Dirge', 'Lament', 'Penitent', 'Sovereign'], fac: 'dom', model: 'Requiem', len: 950, cash: 14000, xp: 900, fighters: 5 }, // (Dec 13) the Requiem-class hull: a long crimson dagger
+  pir: { name: 'Pirate Carrier', shorts: ['Bloodmoon', 'Gutter Queen', 'Black Tithe', 'Last Laugh'], fac: 'pir', model: 'PirCarrier', len: 560, style: 'pir', tint: [1.35, .72, .5], cash: 8000, xp: 500, fighters: 5 },
 };
 const WS_SYS = { ashgate: 'dom', drift: 'dom', vigil: 'dom', brink: 'dom', rift: 'ash', pale: 'ash', hollow: 'pir', cinder: 'pir', scorch: 'pir', harrow: 'pir', gloam: 'pir' };
 const WSH = [];
-function wsFor(sysId) { let k = WS_SYS[sysId]; if (!k) return null; if (k === 'ash' && (SAVE.story || 0) < 15) k = 'dom'; else if (k === 'dom' && (SAVE.story || 0) >= 15 && M.random() < .5) k = 'ash'; return k }
+function wsFor(sysId) { let k = WS_SYS[sysId]; if (!k) return null; if (k === 'ash' && (SAVE.story || 0) < 15) k = 'dom'; else if (k === 'dom' && (SAVE.story || 0) >= 15 && M.random() < .5) k = 'ash'; if (k === 'dom' && M.random() < .25) k = 'flag'; return k }
 function spawnWarship(kind, pos, look, o = {}) {
   const S = WS_KIND[kind], short = o.short || pick(S.shorts), name = (o.name || S.name) + ' ' + short;
-  const c = buildCap({ team: 1, pos, look, name, short, style: S.style, len: S.len, tint: S.tint });
+  const c = buildCap({ team: 1, pos, look, name, short, style: S.style, len: S.len, tint: S.tint, model: S.model });
   if (o.tough) for (const pt of c.parts) { pt.hp *= o.tough; pt.hpMax *= o.tough }
   c.ws = { kind, fac: S.fac, launchT: 5, cash: o.cash ?? S.cash, xp: S.xp, max: S.fighters, tag: o.tag || 'ws', winT: 0 };
   WSH.push(c); wsHooks(); return c;

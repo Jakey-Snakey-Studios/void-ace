@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1797188241">
+<meta name="build" content="1797191660">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -2526,11 +2526,11 @@ function trailsDraw() {
 const CAPS = [];
 const capPartMat = () => new THREE.MeshStandardMaterial({ color: 0x8090a0, metalness: .8, roughness: .35, emissive: 0x47d7ff, emissiveIntensity: .0 });
 function buildCap(o) {
-  const def = o.style === 'pir' && MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: o.len || 480 } : o.team === 1 ? { model: 'Imperial', tex: 'imperial_red', len: o.len || 900 /* (Jacob, Dec 13: "make the capital ship larger") was 560; parts are placed by the hull's size so they follow */ } : MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: 480 } : { model: 'Insurgent', tex: 'insurgent_blue', len: 470 }; // the Coalition flies a real cruiser hull (Meshy, Dec 12); the old stretched gunship is the fallback
+  const def = o.model && MODELS['ship_' + o.model] ? { model: o.model, keep: 1, len: o.len || 800 } /* (Dec 13) Meshy warship hulls with their own textures: Requiem, Ash drone warship, pirate carrier */ : o.style === 'pir' && MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: o.len || 480 } : o.team === 1 ? { model: 'Imperial', tex: 'imperial_red', len: o.len || 900 /* (Jacob, Dec 13: "make the capital ship larger") was 560; parts are placed by the hull's size so they follow */ } : MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: 480 } : { model: 'Insurgent', tex: 'insurgent_blue', len: 470 }; // the Coalition flies a real cruiser hull (Meshy, Dec 12); the old stretched gunship is the fallback
   const p = PROTO[def.model + def.len] || prepModel(def.model, def.len);
-  const L0 = def.len / p.g.children[0].scale.z, m = p.g.clone(true); let mat = def.own ? capOwnMat(p.g) : shipMat(def.tex, def.len / 22 / L0, 1); // one plating tile per ~22 m of hull
-  if (o.tint) { const k = 'tint' + o.tint.join(); mat = CAP_TINT[k] || (CAP_TINT[k] = mat.clone()); mat.color.setRGB(o.tint[0], o.tint[1], o.tint[2]) } // (Dec 13) warship styles: pirate rust, Ash Fleet black
-  m.traverse(c => { if (c.isMesh) c.material = mat });
+  const L0 = def.len / p.g.children[0].scale.z, m = p.g.clone(true); let mat = def.keep ? null : def.own ? capOwnMat(p.g) : shipMat(def.tex, def.len / 22 / L0, 1); // one plating tile per ~22 m of hull
+  if (def.keep) capKeepMat(p.g); else if (o.tint) { const k = 'tint' + o.tint.join(); mat = CAP_TINT[k] || (CAP_TINT[k] = mat.clone()); mat.color.setRGB(o.tint[0], o.tint[1], o.tint[2]) } // (Dec 13) warship styles: pirate rust, Ash Fleet black
+  if (mat) m.traverse(c => { if (c.isMesh) c.material = mat });
   const g = new THREE.Group(); g.add(m); g.position.copy(o.pos); g.lookAt(o.look); scene.add(g);
   const w = p.w, h = p.h, L = p.l;
   const c = { g, pos: g.position, q: g.quaternion, team: o.team, name: o.name, w, h, L, alive: true, parts: [], spheres: [], beamT: rnd(1, 3), dying: 0, vel: V3(), r: L * .5, hullObj: m, short: o.short };
@@ -2565,11 +2565,13 @@ function buildCap(o) {
 // a warship model with its own painted textures: its paint, lifted a little so the dark plating reads against space, one material shared by every copy
 let _capOwn = null;
 const CAP_TINT = {};
+// a hull that keeps its own Meshy paint: lifted a little like the Resolute's so the dark plating reads against space (once per model)
+function capKeepMat(g) { g.traverse(o => { if (!o.isMesh || o.material.userData.kept) return; const m = o.material; m.userData.kept = 1; m.envMapIntensity = 1.4; m.metalness = M.min(m.metalness, .7); m.roughness = M.max(m.roughness, .45); m.side = THREE.FrontSide; m.color.multiplyScalar(1.5) }) }
 function capOwnMat(g) {
   if (_capOwn) return _capOwn; let src = null; g.traverse(o => { if (o.isMesh && !src) src = o.material });
   const m = _capOwn = src.clone(); m.color.setScalar(1.75); m.envMapIntensity = 1.6; m.metalness = M.min(m.metalness, .7); m.side = THREE.FrontSide; return m;
 }
-const CAP_ENG = { Resolute: [[0, -.05, -.49, .065], [.167, -.05, -.49, .06], [-.167, -.05, -.49, .06], [.31, -.185, -.485, .068], [-.31, -.185, -.485, .068], [0, -.28, -.49, .058], [.167, -.28, -.49, .053], [-.167, -.28, -.49, .053]], Imperial: [[.36, 0, -.49, .1], [-.36, 0, -.49, .1], [0, .02, -.5, .07]], Insurgent: [[.15, -.08, -.47, .085], [-.15, -.08, -.47, .085], [.41, -.27, -.43, .06], [-.41, -.27, -.43, .06]] };
+const CAP_ENG = { Resolute: [[0, -.05, -.49, .065], [.167, -.05, -.49, .06], [-.167, -.05, -.49, .06], [.31, -.185, -.485, .068], [-.31, -.185, -.485, .068], [0, -.28, -.49, .058], [.167, -.28, -.49, .053], [-.167, -.28, -.49, .053]], Requiem: [[.12, -.16, -.5, .08], [-.12, -.16, -.5, .08], [.12, -.42, -.5, .08], [-.12, -.42, -.5, .08]], AshWar: [[.055, .02, -.5, .032], [-.055, .02, -.5, .032]], PirCarrier: [[-.3, .26, -.5, .09], [.29, .18, -.5, .1], [0, -.05, -.47, .07], [.39, -.1, -.49, .07], [-.39, -.1, -.49, .07]], Imperial: [[.36, 0, -.49, .1], [-.36, 0, -.49, .1], [0, .02, -.5, .07]], Insurgent: [[.15, -.08, -.47, .085], [-.15, -.08, -.47, .085], [.41, -.27, -.43, .06], [-.41, -.27, -.43, .06]] };
 const CAPFX_U = { t: { value: 0 } };
 const CAP_PLUME_GEO = (() => { const g = new THREE.CylinderGeometry(1, .18, 1, 24, 6, true); g.translate(0, -.5, 0); g.rotateX(M.PI / 2); return g })(); // unit plume: starts at z=0 and runs to z=-1
 const CAP_CORE_GEO = new THREE.CircleGeometry(1, 32);
@@ -4106,15 +4108,16 @@ function updEvents(dt) {
 // help: fight it with your wingmen, or fly away. Story chapters that talk about warships now put one in front of you.
 const WS_KIND = {
   dom: { name: 'Dominion Warship', shorts: ['Vigilant', 'Inquisitor', 'Harrier', 'Sentinel', 'Castigator'], fac: 'dom', len: 700, cash: 9000, xp: 600, fighters: 4 },
-  ash: { name: 'Ash Fleet Drone Warship', shorts: ['AF-117', 'AF-203', 'AF-341', 'AF-58'], fac: 'dom', len: 640, tint: [.3, .27, .27], cash: 11000, xp: 700, fighters: 4 },
-  pir: { name: 'Pirate Carrier', shorts: ['Bloodmoon', 'Gutter Queen', 'Black Tithe', 'Last Laugh'], fac: 'pir', style: 'pir', tint: [1.35, .72, .5], cash: 8000, xp: 500, fighters: 5 },
+  ash: { name: 'Ash Fleet Drone Warship', shorts: ['AF-117', 'AF-203', 'AF-341', 'AF-58'], fac: 'dom', model: 'AshWar', len: 640, tint: [.3, .27, .27], cash: 11000, xp: 700, fighters: 4 },
+  flag: { name: 'Dominion Dreadnought', shorts: ['Dirge', 'Lament', 'Penitent', 'Sovereign'], fac: 'dom', model: 'Requiem', len: 950, cash: 14000, xp: 900, fighters: 5 }, // (Dec 13) the Requiem-class hull: a long crimson dagger
+  pir: { name: 'Pirate Carrier', shorts: ['Bloodmoon', 'Gutter Queen', 'Black Tithe', 'Last Laugh'], fac: 'pir', model: 'PirCarrier', len: 560, style: 'pir', tint: [1.35, .72, .5], cash: 8000, xp: 500, fighters: 5 },
 };
 const WS_SYS = { ashgate: 'dom', drift: 'dom', vigil: 'dom', brink: 'dom', rift: 'ash', pale: 'ash', hollow: 'pir', cinder: 'pir', scorch: 'pir', harrow: 'pir', gloam: 'pir' };
 const WSH = [];
-function wsFor(sysId) { let k = WS_SYS[sysId]; if (!k) return null; if (k === 'ash' && (SAVE.story || 0) < 15) k = 'dom'; else if (k === 'dom' && (SAVE.story || 0) >= 15 && M.random() < .5) k = 'ash'; return k }
+function wsFor(sysId) { let k = WS_SYS[sysId]; if (!k) return null; if (k === 'ash' && (SAVE.story || 0) < 15) k = 'dom'; else if (k === 'dom' && (SAVE.story || 0) >= 15 && M.random() < .5) k = 'ash'; if (k === 'dom' && M.random() < .25) k = 'flag'; return k }
 function spawnWarship(kind, pos, look, o = {}) {
   const S = WS_KIND[kind], short = o.short || pick(S.shorts), name = (o.name || S.name) + ' ' + short;
-  const c = buildCap({ team: 1, pos, look, name, short, style: S.style, len: S.len, tint: S.tint });
+  const c = buildCap({ team: 1, pos, look, name, short, style: S.style, len: S.len, tint: S.tint, model: S.model });
   if (o.tough) for (const pt of c.parts) { pt.hp *= o.tough; pt.hpMax *= o.tough }
   c.ws = { kind, fac: S.fac, launchT: 5, cash: o.cash ?? S.cash, xp: S.xp, max: S.fighters, tag: o.tag || 'ws', winT: 0 };
   WSH.push(c); wsHooks(); return c;
@@ -4485,7 +4488,7 @@ function startBattle(solo) {
   B.foeShort = foeShort;
   if (!solo && !sm && GAME.frontWon && performance.now() - GAME.frontWon < 600000) { B.won = true; B.quiet = true; B.ally = buildCap({ team: 0, pos: V3(0, 0, -2600), look: V3(0, 0, 0), name: 'Resolute' }); return }
   B.ally = buildCap({ team: 0, pos: V3(-300, -150, -2700), look: V3(0, -150, 2700), name: 'CNS Resolute' });
-  B.foe = buildCap({ team: 1, pos: V3(300, 150, 2700), look: V3(-300, 150, -2700), name: foeName });
+  B.foe = buildCap({ team: 1, pos: V3(300, 150, 2700), look: V3(-300, 150, -2700), name: foeName, short: foeShort, model: foeShort === 'Requiem' ? 'Requiem' : null, len: foeShort === 'Requiem' ? 1100 : 0 }); // (Dec 13) the flagship Requiem is its own Meshy hull
   if (sm && sm.tough) for (const pt of B.foe.parts) { pt.hp *= sm.tough; pt.hpMax *= sm.tough } // a flagship takes more killing
   if (sm && sm.wing) for (let i = 0; i < 3; i++) { const s = spawnShip({ mul: aiMul('coal'), type: 'corsair', fac: 'coal', pos: V3(-700 + i * 90, -60, -2300 - i * 60), look: V3(0, 0, 2000), skill: .7, bounty: 0, name: sm.wing }); s.state = 'attack'; s.spd = 80 } // old enemies on your side for one fight
   GAME.leash = { c: V3(0, 0, 0), r: 4800 };
@@ -6473,7 +6476,7 @@ const STORY = [
   { t: 'The Lost Survey', rank: 11, risk: 'High', find: ['brink>pale', 'pale'], brief: 'Fifty years ago a survey fleet flew into the Pale and never came back. It was never a survey. It carried the seal that put the Ash Fleet to sleep. Vex has sold you the way in, through a jump hole in the Brink. Fly three nav points through the wrecks and find the flagship\'s recorder.', m: { kind: 'patrol', sys: 'pale', pts: [{ x: -200, y: 200, z: -900 }, { x: -1800, y: 400, z: -2600 }, { x: -3200, y: 300, z: -4100 }], n: 5, fac: 'dom', reward: CR * (26000) } },
   { t: 'The Lullaby', rank: 12, risk: 'Medium', brief: 'The recorder from the Pale holds the seal that silences a fleet mind. Dr. Arden is waiting at Meridian Shipyards to rebuild it. Carry it there. Your co-pilot has questions about what it does to her.', m: { kind: 'deliver', to: 'meridian_yd', reward: CR * (14000) } },
   { t: 'Red Fang Keep', rank: 12, risk: 'Extreme', brief: 'V.E.R.A.\'s drones are rearming at Red Fang Keep in Harrow, across the only road to Vigil Array. Vex Marrow built that keep and wants it gone. Knock out its shield generators, then destroy the core.', m: { kind: 'raid', sys: 'harrow', base: 'harrow_keep', pos: { x: 7500, y: 400, z: -10500 }, reward: CR * (28000) } },
-  { t: 'The Admiral', rank: 13, risk: 'Extreme', brief: 'Admiral Kade built V.E.R.A. to obey, and she has stopped. He is waiting in the Picket Wreckage at Ashgate with his personal guard. He says he wants to talk. He has never once just talked, and his warship Castigator is with him.', m: { kind: 'ace', sys: 'ashgate', pos: { x: 3500, y: 0, z: 3000 }, name: 'Adm. Corvin Kade', fac: 'dom', ws: { k: 'dom', short: 'Castigator' }, reward: CR * (30000) } },
+  { t: 'The Admiral', rank: 13, risk: 'Extreme', brief: 'Admiral Kade built V.E.R.A. to obey, and she has stopped. He is waiting in the Picket Wreckage at Ashgate with his personal guard. He says he wants to talk. He has never once just talked, and his warship Castigator is with him.', m: { kind: 'ace', sys: 'ashgate', pos: { x: 3500, y: 0, z: 3000 }, name: 'Adm. Corvin Kade', fac: 'dom', ws: { k: 'flag', short: 'Castigator' }, reward: CR * (30000) } },
   { t: 'The Long Night', rank: 13, risk: 'Extreme', brief: 'Vigil Array is the only dish big enough to sing to two hundred warships at once. Dr. Arden needs time to send the seal, and V.E.R.A. knows it. Hold the Array through four waves. Your co-pilot will hear every note.', m: { kind: 'defend', sys: 'vigil', pos: { x: 0, y: 0, z: 420 }, waves: 4, fac: 'dom', ws: { k: 'ash', at: 4, short: 'AF-400', tough: 1.25 }, reward: CR * (32000) } },
   { t: 'Requiem', rank: 14, risk: 'Extreme', brief: 'The Ash Fleet is asleep, but V.E.R.A.\'s flagship Requiem was shielded from the seal, and it is crossing the Frontline for Haven. The Resolute is all that stands in the way. Drop its shield generators, hit the reactor and finish this.', m: { kind: 'assault', sys: 'front', foe: 'Dominion Flagship Requiem', short: 'Requiem', tough: 1.4, wing: 'Red Fang Wing', reward: CR * (50000) } },
 ];
@@ -7339,6 +7342,7 @@ async function boot() {
     try { await loadGlb('gateway') } catch (e) { console.warn('gateway', e) } // NASA Lunar Gateway: the station model
     await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
     await Promise.all(['ship_Marauder', 'ship_Resolute', 'st_module'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Meshy models (Dec 12): pirate Marauder, the Coalition cruiser Resolute, a station module
+    for (const k of ['ship_Requiem', 'ship_AshWar', 'ship_PirCarrier']) loadGlb(k).catch(e => console.warn(k, e)); // (Dec 13) Meshy warship hulls load in the background; a warship spawned before they arrive uses the old hull
     if (!MODELS.ship_Marauder) FAC.pir.ships = FAC.pir.ships.filter(x => x[0] !== 'marauder'); // the file failed: pirates fly what they flew before
     { const rg = MODELS.sf_railgun, sh = rg && rg.userData.anims.find(a => a.name === 'Shooting'); if (sh) { const r = THREE.AnimationUtils.subclip(sh, 'Recoil', 15, 25, 24); r.tracks = r.tracks.filter(t => !/UGN_17|UVN_1/.test(t.name)); rg.userData.anims.push(r) } } // the model's 'Shooting' is a 6 s showreel (the head swings 100 degrees and fires 3 times); cut out one barrel kick
     for (const k of ['turret_Laser_Quad', 'turret_Laser_Doble']) MODELS[k].traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = .7; o.material.roughness = .4; o.material.opacity = 1; o.material.transparent = false } });
@@ -7379,6 +7383,7 @@ const CHANGES = [
   'Evade is two full barrel rolls again, with the camera held level',
   'A dying warship\'s crew screams over the radio as the ship comes apart',
   'You can no longer fly through parts of a warship, and its debris is hull plating and girders instead of rocks',
+  'New warship hulls: the Dominion dreadnought Requiem, the Ash Fleet drone warship and the pirate carrier',
   'Hits light your shield up as a hex energy barrier and knock the ship back; with the shields down the barrier flickers broken and amber',
   'Fleet Battle: the Hero Ship is now a nanite drone swarm. D.E.N.I.S.E. builds six attack drones that repair themselves and re-form when shot down',
   'Warships now turn up outside the Frontline: Dominion patrols, Ash Fleet drone warships and pirate carriers, in random encounters, at pirate bases and in five story chapters',

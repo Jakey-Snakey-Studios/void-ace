@@ -69,7 +69,7 @@ function startBattle(solo) {
   B.foeShort = foeShort;
   if (!solo && !sm && GAME.frontWon && performance.now() - GAME.frontWon < 600000) { B.won = true; B.quiet = true; B.ally = buildCap({ team: 0, pos: V3(0, 0, -2600), look: V3(0, 0, 0), name: 'Resolute' }); return }
   B.ally = buildCap({ team: 0, pos: V3(-300, -150, -2700), look: V3(0, -150, 2700), name: 'CNS Resolute' });
-  B.foe = buildCap({ team: 1, pos: V3(300, 150, 2700), look: V3(-300, 150, -2700), name: foeName });
+  B.foe = buildCap({ team: 1, pos: V3(300, 150, 2700), look: V3(-300, 150, -2700), name: foeName, short: foeShort, model: foeShort === 'Requiem' ? 'Requiem' : null, len: foeShort === 'Requiem' ? 1100 : 0 }); // (Dec 13) the flagship Requiem is its own Meshy hull
   if (sm && sm.tough) for (const pt of B.foe.parts) { pt.hp *= sm.tough; pt.hpMax *= sm.tough } // a flagship takes more killing
   if (sm && sm.wing) for (let i = 0; i < 3; i++) { const s = spawnShip({ mul: aiMul('coal'), type: 'corsair', fac: 'coal', pos: V3(-700 + i * 90, -60, -2300 - i * 60), look: V3(0, 0, 2000), skill: .7, bounty: 0, name: sm.wing }); s.state = 'attack'; s.spd = 80 } // old enemies on your side for one fight
   GAME.leash = { c: V3(0, 0, 0), r: 4800 };
