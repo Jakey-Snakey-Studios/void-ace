@@ -8,6 +8,7 @@ Live: https://jakey-snakey-studios.github.io/void-ace/
 
 Jacob's note, Dec 13 (PC, Shipyard preview of the Spitfire, engine pods circled): "All the ships need a texture and shading pass to make sure they are all the same, i see variances in textures and lighting on certain ships"
 - [x] 0.12.3: Ship texture and shading pass. The 11 Quaternius hulls had weathered paint, a blue edge glow, bumps read off the compressed paint, speckled shine and plating sized by model units; all fixed, and all 17 ships were compared side by side. Needs Jacob's look in the hangar and on the iPad mini
+- [x] 0.12.3: P1 squares of light by the engines on the title screen (Jacob, Dec 13). Glossy panels lit by laser and muzzle lights bloomed into blocks: glow input capped at 8 (was 40), fighter gloss softened. Needs Jacob's eyes on the test page
 
 Jacob's rule (Dec 11): get the graphics right. The studio does not go for realism over performance, and it all needs to look right.
 

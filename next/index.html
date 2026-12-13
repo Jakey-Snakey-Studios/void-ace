@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1797166671">
+<meta name="build" content="1797167519">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -676,10 +676,12 @@ const rpass = new RenderPass(scene, cam); composer.addPass(rpass);
 // so it does not need edge-smoothing samples. On an iPad mini that is about 33 MB of graphics memory back.
 if (LOCK_AA) composer.renderTarget1.samples = 0;
 composer.renderTarget1.depthBuffer = false; // full-screen passes need no depth buffer either (about 7 MB on an iPad mini)
+// (Dec 13, Jacob: "broken squares of light" by the engines) the cap was 40: a laser or muzzle light on a glossy hull panel came out
+// 45 times over the glow threshold and the glow blur spread it into hard squares. Capped at 8, still well over every glow colour the game draws (6 at most)
 // guard before the glow: a light touching a hull can overflow the half-float buffer (Inf), and the bloom blur turns one
 // bad pixel into a fully black frame. Clamp it and zero any NaN/Inf.
 composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);/* written as min(max(x,0),40): where a graphics driver drops the test above, a not-a-number still comes out as 0 here and not as 40 */gl_FragColor=vec4(min(max(c.rgb,vec3(0.)),vec3(40.)),c.a);}' }));
+  fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);/* written as min(max(x,0),8): where a graphics driver drops the test above, a not-a-number still comes out as 0 here and not as 40 */gl_FragColor=vec4(min(max(c.rgb,vec3(0.)),vec3(8.)),c.a);}' }));
 // shader warm-up must compile for the buffer the game really draws into: with glow on that is the composer's
 // linear off-screen buffer, with glow off it is the screen. Programs built for the wrong one get rebuilt mid-fight (a hitch)
 // glowOn: the player's Glow setting, unless the automatic quality steps have switched it off for this session.
@@ -1747,7 +1749,7 @@ function detailMaps(img) {
     const dx = (at(1, -1) + 2 * at(1, 0) + at(1, 1)) - (at(-1, -1) + 2 * at(-1, 0) + at(-1, 1)), dy = (at(-1, 1) + 2 * at(0, 1) + at(1, 1)) - (at(-1, -1) + 2 * at(0, -1) + at(1, -1));
     let nx = -dx * k, ny = dy * k, nz = 1; const l = M.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
     const i = (y * S + X) * 4; n.data[i] = (nx * .5 + .5) * 255; n.data[i + 1] = (ny * .5 + .5) * 255; n.data[i + 2] = (nz * .5 + .5) * 255; n.data[i + 3] = 255;
-    const lum = L[y * S + X], ro = clamp(.6 - lum * .3, .3, .62) * 255; // light paint a little glossier than dark metal, no speckle r.data[i] = r.data[i + 1] = r.data[i + 2] = ro; r.data[i + 3] = 255;
+    const lum = L[y * S + X], ro = clamp(.68 - lum * .3, .42, .72) * 255; // light paint a little glossier than dark metal, no speckle r.data[i] = r.data[i + 1] = r.data[i + 2] = ro; r.data[i + 3] = 255;
   }
   const mk = (d, s2 = S) => { let cc = document.createElement('canvas'); cc.width = cc.height = S; cc.getContext('2d').putImageData(d, 0, 0); if (s2 < S) { const c2 = document.createElement('canvas'); c2.width = c2.height = s2; const x2 = c2.getContext('2d'); x2.imageSmoothingQuality = 'high'; x2.drawImage(cc, 0, 0, s2, s2); cc = c2 } const t = new THREE.CanvasTexture(cc); t.flipY = false; t.anisotropy = 4; return t };
   return { n: mk(n), r: mk(r, DETCAP < S ? DETCAP : S) }; // the shine map changes slowly across a hull, so phones and tablets keep it at 256 (1 MB less per paint scheme); the bump map keeps 512
@@ -1756,7 +1758,7 @@ const RIM = { value: new THREE.Color(.4, .7, 1) };
 function shipMat(tex, det = .25, cap = 0) { // fighters: det is plates per metre of hull (one tile per 4 m on every ship); capital ships: per model unit
   const key = tex + (cap ? '_cap' + det.toFixed(3) : ''); if (SHIPMAT[key]) return SHIPMAT[key];
   const t = TEX[tex], dm = t.image ? detailMaps(t.image) : null;
-  const m = new THREE.MeshPhysicalMaterial({ map: t, metalness: .5, roughness: 1, roughnessMap: dm && dm.r, normalMap: dm && dm.n, normalScale: new THREE.Vector2(.6, .6), clearcoat: .4, clearcoatRoughness: .25, envMapIntensity: 1.15, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0 });
+  const m = new THREE.MeshPhysicalMaterial({ map: t, metalness: .5, roughness: 1, roughnessMap: dm && dm.r, normalMap: dm && dm.n, normalScale: new THREE.Vector2(.6, .6), clearcoat: .35, clearcoatRoughness: .35, envMapIntensity: 1.15, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0 });
   // rim light: a thin glow of nebula colour around the silhouette so ships pop off the background
   // hull detail: a tiled plating texture projected onto the model from three sides (no UVs needed), used as
   // fine bump, a little colour variation and roughness, so the flat palette paint reads as panelled metal

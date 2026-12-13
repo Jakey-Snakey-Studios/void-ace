@@ -54,7 +54,7 @@ function detailMaps(img) {
     const dx = (at(1, -1) + 2 * at(1, 0) + at(1, 1)) - (at(-1, -1) + 2 * at(-1, 0) + at(-1, 1)), dy = (at(-1, 1) + 2 * at(0, 1) + at(1, 1)) - (at(-1, -1) + 2 * at(0, -1) + at(1, -1));
     let nx = -dx * k, ny = dy * k, nz = 1; const l = M.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
     const i = (y * S + X) * 4; n.data[i] = (nx * .5 + .5) * 255; n.data[i + 1] = (ny * .5 + .5) * 255; n.data[i + 2] = (nz * .5 + .5) * 255; n.data[i + 3] = 255;
-    const lum = L[y * S + X], ro = clamp(.6 - lum * .3, .3, .62) * 255; // light paint a little glossier than dark metal, no speckle r.data[i] = r.data[i + 1] = r.data[i + 2] = ro; r.data[i + 3] = 255;
+    const lum = L[y * S + X], ro = clamp(.68 - lum * .3, .42, .72) * 255; // light paint a little glossier than dark metal, no speckle r.data[i] = r.data[i + 1] = r.data[i + 2] = ro; r.data[i + 3] = 255;
   }
   const mk = (d, s2 = S) => { let cc = document.createElement('canvas'); cc.width = cc.height = S; cc.getContext('2d').putImageData(d, 0, 0); if (s2 < S) { const c2 = document.createElement('canvas'); c2.width = c2.height = s2; const x2 = c2.getContext('2d'); x2.imageSmoothingQuality = 'high'; x2.drawImage(cc, 0, 0, s2, s2); cc = c2 } const t = new THREE.CanvasTexture(cc); t.flipY = false; t.anisotropy = 4; return t };
   return { n: mk(n), r: mk(r, DETCAP < S ? DETCAP : S) }; // the shine map changes slowly across a hull, so phones and tablets keep it at 256 (1 MB less per paint scheme); the bump map keeps 512
@@ -63,7 +63,7 @@ const RIM = { value: new THREE.Color(.4, .7, 1) };
 function shipMat(tex, det = .25, cap = 0) { // fighters: det is plates per metre of hull (one tile per 4 m on every ship); capital ships: per model unit
   const key = tex + (cap ? '_cap' + det.toFixed(3) : ''); if (SHIPMAT[key]) return SHIPMAT[key];
   const t = TEX[tex], dm = t.image ? detailMaps(t.image) : null;
-  const m = new THREE.MeshPhysicalMaterial({ map: t, metalness: .5, roughness: 1, roughnessMap: dm && dm.r, normalMap: dm && dm.n, normalScale: new THREE.Vector2(.6, .6), clearcoat: .4, clearcoatRoughness: .25, envMapIntensity: 1.15, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0 });
+  const m = new THREE.MeshPhysicalMaterial({ map: t, metalness: .5, roughness: 1, roughnessMap: dm && dm.r, normalMap: dm && dm.n, normalScale: new THREE.Vector2(.6, .6), clearcoat: .35, clearcoatRoughness: .35, envMapIntensity: 1.15, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0 });
   // rim light: a thin glow of nebula colour around the silhouette so ships pop off the background
   // hull detail: a tiled plating texture projected onto the model from three sides (no UVs needed), used as
   // fine bump, a little colour variation and roughness, so the flat palette paint reads as panelled metal
