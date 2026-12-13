@@ -52,6 +52,7 @@ Textures downsized for phones; the point-defence gun repainted in metal plating.
 
 ## Co-Pilot Voice
 - D.E.N.I.S.E.'s voice: Kokoro-82M text-to-speech, "af_heart" voice (Apache 2.0), https://github.com/hexgrad/kokoro, via kokoro-onnx. Lines are original.
+- Dying warship radio calls: Kokoro-82M, voices "bm_lewis", "am_fenrir" and "am_michael" (Apache 2.0), through a studio-made radio filter with static. Lines are original.
 
 - Explosion fire and smoke sprites (tex/fx_atlas.webp): Kenney Particle Pack and explosion sheets by Kenney Vleugels (kenney.nl), CC0.
 
