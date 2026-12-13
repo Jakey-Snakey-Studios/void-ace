@@ -218,7 +218,9 @@ function readPad() {
 
 // whichever device you touched last is in charge, so mouse, keys, stick and pad never fight
 let DEV = IS_TOUCH ? 'touch' : 'mouse';
-const MR = () => M.min(W, H) * .3; // mouse flight radius: smaller = snappier
+// mouse flight radius: smaller = snappier. (Dec 13, Jacob: the mouse in Chrome did not match the browser pane) it was 30% of the window's
+// short side, so a big window needed a much longer mouse move to turn as hard. Now capped at 245 px, the feel Jacob picked in the pane
+const MR = () => M.min(245, M.min(W, H) * .3);
 function gatherInput(dt) {
   const s = SAVE.set, inv = s.invert ? -1 : 1, sens = s.sens;
   let p = 0, y = 0, r = 0, fire = false, boost = false, slow = false;

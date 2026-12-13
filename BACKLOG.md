@@ -1,10 +1,20 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.12.3 (public since Dec 13, after Jacob's check on the test page)
+Current version: 0.12.3 (public since Dec 13, after Jacob's check on the test page); 0.12.4 on the test page
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
+
+Jacob's notes, Dec 13, playing 0.12.3 in the browser pane: "The starting sequence makes no sense, we come straight out and everyone is dead. it needs to be a smoother first fight experience", "make Denise a little less chatty ... not repeating one after another", "spawn further out to give you time to get used to movement controls", "are those beams the best we can do?", "shorten the shooting range ... hundreds of feet not kms", "everyone dies too far out".
+- [x] 0.12.4: Smoother first flight: raid in two parts, first raider holds 5 km out for 20 s, only the player can damage them, no missiles, nearly full strength
+- [x] 0.12.4: Fighter gun range 400 m (was about 1.5 km); AI and Auto Aim follow it
+- [x] 0.12.4: Slimmer, dimmer laser bolts. Jacob to judge on the test page
+- [x] 0.12.4: D.E.N.I.S.E. spaced out and not repeating; doubled-word missile line removed
+- [x] 0.12.4: Mouse steering circle capped at 245 px (the pane's feel) for every window size
+- [x] 0.12.4: Station solar wings dark blue, not bright copper-red
+- [ ] Capital ship fight pass (Jacob: "should weak points be weaker and the hull the bullet sponge?"): survey done Dec 13, proposal sent to Jacob
+- [ ] Check every fight away from the first flight still feels right at 400 m gun range (raids, bases, Fleet Battle, capital ship hardpoints)
 
 Jacob's note, Dec 13 (PC, Shipyard preview of the Spitfire, engine pods circled): "All the ships need a texture and shading pass to make sure they are all the same, i see variances in textures and lighting on certain ships"
 - [x] 0.12.3: Ship texture and shading pass, first half: all 14 Quaternius paints cleaned (no weathering blotches) and the blue edge glow removed from fighters (the Insurgent's blue cast). Live Dec 13

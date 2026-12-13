@@ -45,6 +45,10 @@ function enterSystem(id, how) {
   return CUR;
 }
 function aiMul(fac) { return (fac === 'pir' ? .55 : fac === 'dom' ? .7 : .8) * [.8, 1, 1.15][SAVE.set.diff] }
+// First flight raid (Dec 13, Jacob: "we come straight out and everyone is dead. it needs to be a smoother first fight"): Haven's guns
+// used to shoot the weakened raiders down during the opening film. Now the raid comes in two parts that only you fight: one raider
+// to learn on, then two more once it is down. Station guns hold fire at them (see i_loop.js)
+function tutRaid(center, n) { const raid = spawnPack(center, n, 'pir', 'tut', .25); for (const r of raid) { r.def = Object.assign({}, r.def); r.hp = r.hpMax = r.hp * .9; r.sh = r.shMax = r.sh * .8; r.misN = 0 } return raid } // no missiles on the first flight; nearly full strength so each one is a real dogfight (was 60% hull, 50% shields)
 function spawnPack(center, n, fac, tag, skill) {
   const out = [];
   for (let i = 0; i < n; i++) {

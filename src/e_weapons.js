@@ -49,7 +49,7 @@ function updWeapons(dt) {
   if (!P || !P.alive || GAME.dock) return;
   const tur = fitted('tur'), util = fitted('util');
   if (tur === 'auto' && (turT -= dt) <= 0) {
-    let best = null, bd = 800; for (const s of SHIPS_LIVE) if (s.alive && s.team === 1) { const d = s.pos.distanceTo(P.pos); if (d < bd) { bd = d; best = s } }
+    let best = null, bd = GUN_RANGE; for (const s of SHIPS_LIVE) if (s.alive && s.team === 1) { const d = s.pos.distanceTo(P.pos); if (d < bd) { bd = d; best = s } }
     if (best) {
       turT = .42 / (1 + (WS().own.auto - 1) * .2);
       const from = _v1.copy(UP).applyQuaternion(P.q).multiplyScalar(P.h * .6).add(P.pos);

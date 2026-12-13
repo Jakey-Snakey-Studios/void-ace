@@ -2,6 +2,24 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.12.4 (Dec 13, 2026; on the test page)
+
+Jacob's notes from playing 0.12.3 in the browser pane.
+
+- First flight (Jacob: "we come straight out and everyone is dead. it needs to be a smoother first fight"). Haven's guns used to shoot the three weakened raiders down during the opening film, so control handed over to an empty sky. Now:
+  - The raid comes in two parts: one raider, then two more once it is down.
+  - The first raider waits 5 km out and leaves you alone for 20 seconds of flying (sooner if you fly within 1.2 km or shoot it). The second pair comes in from 4 km ahead (Jacob: "spawn further out to give you time to get used to movement").
+  - Only you can damage the tutorial raiders: no station guns, beams or patrols. They fire no missiles, and they are nearly full strength (90% hull, 80% shields; was 60% and 50%) so each one is a real dogfight.
+- Gun range (Jacob: "within hundreds of feet not kms", "everyone dies too far out"): fighter guns reach 400 m (about 1,300 ft), down from about 1.5 km. Enemy fighters only open fire inside that range; Auto Aim and the auto turret only fire inside it (Jacob: "autofire should only engage when in range"). Station and warship guns keep their long reach.
+- Laser bolts (Jacob: "too chunky? too bright?"): slimmer (core 0.48 m across, was 0.76; glow 1.5 m, was 2.3) and dimmer (about a third less), and far bolts swell at most 1.6 times (was 3).
+- D.E.N.I.S.E. (Jacob: "a little less chatty ... not repeating one after another"):
+  - Forced lines no longer skip her breather, and the same call cannot be forced twice inside its gap. The 'hostile' call was forced from nine places and could come twice in a row.
+  - She skips any line she has said in the last four minutes while she has others for that call.
+  - Fewer casual remarks: more quiet between them, and kill comments less often.
+  - The missile warning "They fired at me? At me?" is gone; it sounded like a glitch.
+- Station solar wings (Jacob: "very bright and reddish"): the Gateway model's wing texture is copper brown and the material was fully metallic, so it mirrored the sun in red. Now dark blue cells, half metallic, with a soft sheen.
+- Mouse steering (Jacob: Chrome did not match the browser pane): the full-turn circle was 30% of the window's short side, so a big window needed a much longer mouse move. It is now capped at 245 px, the feel Jacob picked in the pane.
+
 ## 0.12.3 (Dec 13, 2026; public Dec 13 after Jacob's check on the test page: "Gone")
 
 A slip while staging: the new Spitfire model and the cleaned paints were first written over the live files, and the test page and the public game share those files. So for about an hour (Spitfire) and a few minutes (paints) the public 0.12.2 game showed them. Both were put back; the new art now lives in `models/v123/` and `tex/v123/`, used only by this build.

@@ -63,7 +63,7 @@ function updTurrets(dt) {
     }
     t.cd -= dt; if (t.cd > 0) continue;
     let best = null, bd = t.range * t.range;
-    for (const s of SHIPS_LIVE) { if (s.team !== 1 || !s.alive) continue; const d = s.pos.distanceToSquared(t.wpos); if (d < bd) { bd = d; best = s } }
+    for (const s of SHIPS_LIVE) { if (s.team !== 1 || !s.alive || (GAME.tut === 1 && s.tag === 'tut')) continue; const d = s.pos.distanceToSquared(t.wpos); if (d < bd) { bd = d; best = s } } // the first-flight raid is yours to fight
     t.tgt = best;
     if (!best) { t.cd = .6; continue }
     if (t.big) { const lp = t.obj.parent.worldToLocal(_v4.copy(best.pos)).sub(t.obj.position), want = M.atan2(lp.x, lp.z); if (M.abs(M.atan2(M.sin(want - t.obj.rotation.y), M.cos(want - t.obj.rotation.y))) > .25) { t.cd = .1; continue } } // still slewing
@@ -132,7 +132,13 @@ function step(dt) {
   if (GAME.jump) updJump(dt);
   updCruiseFx(dt);
   // tutorial raid
-  if (GAME.tut === 1 && !SHIPS_LIVE.some(s => s.tag === 'tut')) { GAME.tut = 2; SAVE.cash += 1000 * CR; save(); banner('Raid Repelled', '+10,000 credits. Now dock at Haven Station'); say('raid_win', true); GAME.wp = { sys: CUR.id, pos: CUR.stations[0].dock.clone(), label: 'Haven Station', kind: 'st' }; setObj() }
+  // first flight: the first raider sits 5 km out and leaves you alone for 20 s of flying, so you can get used to the controls.
+  // It comes for you sooner if you fly within 1.2 km of it or hit it
+  if (GAME.tut === 1 && !GAME.intro && PLAYER && PLAYER.alive) { GAME.tutT = (GAME.tutT || 0) + dt; for (const s of SHIPS_LIVE) if (s.tag === 'tut' && s.alive && s.noFight && (GAME.tutT > 20 || s.pos.distanceTo(PLAYER.pos) < 1200 || s.lastHit)) { s.noFight = false; s.tgt = PLAYER } }
+  if (GAME.tut === 1 && GAME.tutWave === 1 && !GAME.intro && !SHIPS_LIVE.some(s => s.tag === 'tut') && PLAYER && PLAYER.alive) { // first raider down: two more come in from ahead
+    GAME.tutWave = 2; const f = fwdOf(PLAYER, V3()), c = PLAYER.pos.clone().addScaledVector(f, 4000).add(V3(rnd(-300, 300), rnd(-80, 120), 0)); tutRaid(c, 2);
+    banner('Two More Raiders', 'Coming in ahead. Same again'); say('hostile', true) }
+  if (GAME.tut === 1 && GAME.tutWave !== 1 && !SHIPS_LIVE.some(s => s.tag === 'tut')) { GAME.tut = 2; SAVE.cash += 1000 * CR; save(); banner('Raid Repelled', '+10,000 credits. Now dock at Haven Station'); say('raid_win', true); GAME.wp = { sys: CUR.id, pos: CUR.stations[0].dock.clone(), label: 'Haven Station', kind: 'st' }; setObj() }
   // death
   if (GAME.deadT > 0) { GAME.deadT -= dt; if (GAME.deadT <= 0) afterDeath() }
   if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (GAME.intro && PLAYER && PLAYER.alive) { updIntroCam(dt); if (COCK) COCK.visible = false } else if (GAME.launchCam && PLAYER && PLAYER.alive) { updLaunchCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
@@ -304,6 +310,12 @@ Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO })
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'A gentler first flight: the first raider waits far out while you get used to flying, then two more come once it is down. Haven\'s guns leave the raid to you, and no missiles yet',
+  'Guns reach about 400 m now (they reached 1.5 km), so fights happen up close, for you and the enemy alike',
+  'Slimmer, softer laser bolts',
+  'Station solar wings are dark blue cells with a soft sheen, no longer bright copper-red',
+  'D.E.N.I.S.E. talks less and stops repeating herself: more space between lines, and no line again within a few minutes',
+  'Mouse steering feels the same in any window size',
   'New hail job: a freighter may ask you to recover a lost cargo pod or a crew pod drifting near an asteroid field. Clear any raiders, fly in close to haul it aboard, then dock at the nearest station to hand it over',
   'The older ships have clean paint now, with no weathering blotches, and no blue glow around their edges',
   'The Spitfire heavy fighter has a cleaner hull: bevelled edges catch the light and flat plates stay crisp instead of smearing dark up close',

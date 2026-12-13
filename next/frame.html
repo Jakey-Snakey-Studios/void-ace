@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Void Ace Size Frame</title></head>
+<body style="margin:0;background:#333"><script>
+// shows a page from this folder in a box of the asked size: frame.html?w=844&h=390&src=nogl.html%3Ftouch%3D1  (made by tools/mknogl.py)
+const q = new URLSearchParams(location.search), src = q.get('src') || 'nogl.html';
+if (/^[a-z_]+\.html(\?[^:]*)?(#[a-z-]*)?$/.test(src)) { const f = document.createElement('iframe'); f.src = src; f.style.cssText = 'border:0;display:block;width:' + (+q.get('w') || 1133) + 'px;height:' + (+q.get('h') || 744) + 'px'; document.body.appendChild(f) }
+</script></body></html>

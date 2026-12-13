@@ -397,6 +397,9 @@ function buildStation(st) {
     const gw = MODELS.gateway.clone(true); const mv = gw.getObjectByName('mover'); if (mv) mv.rotation.set(0, 0, 0); // the file is posed at an angle for display: square it up
     gw.rotation.y = -M.PI / 2; gw.scale.setScalar(GW_K); g.add(gw);
     gw.traverse(o => { if (o.isMesh) { o.castShadow = false; if (o.material.transparent && o.material.opacity > .95) o.material.transparent = false } });
+    // (Jacob, Dec 13: "the solar sails on the station are very bright and reddish") the solar wing texture is a copper brown and the
+    // material was fully metallic, so it mirrored the sun tinted red. Now dark blue cells, half metallic, a soft sheen
+    gw.traverse(o => { const m = o.isMesh && o.material; if (m && m.name === 'PPE_aux' && !m.userData.cells) { m.userData.cells = 1; m.map = null; m.metalnessMap = null; m.roughnessMap = null; m.color.setHex(0x1c2c58); m.metalness = .5; m.roughness = .38; m.envMapIntensity = .9; m.needsUpdate = true } });
     g.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(gw); bb.min.sub(st.pos); bb.max.sub(st.pos);
     gw.position.set(-(bb.min.x + bb.max.x) / 2, ST_PY - (bb.min.y + bb.max.y) / 2, ST_MZ - bb.max.z); // docking port (the airlock end) sits at the end of the runway

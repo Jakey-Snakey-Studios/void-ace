@@ -102,7 +102,7 @@ function updPlayer(dt) {
   // so a near miss still lands. Nothing fires at empty space or at rocks on its own any more.
   P.autoF = false;
   updPip(dt);
-  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < 1150 && PIP.near && !P.cruise && !GAME.lane && !GAME.ap) { IN.fire = true; P.autoF = true }
+  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < GUN_RANGE + 40 && PIP.near && !P.cruise && !GAME.lane && !GAME.ap) { IN.fire = true; P.autoF = true }
   // guns
   fireCd -= dt;
   if (IN.fire && fireCd <= 0 && !GAME.dock) {

@@ -32,6 +32,9 @@ const FAC = {
 const PLAYER_LASER = [.2, .7, 1];
 // combat pace: ship speed, turning and laser speed scale (slower, more readable dogfights)
 const PACE = { spd: .8, trn: .85 }, BOLT_V = 760;
+// (Jacob, Dec 13: "shorten the shooting range, I think it should be within hundreds of feet not kms") fighter guns reach 400 m (about
+// 1,300 ft); they reached about 1.5 km. Station and warship guns, which fire with no owner ship, keep their long reach
+const GUN_RANGE = 400;
 
 // ----- model prep -----
 const SHIPMAT = {};
@@ -230,7 +233,9 @@ function steer(s, target, out) {
 
 // ================= bolts (lasers) =================
 const BOLT_MAX = 700;
-const boltGeo = new THREE.CylinderGeometry(.38, .38, 24, 10, 1, true); boltGeo.rotateX(M.PI / 2);
+// (Jacob, Dec 13: "are those beams the best we can do? too chunky? too bright?") slimmer and a little dimmer: core .38 -> .24 m radius,
+// glow sleeve 1.15 -> .75 m, brightness 5 -> 3.4 (yours) and 4.4 -> 3 (theirs), and far bolts swell at most 1.6x (was 3x; guns reach 400 m now)
+const boltGeo = new THREE.CylinderGeometry(.24, .24, 26, 10, 1, true); boltGeo.rotateX(M.PI / 2);
 // lasers: white-hot core, coloured rim, bright head and a tail that fades out (a tracer, not a stick)
 const BOLT_VS = `varying vec3 vN, vV, vC; varying float vY;
   void main(){ mat4 mm = modelMatrix * instanceMatrix; vec4 wp = mm * vec4(position, 1.); vN = normalize(mat3(mm) * normal); vV = normalize(cameraPosition - wp.xyz); vY = uv.y;
@@ -246,7 +251,7 @@ const boltMat = new THREE.ShaderMaterial({ vertexShader: BOLT_VS, fragmentShader
   toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
 const boltIM = new THREE.InstancedMesh(boltGeo, boltMat, BOLT_MAX); boltIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage); boltIM.frustumCulled = false;
 boltIM.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(BOLT_MAX * 3), 3); boltIM.count = 0; scene.add(boltIM);
-const haloGeo = new THREE.CylinderGeometry(1.15, 1.15, 26, 12, 1, true); haloGeo.rotateX(M.PI / 2); // open-ended: closed caps read as glowing discs ("bubbles") on bolts flying away from you
+const haloGeo = new THREE.CylinderGeometry(.75, .75, 28, 12, 1, true); haloGeo.rotateX(M.PI / 2); // open-ended: closed caps read as glowing discs ("bubbles") on bolts flying away from you
 const haloIM = new THREE.InstancedMesh(haloGeo, new THREE.ShaderMaterial({ vertexShader: BOLT_VS, fragmentShader: `varying vec3 vN, vV, vC; varying float vY;
   void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float a = pow(f, 2.2) * smoothstep(0., .6, vY) * (.3 + .7 * vY) * .55; gl_FragColor = vec4(vC * a, a); }`,
   toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), BOLT_MAX);
@@ -254,7 +259,7 @@ haloIM.instanceMatrix = boltIM.instanceMatrix; haloIM.instanceColor = boltIM.ins
 const BOLTS = [];
 function fireBolt(pos, dir, spd, team, dmg, owner, col, big) {
   if (BOLTS.length >= BOLT_MAX) BOLTS.shift();
-  const b = { p: pos.clone(), d: dir.clone().normalize(), v: spd, life: 1.7, team, dmg, owner, c: col, big: big || 1 }; BOLTS.push(b); return b;
+  const b = { p: pos.clone(), d: dir.clone().normalize(), v: spd, life: owner ? GUN_RANGE / spd : 1.7, team, dmg, owner, c: col, big: big || 1 }; BOLTS.push(b); return b;
 }
 const _seg = V3();
 // returns t along segment of first hit with sphere, or -1
@@ -291,9 +296,9 @@ function updBolts(dt) {
   for (const b of BOLTS) {
     if (n >= BOLT_MAX) break;
     // bolts thicken with distance so far shots still read as bright streaks (Battlefront-style), length stays
-    const wd = b.big * M.min(3, M.max(1, M.sqrt(b.p.distanceTo(cam.position) / 320)));
+    const wd = b.big * M.min(1.6, M.max(1, M.sqrt(b.p.distanceTo(cam.position) / 320)));
     _q1.setFromUnitVectors(FWD, b.d); _m1.compose(b.p, _q1, _v1.set(wd, wd, b.big));
-    boltIM.setMatrixAt(n, _m1); const g = b.owner && b.owner.player ? 5 : 4.4; col[n * 3] = b.c[0] * g; col[n * 3 + 1] = b.c[1] * g; col[n * 3 + 2] = b.c[2] * g; n++;
+    boltIM.setMatrixAt(n, _m1); const g = b.owner && b.owner.player ? 3.4 : 3; col[n * 3] = b.c[0] * g; col[n * 3 + 1] = b.c[1] * g; col[n * 3 + 2] = b.c[2] * g; n++;
   }
   boltIM.count = haloIM.count = n; boltIM.instanceMatrix.needsUpdate = true; boltIM.instanceColor.needsUpdate = true;
 }
@@ -363,6 +368,7 @@ function updMissiles(dt) {
 const DIFFS = [{ n: 'Easy', dmg: .45, acc: .55, regen: 1.6 }, { n: 'Normal', dmg: .8, acc: 1, regen: 1 }, { n: 'Hard', dmg: 1.15, acc: 1.35, regen: .8 }];
 const DIFF = () => DIFFS[SAVE.set.diff];
 function damageShip(s, dmg, by, at) {
+  if (s.tag === 'tut' && GAME.tut === 1 && !(by && by.player)) return; // the first-flight raiders are yours alone: station guns, beams and patrols cannot take them (Dec 13)
   if (!s.alive) return;
   if (s.player && (GAME.god || GAME.intro)) return;
   if (s.evadeT > 0) dmg *= .5;
@@ -435,7 +441,7 @@ function aiThink(s, dt) {
     _v2.add(s.aimJ);
     steer(s, _v2, ST); pitch = ST.pitch; yaw = ST.yaw;
     thr = dist > 900 ? 1 : dist < 250 ? .55 : .85; boost = dist > 1500 && s.boost > .5;
-    const range = t.r && t.r > 40 ? 1600 : 950;
+    const range = GUN_RANGE + (t.r && t.r > 40 ? t.r * .8 : 0); // open fire only where the bolts reach
     if (ST.dot > .985 && dist < range) fire = true;
     if (dist < (t.r || 10) + 130 && ST.dot > 0) { s.breakT = rnd(2.4, 3.8); s.breakDir.set(rnd(-1, 1), rnd(-.5, .5), rnd(-1, 1)).normalize() }
     // under fire from behind: jink

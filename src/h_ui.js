@@ -365,7 +365,7 @@ function startMode(mode) {
         // first flight: a pirate raid on Haven Station teaches the basics
         STN = st; spawnPlayer(st.dock.clone(), st.dock.clone().add(V3(0, 0, 1000)), 70);
         show('hud', true); $('ctl').classList.toggle('off', !IS_TOUCH); setStickHome();
-        GAME.tut = 1; const raid = spawnPack(st.dock.clone().add(V3(300, 60, 1500)), 3, 'pir', 'tut', .25); for (const r of raid) { r.def = Object.assign({}, r.def); r.hp = r.hpMax = r.hp * .6; r.sh = r.shMax = r.sh * .5 }
+        GAME.tut = 1; GAME.tutWave = 1; GAME.tutT = 0; const raid = tutRaid(st.dock.clone().add(V3(300, 60, 5200)), 1); for (const r of raid) r.noFight = true; // (Jacob, Dec 13) far out: time to get used to flying before it comes for you
         setObj(); raidIntro(st, raid);
       } else openStation(st);
     }
