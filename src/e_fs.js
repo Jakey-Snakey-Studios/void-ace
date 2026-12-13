@@ -373,7 +373,7 @@ function capBreak(c) {
   boom(p, 14, false); emit(p, null, .7, c.L * .7, c.L * 2.4, [3, 2.6, 2.2], 1); emit(p, null, 1.6, c.L * .4, c.L * 1.4, [2.4, 1.1, .4], 1);
   sfx('capboom', 1, 1); HUDS.white = M.max(HUDS.white || 0, clamp(1.4 - p.distanceTo(cam.position) / 5000, .25, 1));
   addTrauma(clamp(1.2 - p.distanceTo(cam.position) / 6000, .3, 1));
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), fsShellMat.clone()); shell.position.copy(p); scene.add(shell);
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), fsShellMat.clone()); shell.position.copy(p); shell.visible = false; scene.add(shell); // (Jacob, Dec 13: "I thought I saw the shield over the broken pieces") the sphere still sizes the shockwave's reach; the flat ring is what you see
   // two burning halves, cut where the hull gave way, drifting apart and tumbling
   const halves = [];
   for (const s of [1, -1]) {

@@ -252,6 +252,8 @@ function gatherInput(dt) {
   IN.thrUp = KEY.KeyW; IN.thrDn = KEY.KeyS;
 }
 
+// evade (Jacob, Dec 13: "make the spin animation longer, a couple of spins to look like an actual evade"): two full barrel rolls over 1.3 s, about a 70 m sidestep
+const EVADE_T = 1.3, EVADE_ROLLS = 2;
 // ================= audio =================
 let AC = null, SFXG = null, MUSG = null; const BUF = {};
 const SFX_V = { hull: 'v126/' }; // Jacob's picks, Dec 13: armour block clang for hull hits; shields keep the old sound, now at its natural pitch // 0.12.6: new laser hit sounds in their own folder, so the public build keeps its own until this one ships

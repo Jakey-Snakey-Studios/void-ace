@@ -125,7 +125,7 @@ function updPlayer(dt) {
   if (PRESS.has('mis')) {
     if (P.misN > 0) { P.misN--; fireMissile(P, P.lockT >= 1 ? t : null); P.lockT = 0; if (!P.misN) setTimeout(() => say('mis_out'), 1500) } else sfx('click', .4);
   }
-  if (PRESS.has('evade') && P.evadeCd <= 0) { P.evadeT = .75; P.evadeCd = 3; P.evRoll = 0; P.evadeDir = evadeSide = -evadeSide; P.boost = M.min(1, P.boost + .2); sfx('whoosh', .6, 1.3); for (const k of MISSILES) if (k.tgt === P) k.lost = true }
+  if (PRESS.has('evade') && P.evadeCd <= 0) { P.evadeT = EVADE_T; P.evadeCd = 3.5; P.evRoll = 0; P.evadeDir = evadeSide = -evadeSide; P.boost = M.min(1, P.boost + .2); sfx('whoosh', .6, 1.3); for (const k of MISSILES) if (k.tgt === P) k.lost = true }
   if (PRESS.has('rep')) useRepair();
   if (PRESS.has('hero')) heroCall();
   if (PRESS.has('view')) toggleView();

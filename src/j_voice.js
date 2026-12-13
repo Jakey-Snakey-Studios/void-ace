@@ -84,6 +84,25 @@ function say(k, force) {
   denBusy = now + dur + .3; denCurPri = pri;
   const el = $('sub'); el.innerHTML = `<b>D.E.N.I.S.E. AI</b>${DEN.t[kk][j]}`; el.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), (dur + .6) * 1000);
 }
+// ----- radio calls from a dying warship's crew (Dec 13): Kokoro voices through a radio filter, static and squelch; the last call is cut off by the blast -----
+const RAD_T = { r1: ['Bridge', 'Reactor containment is failing! All decks, report!'], r2: ['Engineering', "Engineering is gone! We've lost the whole aft section!"],
+  r3: ['Deck Four', "Fire on deck four! I can't seal the bulkheads! It's spreading!"], r4: ['Bridge', 'Abandon ship! All hands, abandon ship!'],
+  r5: ['Hangar Deck', "The pods won't launch! They won't launch! Somebody open the bay!"], r6: ['Bridge', "Command, we're not going to make it! Tell them we—"] };
+const RAD_D = { r1: 3.05, r2: 2.63, r3: 3.3, r4: 2.63, r5: 3.03, r6: 2.96 }; // lengths of the recordings
+const RAD_CUT = 2.31; // seconds into r6 where the voice is cut off: it starts this long before the reactor goes
+const RADB = {}; let radBusy = 0;
+function capRadioLoad() { if (!AC) return; for (const k in RAD_T) if (!RADB[k]) RADB[k] = fetch('sfx/v128/rad_' + k + '.mp3').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).catch(() => null) }
+function capRadio(k, c) {
+  const p = RADB[k]; if (!p || !AC) return;
+  p.then(buf => {
+    if (!buf || AC.state !== 'running' || GAME.mode === 'title') return;
+    const s = AC.createBufferSource(); s.buffer = buf; const g = AC.createGain(); g.gain.value = 1.1; s.connect(g); g.connect(SFXG); s.start();
+    const dur = buf.duration, now = performance.now() / 1000; denBusy = M.max(denBusy, now + dur + .4); denCurPri = 3; radBusy = now + dur + .4; // Denise keeps quiet while they're on the air
+    if (MUSG) { const t = AC.currentTime; MUSG.gain.cancelScheduledValues(t); MUSG.gain.setTargetAtTime(SAVE.set.music * .55 * .45, t, .08); MUSG.gain.setTargetAtTime(SAVE.set.music * .55, t + dur, .4) }
+    const who = (c && c.team === 1 ? ((GAME.battle && GAME.battle.foeShort) || 'Warship') : 'Allied Warship') + ' ' + RAD_T[k][0];
+    const el = $('sub'); el.innerHTML = `<b class="rad">${who}</b>${RAD_T[k][1]}`; el.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), (dur + .3) * 1000);
+  });
+}
 const denTier = (r = GAME.mode === 'camp' ? rankOf() : 1) => r >= 15 ? 2 : r >= 5 ? 1 : 0; // Rank 1-4 contempt, 5-14 grudging, 15+ respect she denies
 // chatter and status callouts
 let denScanT = 1, denHadFoes = false; const _dv = new THREE.Vector3(), _dw = new THREE.Vector3();

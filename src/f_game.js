@@ -79,7 +79,7 @@ function startBattle(solo) {
   GAME.onCapDie = (c, by) => {
     if (c.team === 1) {
       B.won = true; GAME.frontWon = performance.now(); setObj();
-      setTimeout(() => { banner(`${foeShort} Destroyed`, 'The Dominion fleet is falling back'); say('cruiser_kill', true) }, (CAP_DIE_T + 3.5) * 1000); // after the cascade and the blast (Reactor Critical shows first)
+      B.winT = CAP_DIE_T + 3.5; // after the cascade and the blast (Reactor Critical shows first)
       for (const s of SHIPS_LIVE) if (s.fac === 'dom') { s.tgt = null; s.wp = c.pos.clone().add(V3(0, 0, 8000)); s.cap = 160 }
       setTimeout(() => { for (const s of [...SHIPS_LIVE]) if (s.fac === 'dom') killShip(s, null) }, 7000);
       const pay = B.solo ? 0 : 15000 * CR; if (pay) { SAVE.cash += pay; feed(`<b>+${fmt(pay)} cr</b> Fleet victory`) }
@@ -100,6 +100,7 @@ function spawnFighter(team) {
 function updBattle(dt) {
   const B = GAME.battle; if (!B || B.quiet) return;
   B.t += dt; B.waveT -= dt;
+  if (B.winT > 0 && (B.winT -= dt) <= 0) { banner(`${B.foeShort} Destroyed`, 'The Dominion fleet is falling back'); say('cruiser_kill', true) } // on game time, after the cascade and the blast
   if (B.waveT <= 0) {
     B.waveT = 3.5;
     const a = SHIPS_LIVE.filter(s => s.team === 0 && !s.player).length, f = SHIPS_LIVE.filter(s => s.fac === 'dom').length;

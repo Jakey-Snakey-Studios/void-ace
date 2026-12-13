@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1797179931">
+<meta name="build" content="1797181254">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -188,7 +188,7 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 #spd.cruise{color:var(--am)}
 #msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;font:400 clamp(16px,calc(calc(2.6 * var(--vw)) / var(--z,1)),26px) Orbitron;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 0 14px #000,0 2px 0 #000;opacity:0;transition:opacity .3s;white-space:nowrap}
 #msg.on{opacity:1}#msg small{display:block;font:600 14px 'Exo 2';letter-spacing:0;text-transform:none;color:var(--mut)}
-#sub{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 96px);transform:translateX(-50%);width:max-content;max-width:min(calc(calc(40 * var(--vw)) / var(--z,1)),420px);text-align:center;font:600 13px/1.25 'Exo 2';color:#eef4ff;background:#060b16a8;padding:3px 10px 4px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}#sub.on{opacity:1}#sub b{font:400 10.5px Orbitron;letter-spacing:.12em;color:var(--am);margin-right:6px;vertical-align:1px}.short #sub{bottom:calc(max(6px,var(--sb)) + 100px);font-size:11.5px;max-width:calc(calc(38 * var(--vw)) / var(--z,1));padding:2px 8px 3px}
+#sub{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 96px);transform:translateX(-50%);width:max-content;max-width:min(calc(calc(40 * var(--vw)) / var(--z,1)),420px);text-align:center;font:600 13px/1.25 'Exo 2';color:#eef4ff;background:#060b16a8;padding:3px 10px 4px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}#sub.on{opacity:1}#sub b.rad{color:#ff6a50}#sub b{font:400 10.5px Orbitron;letter-spacing:.12em;color:var(--am);margin-right:6px;vertical-align:1px}.short #sub{bottom:calc(max(6px,var(--sb)) + 100px);font-size:11.5px;max-width:calc(calc(38 * var(--vw)) / var(--z,1));padding:2px 8px 3px}
 #feed{position:absolute;right:calc(max(10px,var(--sr)) + clamp(108px,calc(calc(13.5 * var(--vw)) / var(--z,1)),150px));top:calc(max(8px,var(--st)) + 56px);display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 #feed div{font:400 13px Orbitron;background:#060b16b0;padding:3px 10px;animation:fin .25s ease-out;letter-spacing:.03em}
 #feed div b{color:var(--am)}
@@ -855,6 +855,8 @@ function gatherInput(dt) {
   IN.thrUp = KEY.KeyW; IN.thrDn = KEY.KeyS;
 }
 
+// evade (Jacob, Dec 13: "make the spin animation longer, a couple of spins to look like an actual evade"): two full barrel rolls over 1.3 s, about a 70 m sidestep
+const EVADE_T = 1.3, EVADE_ROLLS = 2;
 // ================= audio =================
 let AC = null, SFXG = null, MUSG = null; const BUF = {};
 const SFX_V = { hull: 'v126/' }; // Jacob's picks, Dec 13: armour block clang for hull hits; shields keep the old sound, now at its natural pitch // 0.12.6: new laser hit sounds in their own folder, so the public build keeps its own until this one ships
@@ -1894,7 +1896,7 @@ function fly(s, pitch, yaw, roll, thr, boost, dt, levelUp) {
   // (Jacob, Dec 13: "make it less motion its making me sick") evade is a quick sidestep now, not a full barrel roll: the ship slides
   // about 70 m sideways in 0.6 s, banking up to about 28 degrees into the slide and back level (was a 380-degree roll in 1 s)
   // (Jacob, Dec 13: "I liked the roll, just not the jerky camera") a full 360 barrel roll again, easing in and out; the camera stays level (updCam)
-  if (s.evadeT > 0) { const u = 1 - M.min(1, s.evadeT / .75), sd = s.evadeDir || 1; s.rollV = sd * (2 * M.PI / .75) * (1 - M.cos(2 * M.PI * u)); if (s.player) s.evRoll = (s.evRoll || 0) + s.rollV * dt; _v4.copy(RIGHT).applyQuaternion(s.q).multiplyScalar(sd * M.sin(M.PI * u) * 120 * dt); s.pos.add(_v4); if (s.player) (s.evStep || (s.evStep = V3())).add(_v4) } // sidestep about 46 m
+  if (s.evadeT > 0) { const u = 1 - M.min(1, s.evadeT / EVADE_T), sd = s.evadeDir || 1; s.rollV = sd * (2 * M.PI * EVADE_ROLLS / EVADE_T) * (1 - M.cos(2 * M.PI * u)); if (s.player) s.evRoll = (s.evRoll || 0) + s.rollV * dt; _v4.copy(RIGHT).applyQuaternion(s.q).multiplyScalar(sd * M.sin(M.PI * u) * 85 * dt); s.pos.add(_v4); if (s.player) (s.evStep || (s.evStep = V3())).add(_v4) } // sidestep about 46 m
   _e1.set(-s.pitchV * dt, -s.yawV * dt, s.rollV * dt, 'XYZ'); _q1.setFromEuler(_e1); s.q.multiply(_q1).normalize();
   // speed
   let top = d.spd * PACE.spd * (1 + (s.player ? SAVE.upg.eng * .05 + modPct('eng') : 0));
@@ -2613,11 +2615,12 @@ function updCapFx(dt) {
   CAPFX_U.t.value += dt; const t = CAPFX_U.t.value; CAP_LIGHT_MAT.uniforms.vh.value = renderer.domElement.height;
   for (const c of CAPS) {
     capLod(c);
-    const dead = c.dying > 0, k = dead ? M.max(0, c.dying / (c.dyingMax || 7)) : 1;
+    const dead = c.dying > 0, k = dead ? M.max(0, c.dying / (c.dyingMax || 7)) : 1, el = dead ? (c.dyingMax || 7) - c.dying : 0;
+    // (Jacob, Dec 13: "the engines are still firing during the sequence, they have to die") they cough for about 2.5 s, then go dark for good
     if (c.engFx) for (const e of c.engFx) { // engines sputter and die as the ship breaks up
-      const on = dead ? (M.random() < k * .8 ? k : 0) : 1; e.pl.scale.z = e.len * (.94 + .06 * M.sin(t * 9 + e.len)) * on; e.pl.visible = on > 0; e.core.visible = on > 0;
+      const f = M.max(0, 1 - el / 2.5), on = dead ? (M.random() < f * .7 ? f : 0) : 1; e.pl.scale.z = e.len * (.94 + .06 * M.sin(t * 9 + e.len)) * on; e.pl.visible = on > 0; e.core.visible = on > 0;
     }
-    if (c.lights) c.lights.visible = !dead || M.random() < k;
+    if (c.lights) c.lights.visible = !dead || M.random() < M.max(0, 1 - el / 6); // the running lights flicker out over 6 s
   }
 }
 // ----- XCOM tricks for warships (Dec 12): baked meshes and far stand-ins -----
@@ -2727,7 +2730,8 @@ function capDie(c, by) {
   // (Jacob, Dec 13: "make their death sequence long, several small explosions all over like a cascading systems failure ... 15-20 seconds
   // or enough time to fly away ... a huge explosion that breaks the ship, destroys all other small ships in the vicinity, viewable at a good angle")
   for (const o of CAPS) if (o !== c) for (const pt of o.parts) if (pt.tc === c && pt.state !== 'idle') { pt.state = 'idle'; pt.cd = 4; pt.tc = null; if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr) } // no beams into a ship that's already going
-  c.dying = c.dyingMax = CAP_DIE_T; c.callT = [10, 5]; sfx('breakup', .9, .7, c.pos);
+  for (const pt of c.parts) { if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr); pt.state = 'idle' } // its own guns fall silent: a beam mid-shot used to freeze on screen
+  c.dying = c.dyingMax = CAP_DIE_T; c.callT = [10, 5]; capRadioLoad(); c.radioQ = [[.4, 'r1'], [4, 'r2'], [7.2, M.random() < .5 ? 'r3' : 'r5'], [10.4, 'r4'], [CAP_DIE_T - RAD_CUT, 'r6']]; c.radEnd = 0; sfx('breakup', .9, .7, c.pos);
   if (c.team === 1 && PLAYER && PLAYER.alive) banner('Reactor Critical', `Cascade failure: about ${CAP_DIE_T} s until she blows. Get ${fmtD(capBlastR(c))} clear`); for (let i = 0; i < 8; i++) c.fires.push({ off: V3(rnd(-.4, .4) * c.w, rnd(-.3, .4) * c.h, rnd(-.5, .5) * c.L), t: 30 }); GAME.onCapDie && GAME.onCapDie(c, by);
 }
 // (Jacob, Dec 13: "capital ship shields are behind shields? how do I hit them?") the bubble only opened within 85 m of a generator,
@@ -2741,6 +2745,10 @@ function aimsAtPart(c, b, up) { for (const p of c.parts) if (p.alive && (!up || 
 // camera cuts to a side-on view from outside the blast, holds through the break-up and pulls back for the shockwave.
 function capCascade(c, dt) {
   const D = c.dyingMax || 7, k = 1 - c.dying / D; c.dying -= dt;
+  if (c.radioQ && c.radioQ.length && D - c.dying >= c.radioQ[0][0]) { // one call at a time, after Denise finishes; the last is always on time (the blast cuts it off)
+    const [, k] = c.radioQ[0], el2 = D - c.dying, last = c.radioQ.length === 1;
+    if (last || (el2 >= c.radEnd && (performance.now() / 1000 >= denBusy || denBusy <= radBusy))) { c.radioQ.shift(); if (last || el2 + RAD_D[k] < D - RAD_CUT - .15) { capRadio(k, c); c.radEnd = el2 + RAD_D[k] + .2 } }
+  }
   c.g.rotateZ(dt * .03 * (1 + 2 * k * k)); c.g.rotateX(dt * .012 * (1 + k)); c.pos.y -= dt * (2 + 10 * k * k);
   // (Jacob, Dec 13: "too many tiny little ugly explosions, I want epic space explosions") a dozen big section blasts, spaced out and
   // speeding up, each blowing out a chunk of hull with burning debris and leaving a jet of fire venting from the wound
@@ -3241,7 +3249,7 @@ function capBreak(c) {
   boom(p, 14, false); emit(p, null, .7, c.L * .7, c.L * 2.4, [3, 2.6, 2.2], 1); emit(p, null, 1.6, c.L * .4, c.L * 1.4, [2.4, 1.1, .4], 1);
   sfx('capboom', 1, 1); HUDS.white = M.max(HUDS.white || 0, clamp(1.4 - p.distanceTo(cam.position) / 5000, .25, 1));
   addTrauma(clamp(1.2 - p.distanceTo(cam.position) / 6000, .3, 1));
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), fsShellMat.clone()); shell.position.copy(p); scene.add(shell);
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), fsShellMat.clone()); shell.position.copy(p); shell.visible = false; scene.add(shell); // (Jacob, Dec 13: "I thought I saw the shield over the broken pieces") the sphere still sizes the shockwave's reach; the flat ring is what you see
   // two burning halves, cut where the hull gave way, drifting apart and tumbling
   const halves = [];
   for (const s of [1, -1]) {
@@ -4194,6 +4202,25 @@ function say(k, force) {
   denBusy = now + dur + .3; denCurPri = pri;
   const el = $('sub'); el.innerHTML = `<b>D.E.N.I.S.E. AI</b>${DEN.t[kk][j]}`; el.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), (dur + .6) * 1000);
 }
+// ----- radio calls from a dying warship's crew (Dec 13): Kokoro voices through a radio filter, static and squelch; the last call is cut off by the blast -----
+const RAD_T = { r1: ['Bridge', 'Reactor containment is failing! All decks, report!'], r2: ['Engineering', "Engineering is gone! We've lost the whole aft section!"],
+  r3: ['Deck Four', "Fire on deck four! I can't seal the bulkheads! It's spreading!"], r4: ['Bridge', 'Abandon ship! All hands, abandon ship!'],
+  r5: ['Hangar Deck', "The pods won't launch! They won't launch! Somebody open the bay!"], r6: ['Bridge', "Command, we're not going to make it! Tell them we—"] };
+const RAD_D = { r1: 3.05, r2: 2.63, r3: 3.3, r4: 2.63, r5: 3.03, r6: 2.96 }; // lengths of the recordings
+const RAD_CUT = 2.31; // seconds into r6 where the voice is cut off: it starts this long before the reactor goes
+const RADB = {}; let radBusy = 0;
+function capRadioLoad() { if (!AC) return; for (const k in RAD_T) if (!RADB[k]) RADB[k] = fetch('sfx/v128/rad_' + k + '.mp3').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).catch(() => null) }
+function capRadio(k, c) {
+  const p = RADB[k]; if (!p || !AC) return;
+  p.then(buf => {
+    if (!buf || AC.state !== 'running' || GAME.mode === 'title') return;
+    const s = AC.createBufferSource(); s.buffer = buf; const g = AC.createGain(); g.gain.value = 1.1; s.connect(g); g.connect(SFXG); s.start();
+    const dur = buf.duration, now = performance.now() / 1000; denBusy = M.max(denBusy, now + dur + .4); denCurPri = 3; radBusy = now + dur + .4; // Denise keeps quiet while they're on the air
+    if (MUSG) { const t = AC.currentTime; MUSG.gain.cancelScheduledValues(t); MUSG.gain.setTargetAtTime(SAVE.set.music * .55 * .45, t, .08); MUSG.gain.setTargetAtTime(SAVE.set.music * .55, t + dur, .4) }
+    const who = (c && c.team === 1 ? ((GAME.battle && GAME.battle.foeShort) || 'Warship') : 'Allied Warship') + ' ' + RAD_T[k][0];
+    const el = $('sub'); el.innerHTML = `<b class="rad">${who}</b>${RAD_T[k][1]}`; el.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), (dur + .3) * 1000);
+  });
+}
 const denTier = (r = GAME.mode === 'camp' ? rankOf() : 1) => r >= 15 ? 2 : r >= 5 ? 1 : 0; // Rank 1-4 contempt, 5-14 grudging, 15+ respect she denies
 // chatter and status callouts
 let denScanT = 1, denHadFoes = false; const _dv = new THREE.Vector3(), _dw = new THREE.Vector3();
@@ -4296,7 +4323,7 @@ function startBattle(solo) {
   GAME.onCapDie = (c, by) => {
     if (c.team === 1) {
       B.won = true; GAME.frontWon = performance.now(); setObj();
-      setTimeout(() => { banner(`${foeShort} Destroyed`, 'The Dominion fleet is falling back'); say('cruiser_kill', true) }, (CAP_DIE_T + 3.5) * 1000); // after the cascade and the blast (Reactor Critical shows first)
+      B.winT = CAP_DIE_T + 3.5; // after the cascade and the blast (Reactor Critical shows first)
       for (const s of SHIPS_LIVE) if (s.fac === 'dom') { s.tgt = null; s.wp = c.pos.clone().add(V3(0, 0, 8000)); s.cap = 160 }
       setTimeout(() => { for (const s of [...SHIPS_LIVE]) if (s.fac === 'dom') killShip(s, null) }, 7000);
       const pay = B.solo ? 0 : 15000 * CR; if (pay) { SAVE.cash += pay; feed(`<b>+${fmt(pay)} cr</b> Fleet victory`) }
@@ -4317,6 +4344,7 @@ function spawnFighter(team) {
 function updBattle(dt) {
   const B = GAME.battle; if (!B || B.quiet) return;
   B.t += dt; B.waveT -= dt;
+  if (B.winT > 0 && (B.winT -= dt) <= 0) { banner(`${B.foeShort} Destroyed`, 'The Dominion fleet is falling back'); say('cruiser_kill', true) } // on game time, after the cascade and the blast
   if (B.waveT <= 0) {
     B.waveT = 3.5;
     const a = SHIPS_LIVE.filter(s => s.team === 0 && !s.player).length, f = SHIPS_LIVE.filter(s => s.fac === 'dom').length;
@@ -4811,7 +4839,7 @@ function updPlayer(dt) {
   if (PRESS.has('mis')) {
     if (P.misN > 0) { P.misN--; fireMissile(P, P.lockT >= 1 ? t : null); P.lockT = 0; if (!P.misN) setTimeout(() => say('mis_out'), 1500) } else sfx('click', .4);
   }
-  if (PRESS.has('evade') && P.evadeCd <= 0) { P.evadeT = .75; P.evadeCd = 3; P.evRoll = 0; P.evadeDir = evadeSide = -evadeSide; P.boost = M.min(1, P.boost + .2); sfx('whoosh', .6, 1.3); for (const k of MISSILES) if (k.tgt === P) k.lost = true }
+  if (PRESS.has('evade') && P.evadeCd <= 0) { P.evadeT = EVADE_T; P.evadeCd = 3.5; P.evRoll = 0; P.evadeDir = evadeSide = -evadeSide; P.boost = M.min(1, P.boost + .2); sfx('whoosh', .6, 1.3); for (const k of MISSILES) if (k.tgt === P) k.lost = true }
   if (PRESS.has('rep')) useRepair();
   if (PRESS.has('hero')) heroCall();
   if (PRESS.has('view')) toggleView();
@@ -7128,7 +7156,8 @@ Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO })
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
-  'Evade is a full barrel roll again, with the camera held level',
+  'Evade is two full barrel rolls again, with the camera held level',
+  'A dying warship\'s crew screams over the radio as the ship comes apart',
   'Warships die in an 18-second cascade of big blasts, then a huge reactor explosion with a cinematic camera. Get clear: it destroys every fighter nearby',
   'Evade fixed: the camera no longer jumps during the sidestep',
   'Tail gun is now a laser flak cannon: it shoots down missiles chasing you and knocks fighters off your six',

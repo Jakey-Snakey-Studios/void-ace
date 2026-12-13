@@ -113,11 +113,12 @@ function updCapFx(dt) {
   CAPFX_U.t.value += dt; const t = CAPFX_U.t.value; CAP_LIGHT_MAT.uniforms.vh.value = renderer.domElement.height;
   for (const c of CAPS) {
     capLod(c);
-    const dead = c.dying > 0, k = dead ? M.max(0, c.dying / (c.dyingMax || 7)) : 1;
+    const dead = c.dying > 0, k = dead ? M.max(0, c.dying / (c.dyingMax || 7)) : 1, el = dead ? (c.dyingMax || 7) - c.dying : 0;
+    // (Jacob, Dec 13: "the engines are still firing during the sequence, they have to die") they cough for about 2.5 s, then go dark for good
     if (c.engFx) for (const e of c.engFx) { // engines sputter and die as the ship breaks up
-      const on = dead ? (M.random() < k * .8 ? k : 0) : 1; e.pl.scale.z = e.len * (.94 + .06 * M.sin(t * 9 + e.len)) * on; e.pl.visible = on > 0; e.core.visible = on > 0;
+      const f = M.max(0, 1 - el / 2.5), on = dead ? (M.random() < f * .7 ? f : 0) : 1; e.pl.scale.z = e.len * (.94 + .06 * M.sin(t * 9 + e.len)) * on; e.pl.visible = on > 0; e.core.visible = on > 0;
     }
-    if (c.lights) c.lights.visible = !dead || M.random() < k;
+    if (c.lights) c.lights.visible = !dead || M.random() < M.max(0, 1 - el / 6); // the running lights flicker out over 6 s
   }
 }
 // ----- XCOM tricks for warships (Dec 12): baked meshes and far stand-ins -----
@@ -227,7 +228,8 @@ function capDie(c, by) {
   // (Jacob, Dec 13: "make their death sequence long, several small explosions all over like a cascading systems failure ... 15-20 seconds
   // or enough time to fly away ... a huge explosion that breaks the ship, destroys all other small ships in the vicinity, viewable at a good angle")
   for (const o of CAPS) if (o !== c) for (const pt of o.parts) if (pt.tc === c && pt.state !== 'idle') { pt.state = 'idle'; pt.cd = 4; pt.tc = null; if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr) } // no beams into a ship that's already going
-  c.dying = c.dyingMax = CAP_DIE_T; c.callT = [10, 5]; sfx('breakup', .9, .7, c.pos);
+  for (const pt of c.parts) { if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr); pt.state = 'idle' } // its own guns fall silent: a beam mid-shot used to freeze on screen
+  c.dying = c.dyingMax = CAP_DIE_T; c.callT = [10, 5]; capRadioLoad(); c.radioQ = [[.4, 'r1'], [4, 'r2'], [7.2, M.random() < .5 ? 'r3' : 'r5'], [10.4, 'r4'], [CAP_DIE_T - RAD_CUT, 'r6']]; c.radEnd = 0; sfx('breakup', .9, .7, c.pos);
   if (c.team === 1 && PLAYER && PLAYER.alive) banner('Reactor Critical', `Cascade failure: about ${CAP_DIE_T} s until she blows. Get ${fmtD(capBlastR(c))} clear`); for (let i = 0; i < 8; i++) c.fires.push({ off: V3(rnd(-.4, .4) * c.w, rnd(-.3, .4) * c.h, rnd(-.5, .5) * c.L), t: 30 }); GAME.onCapDie && GAME.onCapDie(c, by);
 }
 // (Jacob, Dec 13: "capital ship shields are behind shields? how do I hit them?") the bubble only opened within 85 m of a generator,
@@ -241,6 +243,10 @@ function aimsAtPart(c, b, up) { for (const p of c.parts) if (p.alive && (!up || 
 // camera cuts to a side-on view from outside the blast, holds through the break-up and pulls back for the shockwave.
 function capCascade(c, dt) {
   const D = c.dyingMax || 7, k = 1 - c.dying / D; c.dying -= dt;
+  if (c.radioQ && c.radioQ.length && D - c.dying >= c.radioQ[0][0]) { // one call at a time, after Denise finishes; the last is always on time (the blast cuts it off)
+    const [, k] = c.radioQ[0], el2 = D - c.dying, last = c.radioQ.length === 1;
+    if (last || (el2 >= c.radEnd && (performance.now() / 1000 >= denBusy || denBusy <= radBusy))) { c.radioQ.shift(); if (last || el2 + RAD_D[k] < D - RAD_CUT - .15) { capRadio(k, c); c.radEnd = el2 + RAD_D[k] + .2 } }
+  }
   c.g.rotateZ(dt * .03 * (1 + 2 * k * k)); c.g.rotateX(dt * .012 * (1 + k)); c.pos.y -= dt * (2 + 10 * k * k);
   // (Jacob, Dec 13: "too many tiny little ugly explosions, I want epic space explosions") a dozen big section blasts, spaced out and
   // speeding up, each blowing out a chunk of hull with burning debris and leaving a jet of fire venting from the wound

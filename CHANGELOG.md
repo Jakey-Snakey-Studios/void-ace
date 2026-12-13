@@ -8,13 +8,18 @@ Newest first. Plain language: what a player would notice.
 
 ## 0.12.8 (Dec 13, 2026; on the test page)
 
-- Evade rolls again (Jacob: "we don't roll anymore? I liked the roll just not the jerky camera"): a full 360 degree barrel roll that eases in and out over 0.75 s, plus a small sidestep. The camera stays level while the ship rolls in front of it (tested: ship rolls 361 degrees, camera tilts under 1 degree, no jumps). Ready every 3 s.
+- Evade rolls again (Jacob: "we don't roll anymore? I liked the roll just not the jerky camera", then "a couple of spins to look like an actual evade"): two full barrel rolls that ease in and out over 1.3 s, plus a 70 m sidestep. The camera stays level while the ship rolls in front of it (tested: 720 degrees, camera tilt under 6 degrees). Ready every 3.5 s.
 - Warship death sequence (Jacob: "a Kill cinematic for capital ships ... cascading systems failure ... 15-20 seconds ... a huge explosion that breaks the ship, destroys all other small ships in the vicinity ... viewable at a good angle", then "too many tiny little ugly explosions, I want epic space explosions"):
   - 18 s of cascading failure: 13 big section blasts, spaced out and speeding up. Each blows out a chunk of hull, throws burning plating clear and leaves a jet of fire venting from the wound. The surviving guns and generators go up one by one. The ship lists and sinks.
   - "Reactor Critical" with the time and the blast size, then 10 and 5 second calls that tell you whether you're clear.
   - The finale: a screen-whitening flash, one huge rolling fireball that swallows the ship, a bright shockwave ring racing out flat in the ship's plane, and the hull breaking in two. Every fighter within 1.35 km is destroyed, on both sides; you take a beating scaled by how close you were (lethal near the middle).
   - A cinematic camera cuts in 2 s before the reactor goes: side-on, from outside the blast on your side, held through the break-up, then pulling back for the shockwave. Fire or Enter skips it.
   - Cutscene camera shake is a slow, small rumble (Jacob: "why so shaky"): the cinematic's long lens magnified the normal shake into a violent wobble.
+  - Panicked radio calls from the dying ship's crew (Jacob: "someone is calling out on the radio from that ship as it's happening"): bridge, engineering and deck crews through a crackling radio filter with static and squelch, shown as red-labelled subtitles. The last call is cut off by the blast. Calls wait for D.E.N.I.S.E. and for each other.
+  - The engines cough for 2.5 s and go dark, and the running lights flicker out (Jacob: "the engines are still firing during the sequence, they have to die").
+  - The ship's own beams fall silent when it goes critical (a beam mid-shot could freeze on screen).
+  - The shockwave sphere is gone (Jacob: "I thought I saw the shield over the broken pieces"); the flat ring shows the shockwave.
+  - "Destroyed" banner timed on game time, so pausing can't make it appear early.
   - Beams firing at the dying ship stand down, and the "Destroyed" banner waits until after the blast.
 
 ## 0.12.7 (Dec 13, 2026; public)
