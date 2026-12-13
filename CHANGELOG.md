@@ -2,7 +2,7 @@
 
 Newest first. Plain language: what a player would notice.
 
-## 0.12.5 (Dec 13, 2026; on the test page)
+## 0.12.5 (Dec 13, 2026; public Dec 13, Jacob: "Ship 0.12.5")
 
 The capital ship pass (Jacob: "should weak points be weaker and the hull of the ship be the bullet sponge?", then "apply your plan"), plus Auto Aim range.
 
