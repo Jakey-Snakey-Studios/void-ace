@@ -20,7 +20,7 @@ const every = +process.argv[3] || 1;
 (async () => {
   let bad = 0, n = 0, whole = 0, mem = 0;
   for (const f in sets) {
-    const file = fs.readFileSync(`${root}/sfx/${f}.mp3`), ab = file.buffer.slice(file.byteOffset, file.byteOffset + file.length);
+    const file = fs.readFileSync(f === 'denise' ? `${root}/` + (fs.readFileSync(`${root}/src/j_voice.js`, 'utf8').match(/DEN_FILE = '([^']+)'/) || [0, 'sfx/denise.mp3'])[1] : `${root}/sfx/${f}.mp3`), ab = file.buffer.slice(file.byteOffset, file.byteOffset + file.length);
     MODE = 0; const full = dec(ab); __v.voxAdd(f, ab);
     if (VOX[f].whole) { console.log('PROBLEM', f, 'has no usable frame table: it would be decoded whole'); bad++; continue }
     const en = (p, a, b) => { let s = 0; for (let i = M.max(0, a); i < M.min(p.length, b); i++) s += p[i] * p[i]; return s };

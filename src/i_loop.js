@@ -290,7 +290,7 @@ async function boot() {
     // warm up effect shaders so the first hit and kill don't hitch
     for (const e of SHB) { e.m.visible = true; e.m.position.copy(cam.position).add(V3(0, 0, -50)); e.m.scale.setScalar(.01) } shockwave(cam.position.clone().add(V3(0, 0, -60)), .01, [1, 1, 1]);
     { const ws = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), fsShellMat); ws.position.copy(cam.position).add(V3(0, 0, -70)); ws.frustumCulled = false; scene.add(ws); warmCompile(scene, cam, true); scene.remove(ws) } for (const e of SHB) e.m.visible = false;
-    try { const fa = capTex(await texL.loadAsync('tex/fx_atlas.webp')); fa.flipY = false; fa.generateMipmaps = true; fa.minFilter = THREE.LinearMipmapLinearFilter; pMat.uniforms.map.value = fa; pMat.uniforms.atlas.value = 1 } catch (e) { console.warn('fx atlas', e) }
+    try { const fa = capTex(await texL.loadAsync('tex/v123/fx_atlas.webp') /* (Jacob, Dec 13: explosions looked low quality) fire and smoke puffs rendered as real volumes in Blender, replacing Kenney's flat cartoon puffs */); fa.flipY = false; fa.generateMipmaps = true; fa.minFilter = THREE.LinearMipmapLinearFilter; pMat.uniforms.map.value = fa; pMat.uniforms.atlas.value = 1 } catch (e) { console.warn('fx atlas', e) }
     try { // hangar image-based lighting: the CC0 'warehouse' HDRI (pmndrs/assets)
       const et = await texL.loadAsync('tex/env_warehouse.png'); et.colorSpace = THREE.SRGBColorSpace; et.mapping = THREE.EquirectangularReflectionMapping; HG_ENV = pmrem.fromEquirectangular(et).texture; et.dispose(); pmremTrim(); // 8-bit copy (scaled 1/4) so iPhones light it the same as desktop
     } catch (e) { console.warn('hangar env', e) }
@@ -311,6 +311,11 @@ Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO })
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Evade is now a quick sidestep with a gentle roll, ready every 3 seconds',
+  'Enemy missiles: only one chases you at a time, with a pause between launches',
+  'New explosions: fire and smoke rendered as real volumes',
+  'New laser hit sounds, and warship beams draw smoothly far away and stop glaring up close',
+  'The Tyrant is bigger, and its shield generators no longer sparkle',
   'D.E.N.I.S.E. has nine re-recorded lines, from the studio head\'s review',
   'Warship fights reworked: guns and subsystems take double damage, the hull is the sponge, and the reactor only opens once the hull is broken to half',
   'Warships have a hangar: destroy it and they stop launching fighters',

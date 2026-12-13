@@ -3,7 +3,7 @@
 const CAPS = [];
 const capPartMat = () => new THREE.MeshStandardMaterial({ color: 0x8090a0, metalness: .8, roughness: .35, emissive: 0x47d7ff, emissiveIntensity: .0 });
 function buildCap(o) {
-  const def = o.team === 1 ? { model: 'Imperial', tex: 'imperial_red', len: 560 } : MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: 480 } : { model: 'Insurgent', tex: 'insurgent_blue', len: 470 }; // the Coalition flies a real cruiser hull (Meshy, Dec 12); the old stretched gunship is the fallback
+  const def = o.team === 1 ? { model: 'Imperial', tex: 'imperial_red', len: 900 /* (Jacob, Dec 13: "make the capital ship larger") was 560; parts are placed by the hull's size so they follow */ } : MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: 480 } : { model: 'Insurgent', tex: 'insurgent_blue', len: 470 }; // the Coalition flies a real cruiser hull (Meshy, Dec 12); the old stretched gunship is the fallback
   const p = PROTO[def.model + def.len] || prepModel(def.model, def.len);
   const L0 = def.len / p.g.children[0].scale.z, m = p.g.clone(true), mat = def.own ? capOwnMat(p.g) : shipMat(def.tex, def.len / 22 / L0, 1); // one plating tile per ~22 m of hull
   m.traverse(c => { if (c.isMesh) c.material = mat });

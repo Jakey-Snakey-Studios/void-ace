@@ -190,7 +190,9 @@ function fly(s, pitch, yaw, roll, thr, boost, dt, levelUp) {
     rl = clamp((want - bankNow) * 1.6 * lv, -1.5, 1.5);
   }
   s.rollV += (rl - s.rollV) * kr;
-  if (s.evadeT > 0) s.rollV = 6.6 * (s.evadeDir || 1);
+  // (Jacob, Dec 13: "make it less motion its making me sick") evade is a quick sidestep now, not a full barrel roll: the ship slides
+  // about 70 m sideways in 0.6 s, banking up to about 28 degrees into the slide and back level (was a 380-degree roll in 1 s)
+  if (s.evadeT > 0) { const u = 1 - M.min(1, s.evadeT / .6), sd = s.evadeDir || 1; s.rollV = 2.6 * sd * M.sin(2 * M.PI * u); s.pos.addScaledVector(_v4.copy(RIGHT).applyQuaternion(s.q), sd * M.sin(M.PI * u) * 190 * dt) }
   _e1.set(-s.pitchV * dt, -s.yawV * dt, s.rollV * dt, 'XYZ'); _q1.setFromEuler(_e1); s.q.multiply(_q1).normalize();
   // speed
   let top = d.spd * PACE.spd * (1 + (s.player ? SAVE.upg.eng * .05 + modPct('eng') : 0));
@@ -348,6 +350,7 @@ function updMissiles(dt) {
     if (t && t.alive !== false && !k.lost) {
       const tp = t.pos || t.wpos;
       if (t.evadeT > 0) k.lost = true; // evasive roll shakes the lock
+      if (t.player && k.owner && !k.owner.player && fw.angleTo(_v2.copy(tp).sub(m.position)) > 1.25) k.lost = true; // a hard break turn past the missile shakes it too, so evade isn't the only answer
       _v2.copy(tp).sub(m.position).normalize();
       const ang = fw.angleTo(_v2), turn = M.min(1, (k.turn || 2.2) * dt / (ang || 1));
       _q1.setFromUnitVectors(fw, _v2); _q2.identity().slerp(_q1, turn); m.quaternion.premultiply(_q2);
@@ -375,12 +378,12 @@ function damageShip(s, dmg, by, at) {
   s.hitT = .25; s.shT = s.player ? 2.4 : 2.8; s.lastHitBy = by;
   if (by && by !== s) { s.lastHit = performance.now(); if (by.player) s.provoked = true; if (!s.player && (!s.tgt || M.random() < .5) && by.team !== s.team) s.tgt = by }
   let left = dmg;
-  if (s.sh > 0) { const a = M.min(s.sh, left); s.sh -= a; left -= a; sparks(at, [.4, .8, 1], 7); shieldFlash(s, at); sfx('shield', s.player ? .5 : .32, s.player ? 1 : 1.25, s.player ? null : at, .06) }
+  if (s.sh > 0) { const a = M.min(s.sh, left); s.sh -= a; left -= a; sparks(at, [.4, .8, 1], 7); shieldFlash(s, at); sfx('shield', s.player ? .5 : .32, 1, s.player ? null : at, .08) }
   if (left > 0) {
     s.hp -= left; sparks(at, [1, .7, .3], 12); puff(at, [1, .5, .15], 3.5, .35, 6); puff(at, [.15, .13, .12], 4, 1, 4);
     // the hit knocks the ship a little
     _q1.setFromEuler(_e1.set(rnd(-.05, .05), rnd(-.05, .05), rnd(-.08, .08))); s.q.multiply(_q1);
-    sfx('hull', s.player ? .55 : .3, s.player ? 1 : 1.3, s.player ? null : at, .06);
+    sfx('hull', s.player ? .55 : .3, 1, s.player ? null : at, .08); // (Jacob, Dec 13: "tin ping" on laser impact) recorded impacts at their own pitch; enemy hits were pitched up 25-30%
     if (s.player) { addTrauma(.1); buzz(10); if (left > s.hpMax * .08 && M.random() < .3) say('hit') }
   }
   const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; if (IL.t <= 0) { IL.l.position.copy(at); IL.l.color.set(s.sh > 0 ? 0x66ccff : 0xffa050); IL.l.intensity = 450; IL.l.distance = 140; IL.t = .12 }
@@ -451,7 +454,10 @@ function aiThink(s, dt) {
     if (s.lastHit && performance.now() - s.lastHit < 300 && M.random() < .08 * dt * 60 && s.breakT <= 0) { s.breakT = rnd(1.8, 2.8); s.breakDir.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize() }
     // missiles at the player now and then
     s.misT -= dt;
-    if (t.player && s.misT <= 0 && ST.dot > .95 && dist < 1400 && dist > 300 && s.misN > 0 && M.random() < .006 * sk * (GAME.misRate || 1)) { s.misN--; s.misT = 10; fireMissile(s, t) }
+    // (Jacob, Dec 13: "I have to rely on it every second because of all the missile locks") one enemy missile chases you at a time, at least
+    // 9 s apart across ALL enemies (each fighter had its own 10 s timer, so a big fight meant a launch every second or two), and the chance
+    // no longer depends on frame rate (it was per frame, so 120 Hz screens saw twice the missiles)
+    if (t.player && s.misT <= 0 && ST.dot > .95 && dist < 1400 && dist > 300 && s.misN > 0 && performance.now() > (GAME.misNext || 0) && !MISSILES.some(k => k.tgt === t && !k.lost) && M.random() < 1.1 * dt * sk * (GAME.misRate || 1)) { s.misN--; s.misT = 10; GAME.misNext = performance.now() + 14000; fireMissile(s, t) }
   } else if (s.wp) {
     steer(s, s.wp, ST); pitch = ST.pitch; yaw = ST.yaw; thr = s.team === 2 ? .6 : .7;
     if (ST.dist < 250) { if (s.route) { s.route.i = (s.route.i + 1) % s.route.pts.length; s.wp = s.route.pts[s.route.i] } else s.wp = s.home ? V3(s.home.x + rnd(-900, 900), s.home.y + rnd(-200, 200), s.home.z + rnd(-900, 900)) : null }

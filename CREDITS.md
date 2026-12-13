@@ -10,8 +10,11 @@ Original space combat and space travel game. Gameplay ideas inspired by classic 
 ## Sound Effects
 From the Sonniss GDC game audio bundles (royalty-free, commercial use): Rescopic Sound, BluezoneCorp, David Dumais, Chupapsound, CB Sounddesign, 344 Audio, Mechanical Wave, InMotionAudio, Justsoundeffects, Doex Studio. Trimmed and loudness-matched.
 
+- Laser hull impact: "Bullet hits the car" by BorekPL (freesound.org/s/399550), CC0.
+- Explosion fire and smoke puffs rendered in Blender (Cycles volumes) for this game.
+
 ## Co-Pilot Voice
-Denise's lines are original writing for this game, voiced with Piper TTS (rhasspy/piper, MIT) using the LibriTTS "high" voice model (training data LibriTTS, openslr.org/60, CC BY 4.0), processed with ffmpeg into cockpit radio chatter.
+Denise's lines are original writing for this game, voiced with Kokoro v1.0 (hexgrad/Kokoro-82M, Apache 2.0), voice af_heart, run through kokoro-onnx, processed with ffmpeg into cockpit radio chatter.
 
 ## Music
 - Gustav Holst, The Planets: Mars, Jupiter and Venus (2-minute excerpts), performed by the United States Air Force Band. Public domain (US government work; composition published 1921). Source: Wikimedia Commons.

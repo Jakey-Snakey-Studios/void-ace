@@ -254,10 +254,11 @@ function gatherInput(dt) {
 
 // ================= audio =================
 let AC = null, SFXG = null, MUSG = null; const BUF = {};
+const SFX_V = { hull: 'v126/', shield: 'v126/' }; // 0.12.6: new laser hit sounds in their own folder, so the public build keeps its own until this one ships
 const SFX_LIST = ['bcharge', 'beamfire', 'capboom', 'breakup', 'flak', 'laser', 'elaser', 'cannon', 'missile', 'boom', 'bigboom', 'crash', 'flyby', 'plasmaby', 'boost', 'vortex', 'lane', 'whoosh', 'shield', 'hull', 'alarm', 'click', 'beep', 'alert', 'beam', 'v_hostile', 'v_territory', 'v_target', 'v_denied', 'v_repair', 'v_await', 'caphit', 'kill', 'engloop', 'humloop', 'cruiseon', 'uiswoosh', 'pickup', 'tractor', 'droidui', 'zoom'];
 async function loadSfx(onp) {
   let n = 0; const raw = {};
-  await Promise.all(SFX_LIST.map(async k => { try { raw[k] = await (await fetch('sfx/' + k + '.mp3')).arrayBuffer() } catch (e) { } onp && onp(++n / SFX_LIST.length) }));
+  await Promise.all(SFX_LIST.map(async k => { try { raw[k] = await (await fetch('sfx/' + (SFX_V[k] || '') + k + '.mp3')).arrayBuffer() } catch (e) { } onp && onp(++n / SFX_LIST.length) }));
   return raw;
 }
 let RAW = null;

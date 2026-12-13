@@ -17,16 +17,20 @@ const beamStrip = (() => {
   q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setIndex(I);
   const iA = new THREE.InstancedBufferAttribute(new Float32Array(BEAM_N * 4), 4).setUsage(THREE.DynamicDrawUsage), iB = new THREE.InstancedBufferAttribute(new Float32Array(BEAM_N * 4), 4).setUsage(THREE.DynamicDrawUsage), iC = new THREE.InstancedBufferAttribute(new Float32Array(BEAM_N * 4), 4).setUsage(THREE.DynamicDrawUsage);
   q.setAttribute('iA', iA); q.setAttribute('iB', iB); q.setAttribute('iC', iC); q.instanceCount = 0;
-  const mat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 } },
-    vertexShader: `attribute vec4 iA, iB, iC; varying vec2 vQ; varying vec4 vC; varying float vL;
+  // (Jacob, Dec 13: "beams are having trouble rendering smoothly at a distance", "really shiny when you enter the fleet battle")
+  // far away a beam is thinner than a pixel and breaks up: it now keeps at least about 3 px of glow, dimmed so it carries the same light.
+  // Up close it fades out within about 250 m of the camera, so a beam passing your cockpit no longer whites out the screen
+  const mat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uPx: { value: .001 } },
+    vertexShader: `attribute vec4 iA, iB, iC; uniform float uPx; varying vec2 vQ; varying vec4 vC; varying float vL, vK;
       void main(){ vec3 P = iA.xyz + iB.xyz * iB.w * position.y; vec3 s = cross(iB.xyz, cameraPosition - P); float sl = length(s); s = sl > 1e-4 ? s / sl : vec3(0., 1., 0.);
-        vQ = position.xy; vC = iC; vL = iB.w; gl_Position = projectionMatrix * viewMatrix * vec4(P + s * position.x * iA.w, 1.); }`,
-    fragmentShader: `uniform float uT; varying vec2 vQ; varying vec4 vC; varying float vL;
+        float d = length(cameraPosition - P), w = max(iA.w, d * uPx * 3.); vK = iA.w / w * smoothstep(30., 260., d);
+        vQ = position.xy; vC = iC; vL = iB.w; gl_Position = projectionMatrix * viewMatrix * vec4(P + s * position.x * w, 1.); }`,
+    fragmentShader: `uniform float uT; varying vec2 vQ; varying vec4 vC; varying float vL, vK;
       void main(){ float x = abs(vQ.x), v = vQ.y; float ends = smoothstep(0., .015, v) * smoothstep(1., .9, v);
         float ripple = .75 + .25 * sin(v * vL * .05 - uT * 38.) * sin(v * vL * .013 + uT * 11.);
         float fg = sqrt(max(0., 1. - x * x)), ag = pow(fg, 1.6) * ends * ripple * .8 * vC.a; vec3 c = vC.rgb * 1.6 * ag * ag;
-        float xc = x * 3.4; if (xc < 1.) { float ac = smoothstep(.15, .95, sqrt(1. - xc * xc)) * ends * vC.a; c += mix(vC.rgb, vec3(2.6), .7) * ac * ac; }
-        gl_FragColor = vec4(c * 2., 1.); }`,
+        float xc = x * 3.4; if (xc < 1.) { float ac = smoothstep(.15, .95, sqrt(1. - xc * xc)) * ends * vC.a; c += mix(vC.rgb, vec3(2.6), .5) * ac * ac; }
+        gl_FragColor = vec4(c * 1.5 * vK, 1.); }`, // a little less white-hot (core .7 -> .5 white, gain 2 -> 1.5)
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
   const m = new THREE.Mesh(q, mat); m.frustumCulled = false; m.renderOrder = 2; scene.add(m);
   return { m, q, iA, iB, iC, mat };
@@ -43,7 +47,7 @@ function updBeamStrips() { // copy the live beams into the strip buffers, once p
   for (const b of BEAMFX) { if (!b.busy || !b.g.visible) continue; const u = b.core.material.uniforms; if (u.uA.value <= 0) continue;
     _bsD.set(0, 0, 1).applyQuaternion(b.g.quaternion); const p = b.g.position;
     S.iA.setXYZW(n, p.x, p.y, p.z, b.glow.scale.x); S.iB.setXYZW(n, _bsD.x, _bsD.y, _bsD.z, b.core.scale.z); S.iC.setXYZW(n, u.uC.value.r, u.uC.value.g, u.uC.value.b, u.uA.value); n++ }
-  S.q.instanceCount = n; S.m.visible = n > 0; S.mat.uniforms.uT.value = performance.now() / 1000;
+  S.q.instanceCount = n; S.m.visible = n > 0; S.mat.uniforms.uT.value = performance.now() / 1000; S.mat.uniforms.uPx.value = 2 * M.tan(cam.fov * M.PI / 360) / M.max(1, innerHeight);
   if (n) { S.iA.needsUpdate = S.iB.needsUpdate = S.iC.needsUpdate = true }
 }
 // charge-up glow at a beam cannon's muzzle
@@ -69,7 +73,7 @@ function mountPart(c, obj, off, dir) {
   obj.position.set(0, 0, 0); mg.add(obj); c.g.add(mg); return mg;
 }
 // ----- dressing a capital ship with FreeSpace weapons and subsystems (real turret models, mounted on the hull) -----
-function hpTint(obj, v) { obj.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiplyScalar(v * 1.6); o.material.metalness = .75; o.material.roughness = .32; o.material.envMapIntensity = 1.4 } }) }
+function hpTint(obj, v) { obj.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiplyScalar(v * 1.6); o.material.metalness = .75; o.material.roughness = .5; o.material.envMapIntensity = 1.05 /* rougher (was .32 / 1.4): thin rails and pipes sparkled as single bright pixels */ } }) }
 function fsDress(c, o) {
   const { w, h, L } = c, red = c.team === 1;
   const col = red ? [1, .22, .15] : [.3, .85, 1];
@@ -119,7 +123,7 @@ function texSmall(t, cap) {
 const genCoreMat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uK: { value: 1 } }, vertexShader: BEAM_VS,
   fragmentShader: `uniform float uT, uK; varying vec3 vN, vV; varying vec2 vUv;
     void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float sw = .6 + .4 * sin(vUv.y * 30. + uT * 6.) * sin(vUv.x * 40. - uT * 4.);
-      vec3 c = mix(vec3(.25, .8, 1.6), vec3(2.4, 2.8, 3.), pow(f, 3.)) * (.8 + .5 * sw) * uK; gl_FragColor = vec4(c, 1.); }`, toneMapped: false });
+      vec3 c = mix(vec3(.12, .45, .95), vec3(.7, 1.15, 1.5), pow(f, 3.)) * (.75 + .35 * sw) * uK; /* (Jacob, Dec 13: bright pixels on the shield generators) was up to 3x white, which far off shrank to a few blown-out specks */ gl_FragColor = vec4(c, 1.); }`, toneMapped: false });
 const genArcMat = new THREE.LineBasicMaterial({ color: new THREE.Color(.5, 1.2, 2.2), transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
 function shieldGenObj() {
   const g = new THREE.Group();
@@ -135,7 +139,7 @@ function shieldGenObj() {
   }
   const vent = kitPiece('Prop_Vent_Big', 14); vent.position.y = 2; hpTint(vent, .7); g.add(vent);
   const core = new THREE.Mesh(new THREE.SphereGeometry(7.5, 28, 18), genCoreMat); core.position.y = 17; g.add(core);
-  const rm = new THREE.MeshStandardMaterial({ color: 0x5a6470, metalness: .9, roughness: .3, envMapIntensity: 1.5 });
+  const rm = new THREE.MeshStandardMaterial({ color: 0x5a6470, metalness: .85, roughness: .5, envMapIntensity: 1.05 });
   const r1 = new THREE.Mesh(new THREE.TorusGeometry(11, .9, 10, 48), rm), r2 = new THREE.Mesh(new THREE.TorusGeometry(9.5, .7, 10, 48), rm);
   r1.position.y = r2.position.y = 17; g.add(r1); g.add(r2);
   const arcs = new THREE.LineSegments(new THREE.BufferGeometry(), genArcMat); arcs.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(4 * 6 * 6), 3).setUsage(THREE.DynamicDrawUsage)); arcs.frustumCulled = false; g.add(arcs);

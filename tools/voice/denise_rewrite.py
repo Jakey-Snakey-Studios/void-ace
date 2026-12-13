@@ -3,8 +3,8 @@
 #   python tools/voice/denise_rewrite.py <repo> <kokoro model folder> <work folder> <lines.json>
 #
 # lines.json: [[call, index, "text shown", "text spoken (optional)"], ...]
-# Each line is made with Kokoro v1.0 voice af_heart (her voice), toned like the rest of her lines (low cut near 150 Hz,
-# 3 dB lift round 3 kHz, light compression), brought to the loudness of her current lines, then added to the END of
+# Each line is made with Kokoro v1.0 voice af_heart (her voice), toned to match her combat lines (low cut near 150 Hz,
+# low-pass at 8 kHz, 3 dB treble cut above 4.5 kHz, light compression; spectral centroid about 3 kHz like the older lines), brought to the loudness of her current lines, then added to the END of
 # sfx/denise.mp3 with an ffmpeg stream copy so every older line keeps its place. DEN.i / DEN.t in src/j_voice.js are
 # pointed at the new take for that call and index; the old take stays in the file, unused.
 # ffmpeg comes from the imageio-ffmpeg package when it is not on PATH.
@@ -17,7 +17,7 @@ try:
 except Exception:
     FF = shutil.which('ffmpeg')
 SR, GAP, PEAK = 44100, 0.25, 0.94
-VPATH = os.path.join(repo, 'src', 'j_voice.js'); MP3 = os.path.join(repo, 'sfx', 'denise.mp3')
+VPATH = os.path.join(repo, 'src', 'j_voice.js'); MP3 = os.path.join(repo, *re.search(r"DEN_FILE = '([^']+)'", open(VPATH, encoding='utf-8').read()).group(1).split('/'))  # the file the build loads
 
 def run(*a): subprocess.run([FF, '-v', 'error', '-y', *a], check=True)
 def decode(path):
@@ -32,7 +32,9 @@ L = json.load(open(spec, encoding='utf-8'))
 
 # loudness target: the median RMS of her current lines
 old = decode(MP3)
-rms = [db(np.sqrt((old[int(o * SR):int((o + d) * SR)] ** 2).mean())) for k in D['i'] for o, d in D['i'][k][:2]]
+skip = {(l[0], l[1]) for l in L}  # never measure the lines being replaced, or anything past the end of the file
+rms = [db(np.sqrt((old[int(o * SR):int((o + d) * SR)] ** 2).mean())) for k in D['i'] for j, (o, d) in enumerate(D['i'][k][:2]) if (k, j) not in skip and (o + d) * SR < len(old)]
+assert rms, 'no lines to measure'
 TARGET = float(np.median(rms)); print('her lines sit at', round(TARGET, 1), 'dB RMS')
 
 from kokoro_onnx import Kokoro
@@ -42,7 +44,7 @@ for n, l in enumerate(L):
     k, j, shown = l[0], l[1], l[2]; spoken = l[3] if len(l) > 3 else shown
     a, sr = K.create(spoken, voice='af_heart', speed=1.0, lang='en-us'); raw = os.path.join(work, f'raw_{n}.wav'); sf.write(raw, a, sr)
     tmp = os.path.join(work, f'proc_{n}.wav')
-    run('-i', raw, '-af', 'aresample=44100,highpass=f=150,equalizer=f=3200:t=q:w=0.7:g=3,acompressor=threshold=-24dB:ratio=3:attack=4:release=80:makeup=1', '-ac', '1', '-ar', str(SR), tmp)
+    run('-i', raw, '-af', 'aresample=44100,highpass=f=150,lowpass=f=8000,treble=g=-3:f=4500,acompressor=threshold=-24dB:ratio=3:attack=4:release=80:makeup=1', '-ac', '1', '-ar', str(SR), tmp)
     x, _ = sf.read(tmp); i0, i1 = active(x); x = x[i0:i1]
     for _ in range(3):
         x = x * 10 ** ((TARGET - db(np.sqrt((x ** 2).mean()))) / 20)

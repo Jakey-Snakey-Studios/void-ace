@@ -1,10 +1,18 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.12.5 (public since Dec 13)
+Current version: 0.12.5 (public since Dec 13); 0.12.6 on the test page
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
+
+Jacob's Fleet Battle notes, Dec 13 (0.12.5):
+- [x] 0.12.6: Beam glare up close and broken beams far off
+- [x] 0.12.6: Evade: less motion, shorter cooldown; fewer missile locks at once
+- [x] 0.12.6: Explosions rebuilt from Blender volume renders
+- [x] 0.12.6: Replace the "tin ping" laser impact
+- [x] 0.12.6: Bigger Tyrant; no sparkle on the shield generators
+- [ ] Jacob to pick the hit sounds on the Laser Hit Sounds page
 
 Jacob's notes, Dec 13, playing 0.12.3 in the browser pane: "The starting sequence makes no sense, we come straight out and everyone is dead. it needs to be a smoother first fight experience", "make Denise a little less chatty ... not repeating one after another", "spawn further out to give you time to get used to movement controls", "are those beams the best we can do?", "shorten the shooting range ... hundreds of feet not kms", "everyone dies too far out".
 - [x] 0.12.4: Smoother first flight: raid in two parts, first raider holds 5 km out for 20 s, only the player can damage them, no missiles, nearly full strength

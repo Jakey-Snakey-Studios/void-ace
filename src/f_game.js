@@ -380,7 +380,7 @@ function endIntro() {
 // 3) a fixed camera your fighter sweeps past, 4) settle in behind your ship and hand over
 function battleIntro() {
   const B = GAME.battle, P = PLAYER, A = B.ally.pos.clone(), F = B.foe ? B.foe.pos.clone() : P.pos.clone().add(V3(0, 0, 5000));
-  const dir = F.clone().sub(A).normalize(), side = V3(0, 1, 0).cross(dir).normalize(), up = V3(0, 1, 0), AL = B.ally.L || 470, FL = B.foe ? B.foe.L : 560;
+  const dir = F.clone().sub(A).normalize(), side = V3(0, 1, 0).cross(dir).normalize(), up = V3(0, 1, 0), AL = B.ally.L || 470, FL = B.foe ? B.foe.L : 900;
   const fw = () => fwdOf(P, V3()); let fb = null;
   startIntro([
     { d: 2.3, f: k => ({ p: A.clone().addScaledVector(side, AL * .55).addScaledVector(up, AL * .12).addScaledVector(dir, -AL * .7 + AL * .5 * ease(k)), l: A.clone().addScaledVector(dir, AL * 1.6).lerp(F, .25), fov: 46 }) },
