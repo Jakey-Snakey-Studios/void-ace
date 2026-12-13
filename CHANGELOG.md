@@ -6,7 +6,7 @@ Newest first. Plain language: what a player would notice.
 
 - Fixed a freeze: with a warship part (generator, turret, beam, hangar) targeted below a quarter health, a D.E.N.I.S.E. check threw an error every frame and the rest of the frame was skipped. Found while testing 0.12.6. Only this one line changed in the public game.
 
-## 0.12.8 (Dec 13, 2026; on the test page)
+## 0.12.8 (Dec 13, 2026; public)
 
 - Three new warship hulls (Meshy, approved by Jacob): the Dominion flagship Requiem (a long crimson dagger with four engines), the Ash Fleet drone warship (a black ribbed carapace with ember glow) and the pirate carrier (a rusty patched freighter with an open hangar mouth). The Requiem chapter fights the real Requiem. A quarter of Dominion warship encounters are now Requiem-class dreadnoughts, including Admiral Kade's Castigator. Ash Fleet and pirate encounters use their own hulls. Each hull is 40k triangles with 1024 px textures (under 1 MB) and loads in the background.
 - Shield impacts (Jacob: "some kind of energy barrier effect to show our ship protecting itself and bouncing a bit"): every hit lights the shield up as a hex-cell energy barrier, with a hot spot where the shot struck, a ripple running across it, and the cells glowing around the impact. Your own ship also shows a faint outline of the whole bubble. With your shields down the barrier shows broken: scattered amber cells flicker. Every hit knocks the ship away from the impact (about 10 m/s; it recovers within a second) and nudges the camera.
