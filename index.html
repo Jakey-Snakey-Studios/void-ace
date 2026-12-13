@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1797195322">
+<meta name="build" content="1797197195">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -612,6 +612,11 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+// Sun glare cap (Jacob, Dec 13: "same extra shine in the same places" in the capital battle). Measured: the white sheets on warship decks
+// and on the player's wing are the sun's highlight on flat panels, which the glow then spreads; the sun alone accounts for all of it,
+// hull colour and reflections barely matter. So every lit surface's direct highlight is capped: it still reads as a sheen, never a white-out.
+const SPEC_CAP = +(new URLSearchParams(location.search).get('spec') || .35);
+THREE.ShaderChunk.lights_fragment_end += `\n reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(${SPEC_CAP.toFixed(3)}));\n#ifdef USE_CLEARCOAT\n clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(${SPEC_CAP.toFixed(3)}));\n#endif`; // the clear coat has its own sharper highlight: the white strip on the Striker's wing
 
 // ================= basics =================
 const M = Math, $ = id => document.getElementById(id), TAU = M.PI * 2;
@@ -7461,7 +7466,7 @@ async function boot() {
   if (QS.has('auto')) setTimeout(() => startMode(QS.get('auto')), 600);
 }
 // test hook
-window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgts: () => targetables(), hitP: (p, d) => hitPart(p, d, PLAYER, p.wpos), fireBolt, useRepair, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, damageShip, fitKit, shipMesh, SHIPS, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, stTab: t => stTabSet(t), boom: (p, s, sh) => boom(p, s, sh), shockwave, storyMission: () => storyMission(), acceptMission: m => acceptMission(m), completeMission: () => completeMission(), commsSkip: () => commsSkip(), CM, gainXP: n => gainXP(n), grantRewards: () => grantRewards(), applyFinish: (o, k) => applyFinish(o, k), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
+window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgts: () => targetables(), hitP: (p, d) => hitPart(p, d, PLAYER, p.wpos), fireBolt, useRepair, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, drawNow: () => { if (viaBuffers()) { bloom.enabled = glowOn(); composer.render() } else renderer.render(scene, cam); return { glow: glowOn(), buf: viaBuffers() } }, damageShip, fitKit, shipMesh, SHIPS, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, stTab: t => stTabSet(t), boom: (p, s, sh) => boom(p, s, sh), shockwave, storyMission: () => storyMission(), acceptMission: m => acceptMission(m), completeMission: () => completeMission(), commsSkip: () => commsSkip(), CM, gainXP: n => gainXP(n), grantRewards: () => grantRewards(), applyFinish: (o, k) => applyFinish(o, k), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, cargoUsed, cargoCap, dropPod, COM, CM, updCruiseFx }); // Dec 12 test hooks: far traffic, junk dealers, radio
 Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO }); // Dec 13 test hooks: ship lineup for the shading pass
@@ -7472,6 +7477,7 @@ const CHANGES = [
   'Evade is two full barrel rolls again, with the camera held level',
   'A dying warship\'s crew screams over the radio as the ship comes apart',
   'You can no longer fly through parts of a warship, and its debris is hull plating and girders instead of rocks',
+  'Glare fixed: sunlight no longer blows warship decks and fighter wings out to white',
   'One finish for the whole fleet: shared panel detail and balanced brightness on all 17 ships',
   'Upgrades show on your ship: cannons, missile racks, armour plates, engine collars and boosters, shield emitters and cargo pods',
   'New warship hulls: the Dominion dreadnought Requiem, the Ash Fleet drone warship and the pirate carrier',

@@ -6,7 +6,7 @@ Newest first. Plain language: what a player would notice.
 
 - Fixed a freeze: with a warship part (generator, turret, beam, hangar) targeted below a quarter health, a D.E.N.I.S.E. check threw an error every frame and the rest of the frame was skipped. Found while testing 0.12.6. Only this one line changed in the public game.
 
-## 0.12.10 (Dec 13, 2026; on the test page)
+## 0.12.10 (Dec 13, 2026; public)
 
 - Capital battle glare fixed (Jacob: "same extra shine in the same places"). Measured with the glow on, frame by frame: the white sheets on the Resolute's deck as the battle opens, and the white strip on the Striker's right wing in flight, were the sun's highlight on flat panels (and on the fighters' clear coat), which the glow then spread. Switching the sun off removed all of it; hull colour, reflections and the other lights made no difference. Every surface's direct highlight is now capped, so it still shows as a sheen and never blows out. The white on the Resolute in the opening shot went from about 7,200 pixels to none, and the wing strip from about 300 to none.
 
