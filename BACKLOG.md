@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.12.1 public (since Dec 12, after it passed Jacob's iPad mini test); 0.12.2 on the test page for Jacob's iPad mini test
+Current version: 0.12.2 (public since Dec 13, after it passed Jacob's iPad mini test)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -22,9 +22,9 @@ Jacob's notes, Dec 12 (after his play: "Amazing. Looks great, plays great."):
 - [x] 0.12.0: junk dealers near most stations, a couple in empty zones, one by the gate you came in by
 - [x] 0.12.1: cruise streaks and tunnel toned down; guns locked in cruise (fire no longer breaks it), Guns Locked In Cruise hint (Jacob, Dec 12 14:15)
 - [x] Passed (Jacob, Dec 12: "The ipad testing is all good"): iPad mini test of 0.12.1 from the test page (cruise feel included): tap-to-fire feel and Auto Aim on touch (a tap also targets the ship under it), the miss rate (20% may want tuning), ramming damage, the cruise streaks (one extra see-through cylinder while cruising), the softer station light, a junk dealer sale, a hail and its job offer, and the frame rate in a busy lane
-- [x] 0.12.2: ramming an enemy warship damages its hull through the same hull-section hit as bolts (shields let a fifth through). On the test page; iPad mini test pending
+- [x] 0.12.2: ramming an enemy warship damages its hull through the same hull-section hit as bolts (shields let a fifth through). Passed the iPad mini test, live Dec 13
 - [ ] Radio chatter and hails are text with a radio click, no voices. Record lines (Kokoro, like the story cast) if Jacob wants them heard
-- [x] 0.12.2: freighters can hail you for a convoy escort job to the nearest station. On the test page; iPad mini test pending
+- [x] 0.12.2: freighters can hail you for a convoy escort job to the nearest station. Passed the iPad mini test, live Dec 13
 - [ ] A third hail job kind (recover a lost pod) would make hails drive more of the game
 - [ ] Fleet Battle and the warzone systems get no extra traffic (the battle is already the busiest scene)
 - [ ] Demo reel in the Visual Editor (Jacob's note 1, Dec 12): areas, ships, weapons and upgrades from a bot run. Dropped for now (Jacob, Dec 12 14:03: "just complete the work on the games"). A capture script was written and tried (virtual 60 fps clock, scripted scenes for every 0.12.0 fix plus five ships-and-weapons scenes); it ran out of memory in the shared cloud workspace at the iPad mini size. Pick up when asked
@@ -100,4 +100,5 @@ Jacob's notes, Dec 12 (after his play: "Amazing. Looks great, plays great."):
 - [x] 0.10.0: galaxy at the planned 24 systems; voices decoded one line at a time; studio device profile; Sector Map fits 24 systems on a phone; Ashgate wrecks
 - [x] 0.9.0: galaxy expansion to 16 systems, markets, ore, first-visit lines, two placement fixes
 - [x] 0.9.0: live on Dec 11 after Jacob's look at the 16-system tour
+- [x] 0.12.2: live on Dec 13 after Jacob's iPad mini test ("All good"). Test page removed
 - [x] 0.12.1: live on Dec 12 after Jacob's iPad mini test ("The ipad testing is all good"); 0.10.0 to 0.12.1 reach the public page together. Test page removed
