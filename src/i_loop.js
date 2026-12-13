@@ -305,7 +305,7 @@ Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO })
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
   'New hail job: a freighter may ask you to recover a lost cargo pod or a crew pod drifting near an asteroid field. Clear any raiders, fly in close to haul it aboard, then dock at the nearest station to hand it over',
-  'Every ship has the same clean finish now: the older hulls lost their weathered paint, blue edge glow and blotchy shine, so they match the newer ships up close',
+  'The older ships have clean paint now, with no weathering blotches, and no blue glow around their edges',
   'The Spitfire heavy fighter has a cleaner hull: bevelled edges catch the light and flat plates stay crisp instead of smearing dark up close',
   'Phones: station screen text is a little larger and easier to read',
   'Ramming a warship now hurts it: hit an enemy capital ship hard and its hull takes damage by how fast you were going (a fast ram is worth a few seconds of gunfire), and enough of it blows plating off like gunfire does. You still bounce off with a scrape',

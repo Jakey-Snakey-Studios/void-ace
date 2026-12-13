@@ -72,10 +72,6 @@ const rpass = new RenderPass(scene, cam); composer.addPass(rpass);
 // The scene is always drawn into the composer's second buffer (the passes swap twice a frame); the first only ever takes full-screen passes,
 // so it does not need edge-smoothing samples. On an iPad mini that is about 33 MB of graphics memory back.
 if (LOCK_AA) composer.renderTarget1.samples = 0;
-// (Dec 13, Jacob: "a shimmer off of textures from light sources") computers with Glow on draw the scene into the composer's buffer too, and that
-// buffer had no edge smoothing (only the iPads were given it): every thin highlight and hull edge crawled as ships moved. Computers now get the
-// device profile's smoothing there as well (4 samples); the automatic 'aa' quality step still drops it if frames run slow
-else if (!WEAK && window.JSS_DEV && JSS_DEV.msaa && !JSS_DEV.phone && !JSS_DEV.tab) composer.renderTarget2.samples = JSS_DEV.msaa;
 composer.renderTarget1.depthBuffer = false; // full-screen passes need no depth buffer either (about 7 MB on an iPad mini)
 // (Dec 13, Jacob: "broken squares of light" by the engines) the cap was 40: a laser or muzzle light on a glossy hull panel came out
 // 45 times over the glow threshold and the glow blur spread it into hard squares. Capped at 8, still well over every glow colour the game draws (6 at most)
