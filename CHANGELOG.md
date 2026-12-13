@@ -6,6 +6,16 @@ Newest first. Plain language: what a player would notice.
 
 - Fixed a freeze: with a warship part (generator, turret, beam, hangar) targeted below a quarter health, a D.E.N.I.S.E. check threw an error every frame and the rest of the frame was skipped. Found while testing 0.12.6. Only this one line changed in the public game.
 
+## 0.12.8 (Dec 13, 2026; on the test page)
+
+- Evade rolls again (Jacob: "we don't roll anymore? I liked the roll just not the jerky camera"): a full 360 degree barrel roll that eases in and out over 0.75 s, plus a small sidestep. The camera stays level while the ship rolls in front of it (tested: ship rolls 361 degrees, camera tilts under 1 degree, no jumps). Ready every 3 s.
+- Warship death sequence (Jacob: "a Kill cinematic for capital ships ... cascading systems failure ... 15-20 seconds ... a huge explosion that breaks the ship, destroys all other small ships in the vicinity ... viewable at a good angle", then "too many tiny little ugly explosions, I want epic space explosions"):
+  - 18 s of cascading failure: 13 big section blasts, spaced out and speeding up. Each blows out a chunk of hull, throws burning plating clear and leaves a jet of fire venting from the wound. The surviving guns and generators go up one by one. The ship lists and sinks.
+  - "Reactor Critical" with the time and the blast size, then 10 and 5 second calls that tell you whether you're clear.
+  - The finale: a screen-whitening flash, one huge rolling fireball that swallows the ship, a bright shockwave ring racing out flat in the ship's plane, and the hull breaking in two. Every fighter within 1.35 km is destroyed, on both sides; you take a beating scaled by how close you were (lethal near the middle).
+  - A cinematic camera cuts in 2 s before the reactor goes: side-on, from outside the blast on your side, held through the break-up, then pulling back for the shockwave. Fire or Enter skips it.
+  - Beams firing at the dying ship stand down, and the "Destroyed" banner waits until after the blast.
+
 ## 0.12.7 (Dec 13, 2026; public)
 
 - Evade fixed (Jacob: "evade seems to be broken"). The 0.12.6 sidestep moved the ship sideways faster than the chase camera's spring could follow, so the camera's catch-up snap fired every frame and the view jumped. The camera now carries most of the sidestep, so the ship slides a few metres in frame and the view eases after it, with no jumps (tested frame by frame). The sidestep is a little softer too: about 57 m (was 73).

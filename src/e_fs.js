@@ -370,8 +370,7 @@ function capBreak(c) {
   if (c.team === 1) GAME.slowT = 1.4; // a moment of slow motion as the warship goes
   const p = c.pos.clone(), fw = V3(0, 0, 1).applyQuaternion(c.q), up = V3(0, 1, 0).applyQuaternion(c.q), cut = rnd(-.15, .2) * c.L;
   // flash, shockwave shell, sound
-  boom(p, 9, false); emit(p, null, .5, c.L * .5, c.L * 1.6, [3, 2.6, 2.2], 1);
-  for (let i = 0; i < 10; i++) { capWorld(c, _v2.set(rnd(-.4, .4) * c.w, rnd(-.3, .3) * c.h, rnd(-.5, .5) * c.L), _v1); boom(_v1, rnd(3, 6), false) }
+  boom(p, 14, false); emit(p, null, .7, c.L * .7, c.L * 2.4, [3, 2.6, 2.2], 1); emit(p, null, 1.6, c.L * .4, c.L * 1.4, [2.4, 1.1, .4], 1);
   sfx('capboom', 1, 1); HUDS.white = M.max(HUDS.white || 0, clamp(1.4 - p.distanceTo(cam.position) / 5000, .25, 1));
   addTrauma(clamp(1.2 - p.distanceTo(cam.position) / 6000, .3, 1));
   const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), fsShellMat.clone()); shell.position.copy(p); scene.add(shell);
@@ -394,7 +393,17 @@ function capBreak(c) {
   }
   // salvage in the wreckage
   if (c.team === 1 && GAME.mode !== 'title') for (let i = 0; i < 5; i++) { const o = dropPod(_v1.copy(p).add(V3(rnd(-1, 1) * c.w, rnd(-1, 1) * c.h, rnd(-1, 1) * c.L * .4)), 'box', { name: 'Warship Salvage', items: rollBox('cap', 6 + M.floor(M.random() * 5)) }); o.life = 240; o.v.multiplyScalar(.3) }
-  WRECKS.push({ halves, shell, p, t: 0, hitSet: new Set(), L: c.L, team: c.team, fw });
+  WRECKS.push({ halves, shell, p, t: 0, hitSet: new Set(), L: c.L, team: c.team, fw, R: capBlastR(c) });
+  // the reactor blast: every fighter inside it is destroyed outright (either side); you take a beating scaled by how close you were
+  for (const s of [...SHIPS_LIVE]) { if (!s.alive || s.cap) continue; const d = s.pos.distanceTo(p); if (d > capBlastR(c)) continue; if (s.player) { damageShip(s, (s.shMax + s.hpMax) * (1.15 - .75 * d / capBlastR(c)), null, s.pos); addTrauma(1) } else killShip(s, null) }
+  // the epic part: one huge rolling fireball from a handful of giant puffs (not hundreds of little ones), a white-hot core, and a flat ring
+  const BR = capBlastR(c);
+  for (let i = 0; i < 12; i++) { _ws.set(rnd(-1, 1), rnd(-.6, .6), rnd(-1, 1)).normalize(); _v1.copy(p).addScaledVector(_ws, BR * rnd(.05, .25)); emit(_v1, _ws.multiplyScalar(BR * rnd(.06, .14)), rnd(2.8, 3.8), BR * rnd(.6, .8), BR * rnd(1.5, 1.9), [1.5, .85, .4], 1, .45, FIRE()) }
+  for (let i = 0; i < 3; i++) emit(p, null, 1.2 + i * .5, BR * (.8 + i * .3), BR * (1.8 + i * .6), [2.6, 2.2, 1.7], .9 - i * .2);
+  { const rg = new THREE.Mesh(new THREE.CircleGeometry(1, 128), new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
+      vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'uniform float uA; varying vec2 vU; void main(){ float r = length(vU - .5) * 2.; float edge = smoothstep(.8, .985, r) * (1. - smoothstep(.985, 1., r)); float inner = .12 * r * r * r; vec3 c = mix(vec3(1.4, .8, .45), vec3(1.6, 1.7, 2.2), edge); gl_FragColor = vec4(c * (edge * 1.6 + inner) * uA, 1.); }' }));
+    rg.position.copy(p); rg.quaternion.setFromUnitVectors(V3(0, 0, 1), up.clone().applyAxisAngle(fw, rnd(-.25, .25))); rg.frustumCulled = false; scene.add(rg); WRECKS[WRECKS.length - 1].ring = rg }
   setTimeout(() => sfx('breakup', .8, .8, p), 900);
 }
 const _wq = new THREE.Quaternion(), _wm = new THREE.Matrix4(), _ws = V3();
@@ -403,10 +412,15 @@ function updWrecks(dt) {
     const W = WRECKS[i]; W.t += dt;
     // shockwave: a glowing shell racing outward; ships it passes are battered and thrown
     if (W.shell) {
-      const R = W.L * 1.9 * (1 - M.exp(-W.t * 1.1)); W.shell.scale.setScalar(R); W.shell.material.uniforms.uA.value = M.max(0, 1 - W.t / 3.2);
+      const R = (W.R || W.L * 1.9) * 1.25 * (1 - M.exp(-W.t * 1.1)); W.shell.scale.setScalar(R); W.shell.material.uniforms.uA.value = M.max(0, 1 - W.t / 3.2);
       for (const s of SHIPS_LIVE) { if (!s.alive || W.hitSet.has(s)) continue; const d = s.pos.distanceTo(W.p); if (d < R) { W.hitSet.add(s); const f = clamp(1 - d / (W.L * 1.9), 0, 1); damageShip(s, (s.player ? 140 : 260) * f, null, s.pos); s.vel.addScaledVector(_v1.copy(s.pos).sub(W.p).normalize(), 160 * f); if (s.player) addTrauma(.6 * f + .2) } }
       if (W.t > 3.4) { scene.remove(W.shell); W.shell = null }
     }
+    // the reactor fireball (big warships only): a white-hot core that swells for about 2.5 s, rolling fire around it, then a towering smoke cloud
+    // the shockwave ring racing out flat in the ship's plane
+    if (W.ring) { const t = W.t; W.ring.scale.setScalar(W.R * 3.4 * (1 - M.exp(-t * .8)) + 1); W.ring.material.uniforms.uA.value = M.max(0, 1 - t / 4.5) * M.min(1, t * 6); if (t > 4.5) { scene.remove(W.ring); W.ring = null } }
+    // a few extra giant fire puffs in the first second keep the fireball rolling
+    if (W.R && W.t < 1 && M.random() < .35) { _ws.set(rnd(-1, 1), rnd(-.6, .6), rnd(-1, 1)).normalize(); _v1.copy(W.p).addScaledVector(_ws, W.R * rnd(.1, .3)); emit(_v1, _ws.multiplyScalar(W.R * .08), rnd(2.4, 3.2), W.R * .7, W.R * 1.6, [1.3, .75, .35], 1, .5, FIRE()) }
     for (const h of W.halves) {
       h.g.position.addScaledVector(h.v, dt); h.v.multiplyScalar(M.exp(-dt * .05));
       _wq.setFromEuler(_e1.set(h.w.x * dt, h.w.y * dt, h.w.z * dt)); h.g.quaternion.multiply(_wq);

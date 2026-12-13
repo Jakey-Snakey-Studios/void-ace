@@ -125,7 +125,7 @@ function updPlayer(dt) {
   if (PRESS.has('mis')) {
     if (P.misN > 0) { P.misN--; fireMissile(P, P.lockT >= 1 ? t : null); P.lockT = 0; if (!P.misN) setTimeout(() => say('mis_out'), 1500) } else sfx('click', .4);
   }
-  if (PRESS.has('evade') && P.evadeCd <= 0) { P.evadeT = .6; P.evadeCd = 3; P.evadeDir = evadeSide = -evadeSide; P.boost = M.min(1, P.boost + .2); sfx('whoosh', .6, 1.3); for (const k of MISSILES) if (k.tgt === P) k.lost = true }
+  if (PRESS.has('evade') && P.evadeCd <= 0) { P.evadeT = .75; P.evadeCd = 3; P.evRoll = 0; P.evadeDir = evadeSide = -evadeSide; P.boost = M.min(1, P.boost + .2); sfx('whoosh', .6, 1.3); for (const k of MISSILES) if (k.tgt === P) k.lost = true }
   if (PRESS.has('rep')) useRepair();
   if (PRESS.has('hero')) heroCall();
   if (PRESS.has('view')) toggleView();
@@ -270,12 +270,15 @@ function autoTarget() {
 }
 
 // ================= camera =================
+const _cq3 = new THREE.Quaternion(), _cq4 = new THREE.Quaternion();
 function updCam(dt) {
   const P = PLAYER; if (!P) return;
   const lane = !!GAME.lane, sp = P.vel.length();
   // A wide lens stretches round things near the screen edges (planets turned into eggs), so the chase camera uses a narrower lens (58 degrees, was 68) from 22% further back: the ship stays the same size on screen.
   const back = (P.l * 1.25 + 6) * 1.22 + (lane ? 12 : 0) + clamp(sp / 400, 0, 1) * 4, upO = P.h * .95 + 2.4;
-  camQ.slerp(P.q, 1 - M.exp(-dt * (lane ? 2.5 : 3.8)));
+  // during an evade the camera follows the ship minus its barrel roll, so the ship rolls in front of a level view
+  if (P.evadeT > 0 && P.evRoll) _cq3.setFromAxisAngle(FWD, -P.evRoll), _cq4.copy(P.q).multiply(_cq3); else { _cq4.copy(P.q); P.evRoll = 0 }
+  camQ.slerp(_cq4, 1 - M.exp(-dt * (lane ? 2.5 : 3.8)));
   _v1.set(0, upO, -back).applyQuaternion(camQ).add(P.pos);
   // critically damped spring
   const k = 28, dmp = 2 * M.sqrt(k);

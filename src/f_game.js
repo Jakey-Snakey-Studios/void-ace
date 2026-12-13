@@ -79,13 +79,13 @@ function startBattle(solo) {
   GAME.onCapDie = (c, by) => {
     if (c.team === 1) {
       B.won = true; GAME.frontWon = performance.now(); setObj();
-      banner(`${foeShort} Destroyed`, 'The Dominion fleet is falling back'); sfx('bigboom', 1); say('cruiser_kill', true);
+      setTimeout(() => { banner(`${foeShort} Destroyed`, 'The Dominion fleet is falling back'); say('cruiser_kill', true) }, (CAP_DIE_T + 3.5) * 1000); // after the cascade and the blast (Reactor Critical shows first)
       for (const s of SHIPS_LIVE) if (s.fac === 'dom') { s.tgt = null; s.wp = c.pos.clone().add(V3(0, 0, 8000)); s.cap = 160 }
       setTimeout(() => { for (const s of [...SHIPS_LIVE]) if (s.fac === 'dom') killShip(s, null) }, 7000);
       const pay = B.solo ? 0 : 15000 * CR; if (pay) { SAVE.cash += pay; feed(`<b>+${fmt(pay)} cr</b> Fleet victory`) }
       if (SAVE.mission && SAVE.mission.kind === 'assault') completeMission();
       save();
-      if (B.solo) setTimeout(() => battleResults(true), 13000); // let the death throes, the break-up and the shockwave play out first
+      if (B.solo) setTimeout(() => battleResults(true), (CAP_DIE_T + 9) * 1000); // let the death throes, the break-up and the shockwave play out first
     }
   };
 }

@@ -113,7 +113,7 @@ function updCapFx(dt) {
   CAPFX_U.t.value += dt; const t = CAPFX_U.t.value; CAP_LIGHT_MAT.uniforms.vh.value = renderer.domElement.height;
   for (const c of CAPS) {
     capLod(c);
-    const dead = c.dying > 0, k = dead ? M.max(0, c.dying / 7) : 1;
+    const dead = c.dying > 0, k = dead ? M.max(0, c.dying / (c.dyingMax || 7)) : 1;
     if (c.engFx) for (const e of c.engFx) { // engines sputter and die as the ship breaks up
       const on = dead ? (M.random() < k * .8 ? k : 0) : 1; e.pl.scale.z = e.len * (.94 + .06 * M.sin(t * 9 + e.len)) * on; e.pl.visible = on > 0; e.core.visible = on > 0;
     }
@@ -220,15 +220,67 @@ function hitPart(pt, dmg, by, at) {
     if (pt.kind === 'reactor') capDie(c, by);
   }
 }
+const CAP_DIE_T = 18; // seconds of cascading failure before the reactor goes
+function capBlastR(c) { return c.L * 1.5 } // the final blast: fighters inside it are destroyed
 function capDie(c, by) {
   if (c.dying > 0) return;
-  c.dying = 7; sfx('breakup', .9, .7, c.pos); if (c.team === 1 && PLAYER && PLAYER.alive && PLAYER.pos.distanceTo(c.pos) < c.L * 2.2) banner('Reactor Critical', 'Get clear! The blast reaches about a kilometre'); for (let i = 0; i < 8; i++) c.fires.push({ off: V3(rnd(-.4, .4) * c.w, rnd(-.3, .4) * c.h, rnd(-.5, .5) * c.L), t: 30 }); GAME.onCapDie && GAME.onCapDie(c, by);
+  // (Jacob, Dec 13: "make their death sequence long, several small explosions all over like a cascading systems failure ... 15-20 seconds
+  // or enough time to fly away ... a huge explosion that breaks the ship, destroys all other small ships in the vicinity, viewable at a good angle")
+  for (const o of CAPS) if (o !== c) for (const pt of o.parts) if (pt.tc === c && pt.state !== 'idle') { pt.state = 'idle'; pt.cd = 4; pt.tc = null; if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr) } // no beams into a ship that's already going
+  c.dying = c.dyingMax = CAP_DIE_T; c.callT = [10, 5]; sfx('breakup', .9, .7, c.pos);
+  if (c.team === 1 && PLAYER && PLAYER.alive) banner('Reactor Critical', `Cascade failure: about ${CAP_DIE_T} s until she blows. Get ${fmtD(capBlastR(c))} clear`); for (let i = 0; i < 8; i++) c.fires.push({ off: V3(rnd(-.4, .4) * c.w, rnd(-.3, .4) * c.h, rnd(-.5, .5) * c.L), t: 30 }); GAME.onCapDie && GAME.onCapDie(c, by);
 }
 // (Jacob, Dec 13: "capital ship shields are behind shields? how do I hit them?") the bubble only opened within 85 m of a generator,
 // so a shot coming in at an angle met it further out and splashed off. Worse, the hull's collision spheres are wider than the hull and the
 // generators sit inside them, so only shots from almost straight overhead ever reached one (turrets had the same problem once shields dropped).
 // Now a bolt whose line runs into an open weak point passes the bubble and the collision spheres and reaches it.
 function aimsAtPart(c, b, up) { for (const p of c.parts) if (p.alive && (!up || p.kind === 'shield') && !(p.kind === 'reactor' && c.hull > c.hullMax * .5) && segSphere(b.p, b.d, 700, p.wpos, p.r * 1.25) >= 0) return true; return false }
+// ----- the cascade: systems failing one after another across the hull for CAP_DIE_T seconds, then the reactor -----
+// 0-35%: scattered secondary blasts and the surviving guns and generators cooking off one by one; 35-75%: chains of blasts racing
+// along the hull and fires everywhere; last 25%: near-constant detonations, the hull lists and sinks. 2 s before the end a cinematic
+// camera cuts to a side-on view from outside the blast, holds through the break-up and pulls back for the shockwave.
+function capCascade(c, dt) {
+  const D = c.dyingMax || 7, k = 1 - c.dying / D; c.dying -= dt;
+  c.g.rotateZ(dt * .03 * (1 + 2 * k * k)); c.g.rotateX(dt * .012 * (1 + k)); c.pos.y -= dt * (2 + 10 * k * k);
+  // (Jacob, Dec 13: "too many tiny little ugly explosions, I want epic space explosions") a dozen big section blasts, spaced out and
+  // speeding up, each blowing out a chunk of hull with burning debris and leaving a jet of fire venting from the wound
+  if (!c.blasts) { c.blasts = [1.2, 3.6, 5.8, 7.6, 9.2, 10.6, 11.8, 12.9, 13.9, 14.8, 15.6, 16.3, 16.9]; c.vents = [] }
+  const el = D - c.dying;
+  while (c.blasts.length && el >= c.blasts[0]) { c.blasts.shift(); capSectionBlast(c, k) }
+  for (let i = c.vents.length - 1; i >= 0; i--) { const v = c.vents[i]; v.t -= dt; if (v.t <= 0) { c.vents.splice(i, 1); continue }
+    if (M.random() < dt * 22) { capWorld(c, v.off, _v1); _v3.copy(v.dir).applyQuaternion(c.q); const f = M.min(1, v.t / 1.5);
+      emit(_v1, _pv.copy(_v3).multiplyScalar(rnd(90, 170)).add(_pv2.set(rnd(-15, 15), rnd(-15, 15), rnd(-15, 15))), rnd(.8, 1.3), rnd(28, 44) * v.s, rnd(100, 160) * v.s * f, [1.2, .62, .26], 1, .6, FIRE()) } }
+  if (PLAYER && PLAYER.alive) { const d = PLAYER.pos.distanceTo(c.pos); if (d < c.L * 3) addTrauma(dt * (.04 + .25 * k * k) * (1 - d / (c.L * 3))) }
+  // countdown calls
+  if (c.team === 1 && c.callT && c.callT.length && c.dying <= c.callT[0]) { const s = c.callT.shift(), inside = PLAYER && PLAYER.alive && PLAYER.pos.distanceTo(c.pos) < capBlastR(c); banner(`${s} Seconds`, inside ? `You're inside the blast. Get ${fmtD(capBlastR(c))} clear` : 'You are clear of the blast'); }
+  // the cinematic: 2 s before the reactor goes, if you're alive and nothing else is playing
+  if (c.team === 1 && !c.cine && c.dying <= 2 && PLAYER && PLAYER.alive && !GAME.intro && GAME.mode !== 'title') { c.cine = 1; capDeathCine(c) }
+}
+function capSectionBlast(c, k) {
+  // aim at a surviving gun or generator first, so they go up one by one; otherwise a random section of hull
+  const p = c.parts.find(p => p.alive && p.kind !== 'reactor'), off = p ? p.off.clone() : V3(rnd(-.4, .4) * c.w, rnd(-.25, .45) * c.h, rnd(-.48, .48) * c.L);
+  if (p) { p.alive = false; if (p.obj) p.obj.visible = false }
+  capWorld(c, off, _v1); const at = _v1.clone(), sz = 9 + 7 * k;
+  boom(at, sz, false); emit(at, null, .3, 60 * sz, 140 * sz, [2.2, 1.8, 1.3], .9); // a big blast and its flash
+  sfx('bigboom', .8, rnd(.7, .9), at, .08); if (M.random() < .5) setTimeout(() => sfx('breakup', .5, rnd(.8, 1.1), at), 300);
+  const out = off.clone(); out.z *= .3; out.normalize(); // vent roughly out of the hull's side
+  c.vents.push({ off, dir: out, t: rnd(3, 5), s: .8 + .8 * k });
+  // burning hull plating thrown clear
+  for (let i = 0; i < 8; i++) { const v = _v2.copy(out).applyQuaternion(c.q).multiplyScalar(rnd(40, 120)).add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(40)); if (DEBS.length >= DEB_N) DEBS.shift(); DEBS.push({ p: at.clone(), v: v.clone(), q: new THREE.Quaternion().random(), w: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(rnd(.5, 2)), s: rnd(3, 10), burn: rnd(3, 7), t: 0 }) }
+  const L = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; L.l.position.copy(at); L.l.intensity = 9000; L.l.distance = 2500; L.t = 1.2;
+}
+function capDeathCine(c) {
+  const P = PLAYER, C = c.pos.clone(), fw = V3(0, 0, 1).applyQuaternion(c.q), up = V3(0, 1, 0);
+  // side-on to the hull, on the player's side, from well outside the blast
+  const side = P.pos.clone().sub(C); side.addScaledVector(fw, -side.dot(fw)); side.y = 0; if (side.lengthSq() < 1) side.set(1, 0, 0).applyQuaternion(c.q); side.normalize();
+  const near = C.clone().addScaledVector(side, c.L * 2.6).addScaledVector(up, c.L * .55).addScaledVector(fw, c.L * .5);
+  const far = C.clone().addScaledVector(side, c.L * 4.4).addScaledVector(up, c.L * 1.1).addScaledVector(fw, c.L * .9);
+  startIntro([
+    { d: 2.1, f: k => ({ p: near.clone().lerp(C, .06 * k), l: C, fov: 34 }) }, // hold on the dying ship until the reactor goes
+    { d: 2.4, f: k => ({ p: near.clone().lerp(C, .06).lerp(far, ease(k) * .35), l: C, fov: 34 + 10 * ease(k) }) }, // the break-up
+    { d: 3.2, f: k => ({ p: near.clone().lerp(far, .35 + .65 * ease(k)), l: C, fov: 44 + 8 * ease(k) }) }, // pull back as the shockwave spreads
+  ], '', '', null);
+}
 // bolts vs capital ships
 function capHit(b, step) {
   for (const c of CAPS) {
@@ -287,10 +339,7 @@ function updCaps(dt) {
     const c = CAPS[ci];
     if (c.dying > 0) {
       // death throes: explosions race along the hull faster and faster, fires pour out, the ship lists and sinks
-      const k = 1 - c.dying / 7; c.dying -= dt; c.g.rotateZ(dt * .05 * (1 + k)); c.g.rotateX(dt * .02); c.pos.y -= dt * 8;
-      if (M.random() < dt * (6 + k * 26)) { capWorld(c, _v2.set(rnd(-.4, .4) * c.w, rnd(-.3, .5) * c.h, rnd(-.5, .5) * c.L), _v1); boom(_v1, rnd(1.5, 3.5) * (1 + k), M.random() < .35) }
-      for (const f of c.fires) if (M.random() < dt * 12) { capWorld(c, f.off, _v1); emit(_v1, _pv.set(rnd(-6, 6), rnd(4, 14), rnd(-6, 6)), rnd(.5, 1), 6, 18, [1.5, .55, .15], .9, .5) }
-      if (k > .5) addTrauma(dt * .2 * k);
+      capCascade(c, dt);
       if (c.dying <= 0) { capBreak(c); c.alive = false; scene.remove(c.g); CAPS.splice(ci, 1) }
       continue;
     }
