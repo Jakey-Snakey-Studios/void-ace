@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1797178384">
+<meta name="build" content="1797178807">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -1893,7 +1893,7 @@ function fly(s, pitch, yaw, roll, thr, boost, dt, levelUp) {
   s.rollV += (rl - s.rollV) * kr;
   // (Jacob, Dec 13: "make it less motion its making me sick") evade is a quick sidestep now, not a full barrel roll: the ship slides
   // about 70 m sideways in 0.6 s, banking up to about 28 degrees into the slide and back level (was a 380-degree roll in 1 s)
-  if (s.evadeT > 0) { const u = 1 - M.min(1, s.evadeT / .6), sd = s.evadeDir || 1; s.rollV = 2.6 * sd * M.sin(2 * M.PI * u); s.pos.addScaledVector(_v4.copy(RIGHT).applyQuaternion(s.q), sd * M.sin(M.PI * u) * 190 * dt) }
+  if (s.evadeT > 0) { const u = 1 - M.min(1, s.evadeT / .6), sd = s.evadeDir || 1; s.rollV = 2.6 * sd * M.sin(2 * M.PI * u); _v4.copy(RIGHT).applyQuaternion(s.q).multiplyScalar(sd * M.sin(M.PI * u) * 150 * dt); s.pos.add(_v4); if (s.player) (s.evStep || (s.evStep = V3())).add(_v4) } // about 57 m (was 73)
   _e1.set(-s.pitchV * dt, -s.yawV * dt, s.rollV * dt, 'XYZ'); _q1.setFromEuler(_e1); s.q.multiply(_q1).normalize();
   // speed
   let top = d.spd * PACE.spd * (1 + (s.player ? SAVE.upg.eng * .05 + modPct('eng') : 0));
@@ -4901,6 +4901,9 @@ function updCam(dt) {
   const k = 28, dmp = 2 * M.sqrt(k);
   _v2.copy(_v1).sub(camPos).multiplyScalar(k * dt); camVel.add(_v2).multiplyScalar(M.max(0, 1 - dmp * dt));
   camPos.addScaledVector(camVel, dt); camPos.addScaledVector(P.vel, dt);
+  // (Jacob, Dec 13: "evade seems to be broken") the sidestep outran the spring, so the snap below fired every frame and the camera jumped.
+  // The camera now carries 80% of the sidestep: the ship slides a little in frame and the spring eases after it
+  if (P.evStep) { camPos.addScaledVector(P.evStep, .8); P.evStep.set(0, 0, 0) }
   // never let the camera lag too far behind at lane speeds
   if (lane || GAME.jump || camPos.distanceTo(_v1) > back * 1.6) { camPos.copy(_v1); camVel.set(0, 0, 0) }
   cam.position.copy(camPos);
@@ -7056,6 +7059,7 @@ Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO })
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Evade fixed: the camera no longer jumps during the sidestep',
   'Tail gun is now a laser flak cannon: it shoots down missiles chasing you and knocks fighters off your six',
   'Shield generators can now be hit from any angle (shots used to splash off unless you came from straight above)',
   'Missile lock reach is 1 km (was 2.1 km), and enemies launch from closer in',

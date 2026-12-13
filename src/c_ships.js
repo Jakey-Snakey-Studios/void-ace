@@ -192,7 +192,7 @@ function fly(s, pitch, yaw, roll, thr, boost, dt, levelUp) {
   s.rollV += (rl - s.rollV) * kr;
   // (Jacob, Dec 13: "make it less motion its making me sick") evade is a quick sidestep now, not a full barrel roll: the ship slides
   // about 70 m sideways in 0.6 s, banking up to about 28 degrees into the slide and back level (was a 380-degree roll in 1 s)
-  if (s.evadeT > 0) { const u = 1 - M.min(1, s.evadeT / .6), sd = s.evadeDir || 1; s.rollV = 2.6 * sd * M.sin(2 * M.PI * u); s.pos.addScaledVector(_v4.copy(RIGHT).applyQuaternion(s.q), sd * M.sin(M.PI * u) * 190 * dt) }
+  if (s.evadeT > 0) { const u = 1 - M.min(1, s.evadeT / .6), sd = s.evadeDir || 1; s.rollV = 2.6 * sd * M.sin(2 * M.PI * u); _v4.copy(RIGHT).applyQuaternion(s.q).multiplyScalar(sd * M.sin(M.PI * u) * 150 * dt); s.pos.add(_v4); if (s.player) (s.evStep || (s.evStep = V3())).add(_v4) } // about 57 m (was 73)
   _e1.set(-s.pitchV * dt, -s.yawV * dt, s.rollV * dt, 'XYZ'); _q1.setFromEuler(_e1); s.q.multiply(_q1).normalize();
   // speed
   let top = d.spd * PACE.spd * (1 + (s.player ? SAVE.upg.eng * .05 + modPct('eng') : 0));

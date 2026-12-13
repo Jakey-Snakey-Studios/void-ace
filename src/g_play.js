@@ -281,6 +281,9 @@ function updCam(dt) {
   const k = 28, dmp = 2 * M.sqrt(k);
   _v2.copy(_v1).sub(camPos).multiplyScalar(k * dt); camVel.add(_v2).multiplyScalar(M.max(0, 1 - dmp * dt));
   camPos.addScaledVector(camVel, dt); camPos.addScaledVector(P.vel, dt);
+  // (Jacob, Dec 13: "evade seems to be broken") the sidestep outran the spring, so the snap below fired every frame and the camera jumped.
+  // The camera now carries 80% of the sidestep: the ship slides a little in frame and the spring eases after it
+  if (P.evStep) { camPos.addScaledVector(P.evStep, .8); P.evStep.set(0, 0, 0) }
   // never let the camera lag too far behind at lane speeds
   if (lane || GAME.jump || camPos.distanceTo(_v1) > back * 1.6) { camPos.copy(_v1); camVel.set(0, 0, 0) }
   cam.position.copy(camPos);

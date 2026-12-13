@@ -6,6 +6,10 @@ Newest first. Plain language: what a player would notice.
 
 - Fixed a freeze: with a warship part (generator, turret, beam, hangar) targeted below a quarter health, a D.E.N.I.S.E. check threw an error every frame and the rest of the frame was skipped. Found while testing 0.12.6. Only this one line changed in the public game.
 
+## 0.12.7 (Dec 13, 2026; public)
+
+- Evade fixed (Jacob: "evade seems to be broken"). The 0.12.6 sidestep moved the ship sideways faster than the chase camera's spring could follow, so the camera's catch-up snap fired every frame and the view jumped. The camera now carries most of the sidestep, so the ship slides a few metres in frame and the view eases after it, with no jumps (tested frame by frame). The sidestep is a little softer too: about 57 m (was 73).
+
 ## 0.12.6 (Dec 13, 2026; public Dec 13, Jacob: "Ship 0.12.6")
 
 Jacob's Fleet Battle notes: the shine, evade, missiles, explosions, beams, the laser hit sound, the warship's size.
