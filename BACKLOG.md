@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.12.1 (public since Dec 12, after it passed Jacob's iPad mini test)
+Current version: 0.12.1 public (since Dec 12, after it passed Jacob's iPad mini test); 0.12.2 on the test page for Jacob's iPad mini test
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -22,9 +22,10 @@ Jacob's notes, Dec 12 (after his play: "Amazing. Looks great, plays great."):
 - [x] 0.12.0: junk dealers near most stations, a couple in empty zones, one by the gate you came in by
 - [x] 0.12.1: cruise streaks and tunnel toned down; guns locked in cruise (fire no longer breaks it), Guns Locked In Cruise hint (Jacob, Dec 12 14:15)
 - [x] Passed (Jacob, Dec 12: "The ipad testing is all good"): iPad mini test of 0.12.1 from the test page (cruise feel included): tap-to-fire feel and Auto Aim on touch (a tap also targets the ship under it), the miss rate (20% may want tuning), ramming damage, the cruise streaks (one extra see-through cylinder while cruising), the softer station light, a junk dealer sale, a hail and its job offer, and the frame rate in a busy lane
-- [ ] Ramming a capital ship still only bounces you off (the warship takes no damage): needs a hull-section hit, like the bolt hits
+- [x] 0.12.2: ramming an enemy warship damages its hull through the same hull-section hit as bolts (shields let a fifth through). On the test page; iPad mini test pending
 - [ ] Radio chatter and hails are text with a radio click, no voices. Record lines (Kokoro, like the story cast) if Jacob wants them heard
-- [ ] Hail jobs are always bounties at a field in the same system. More kinds (escort a freighter, recover a lost pod) would make them drive more of the game
+- [x] 0.12.2: freighters can hail you for a convoy escort job to the nearest station. On the test page; iPad mini test pending
+- [ ] A third hail job kind (recover a lost pod) would make hails drive more of the game
 - [ ] Fleet Battle and the warzone systems get no extra traffic (the battle is already the busiest scene)
 - [ ] Demo reel in the Visual Editor (Jacob's note 1, Dec 12): areas, ships, weapons and upgrades from a bot run. Dropped for now (Jacob, Dec 12 14:03: "just complete the work on the games"). A capture script was written and tried (virtual 60 fps clock, scripted scenes for every 0.12.0 fix plus five ships-and-weapons scenes); it ran out of memory in the shared cloud workspace at the iPad mini size. Pick up when asked
 
@@ -57,7 +58,8 @@ Jacob's notes, Dec 12 (after his play: "Amazing. Looks great, plays great."):
 - [x] 0.11.0: graphics memory fitted to the device profile (texture cap from `JSS_DEV.tex`, reflections from a 256 px copy of the sky, sky without mip levels, half-size planet bake on tablets, no edge-smoothing samples on the composer's first buffer). Estimate for the iPad mini: about 250 MB, was about 580 MB. `?dev=ipad-mini-6` runs the iPad mini profile on a computer
 - [ ] Texture count rose with each jump on the laptop tour (176 to 256). By reading the code this is caches filling (each new station kind and ship type loads its textures once), not a leak. Confirm with a second lap of the tour: the count must stop rising
 - [ ] Title screen: close-up ships looked blocky on the laptop. The title camera did not change between builds, so find which ship models and fix them
-- [ ] Phone station screens still use 11 to 12.5 px text in places (the iPad draws them 29% larger, so they pass there). Needs a layout pass on a real phone
+- [x] Next build (in source, not staged): phone station screens have no text under 13 px (every tab measured at 844x390 and 393x852 on the no-3D page, nothing clipped; tablets unchanged). Only the Log's play icon stays smaller. Still wants a look on a real phone
+- [ ] Shipyard and Hangar buttons: the left arrow glyph on the Hangar button and the Shipyard arrows looks cut off on the no-3D page; check on a real phone
 - [ ] Studio shell: the Showcase chip on the title screen is 11 px text. It is the same block in every studio game, so it changes in the shell, not in one game.
 - [x] 0.11.0: on touch screens the co-pilot's line and the story panel sit under the objective (the line sat across the ship on phones; on the iPad mini layout the story panel sat under the Cruise button and over the zone banner). Looked at on the layout page at iPad mini and phone sizes; not seen in play
 - [x] 0.11.0: iPad mini graphics memory inside the 250 MB budget by count (`tools/mem_budget.py`: hangar 218, ordinary system 203, busiest fleet battle 249). The hangar and flight let go of each other's textures, 8-bit sky, no unused screen smoothing or depth buffers, 256 px detail maps on stations and props. Not yet seen on a graphics card

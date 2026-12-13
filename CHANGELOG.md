@@ -2,6 +2,10 @@
 
 Newest first. Plain language: what a player would notice.
 
+## Next build (in the source only; not on the test page, so 0.12.2 stays as it is for Jacob's iPad mini test)
+
+- Phones: no station screen text is smaller than 13 px any more (mission text, the Shipyard ship names, Loadout descriptions, level counters, Trade weights, tabs, Log entries). Every tab was measured at phone landscape (844x390) and held upright (393x852) with nothing cut off. Tablets and computers are unchanged.
+
 ## 0.12.2 (Dec 12, 2026; on the test page, not public until it passes on the iPad mini)
 
 0.12.1 passed Jacob's iPad mini test ("The ipad testing is all good") and is now the public game, with everything from 0.10.0 on. Two items from the backlog follow on the test page.

@@ -492,6 +492,10 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 #app:not(.touch) #hud:has(#ctxB:not(.hide):not(.low)):has(#heroBtn:not(.hide):not(.ready)) #sub{bottom:calc(max(8px,var(--sb)) + 134px)}
 /* on a tablet the objective keeps clear of the status panel and the top right buttons, which are drawn larger there */
 .uiz #obj{max-width:max(200px,calc(calc(calc(100 * var(--vw)) / var(--z,1)) - 600px))}
+/* phones (Dec 13): no station screen text under 13 px. Tablets already draw these 29% larger, so this is scoped to short screens. Comes last so it wins over the .short squeezes above */
+.short #station .mis p,.short #station .misg .mis p,.short #station .mis .kv,.short #station .mis .kv .btn.sm,.short #station .up h3,.short #station .up .btn.sm,.short #station .perks .up p,.short #station .itN,.short #station .itN small,.short #station .itB .btn.sm,.short #station .chip,.short #station .purse,.short #station .st,.short #station .yact p,.short #station .rew small,.short #station .btn.locked,.short #station .mkNow,.short #station .lgK small,.short #station .lgK p,.short #station .lgS p,.short #station .lgH .mut,.short #station .lgC summary em,.short #station .lgN,.short #station .risk,.short #station .tn i,.short #station .tn small,.short #station .wrow small,.short #station .up h3 .mut,.short #station .kv small{font-size:13px}
+.short #station .tabs button{font-size:13px!important;padding:8px 9px 6px!important}
+.short #station .perks .up p{line-height:1.25}
 </style>
 <script src="jss-dev.js"></script>
 </head>
