@@ -181,24 +181,38 @@ function updLights(dt) {
 // ================= shield bubbles: flash around a ship when its shield takes a hit =================
 const shMat = () => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
-  uniforms: { a: { value: 0 }, col: { value: new THREE.Color(.15, .5, 1) }, hit: { value: V3() }, t: { value: 0 } },
+  uniforms: { a: { value: 0 }, col: { value: new THREE.Color(.15, .5, 1) }, hit: { value: V3() }, t: { value: 0 }, rim: { value: 0 }, brk: { value: 0 } },
   vertexShader: `varying vec3 vN,vV,vP;void main(){vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);vP=normalize(position);gl_Position=projectionMatrix*mv;}`,
-  // only the impact shows: a bright spot where the bolt struck plus one ripple running outward from it, fading fast.
-  // No glow over the rest of the hull (that read as a grey bubble around every ship).
-  fragmentShader: `varying vec3 vN,vV,vP;uniform float a,t;uniform vec3 col,hit;void main(){float h=max(dot(vP,normalize(hit)),0.);float d=1.-h;float spot=pow(h,18.)*1.6;float r=(1.-a)*.55;float ring=smoothstep(.07,0.,abs(d-r))*smoothstep(.75,.2,d);float f=pow(max(1.-abs(dot(vN,vV)),0.),2.);float v=(spot+ring*.9)*(.55+f*.6)*a;if(v<.004)discard;gl_FragColor=vec4(col*v,1.);}`,
+  // (Jacob, Dec 13: "some kind of energy barrier effect to show our ship protecting itself") the hit lights a hex-cell barrier:
+  // a hot spot where the bolt struck, a ripple running out across the cells, the cells it passed glowing and fading behind it,
+  // and on your own ship a faint outline of the whole bubble. brk = the shield is down: only scattered cells flicker, amber, a broken barrier.
+  fragmentShader: `varying vec3 vN,vV,vP;uniform float a,t,rim,brk;uniform vec3 col,hit;
+  vec2 hx(vec2 p,out vec2 id){vec2 r=vec2(1.,1.732),hh=r*.5;vec2 q=mod(p,r)-hh,w=mod(p-hh,r)-hh;vec2 g=dot(q,q)<dot(w,w)?q:w;id=p-g;return g;}
+  void main(){vec3 hn=normalize(hit);float h=max(dot(vP,hn),0.);float d=1.-h;float u=1.-a;
+  vec2 id;vec2 g=hx(vec2(atan(vP.x,vP.z)*2.6,asin(clamp(vP.y,-1.,1.))*2.6),id);vec2 ag=abs(g);float hd=max(dot(ag,vec2(.5,.866)),ag.x);
+  float edge=smoothstep(.36,.47,hd);float rnd=fract(sin(dot(id,vec2(12.9898,78.233)))*43758.5453);
+  float r=u*1.25;float ring=smoothstep(.1,0.,abs(d-r))*smoothstep(1.5,.2,d);
+  float wake=max(smoothstep(r+.05,r-.35,d)*smoothstep(1.45,.1,d),smoothstep(.6,.02,d)*a);
+  float cells=(edge*1.5+.06)*wake*(.55+.45*rnd)*a;
+  if(brk>.5){float on=step(.55,fract(rnd*7.+t*11.));cells*=on*1.6;ring*=.35;}
+  float spot=pow(h,14.)*1.5;float f=pow(max(1.-abs(dot(vN,vV)),0.),3.);
+  float v=(spot+ring*.8+cells*.8)*(.5+f*.7)*a+f*rim*a*a;if(v<.004)discard;gl_FragColor=vec4(col*v,1.);}`,
 });
-const SHB = []; const shGeo = new THREE.SphereGeometry(1, 24, 16);
+const SHB = []; const shGeo = new THREE.SphereGeometry(1, 32, 20);
 for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(shGeo, shMat()); m.visible = false; m.frustumCulled = false; scene.add(m); SHB.push({ m, s: null, t: 0 }) }
-function shieldFlash(s, at) {
+const SH_COL = new THREE.Color(.15, .55, 1.1), SH_BRK = new THREE.Color(1.3, .45, .12);
+function shieldFlash(s, at, broken) {
   let e = SHB.find(x => x.s === s) || SHB.find(x => x.t <= 0) || SHB[0];
   e.s = s; e.t = 1; e.m.visible = true; e.m.scale.set(s.w * .58 + 1, s.h * 1.1 + 1, s.l * .56 + 1);
-  _pv.copy(at).sub(s.pos).applyQuaternion(_q2.copy(s.q).invert()); e.m.material.uniforms.hit.value.copy(_pv);
+  const U = e.m.material.uniforms; U.col.value.copy(broken ? SH_BRK : SH_COL); U.brk.value = broken ? 1 : 0; U.rim.value = s.player ? (broken ? .12 : .35) : .06;
+  e.k = s.player ? 2 : 2.8; // your own barrier lingers a little longer (about half a second)
+  _pv.copy(at).sub(s.pos).applyQuaternion(_q2.copy(s.q).invert()); U.hit.value.copy(_pv);
 }
 function updShields(dt) {
   for (const e of SHB) {
-    if (e.t <= 0) continue; e.t -= dt * 3.2;
+    if (e.t <= 0) continue; e.t -= dt * (e.k || 3);
     if (e.t <= 0 || !e.s || !e.s.alive) { e.m.visible = false; e.t = 0; continue }
-    e.m.position.copy(e.s.pos); e.m.quaternion.copy(e.s.q); e.m.material.uniforms.a.value = e.t * e.t; e.m.material.uniforms.t.value += dt;
+    e.m.position.copy(e.s.pos); e.m.quaternion.copy(e.s.q); e.m.material.uniforms.a.value = e.t; e.m.material.uniforms.t.value += dt;
   }
 }
 // shockwave rings for kills

@@ -379,13 +379,17 @@ function damageShip(s, dmg, by, at) {
   s.hitT = .25; s.shT = s.player ? 2.4 : 2.8; s.lastHitBy = by;
   if (by && by !== s) { s.lastHit = performance.now(); if (by.player) s.provoked = true; if (!s.player && (!s.tgt || M.random() < .5) && by.team !== s.team) s.tgt = by }
   let left = dmg;
-  if (s.sh > 0) { const a = M.min(s.sh, left); s.sh -= a; left -= a; sparks(at, [.4, .8, 1], 7); shieldFlash(s, at); sfx('shield', s.player ? .5 : .32, 1, s.player ? null : at, .08) }
+  if (s.sh > 0) { const a = M.min(s.sh, left); s.sh -= a; left -= a; sparks(at, [.4, .8, 1], 7); shieldFlash(s, at); sfx('shield', s.player ? .5 : .32, 1, s.player ? null : at, .08); if (s.player) addTrauma(.05) }
+  // (Jacob, Dec 13: "show our ship protecting itself and bouncing a bit") every hit shoves the ship away from the impact: velocity chases the nose again
+  // within about half a second, so it reads as a bounce. Bigger hits push harder; your own ship takes a bigger kick than the AI's.
+  if (at) { _v2.copy(s.pos).sub(at); const L = _v2.length(); if (L > .01) { const kick = M.min(s.player ? 16 : 9, (s.player ? 5 : 3) + dmg / M.max(1, s.hpMax) * 60); s.vel.addScaledVector(_v2.divideScalar(L), kick) }
+    if (s.player && left === dmg) { _q1.setFromEuler(_e1.set(rnd(-.03, .03), rnd(-.03, .03), rnd(-.05, .05))); s.q.multiply(_q1) } }
   if (left > 0) {
     s.hp -= left; sparks(at, [1, .7, .3], 12); puff(at, [1, .5, .15], 3.5, .35, 6); puff(at, [.15, .13, .12], 4, 1, 4);
     // the hit knocks the ship a little
     _q1.setFromEuler(_e1.set(rnd(-.05, .05), rnd(-.05, .05), rnd(-.08, .08))); s.q.multiply(_q1);
     sfx('hull', s.player ? .55 : .3, 1, s.player ? null : at, .08); // (Jacob, Dec 13: "tin ping" on laser impact) recorded impacts at their own pitch; enemy hits were pitched up 25-30%
-    if (s.player) { addTrauma(.1); buzz(10); if (left > s.hpMax * .08 && M.random() < .3) say('hit') }
+    if (s.player) { shieldFlash(s, at, true); addTrauma(.1); buzz(10); if (left > s.hpMax * .08 && M.random() < .3) say('hit') }
   }
   const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; if (IL.t <= 0) { IL.l.position.copy(at); IL.l.color.set(s.sh > 0 ? 0x66ccff : 0xffa050); IL.l.intensity = 450; IL.l.distance = 140; IL.t = .12 }
   if (s.player) { s.hullT = 6; if (left > 0) HUDS.dmgFlash = .4; else HUDS.shHit = .5 } // shields soak it: a blue flicker; hull hit: the red flash
