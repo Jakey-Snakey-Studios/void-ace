@@ -31,7 +31,7 @@ function enterSystem(id, how) {
   clearShips();
   buildSystem(id);
   SAVE.sys = id; save();
-  GAME.leash = null; GAME.capPartsFor = null; GAME.battle = null; GAME.encT = rnd(35, 60); GAME.fieldsDone = new Set();
+  GAME.leash = null; GAME.capPartsFor = null; GAME.battle = null; wsClear(); GAME.swarm = null; GAME.onShieldsDown = GAME.onReactorOpen = GAME.onCapDie = null; /* (Dec 13) the last fleet battle's hooks no longer fire for warships elsewhere */ GAME.encT = rnd(35, 60); GAME.fieldsDone = new Set();
   const sys = SYS[id];
   $('sysNm').textContent = sys.name;
   if (sys.battle) startBattle(false);
@@ -184,9 +184,12 @@ function acceptMission(m) { SAVE.mission = Object.assign({}, m, { step: 0, spawn
   // the story charts its own jump holes, and its fortress is always standing
   if (m.story !== undefined) { storyFind(m.story); if (m.kind === 'raid' && SAVE.bases) delete SAVE.bases[m.base] }
   if (m.kind === 'deliver') banner('Package Loaded', 'Deliver it by docking at ' + stationName(m.to)); save(); setObj(); sfx('alert', .5); if (m.story !== undefined) storyScene(m.story, 'start'); else say('mission', true) }
+// a story chapter's warship (m.ws): it must be sunk before the chapter is done
+const misLeft = () => SHIPS_LIVE.some(s => s.tag === 'mis') || wsLeft('mis');
+function misWarship(m, pos) { if (!m.ws || m.wsUp) return; m.wsUp = 1; const k = m.ws; spawnWarship(k.k, pos, PLAYER.pos.clone(), { tag: 'mis', short: k.short, tough: k.tough }); setTimeout(() => banner('Warship Inbound', `${WS_KIND[k.k].name} ${k.short}`), 2600) }
 function checkMission() {
   const m = SAVE.mission; if (!m) return;
-  if (m.kind === 'bounty' || (m.kind === 'patrol' && m.step >= 2)) { if (!SHIPS_LIVE.some(s => s.tag === 'mis')) completeMission() }
+  if (m.kind === 'bounty' || (m.kind === 'patrol' && m.step >= 2)) { if (!misLeft()) completeMission() }
 }
 function completeMission() {
   const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' || m.kind === 'pod' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 5 / CR);
@@ -204,7 +207,7 @@ function updMission(dt) {
   if (m.kind === 'bounty' && m.spawned && !SHIPS_LIVE.some(s => s.tag === 'mis')) completeMission();
   if (m.kind === 'patrol' && d < 800) {
     if (m.step < 2) { m.step++; sfx('click', .5); banner('Nav Point Clear', `Nav point ${m.step + 1} of 3`); setObj(); say('nav') }
-    else if (!m.spawned) { m.spawned = true; spawnPack(p.clone().add(V3(500, 0, 500)), m.n, m.fac || 'pir', 'mis'); say('ambush', true); banner('Ambush!', 'Clear the area') }
+    else if (!m.spawned) { m.spawned = true; spawnPack(p.clone().add(V3(500, 0, 500)), m.n, m.fac || 'pir', 'mis'); say('ambush', true); banner('Ambush!', 'Clear the area'); misWarship(m, p.clone().add(V3(-1400, 300, 1800))) }
   }
 }
 

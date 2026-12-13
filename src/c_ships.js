@@ -399,6 +399,7 @@ function killShip(s, by) {
   if (by && by.player) { HUDS.killMark = .5; addTrauma(.12); sfx('kill', .6, rnd(.9, 1.1)) }
   scene.remove(s.m); const i = SHIPS_LIVE.indexOf(s); if (i >= 0) SHIPS_LIVE.splice(i, 1);
   if (s.player) { playerDied(by); return }
+  if (s.wing) wingDown(s);
   if (s.team === 1 && PLAYER && PLAYER.alive && s.pos.distanceTo(PLAYER.pos) < 2500 && GAME.mode !== 'title') { lootFor(s); if (s.isAce || (s.fac === 'dom' && M.random() < .015)) { const r = rollWeapon(); if (r) dropPod(s.pos, 'wpn', r) } }
   if (by && by.player) onKill(s);
   if (GAME.onDeath) GAME.onDeath(s, by);
@@ -424,7 +425,8 @@ function aiThink(s, dt) {
   s.spread = .045 / (.6 + sk);
   s.reTgt -= dt;
   if (s.tgt && (s.tgt.alive === false || (s.tgt.pos ? s.tgt.pos : s.tgt.wpos).distanceTo(s.pos) > 4500)) s.tgt = null;
-  if (s.reTgt <= 0 && !s.noFight) { s.reTgt = rnd(2.5, 5); const n = nearestFoe(s, s.state === 'patrol' ? 2200 : 3500); if (n && (!s.tgt || M.random() < .4)) s.tgt = n }
+  if (s.wing) wingThink(s, dt);
+  else if (s.reTgt <= 0 && !s.noFight) { s.reTgt = rnd(2.5, 5); const n = nearestFoe(s, s.state === 'patrol' ? 2200 : 3500); if (n && (!s.tgt || M.random() < .4)) s.tgt = n }
   let pitch = 0, yaw = 0, thr = .85, boost = false, fire = false;
   // avoid obstacles directly ahead
   const fw = fwdOf(s, _v4).clone();
@@ -461,7 +463,8 @@ function aiThink(s, dt) {
     if (t.player && s.misT <= 0 && ST.dot > .95 && dist < 900 && dist > 300 && s.misN > 0 /* (Dec 13) enemy launch reach was 1.4 km */ && performance.now() > (GAME.misNext || 0) && !MISSILES.some(k => k.tgt === t && !k.lost) && M.random() < 1.1 * dt * sk * (GAME.misRate || 1)) { s.misN--; s.misT = 10; GAME.misNext = performance.now() + 14000; fireMissile(s, t) }
   } else if (s.wp) {
     steer(s, s.wp, ST); pitch = ST.pitch; yaw = ST.yaw; thr = s.team === 2 ? .6 : .7;
-    if (ST.dist < 250) { if (s.route) { s.route.i = (s.route.i + 1) % s.route.pts.length; s.wp = s.route.pts[s.route.i] } else s.wp = s.home ? V3(s.home.x + rnd(-900, 900), s.home.y + rnd(-200, 200), s.home.z + rnd(-900, 900)) : null }
+    if (s.wing) { thr = clamp(ST.dist / 260, .45, 1); boost = ST.dist > 700 && s.boost > .3 } // wingmen hold their slot: faster when they fall behind
+    if (ST.dist < 250 && !s.wing) { if (s.route) { s.route.i = (s.route.i + 1) % s.route.pts.length; s.wp = s.route.pts[s.route.i] } else s.wp = s.home ? V3(s.home.x + rnd(-900, 900), s.home.y + rnd(-200, 200), s.home.z + rnd(-900, 900)) : null }
   }
   // keep near the battle area
   if (GAME.leash && s.pos.distanceTo(GAME.leash.c) > GAME.leash.r) { steer(s, GAME.leash.c, ST); pitch = ST.pitch; yaw = ST.yaw; thr = 1 }

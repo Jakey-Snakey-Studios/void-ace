@@ -315,7 +315,7 @@ function updDemoCam(dt) {
 const elSh = $('shB').firstElementChild, elHp = $('hpB').firstElementChild, elBs = $('bsB').firstElementChild;
 let hudT = 0;
 function updHud(dt) {
-  heroHud();
+  heroHud(); droneTick(dt);
   const P = PLAYER; if (!P) return;
   hudT -= dt; msgT -= dt; if (msgT <= 0) $('msg').classList.remove('on');
   HUDS.misWarn = MISSILES.some(k => k.tgt === P && !k.lost) ? 1 : 0;

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1797181724">
+<meta name="build" content="1797183105">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -188,7 +188,7 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 #spd.cruise{color:var(--am)}
 #msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;font:400 clamp(16px,calc(calc(2.6 * var(--vw)) / var(--z,1)),26px) Orbitron;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 0 14px #000,0 2px 0 #000;opacity:0;transition:opacity .3s;white-space:nowrap}
 #msg.on{opacity:1}#msg small{display:block;font:600 14px 'Exo 2';letter-spacing:0;text-transform:none;color:var(--mut)}
-#sub{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 96px);transform:translateX(-50%);width:max-content;max-width:min(calc(calc(40 * var(--vw)) / var(--z,1)),420px);text-align:center;font:600 13px/1.25 'Exo 2';color:#eef4ff;background:#060b16a8;padding:3px 10px 4px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}#sub.on{opacity:1}#sub b.rad{color:#ff6a50}#sub b{font:400 10.5px Orbitron;letter-spacing:.12em;color:var(--am);margin-right:6px;vertical-align:1px}.short #sub{bottom:calc(max(6px,var(--sb)) + 100px);font-size:11.5px;max-width:calc(calc(38 * var(--vw)) / var(--z,1));padding:2px 8px 3px}
+#sub{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 96px);transform:translateX(-50%);width:max-content;max-width:min(calc(calc(40 * var(--vw)) / var(--z,1)),420px);text-align:center;font:600 13px/1.25 'Exo 2';color:#eef4ff;background:#060b16a8;padding:3px 10px 4px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}#sub.on{opacity:1}#sub b.rad{color:#ff6a50}#sub b.wing{color:#6cc4ff}#sub b{font:400 10.5px Orbitron;letter-spacing:.12em;color:var(--am);margin-right:6px;vertical-align:1px}.short #sub{bottom:calc(max(6px,var(--sb)) + 100px);font-size:11.5px;max-width:calc(calc(38 * var(--vw)) / var(--z,1));padding:2px 8px 3px}
 #feed{position:absolute;right:calc(max(10px,var(--sr)) + clamp(108px,calc(calc(13.5 * var(--vw)) / var(--z,1)),150px));top:calc(max(8px,var(--st)) + 56px);display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 #feed div{font:400 13px Orbitron;background:#060b16b0;padding:3px 10px;animation:fin .25s ease-out;letter-spacing:.03em}
 #feed div b{color:var(--am)}
@@ -528,7 +528,7 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
   <div id="feed"></div>
   <div id="hint" class="hide"></div>
   <button id="ctxB" class="btn am hide">Dock</button>
-  <div id="heroBtn" class="hide"><span>Hero Ship 0%</span><i></i></div>
+  <div id="heroBtn" class="hide"><span>Drone Swarm 0%</span><i></i></div>
   <div id="lock" class="hide">Missile Lock</div>
 </div>
 <div id="ctl" class="off">
@@ -2102,6 +2102,7 @@ function killShip(s, by) {
   if (by && by.player) { HUDS.killMark = .5; addTrauma(.12); sfx('kill', .6, rnd(.9, 1.1)) }
   scene.remove(s.m); const i = SHIPS_LIVE.indexOf(s); if (i >= 0) SHIPS_LIVE.splice(i, 1);
   if (s.player) { playerDied(by); return }
+  if (s.wing) wingDown(s);
   if (s.team === 1 && PLAYER && PLAYER.alive && s.pos.distanceTo(PLAYER.pos) < 2500 && GAME.mode !== 'title') { lootFor(s); if (s.isAce || (s.fac === 'dom' && M.random() < .015)) { const r = rollWeapon(); if (r) dropPod(s.pos, 'wpn', r) } }
   if (by && by.player) onKill(s);
   if (GAME.onDeath) GAME.onDeath(s, by);
@@ -2127,7 +2128,8 @@ function aiThink(s, dt) {
   s.spread = .045 / (.6 + sk);
   s.reTgt -= dt;
   if (s.tgt && (s.tgt.alive === false || (s.tgt.pos ? s.tgt.pos : s.tgt.wpos).distanceTo(s.pos) > 4500)) s.tgt = null;
-  if (s.reTgt <= 0 && !s.noFight) { s.reTgt = rnd(2.5, 5); const n = nearestFoe(s, s.state === 'patrol' ? 2200 : 3500); if (n && (!s.tgt || M.random() < .4)) s.tgt = n }
+  if (s.wing) wingThink(s, dt);
+  else if (s.reTgt <= 0 && !s.noFight) { s.reTgt = rnd(2.5, 5); const n = nearestFoe(s, s.state === 'patrol' ? 2200 : 3500); if (n && (!s.tgt || M.random() < .4)) s.tgt = n }
   let pitch = 0, yaw = 0, thr = .85, boost = false, fire = false;
   // avoid obstacles directly ahead
   const fw = fwdOf(s, _v4).clone();
@@ -2164,7 +2166,8 @@ function aiThink(s, dt) {
     if (t.player && s.misT <= 0 && ST.dot > .95 && dist < 900 && dist > 300 && s.misN > 0 /* (Dec 13) enemy launch reach was 1.4 km */ && performance.now() > (GAME.misNext || 0) && !MISSILES.some(k => k.tgt === t && !k.lost) && M.random() < 1.1 * dt * sk * (GAME.misRate || 1)) { s.misN--; s.misT = 10; GAME.misNext = performance.now() + 14000; fireMissile(s, t) }
   } else if (s.wp) {
     steer(s, s.wp, ST); pitch = ST.pitch; yaw = ST.yaw; thr = s.team === 2 ? .6 : .7;
-    if (ST.dist < 250) { if (s.route) { s.route.i = (s.route.i + 1) % s.route.pts.length; s.wp = s.route.pts[s.route.i] } else s.wp = s.home ? V3(s.home.x + rnd(-900, 900), s.home.y + rnd(-200, 200), s.home.z + rnd(-900, 900)) : null }
+    if (s.wing) { thr = clamp(ST.dist / 260, .45, 1); boost = ST.dist > 700 && s.boost > .3 } // wingmen hold their slot: faster when they fall behind
+    if (ST.dist < 250 && !s.wing) { if (s.route) { s.route.i = (s.route.i + 1) % s.route.pts.length; s.wp = s.route.pts[s.route.i] } else s.wp = s.home ? V3(s.home.x + rnd(-900, 900), s.home.y + rnd(-200, 200), s.home.z + rnd(-900, 900)) : null }
   }
   // keep near the battle area
   if (GAME.leash && s.pos.distanceTo(GAME.leash.c) > GAME.leash.r) { steer(s, GAME.leash.c, ST); pitch = ST.pitch; yaw = ST.yaw; thr = 1 }
@@ -2505,13 +2508,14 @@ function trailsDraw() {
 const CAPS = [];
 const capPartMat = () => new THREE.MeshStandardMaterial({ color: 0x8090a0, metalness: .8, roughness: .35, emissive: 0x47d7ff, emissiveIntensity: .0 });
 function buildCap(o) {
-  const def = o.team === 1 ? { model: 'Imperial', tex: 'imperial_red', len: 900 /* (Jacob, Dec 13: "make the capital ship larger") was 560; parts are placed by the hull's size so they follow */ } : MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: 480 } : { model: 'Insurgent', tex: 'insurgent_blue', len: 470 }; // the Coalition flies a real cruiser hull (Meshy, Dec 12); the old stretched gunship is the fallback
+  const def = o.style === 'pir' && MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: o.len || 480 } : o.team === 1 ? { model: 'Imperial', tex: 'imperial_red', len: o.len || 900 /* (Jacob, Dec 13: "make the capital ship larger") was 560; parts are placed by the hull's size so they follow */ } : MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: 480 } : { model: 'Insurgent', tex: 'insurgent_blue', len: 470 }; // the Coalition flies a real cruiser hull (Meshy, Dec 12); the old stretched gunship is the fallback
   const p = PROTO[def.model + def.len] || prepModel(def.model, def.len);
-  const L0 = def.len / p.g.children[0].scale.z, m = p.g.clone(true), mat = def.own ? capOwnMat(p.g) : shipMat(def.tex, def.len / 22 / L0, 1); // one plating tile per ~22 m of hull
+  const L0 = def.len / p.g.children[0].scale.z, m = p.g.clone(true); let mat = def.own ? capOwnMat(p.g) : shipMat(def.tex, def.len / 22 / L0, 1); // one plating tile per ~22 m of hull
+  if (o.tint) { const k = 'tint' + o.tint.join(); mat = CAP_TINT[k] || (CAP_TINT[k] = mat.clone()); mat.color.setRGB(o.tint[0], o.tint[1], o.tint[2]) } // (Dec 13) warship styles: pirate rust, Ash Fleet black
   m.traverse(c => { if (c.isMesh) c.material = mat });
   const g = new THREE.Group(); g.add(m); g.position.copy(o.pos); g.lookAt(o.look); scene.add(g);
   const w = p.w, h = p.h, L = p.l;
-  const c = { g, pos: g.position, q: g.quaternion, team: o.team, name: o.name, w, h, L, alive: true, parts: [], spheres: [], beamT: rnd(1, 3), dying: 0, vel: V3(), r: L * .5, hullObj: m };
+  const c = { g, pos: g.position, q: g.quaternion, team: o.team, name: o.name, w, h, L, alive: true, parts: [], spheres: [], beamT: rnd(1, 3), dying: 0, vel: V3(), r: L * .5, hullObj: m, short: o.short };
   for (let i = 0; i < 5; i++) { const z = -L * .4 + i * L * .2; c.spheres.push({ off: V3(0, 0, z), r: (i === 4 ? .32 : .46) * w }) } // (AI steering still uses these)
   c.slabs = capSlabs(c, def.model + def.len);
   const add = (kind, off, hp, obj, r, dir) => { const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: o.team, alive: true, cd: rnd(0, 1), name: o.name }; if (obj) { const mg = mountPart(c, obj, off, dir); pt.mount = mg; pt.off = mg.position.clone().add(V3(0, r * .5, 0).applyQuaternion(mg.quaternion)) } c.parts.push(pt); return pt };
@@ -2542,6 +2546,7 @@ function buildCap(o) {
 // engine bays measured from straight-on stern renders: [x, y, z] as fractions of width, height, length, bay radius as a fraction of width
 // a warship model with its own painted textures: its paint, lifted a little so the dark plating reads against space, one material shared by every copy
 let _capOwn = null;
+const CAP_TINT = {};
 function capOwnMat(g) {
   if (_capOwn) return _capOwn; let src = null; g.traverse(o => { if (o.isMesh && !src) src = o.material });
   const m = _capOwn = src.clone(); m.color.setScalar(1.75); m.envMapIntensity = 1.6; m.metalness = M.min(m.metalness, .7); m.side = THREE.FrontSide; return m;
@@ -3979,6 +3984,7 @@ function evClear() {
   if (!EV) return;
   for (const s of EV.ships || []) if (s.alive && s.tag !== 'enc') { if (s.team === 1 && s.pos.distanceTo(PLAYER ? PLAYER.pos : s.pos) < 3000) s.tag = 'enc'; else removeShip(s) }
   if (EV.obj) scene.remove(EV.obj); if (EV.storm) scene.remove(EV.storm.g);
+  if (EV.cap && EV.cap.alive && !(EV.cap.dying > 0) && !(EV.cap.ws && EV.cap.ws.winT > 0)) wsRemove(EV.cap); // flown away from: it moves on
   GAME.jam = false; EV = null;
 }
 function evLater(ms) { const e = EV; if (e) { e.label = null; setTimeout(() => { if (EV === e) evClear() }, ms) } }
@@ -3990,6 +3996,7 @@ function evStart(kind) {
   if (kind === 'distress') { EV.name = pick(EV_NAMES); EV.trap = M.random() < .33; EV.label = 'Distress Signal'; banner('Distress Signal', `Freighter ${EV.name} · ${fmtD(pos.distanceTo(P.pos))}`); say('ev_distress', true) }
   if (kind === 'derelict') { EV.label = 'Derelict'; evDerelict(); banner('Derelict Detected', `Drifting wreck · ${fmtD(pos.distanceTo(P.pos))}`); say('ev_derelict', true) }
   if (kind === 'convoy') { EV.label = 'Convoy Under Attack'; banner('Convoy Under Attack', `Traders calling for help · ${fmtD(pos.distanceTo(P.pos))}`); say('ev_convoy', true) }
+  if (kind === 'warship') { const k = wsFor(CUR.id) || 'dom'; EV.pos.addScaledVector(fwdOf(P, _v1), 900); EV.cap = spawnWarship(k, EV.pos.clone(), P.pos.clone(), { tag: 'ev' }); EV.label = EV.cap.name; banner('Warship Detected', `${EV.cap.name} · ${fmtD(EV.pos.distanceTo(P.pos))} · fight it or fly clear`); say('hostile', true) }
   if (kind === 'storm') { EV.label = 'Ion Storm'; EV.pos.addScaledVector(fwdOf(P, _v1), 400); evStorm(); banner('Ion Storm Ahead', 'Radar scrambled inside. Ion crystals inside.'); say('ev_storm', true) }
   sfx('alert', .45, .9);
 }
@@ -4021,9 +4028,10 @@ function updEvents(dt) {
     if (GAME.lane || GAME.jump || P.cruise === 2) return;
     evT -= dt; if (evT > 0) return; evT = rnd(70, 130);
     if (CUR.stations.some(s => s.st.pos.distanceTo(P.pos) < 3000) || hostileNear(2500)) { evT = 15; return }
-    const r = M.random(); evStart(r < .3 ? 'distress' : r < .58 ? 'derelict' : r < .8 ? 'convoy' : 'storm'); return;
+    const r = M.random(), wk = wsFor(CUR.id); evStart(wk && M.random() < .3 ? 'warship' : r < .3 ? 'distress' : r < .58 ? 'derelict' : r < .8 ? 'convoy' : 'storm'); return;
   }
   EV.t += dt; const d = EV.pos.distanceTo(P.pos);
+  if (EV.kind === 'warship') { if (!WSH.includes(EV.cap)) { EV.cap = null; evClear(); evT = rnd(90, 150) } else if (d > 7500 && !(EV.cap.dying > 0)) { banner('Clear Of The Warship', 'It has lost you'); evClear() } return }
   if ((d > 7000 && EV.t > 20) || (EV.stage === 0 && EV.t > 240) || EV.t > 420) { evClear(); return }
   if (EV.kind === 'distress') {
     if (EV.stage === 0 && !EV.trap && d < 1600) { // the freighter is under attack when you arrive
@@ -4070,6 +4078,62 @@ function updEvents(dt) {
     }
     if (inside) { P.sh = M.max(0, P.sh - dt * 7); if (!EV.inSaid) { EV.inSaid = true; banner('Inside The Storm', 'Shields draining · radar scrambled') } }
     if (EV.t > 160 && !inside) evClear();
+  }
+}
+
+// ================= warship encounters (Dec 13) =================
+// Jacob: "do we have them set up as encounters in campaign? both on story and random?" Warships only ever fought at the Frontline.
+// Now one can turn up anywhere: a Dominion patrol on the border, an Ash Fleet drone warship once the fleet is awake, or a pirate
+// carrier near a pirate base. Same fight as the fleet battle (shields, hull, reactor, hangar, the long death), but no Resolute to
+// help: fight it with your wingmen, or fly away. Story chapters that talk about warships now put one in front of you.
+const WS_KIND = {
+  dom: { name: 'Dominion Warship', shorts: ['Vigilant', 'Inquisitor', 'Harrier', 'Sentinel', 'Castigator'], fac: 'dom', len: 700, cash: 9000, xp: 600, fighters: 4 },
+  ash: { name: 'Ash Fleet Drone Warship', shorts: ['AF-117', 'AF-203', 'AF-341', 'AF-58'], fac: 'dom', len: 640, tint: [.3, .27, .27], cash: 11000, xp: 700, fighters: 4 },
+  pir: { name: 'Pirate Carrier', shorts: ['Bloodmoon', 'Gutter Queen', 'Black Tithe', 'Last Laugh'], fac: 'pir', style: 'pir', tint: [1.35, .72, .5], cash: 8000, xp: 500, fighters: 5 },
+};
+const WS_SYS = { ashgate: 'dom', drift: 'dom', vigil: 'dom', brink: 'dom', rift: 'ash', pale: 'ash', hollow: 'pir', cinder: 'pir', scorch: 'pir', harrow: 'pir', gloam: 'pir' };
+const WSH = [];
+function wsFor(sysId) { let k = WS_SYS[sysId]; if (!k) return null; if (k === 'ash' && (SAVE.story || 0) < 15) k = 'dom'; else if (k === 'dom' && (SAVE.story || 0) >= 15 && M.random() < .5) k = 'ash'; return k }
+function spawnWarship(kind, pos, look, o = {}) {
+  const S = WS_KIND[kind], short = o.short || pick(S.shorts), name = (o.name || S.name) + ' ' + short;
+  const c = buildCap({ team: 1, pos, look, name, short, style: S.style, len: S.len, tint: S.tint });
+  if (o.tough) for (const pt of c.parts) { pt.hp *= o.tough; pt.hpMax *= o.tough }
+  c.ws = { kind, fac: S.fac, launchT: 5, cash: o.cash ?? S.cash, xp: S.xp, max: S.fighters, tag: o.tag || 'ws', winT: 0 };
+  WSH.push(c); wsHooks(); return c;
+}
+function wsHooks() {
+  if (GAME.battle) return; // the fleet battle has its own
+  GAME.onShieldsDown = c => { if (c.ws) { banner('Shields Down', 'Break its hull to half to open the reactor. Hit the hangar to stop its fighters'); say('shields_down', true) } };
+  GAME.onReactorOpen = c => { if (c.ws) banner('Reactor Exposed', 'The hull is breaking. Go for the reactor at the stern') };
+  GAME.onCapDie = c => {
+    if (!c.ws) return; c.ws.winT = CAP_DIE_T + 3.5;
+    for (const s of SHIPS_LIVE) if (s.wsOf === c) { s.tgt = null; s.wp = c.pos.clone().add(V3(rnd(-1, 1), 0, 1).multiplyScalar(8000)); s.cap = 160 }
+  };
+}
+function wsRemove(c) { scene.remove(c.g); for (const p of c.parts) if (p.spr) scene.remove(p.spr); const i = CAPS.indexOf(c); if (i >= 0) CAPS.splice(i, 1); const j = WSH.indexOf(c); if (j >= 0) WSH.splice(j, 1); for (const s of [...SHIPS_LIVE]) if (s.wsOf === c) removeShip(s) }
+function wsClear() { WSH.length = 0 }
+const wsLeft = tag => WSH.some(c => c.ws.tag === tag); // still alive, or still dying
+function updWarships(dt) {
+  for (let i = WSH.length - 1; i >= 0; i--) {
+    const c = WSH[i], w = c.ws;
+    if (w.winT > 0) {
+      if ((w.winT -= dt) <= 0) { // after the cascade and the blast
+        const pay = M.round(w.cash * CR); SAVE.cash += pay; gainXP(w.xp); repAdd(w.fac === 'pir' ? { coal: 4, trd: 4 } : { coal: 8 }); save();
+        banner(`${c.short} Destroyed`, `+${fmt(pay)} credits`); say('cruiser_kill', true);
+        for (const s of [...SHIPS_LIVE]) if (s.wsOf === c) removeShip(s);
+        WSH.splice(i, 1); if (w.tag === 'mis') checkMission(); // a patrol chapter's last target
+      }
+      continue;
+    }
+    if (!c.alive) { WSH.splice(i, 1); continue }
+    if (c.dying > 0 || !PLAYER || !PLAYER.alive) continue;
+    const d = c.pos.distanceTo(PLAYER.pos), hangar = c.parts.some(p => p.kind === 'hangar' && p.alive);
+    if (d > 6000 || !hangar) continue;
+    if ((w.launchT -= dt) > 0) continue; w.launchT = 7;
+    if (SHIPS_LIVE.filter(s => s.wsOf === c).length >= w.max + SAVE.set.diff) continue;
+    const [t, tx] = pick(FAC[w.fac].ships); capWorld(c, c.hangar, _v1);
+    const s = spawnShip({ mul: aiMul(w.fac), type: t, tex: tx, fac: w.fac, pos: _v1.clone().add(V3(rnd(-40, 40), -20, rnd(-40, 40))), look: PLAYER.pos, skill: rnd(.45, .8), bounty: w.fac === 'pir' ? 200 : 250, name: FAC[w.fac].name + ' ' + SHIPS[t].cls });
+    s.state = 'attack'; s.tgt = PLAYER; s.wsOf = c; s.tag = w.tag === 'mis' ? 'mis' : 'enc';
   }
 }
 
@@ -4167,6 +4231,7 @@ function updBases(dt) {
     B.ring.rotation.z += dt * .1; B.shield.material.uniforms.t.value += dt; B.lamp.visible = (performance.now() / 600 | 0) % 2 === 0; if (B.b.pos.distanceToSquared(cam.position) < 4000 * 4000) for (const p of B.parts) if (p.kind === 'gen' && p.alive && p.obj && p.obj.userData.gen) animGen(p.obj.userData.gen, dt);
     if (!P || !P.alive) continue;
     const d = P.pos.distanceTo(B.b.pos);
+    if (!B.aware && d < 4200 && !B.carrierRoll) { B.carrierRoll = 1; const sm = SAVE.mission; if (M.random() < (B.b.big ? .5 : .3) && !(sm && sm.kind === 'raid' && sm.base === B.b.id)) { const cp = B.b.pos.clone().add(V3(B.R * 6, B.R * 2, -B.R * 5)); spawnWarship('pir', cp, P.pos.clone(), { tag: 'base' }); setTimeout(() => banner('Pirate Carrier', 'A carrier is guarding the base. Its hangar keeps the fighters coming'), 3500) } } // (Dec 13) a rare boss
     if (!B.aware && d < 4200) { B.aware = true; banner(B.b.name, 'Pirate base · knock out the shield generators'); say('base_near', true); const pk = spawnPack(B.b.pos.clone().add(V3(0, B.R * 1.5, B.R * 2.5)), B.b.big ? 4 : 3, 'pir', 'base', .6); for (const s of pk) s.tgt = P }
     if (!B.aware || d > 6000) continue;
     // turrets
@@ -4289,18 +4354,27 @@ const RAD_T = { r1: ['Bridge', 'Reactor containment is failing! All decks, repor
 const RAD_D = { r1: 3.05, r2: 2.63, r3: 3.3, r4: 2.63, r5: 3.03, r6: 2.96 }; // lengths of the recordings
 const RAD_CUT = 2.31; // seconds into r6 where the voice is cut off: it starts this long before the reactor goes
 const RADB = {}; let radBusy = 0;
-function capRadioLoad() { if (!AC) return; for (const k in RAD_T) if (!RADB[k]) RADB[k] = fetch('sfx/v128/rad_' + k + '.mp3').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).catch(() => null) }
-function capRadio(k, c) {
-  const p = RADB[k]; if (!p || !AC) return;
+function clipLoad(k, file) { if (!AC || RADB[k]) return; RADB[k] = fetch(file || 'sfx/v128/' + k + '.mp3').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).catch(() => null) }
+function capRadioLoad() { for (const k in RAD_T) clipLoad(k, 'sfx/v128/rad_' + k + '.mp3') }
+// one voice clip with its subtitle; Denise keeps quiet while it plays. cls: 'rad' (red, a dying warship), 'wing' (blue, your wingmen), '' (her amber)
+function playClip(k, who, text, cls, force) {
+  const p = RADB[k]; if (!p || !AC) return false; const now0 = performance.now() / 1000; if (!force && (now0 < radBusy || now0 < denBusy)) return false;
+  radBusy = now0 + 1; // held until the clip is decoded and its real length is known
   p.then(buf => {
-    if (!buf || AC.state !== 'running' || GAME.mode === 'title') return;
+    if (!buf || AC.state !== 'running' || GAME.mode === 'title') { radBusy = 0; return }
     const s = AC.createBufferSource(); s.buffer = buf; const g = AC.createGain(); g.gain.value = 1.1; s.connect(g); g.connect(SFXG); s.start();
-    const dur = buf.duration, now = performance.now() / 1000; denBusy = M.max(denBusy, now + dur + .4); denCurPri = 3; radBusy = now + dur + .4; // Denise keeps quiet while they're on the air
+    const dur = buf.duration, now = performance.now() / 1000; denBusy = M.max(denBusy, now + dur + .4); denCurPri = 3; radBusy = now + dur + .4;
     if (MUSG) { const t = AC.currentTime; MUSG.gain.cancelScheduledValues(t); MUSG.gain.setTargetAtTime(SAVE.set.music * .55 * .45, t, .08); MUSG.gain.setTargetAtTime(SAVE.set.music * .55, t + dur, .4) }
-    const who = (c && c.team === 1 ? ((GAME.battle && GAME.battle.foeShort) || 'Warship') : 'Allied Warship') + ' ' + RAD_T[k][0];
-    const el = $('sub'); el.innerHTML = `<b class="rad">${who}</b>${RAD_T[k][1]}`; el.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), (dur + .3) * 1000);
+    const el = $('sub'); el.innerHTML = `<b${cls ? ` class="${cls}"` : ''}>${who}</b>${text}`; el.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), (dur + .3) * 1000);
   });
+  return true;
 }
+function capRadio(k, c) { playClip(k, ((c && c.team === 1 ? (c.short || (GAME.battle && GAME.battle.foeShort) || 'Warship') : 'Allied Warship') + ' ' + RAD_T[k][0]), RAD_T[k][1], 'rad', true) }
+// D.E.N.I.S.E.'s drone swarm calls (Dec 13)
+const WCL = { d_drone_ready: ['D.E.N.I.S.E. AI', "Nanite swarm is charged. Say the word and I'll build you some friends.", ''], d_drone_call: ['D.E.N.I.S.E. AI', 'Releasing the swarm. Six drones, and every one of them is me.', ''],
+  d_drone_down: ['D.E.N.I.S.E. AI', 'They broke one. Rebuilding it.', ''], d_drone_end: ['D.E.N.I.S.E. AI', "Swarm's spent. The nanites need to recharge.", ''] };
+function wingLoad() { for (const k in WCL) clipLoad(k) }
+function wingSay(k, force) { const L = WCL[k]; if (!L || (k[0] === 'd' && !SAVE.set.copilot)) return; wingLoad(); playClip(k, L[0], L[1], L[2], force) }
 const denTier = (r = GAME.mode === 'camp' ? rankOf() : 1) => r >= 15 ? 2 : r >= 5 ? 1 : 0; // Rank 1-4 contempt, 5-14 grudging, 15+ respect she denies
 // chatter and status callouts
 let denScanT = 1, denHadFoes = false; const _dv = new THREE.Vector3(), _dw = new THREE.Vector3();
@@ -4355,7 +4429,7 @@ function enterSystem(id, how) {
   clearShips();
   buildSystem(id);
   SAVE.sys = id; save();
-  GAME.leash = null; GAME.capPartsFor = null; GAME.battle = null; GAME.encT = rnd(35, 60); GAME.fieldsDone = new Set();
+  GAME.leash = null; GAME.capPartsFor = null; GAME.battle = null; wsClear(); GAME.swarm = null; GAME.onShieldsDown = GAME.onReactorOpen = GAME.onCapDie = null; /* (Dec 13) the last fleet battle's hooks no longer fire for warships elsewhere */ GAME.encT = rnd(35, 60); GAME.fieldsDone = new Set();
   const sys = SYS[id];
   $('sysNm').textContent = sys.name;
   if (sys.battle) startBattle(false);
@@ -4508,9 +4582,12 @@ function acceptMission(m) { SAVE.mission = Object.assign({}, m, { step: 0, spawn
   // the story charts its own jump holes, and its fortress is always standing
   if (m.story !== undefined) { storyFind(m.story); if (m.kind === 'raid' && SAVE.bases) delete SAVE.bases[m.base] }
   if (m.kind === 'deliver') banner('Package Loaded', 'Deliver it by docking at ' + stationName(m.to)); save(); setObj(); sfx('alert', .5); if (m.story !== undefined) storyScene(m.story, 'start'); else say('mission', true) }
+// a story chapter's warship (m.ws): it must be sunk before the chapter is done
+const misLeft = () => SHIPS_LIVE.some(s => s.tag === 'mis') || wsLeft('mis');
+function misWarship(m, pos) { if (!m.ws || m.wsUp) return; m.wsUp = 1; const k = m.ws; spawnWarship(k.k, pos, PLAYER.pos.clone(), { tag: 'mis', short: k.short, tough: k.tough }); setTimeout(() => banner('Warship Inbound', `${WS_KIND[k.k].name} ${k.short}`), 2600) }
 function checkMission() {
   const m = SAVE.mission; if (!m) return;
-  if (m.kind === 'bounty' || (m.kind === 'patrol' && m.step >= 2)) { if (!SHIPS_LIVE.some(s => s.tag === 'mis')) completeMission() }
+  if (m.kind === 'bounty' || (m.kind === 'patrol' && m.step >= 2)) { if (!misLeft()) completeMission() }
 }
 function completeMission() {
   const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' || m.kind === 'pod' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 5 / CR);
@@ -4528,7 +4605,7 @@ function updMission(dt) {
   if (m.kind === 'bounty' && m.spawned && !SHIPS_LIVE.some(s => s.tag === 'mis')) completeMission();
   if (m.kind === 'patrol' && d < 800) {
     if (m.step < 2) { m.step++; sfx('click', .5); banner('Nav Point Clear', `Nav point ${m.step + 1} of 3`); setObj(); say('nav') }
-    else if (!m.spawned) { m.spawned = true; spawnPack(p.clone().add(V3(500, 0, 500)), m.n, m.fac || 'pir', 'mis'); say('ambush', true); banner('Ambush!', 'Clear the area') }
+    else if (!m.spawned) { m.spawned = true; spawnPack(p.clone().add(V3(500, 0, 500)), m.n, m.fac || 'pir', 'mis'); say('ambush', true); banner('Ambush!', 'Clear the area'); misWarship(m, p.clone().add(V3(-1400, 300, 1800))) }
   }
 }
 
@@ -5109,7 +5186,7 @@ function updDemoCam(dt) {
 const elSh = $('shB').firstElementChild, elHp = $('hpB').firstElementChild, elBs = $('bsB').firstElementChild;
 let hudT = 0;
 function updHud(dt) {
-  heroHud();
+  heroHud(); droneTick(dt);
   const P = PLAYER; if (!P) return;
   hudT -= dt; msgT -= dt; if (msgT <= 0) $('msg').classList.remove('on');
   HUDS.misWarn = MISSILES.some(k => k.tgt === P && !k.lost) ? 1 : 0;
@@ -6195,27 +6272,70 @@ function repHTML() {
     <p style="margin-top:8px">${REP_F[f].d}</p>${now(f, v) ? `<p style="margin-top:4px;color:#e8f2ff"><b style="color:${t[2]}">Now:</b> ${now(f, v)}</p>` : ''}</div>` }).join('')}</div>`;
 }
 
-// ================= hero ship call-in (from Battlefront II) =================
-// In a fleet battle, kills and objectives earn Battle Points. At HERO_COST you can call in the
-// Vanguard, a hero gunship with double hull, heavier guns and more missiles, until it's destroyed.
-const HERO_COST = 1500, HERO_T = 'insurgent';
+// ================= nanite drone swarm (Dec 13; replaced the Battlefront-style hero ship) =================
+// Jacob: "where did the hero ship concept come from? can we change that to something else?", then "make the wingman squadron a fleet
+// of attack drones", "nanobot powered attack drones". In a fleet battle, kills and objectives earn Battle Points. When the meter fills,
+// D.E.N.I.S.E. builds six attack drones out of a nanite swarm and flies them herself. They knit their own damage shut; a drone that is
+// shot down dissolves into the cloud and re-forms a few seconds later while any of them survive. After 60 s the nanites burn out and
+// the meter starts again. (Function names stay hero* / wing* so the rest of the game keeps calling them.)
+const HERO_COST = 1500, DRONE_N = 6, SWARM_T = 60, DRONE_REBUILD = 6;
+const WING_SLOT = [[-40, 6, -35], [40, 6, -35], [-80, 12, -70], [80, 12, -70], [-25, 30, -90], [25, 30, -90]];
 const heroCost = () => M.round(HERO_COST * (typeof buff === 'function' && buff('hero') ? .75 : 1)); /* Squadron Leader reward (Rank 38) */
-function heroPts(n) { const B = GAME.battle; if (!B || B.won || (PLAYER && PLAYER.hero)) return; const was = (B.bp || 0) >= heroCost(); B.bp = M.min(heroCost(), (B.bp || 0) + n); if (!was && B.bp >= heroCost()) { banner('Hero Ship Ready', IS_TOUCH ? 'Tap Hero to call in the Vanguard' : 'Press H to call in the Vanguard'); sfx('alert', .6); say('hero_ready', true) } }
+const wingAlive = () => !!GAME.swarm;
+let DRONE_MAT = null;
+function heroPts(n) { const B = GAME.battle; if (!B || B.won || wingAlive()) return; const was = (B.bp || 0) >= heroCost(); B.bp = M.min(heroCost(), (B.bp || 0) + n); if (!was && B.bp >= heroCost()) { banner('Drone Swarm Ready', IS_TOUCH ? 'Tap Drones to release the swarm' : 'Press H to release the drone swarm'); sfx('alert', .6); wingSay('d_drone_ready', true) } }
+function droneMake(slot, pos, look) {
+  const s = spawnShip({ mul: aiMul('coal') * .55, type: 'delta', fac: 'coal', pos, look, skill: .95, bounty: 0, name: 'Nanite Drone' });
+  if (!DRONE_MAT) DRONE_MAT = new THREE.MeshStandardMaterial({ color: 0x1c232c, metalness: .9, roughness: .3, emissive: 0x2ad8ff, emissiveIntensity: .45, envMapIntensity: 1.3 });
+  s.m.scale.multiplyScalar(.6); s.m.traverse(o => { if (o.isMesh && !o.material.transparent && !o.material.blending) o.material = DRONE_MAT });
+  s.wing = slot + 1; s.drone = true; s.state = 'attack'; s.cap = (s.cap || 150) * 1.15; if (PLAYER) { s.vel.copy(PLAYER.vel); s.spd = M.max(90, PLAYER.spd || 0) }
+  sparks(pos, [.3, .9, 1.4], 18); return s;
+}
 function heroCall() {
-  const B = GAME.battle; if (!B || B.won || !PLAYER || !PLAYER.alive || PLAYER.hero || (B.bp || 0) < heroCost() || GAME.dock) return;
-  B.bp = 0; const pos = PLAYER.pos.clone(), look = pos.clone().add(_v1.copy(FWD).applyQuaternion(PLAYER.q).multiplyScalar(1000)), spd = PLAYER.spd;
-  const keep = SAVE.ship; SAVE.ship = HERO_T; spawnPlayer(pos, look, spd); SAVE.ship = keep;
-  PLAYER.hero = true; PLAYER.hpMax = PLAYER.hp = PLAYER.hpMax * 2.2; PLAYER.shMax = PLAYER.sh = PLAYER.shMax * 2; PLAYER.misN = PLAYER.misMax = PLAYER.misMax + 3;
-  $('shipNm').textContent = 'Vanguard · Hero';
-  shockwave(pos.clone().addScaledVector(_v1.copy(FWD).applyQuaternion(PLAYER.q), 60), .5, [.5, .9, 1.4]); addTrauma(.35); sfx('bigboom', .5, 1.3); sfx('boost', .6);
-  banner('Vanguard Inbound', 'Hero gunship online. Make it count.'); say('hero_call', true);
+  const B = GAME.battle; if (!B || B.won || !PLAYER || !PLAYER.alive || wingAlive() || (B.bp || 0) < heroCost() || GAME.dock) return;
+  B.bp = 0; const P = PLAYER, fw = fwdOf(P, V3()), up = V3(0, 1, 0).applyQuaternion(P.q), rt = V3().crossVectors(fw, up).normalize();
+  GAME.swarm = { t: SWARM_T, q: [], downT: 0 };
+  for (let i = 0; i < DRONE_N; i++) { const [x, y, z] = WING_SLOT[i], pos = P.pos.clone().addScaledVector(rt, x).addScaledVector(up, y).addScaledVector(fw, z + 30); droneMake(i, pos, pos.clone().addScaledVector(fw, 1000)) }
+  addTrauma(.12); sfx('lane', .5, 1.6);
+  banner('Drone Swarm Released', `${DRONE_N} nanite drones · ${SWARM_T} s`); wingSay('d_drone_call', true);
+}
+function droneTick(dt) {
+  const W = GAME.swarm; if (!W) return;
+  if (!GAME.battle || !PLAYER || !PLAYER.alive) W.t = 0;
+  W.t -= dt; W.downT -= dt;
+  const live = SHIPS_LIVE.filter(s => s.drone && s.alive);
+  for (const s of live) { s.hp = M.min(s.hpMax, s.hp + s.hpMax * .05 * dt); s.sh = M.min(s.shMax, s.sh + s.shMax * .08 * dt) } // nanites patch the damage
+  for (let i = W.q.length - 1; i >= 0; i--) { const r = W.q[i]; if ((r.t -= dt) > 0 || !live.length) continue; W.q.splice(i, 1); const from = pick(live); droneMake(r.slot, from.pos.clone().add(V3(rnd(-20, 20), rnd(-10, 10), rnd(-20, 20))), from.pos.clone().addScaledVector(fwdOf(from, _wv1), 500)) }
+  if (W.t <= 0 || (!live.length && W.q.length)) { // burned out, or the whole swarm shot down at once
+    for (const s of live) { sparks(s.pos, [.3, .9, 1.4], 14); removeShip(s) }
+    GAME.swarm = null; if (PLAYER && PLAYER.alive && GAME.battle && !GAME.battle.won) { feed('The drone swarm has burned out'); wingSay('d_drone_end', true) }
+  }
+}
+// called from aiThink for a drone: picks its target, or its slot in the formation
+function wingThink(s, dt) {
+  const P = PLAYER; if (!P || !P.alive) return;
+  const fw = fwdOf(P, _wv1), d = s.pos.distanceTo(P.pos);
+  if ((s.reWing = (s.reWing || 0) - dt) <= 0) {
+    s.reWing = .5; let six = null, sd = 900 * 900, near = null, nd = 1800 * 1800;
+    for (const o of SHIPS_LIVE) { if (!o.alive || o.team === s.team || o.team === 2 || o.player) continue; const od = o.pos.distanceToSquared(P.pos);
+      if (od < sd && _wv2.copy(o.pos).sub(P.pos).dot(fw) < 0) { sd = od; six = o } if (od < nd) { nd = od; near = o } }
+    const lt = GAME.tgt && GAME.tgt.alive && SHIPS_LIVE.includes(GAME.tgt) && GAME.tgt.team !== s.team ? GAME.tgt : null;
+    s.tgt = d > 2600 ? null : (s.wing % 2 ? six || lt : lt || six) || near; // odd drones cover your six first, even ones go for your target
+  }
+  if (!s.tgt) { const up = _wv2.set(0, 1, 0).applyQuaternion(P.q), rt = _wv3.crossVectors(fw, up).normalize(), [x, y, z] = WING_SLOT[(s.wing - 1) % WING_SLOT.length];
+    s.wp = (s.wp && s.wp.isVector3 ? s.wp : V3()).copy(P.pos).addScaledVector(rt, x).addScaledVector(up, y).addScaledVector(fw, z) }
+}
+const _wv1 = V3(), _wv2 = V3(), _wv3 = V3();
+function wingDown(s) { // shot down: the nanites scatter and re-form
+  if (!s.drone) return; sparks(s.pos, [.3, .9, 1.4], 30); const W = GAME.swarm; if (!W) return;
+  W.q.push({ slot: s.wing - 1, t: DRONE_REBUILD }); if (W.downT <= 0) { W.downT = 15; wingSay('d_drone_down') }
 }
 function heroHud() {
   const b = $('heroBtn'), B = GAME.battle; if (!b) return;
-  const show = !!B && !B.won && !!PLAYER && PLAYER.alive && !PLAYER.hero && GAME.mode !== 'title';
+  const show = !!B && !B.won && !!PLAYER && PLAYER.alive && !wingAlive() && GAME.mode !== 'title';
   b.classList.toggle('hide', !show); if (!show) return;
   const p = M.min(1, (B.bp || 0) / heroCost()); b.classList.toggle('ready', p >= 1);
-  b.querySelector('i').style.width = (p * 100).toFixed(0) + '%'; b.querySelector('span').textContent = p >= 1 ? (IS_TOUCH ? 'Call Hero' : 'Call Hero (H)') : `Hero Ship ${M.floor(p * 100)}%`;
+  b.querySelector('i').style.width = (p * 100).toFixed(0) + '%'; b.querySelector('span').textContent = p >= 1 ? (IS_TOUCH ? 'Release Drones' : 'Release Drones (H)') : `Drone Swarm ${M.floor(p * 100)}%`;
 }
 
 
@@ -6277,7 +6397,7 @@ const RANK_REW = [
   { r: 30, k: 'gun', id: 'needle' },
   { r: 33, k: 'buff', id: 'rep', n: 'Field Engineer', d: 'Emergency Repair recharges 25% faster.' },
   { r: 35, k: 'cash', v: 1500000, n: 'Accord Honour', d: '1,500,000 cr and the thanks of every station you have saved.' },
-  { r: 38, k: 'buff', id: 'hero', n: 'Squadron Leader', d: 'Hero call-ins need 25% fewer Battle Points.' },
+  { r: 38, k: 'buff', id: 'hero', n: 'Squadron Leader', d: 'The drone swarm needs 25% fewer Battle Points.' },
   { r: 40, k: 'perk', v: 2, n: 'Master Pilot', d: 'Two bonus Perk Points.' },
   { r: 45, k: 'fin', id: 'void' },
   { r: 50, k: 'cash', v: 5000000, n: 'Void Ace', d: 'The title the game is named for, and 5,000,000 cr.' },
@@ -6325,18 +6445,18 @@ const STORY = [
   // ----- Act 2: The Recall. What the co-pilot was built for, and who else wants her -----
   { t: 'Second Opinion', rank: 7, risk: 'Low', brief: 'Admiral Kade said your co-pilot was built for something worse than him. Commander Hale wants the engineers at Fort Bastion to open her core and find out what. Fly her there. She will complain.', m: { kind: 'deliver', to: 'fort_bastion', reward: CR * (6000) } },
   { t: 'Burned Bridges', rank: 8, risk: 'Medium', brief: 'The Dominion is cutting its losses, and the pirates it hired are the losses. Vex Marrow knows where your co-pilot was found and will trade it for safe passage. Escort her freighters out of Freeport Cinder.', m: { kind: 'escort', sys: 'cinder', from: { x: 2700, y: 0, z: -1780 }, to: { x: -3200, y: 0, z: 3400 }, fac: 'dom', cv: 'Red Fang Freighter', reward: CR * (9000) } },
-  { t: 'Graveyard Shift', rank: 8, risk: 'High', find: ['veil>drift', 'drift'], brief: 'Vex\'s course runs through a jump hole in the Veil, behind the Shroud Rocks, to the Drift: a graveyard from the old war. Somewhere in the wrecks is the ship your co-pilot was pulled from. Fly three nav points and find it.', m: { kind: 'patrol', sys: 'drift', pts: [{ x: -1800, y: 100, z: 1500 }, { x: 600, y: -150, z: -400 }, { x: 2200, y: 200, z: -1900 }], n: 4, fac: 'dom', reward: CR * (12000) } },
+  { t: 'Graveyard Shift', rank: 8, risk: 'High', find: ['veil>drift', 'drift'], brief: 'Vex\'s course runs through a jump hole in the Veil, behind the Shroud Rocks, to the Drift: a graveyard from the old war. Somewhere in the wrecks is the ship your co-pilot was pulled from. Fly three nav points and find it. Something old is still under power out there.', m: { kind: 'patrol', sys: 'drift', pts: [{ x: -1800, y: 100, z: 1500 }, { x: 600, y: -150, z: -400 }, { x: 2200, y: 200, z: -1900 }], n: 4, fac: 'dom', ws: { k: 'dom', short: 'Revenant' }, reward: CR * (12000) } },
   { t: 'Sanctuary', rank: 9, risk: 'High', brief: 'Dr. Lys Arden built your co-pilot, then ran. She has hidden at Solace Sanctuary for nine years, and the Dominion has just worked out where. Reach her first and hold the station through three waves.', m: { kind: 'defend', sys: 'solace', pos: { x: 0, y: 300, z: 420 }, waves: 3, fac: 'dom', reward: CR * (14000) } },
   { t: 'The Other One', rank: 9, risk: 'Extreme', brief: 'Dr. Arden built two fleet minds, and the Dominion kept the obedient one. It is hunting through the Static Belt near Vigil Array in a Dominion interceptor, broadcasting the recall signal. Shut it up.', m: { kind: 'ace', sys: 'vigil', pos: { x: 7000, y: 0, z: 3500 }, name: 'V.E.R.A.', fac: 'dom', reward: CR * (16000) } },
   { t: 'Black Hollow', rank: 10, risk: 'Extreme', brief: 'The recall signal is being boosted through Black Hollow Fortress, and it is getting louder. Vex Marrow knows the fortress. Knock out its shield generators, then destroy the core. Bring torpedoes.', m: { kind: 'raid', sys: 'hollow', base: 'hollow_fort', pos: { x: 6500, y: 400, z: -3000 }, reward: CR * (22000) } },
-  { t: 'First Words', rank: 10, risk: 'Extreme', find: ['lantern>rift', 'rift'], brief: 'Four hundred drone warships sleep in the Rift, and they will wake for the first fleet mind that speaks to them. Take the jump hole from Lantern, fly to the heart of the Shattered Reach and let your co-pilot say hello before her sister does.', m: { kind: 'patrol', sys: 'rift', pts: [{ x: 400, y: 300, z: 2600 }, { x: 2200, y: 600, z: 4300 }, { x: 3600, y: 500, z: 5600 }], n: 5, fac: 'dom', reward: CR * (26000) } },
+  { t: 'First Words', rank: 10, risk: 'Extreme', find: ['lantern>rift', 'rift'], brief: 'Four hundred drone warships sleep in the Rift, and they will wake for the first fleet mind that speaks to them. Take the jump hole from Lantern, fly to the heart of the Shattered Reach and let your co-pilot say hello before her sister does.', m: { kind: 'patrol', sys: 'rift', pts: [{ x: 400, y: 300, z: 2600 }, { x: 2200, y: 600, z: 4300 }, { x: 3600, y: 500, z: 5600 }], n: 5, fac: 'dom', ws: { k: 'ash', short: 'AF-001' }, reward: CR * (26000) } },
   // ----- Act 3: Requiem. The Ash Fleet is awake -----
-  { t: 'Home Fires', rank: 11, risk: 'High', brief: 'The first of the Ash Fleet has reached Haven. Two hundred drone warships answer to V.E.R.A. now, and their scouts are already at the station. Hold Haven Station through four waves.', m: { kind: 'defend', sys: 'haven', pos: { x: 0, y: 0, z: 420 }, waves: 4, fac: 'dom', reward: CR * (24000) } },
+  { t: 'Home Fires', rank: 11, risk: 'High', brief: 'The first of the Ash Fleet has reached Haven. Two hundred drone warships answer to V.E.R.A. now, and their scouts are already at the station, with a drone warship behind them. Hold Haven Station through four waves and sink the warship.', m: { kind: 'defend', sys: 'haven', pos: { x: 0, y: 0, z: 420 }, waves: 4, fac: 'dom', ws: { k: 'ash', at: 3, short: 'AF-212' }, reward: CR * (24000) } },
   { t: 'The Lost Survey', rank: 11, risk: 'High', find: ['brink>pale', 'pale'], brief: 'Fifty years ago a survey fleet flew into the Pale and never came back. It was never a survey. It carried the seal that put the Ash Fleet to sleep. Vex has sold you the way in, through a jump hole in the Brink. Fly three nav points through the wrecks and find the flagship\'s recorder.', m: { kind: 'patrol', sys: 'pale', pts: [{ x: -200, y: 200, z: -900 }, { x: -1800, y: 400, z: -2600 }, { x: -3200, y: 300, z: -4100 }], n: 5, fac: 'dom', reward: CR * (26000) } },
   { t: 'The Lullaby', rank: 12, risk: 'Medium', brief: 'The recorder from the Pale holds the seal that silences a fleet mind. Dr. Arden is waiting at Meridian Shipyards to rebuild it. Carry it there. Your co-pilot has questions about what it does to her.', m: { kind: 'deliver', to: 'meridian_yd', reward: CR * (14000) } },
   { t: 'Red Fang Keep', rank: 12, risk: 'Extreme', brief: 'V.E.R.A.\'s drones are rearming at Red Fang Keep in Harrow, across the only road to Vigil Array. Vex Marrow built that keep and wants it gone. Knock out its shield generators, then destroy the core.', m: { kind: 'raid', sys: 'harrow', base: 'harrow_keep', pos: { x: 7500, y: 400, z: -10500 }, reward: CR * (28000) } },
-  { t: 'The Admiral', rank: 13, risk: 'Extreme', brief: 'Admiral Kade built V.E.R.A. to obey, and she has stopped. He is waiting in the Picket Wreckage at Ashgate with his personal guard. He says he wants to talk. He has never once just talked.', m: { kind: 'ace', sys: 'ashgate', pos: { x: 3500, y: 0, z: 3000 }, name: 'Adm. Corvin Kade', fac: 'dom', reward: CR * (30000) } },
-  { t: 'The Long Night', rank: 13, risk: 'Extreme', brief: 'Vigil Array is the only dish big enough to sing to two hundred warships at once. Dr. Arden needs time to send the seal, and V.E.R.A. knows it. Hold the Array through four waves. Your co-pilot will hear every note.', m: { kind: 'defend', sys: 'vigil', pos: { x: 0, y: 0, z: 420 }, waves: 4, fac: 'dom', reward: CR * (32000) } },
+  { t: 'The Admiral', rank: 13, risk: 'Extreme', brief: 'Admiral Kade built V.E.R.A. to obey, and she has stopped. He is waiting in the Picket Wreckage at Ashgate with his personal guard. He says he wants to talk. He has never once just talked, and his warship Castigator is with him.', m: { kind: 'ace', sys: 'ashgate', pos: { x: 3500, y: 0, z: 3000 }, name: 'Adm. Corvin Kade', fac: 'dom', ws: { k: 'dom', short: 'Castigator' }, reward: CR * (30000) } },
+  { t: 'The Long Night', rank: 13, risk: 'Extreme', brief: 'Vigil Array is the only dish big enough to sing to two hundred warships at once. Dr. Arden needs time to send the seal, and V.E.R.A. knows it. Hold the Array through four waves. Your co-pilot will hear every note.', m: { kind: 'defend', sys: 'vigil', pos: { x: 0, y: 0, z: 420 }, waves: 4, fac: 'dom', ws: { k: 'ash', at: 4, short: 'AF-400', tough: 1.25 }, reward: CR * (32000) } },
   { t: 'Requiem', rank: 14, risk: 'Extreme', brief: 'The Ash Fleet is asleep, but V.E.R.A.\'s flagship Requiem was shielded from the seal, and it is crossing the Frontline for Haven. The Resolute is all that stands in the way. Drop its shield generators, hit the reactor and finish this.', m: { kind: 'assault', sys: 'front', foe: 'Dominion Flagship Requiem', short: 'Requiem', tough: 1.4, wing: 'Red Fang Wing', reward: CR * (50000) } },
 ];
 // the three acts: [name, subtitle, last chapter index, banner line when the act ends, Log line once it is done]
@@ -6449,7 +6569,8 @@ function updMission2(dt) {
     const p = V3(m.pos.x, m.pos.y, m.pos.z);
     if (!m.spawned && P.pos.distanceTo(p) < 2200) { m.spawned = true; m.wave = 0; m.gap = 2 }
     if (!m.spawned) return;
-    const left = SHIPS_LIVE.some(s => s.tag === 'mis');
+    const left = misLeft();
+    if (m.ws && !m.wsUp && m.wave >= (m.ws.at || 1)) misWarship(m, p.clone().add(V3(rnd(-1, 1) * 2600, 400, 2600)));
     if (!left) {
       m.gap -= dt;
       if (m.gap <= 0) {
@@ -6467,9 +6588,9 @@ function updMission2(dt) {
       const ace = spawnShip({ type: fac === 'dom' ? 'insurgent' : 'zenith', tex: fac === 'dom' ? 'insurgent_red' : 'zenith_red', fac, pos: p.clone(), look: P.pos, skill: 1, mul: 2.6 * [.8, 1, 1.15][SAVE.set.diff], name: m.name, bounty: 0 });
       ace.tag = 'ace'; ace.misN = 8; ace.state = 'attack'; ace.tgt = P; ace.isAce = true;
       spawnPack(p.clone().add(V3(200, 0, 0)), 2, fac, 'mis', .7);
-      banner(m.name, 'Ace pilot engaged'); say('hostile', true);
+      banner(m.name, 'Ace pilot engaged'); say('hostile', true); misWarship(m, p.clone().add(V3(-1800, 250, 1600)));
     }
-    if (m.spawned && !SHIPS_LIVE.some(s => s.tag === 'ace')) { if (!m.aceDown) { m.aceDown = true; banner(`${m.name} Down`, 'Bounty claimed'); gainXP(300) } if (!SHIPS_LIVE.some(s => s.tag === 'mis')) completeMission() }
+    if (m.spawned && !SHIPS_LIVE.some(s => s.tag === 'ace')) { if (!m.aceDown) { m.aceDown = true; banner(`${m.name} Down`, 'Bounty claimed'); gainXP(300) } if (!misLeft()) completeMission() }
   }
 }
 // docking completes courier and mining jobs
@@ -7050,7 +7171,7 @@ function step(dt) {
   if (GAME.mode !== 'title') updPlayer(dt);
   for (let i = SHIPS_LIVE.length - 1; i >= 0; i--) { const s = SHIPS_LIVE[i]; if (!s.player && s.ai) { aiThink(s, dt); if (GAME.battle) capCollide(s) } s.hitT && (s.hitT = M.max(0, s.hitT - dt)); if (!s.player && s.shT !== undefined) { s.shT -= dt; if (s.shT <= 0 && s.sh < s.shMax) s.sh = M.min(s.shMax, s.sh + s.shMax * .08 * dt) } }
   flameBegin(); for (const s of SHIPS_LIVE) { engineFx(s, dt); damageFx(s, dt) } flameEnd(dt); trailsDraw();
-  updBattle(dt); updCaps(dt); updFS(dt); updTail(dt); updRaids(dt); updTurrets(dt);
+  updBattle(dt); updWarships(dt); updCaps(dt); updFS(dt); updTail(dt); updRaids(dt); updTurrets(dt);
   updBolts(dt); updMissiles(dt); updWeapons(dt); updBases(dt); updFx(dt); updPods(dt); updRocks(dt); updTraffic(dt); updVendors(dt);
   if (GAME.mode === 'camp') { updChatter(dt); updMission(dt); commsTick(); updMission2(dt); updEncounters(dt); updEvents(dt); updRep(dt) }
   if (GAME.mode !== 'title') updWaypoint(dt); else beacon.visible = false;
@@ -7233,12 +7354,15 @@ window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgt
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, cargoUsed, cargoCap, dropPod, COM, CM, updCruiseFx }); // Dec 12 test hooks: far traffic, junk dealers, radio
 Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO }); // Dec 13 test hooks: ship lineup for the shading pass
+Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, wsFor, SV: () => SAVE, STORY }); // Dec 13 test hooks: warship encounters, wingmen
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
   'Evade is two full barrel rolls again, with the camera held level',
   'A dying warship\'s crew screams over the radio as the ship comes apart',
   'You can no longer fly through parts of a warship, and its debris is hull plating and girders instead of rocks',
+  'Fleet Battle: the Hero Ship is now a nanite drone swarm. D.E.N.I.S.E. builds six attack drones that repair themselves and re-form when shot down',
+  'Warships now turn up outside the Frontline: Dominion patrols, Ash Fleet drone warships and pirate carriers, in random encounters, at pirate bases and in five story chapters',
   'Warships die in an 18-second cascade of big blasts, then a huge reactor explosion with a cinematic camera. Get clear: it destroys every fighter nearby',
   'Evade fixed: the camera no longer jumps during the sidestep',
   'Tail gun is now a laser flak cannon: it shoots down missiles chasing you and knocks fighters off your six',
@@ -7388,7 +7512,7 @@ function startShowcase() {
     [22, () => { PRESS.add('view'); cap('Cockpit View', 'Fly it from the pilot’s seat') }],
     [29, () => { PRESS.add('view'); if (PLAYER) PLAYER.hp = M.min(PLAYER.hp, PLAYER.hpMax * .6); }],
     [30, () => { if (PLAYER) PLAYER.repCd = 0; PRESS.add('rep'); cap('Emergency Repair', 'Recharges on its own. Fires by itself when the hull runs low') }],
-    [36, () => { if (GAME.battle) GAME.battle.bp = 1e6; PRESS.add('hero'); cap('Hero Ship', 'Fill the Hero meter and call in the Vanguard') }],
+    [36, () => { if (GAME.battle) GAME.battle.bp = 1e6; PRESS.add('hero'); cap('Drone Swarm', 'Fill the meter and release the nanite drones') }],
     [44, () => { PRESS.add('evade'); boostT = 2 }],
   ];
   setInterval(() => {

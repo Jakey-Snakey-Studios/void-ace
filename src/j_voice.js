@@ -91,18 +91,27 @@ const RAD_T = { r1: ['Bridge', 'Reactor containment is failing! All decks, repor
 const RAD_D = { r1: 3.05, r2: 2.63, r3: 3.3, r4: 2.63, r5: 3.03, r6: 2.96 }; // lengths of the recordings
 const RAD_CUT = 2.31; // seconds into r6 where the voice is cut off: it starts this long before the reactor goes
 const RADB = {}; let radBusy = 0;
-function capRadioLoad() { if (!AC) return; for (const k in RAD_T) if (!RADB[k]) RADB[k] = fetch('sfx/v128/rad_' + k + '.mp3').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).catch(() => null) }
-function capRadio(k, c) {
-  const p = RADB[k]; if (!p || !AC) return;
+function clipLoad(k, file) { if (!AC || RADB[k]) return; RADB[k] = fetch(file || 'sfx/v128/' + k + '.mp3').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).catch(() => null) }
+function capRadioLoad() { for (const k in RAD_T) clipLoad(k, 'sfx/v128/rad_' + k + '.mp3') }
+// one voice clip with its subtitle; Denise keeps quiet while it plays. cls: 'rad' (red, a dying warship), 'wing' (blue, your wingmen), '' (her amber)
+function playClip(k, who, text, cls, force) {
+  const p = RADB[k]; if (!p || !AC) return false; const now0 = performance.now() / 1000; if (!force && (now0 < radBusy || now0 < denBusy)) return false;
+  radBusy = now0 + 1; // held until the clip is decoded and its real length is known
   p.then(buf => {
-    if (!buf || AC.state !== 'running' || GAME.mode === 'title') return;
+    if (!buf || AC.state !== 'running' || GAME.mode === 'title') { radBusy = 0; return }
     const s = AC.createBufferSource(); s.buffer = buf; const g = AC.createGain(); g.gain.value = 1.1; s.connect(g); g.connect(SFXG); s.start();
-    const dur = buf.duration, now = performance.now() / 1000; denBusy = M.max(denBusy, now + dur + .4); denCurPri = 3; radBusy = now + dur + .4; // Denise keeps quiet while they're on the air
+    const dur = buf.duration, now = performance.now() / 1000; denBusy = M.max(denBusy, now + dur + .4); denCurPri = 3; radBusy = now + dur + .4;
     if (MUSG) { const t = AC.currentTime; MUSG.gain.cancelScheduledValues(t); MUSG.gain.setTargetAtTime(SAVE.set.music * .55 * .45, t, .08); MUSG.gain.setTargetAtTime(SAVE.set.music * .55, t + dur, .4) }
-    const who = (c && c.team === 1 ? ((GAME.battle && GAME.battle.foeShort) || 'Warship') : 'Allied Warship') + ' ' + RAD_T[k][0];
-    const el = $('sub'); el.innerHTML = `<b class="rad">${who}</b>${RAD_T[k][1]}`; el.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), (dur + .3) * 1000);
+    const el = $('sub'); el.innerHTML = `<b${cls ? ` class="${cls}"` : ''}>${who}</b>${text}`; el.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), (dur + .3) * 1000);
   });
+  return true;
 }
+function capRadio(k, c) { playClip(k, ((c && c.team === 1 ? (c.short || (GAME.battle && GAME.battle.foeShort) || 'Warship') : 'Allied Warship') + ' ' + RAD_T[k][0]), RAD_T[k][1], 'rad', true) }
+// D.E.N.I.S.E.'s drone swarm calls (Dec 13)
+const WCL = { d_drone_ready: ['D.E.N.I.S.E. AI', "Nanite swarm is charged. Say the word and I'll build you some friends.", ''], d_drone_call: ['D.E.N.I.S.E. AI', 'Releasing the swarm. Six drones, and every one of them is me.', ''],
+  d_drone_down: ['D.E.N.I.S.E. AI', 'They broke one. Rebuilding it.', ''], d_drone_end: ['D.E.N.I.S.E. AI', "Swarm's spent. The nanites need to recharge.", ''] };
+function wingLoad() { for (const k in WCL) clipLoad(k) }
+function wingSay(k, force) { const L = WCL[k]; if (!L || (k[0] === 'd' && !SAVE.set.copilot)) return; wingLoad(); playClip(k, L[0], L[1], L[2], force) }
 const denTier = (r = GAME.mode === 'camp' ? rankOf() : 1) => r >= 15 ? 2 : r >= 5 ? 1 : 0; // Rank 1-4 contempt, 5-14 grudging, 15+ respect she denies
 // chatter and status callouts
 let denScanT = 1, denHadFoes = false; const _dv = new THREE.Vector3(), _dw = new THREE.Vector3();

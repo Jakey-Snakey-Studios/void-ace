@@ -57,7 +57,7 @@ const RANK_REW = [
   { r: 30, k: 'gun', id: 'needle' },
   { r: 33, k: 'buff', id: 'rep', n: 'Field Engineer', d: 'Emergency Repair recharges 25% faster.' },
   { r: 35, k: 'cash', v: 1500000, n: 'Accord Honour', d: '1,500,000 cr and the thanks of every station you have saved.' },
-  { r: 38, k: 'buff', id: 'hero', n: 'Squadron Leader', d: 'Hero call-ins need 25% fewer Battle Points.' },
+  { r: 38, k: 'buff', id: 'hero', n: 'Squadron Leader', d: 'The drone swarm needs 25% fewer Battle Points.' },
   { r: 40, k: 'perk', v: 2, n: 'Master Pilot', d: 'Two bonus Perk Points.' },
   { r: 45, k: 'fin', id: 'void' },
   { r: 50, k: 'cash', v: 5000000, n: 'Void Ace', d: 'The title the game is named for, and 5,000,000 cr.' },
@@ -105,18 +105,18 @@ const STORY = [
   // ----- Act 2: The Recall. What the co-pilot was built for, and who else wants her -----
   { t: 'Second Opinion', rank: 7, risk: 'Low', brief: 'Admiral Kade said your co-pilot was built for something worse than him. Commander Hale wants the engineers at Fort Bastion to open her core and find out what. Fly her there. She will complain.', m: { kind: 'deliver', to: 'fort_bastion', reward: CR * (6000) } },
   { t: 'Burned Bridges', rank: 8, risk: 'Medium', brief: 'The Dominion is cutting its losses, and the pirates it hired are the losses. Vex Marrow knows where your co-pilot was found and will trade it for safe passage. Escort her freighters out of Freeport Cinder.', m: { kind: 'escort', sys: 'cinder', from: { x: 2700, y: 0, z: -1780 }, to: { x: -3200, y: 0, z: 3400 }, fac: 'dom', cv: 'Red Fang Freighter', reward: CR * (9000) } },
-  { t: 'Graveyard Shift', rank: 8, risk: 'High', find: ['veil>drift', 'drift'], brief: 'Vex\'s course runs through a jump hole in the Veil, behind the Shroud Rocks, to the Drift: a graveyard from the old war. Somewhere in the wrecks is the ship your co-pilot was pulled from. Fly three nav points and find it.', m: { kind: 'patrol', sys: 'drift', pts: [{ x: -1800, y: 100, z: 1500 }, { x: 600, y: -150, z: -400 }, { x: 2200, y: 200, z: -1900 }], n: 4, fac: 'dom', reward: CR * (12000) } },
+  { t: 'Graveyard Shift', rank: 8, risk: 'High', find: ['veil>drift', 'drift'], brief: 'Vex\'s course runs through a jump hole in the Veil, behind the Shroud Rocks, to the Drift: a graveyard from the old war. Somewhere in the wrecks is the ship your co-pilot was pulled from. Fly three nav points and find it. Something old is still under power out there.', m: { kind: 'patrol', sys: 'drift', pts: [{ x: -1800, y: 100, z: 1500 }, { x: 600, y: -150, z: -400 }, { x: 2200, y: 200, z: -1900 }], n: 4, fac: 'dom', ws: { k: 'dom', short: 'Revenant' }, reward: CR * (12000) } },
   { t: 'Sanctuary', rank: 9, risk: 'High', brief: 'Dr. Lys Arden built your co-pilot, then ran. She has hidden at Solace Sanctuary for nine years, and the Dominion has just worked out where. Reach her first and hold the station through three waves.', m: { kind: 'defend', sys: 'solace', pos: { x: 0, y: 300, z: 420 }, waves: 3, fac: 'dom', reward: CR * (14000) } },
   { t: 'The Other One', rank: 9, risk: 'Extreme', brief: 'Dr. Arden built two fleet minds, and the Dominion kept the obedient one. It is hunting through the Static Belt near Vigil Array in a Dominion interceptor, broadcasting the recall signal. Shut it up.', m: { kind: 'ace', sys: 'vigil', pos: { x: 7000, y: 0, z: 3500 }, name: 'V.E.R.A.', fac: 'dom', reward: CR * (16000) } },
   { t: 'Black Hollow', rank: 10, risk: 'Extreme', brief: 'The recall signal is being boosted through Black Hollow Fortress, and it is getting louder. Vex Marrow knows the fortress. Knock out its shield generators, then destroy the core. Bring torpedoes.', m: { kind: 'raid', sys: 'hollow', base: 'hollow_fort', pos: { x: 6500, y: 400, z: -3000 }, reward: CR * (22000) } },
-  { t: 'First Words', rank: 10, risk: 'Extreme', find: ['lantern>rift', 'rift'], brief: 'Four hundred drone warships sleep in the Rift, and they will wake for the first fleet mind that speaks to them. Take the jump hole from Lantern, fly to the heart of the Shattered Reach and let your co-pilot say hello before her sister does.', m: { kind: 'patrol', sys: 'rift', pts: [{ x: 400, y: 300, z: 2600 }, { x: 2200, y: 600, z: 4300 }, { x: 3600, y: 500, z: 5600 }], n: 5, fac: 'dom', reward: CR * (26000) } },
+  { t: 'First Words', rank: 10, risk: 'Extreme', find: ['lantern>rift', 'rift'], brief: 'Four hundred drone warships sleep in the Rift, and they will wake for the first fleet mind that speaks to them. Take the jump hole from Lantern, fly to the heart of the Shattered Reach and let your co-pilot say hello before her sister does.', m: { kind: 'patrol', sys: 'rift', pts: [{ x: 400, y: 300, z: 2600 }, { x: 2200, y: 600, z: 4300 }, { x: 3600, y: 500, z: 5600 }], n: 5, fac: 'dom', ws: { k: 'ash', short: 'AF-001' }, reward: CR * (26000) } },
   // ----- Act 3: Requiem. The Ash Fleet is awake -----
-  { t: 'Home Fires', rank: 11, risk: 'High', brief: 'The first of the Ash Fleet has reached Haven. Two hundred drone warships answer to V.E.R.A. now, and their scouts are already at the station. Hold Haven Station through four waves.', m: { kind: 'defend', sys: 'haven', pos: { x: 0, y: 0, z: 420 }, waves: 4, fac: 'dom', reward: CR * (24000) } },
+  { t: 'Home Fires', rank: 11, risk: 'High', brief: 'The first of the Ash Fleet has reached Haven. Two hundred drone warships answer to V.E.R.A. now, and their scouts are already at the station, with a drone warship behind them. Hold Haven Station through four waves and sink the warship.', m: { kind: 'defend', sys: 'haven', pos: { x: 0, y: 0, z: 420 }, waves: 4, fac: 'dom', ws: { k: 'ash', at: 3, short: 'AF-212' }, reward: CR * (24000) } },
   { t: 'The Lost Survey', rank: 11, risk: 'High', find: ['brink>pale', 'pale'], brief: 'Fifty years ago a survey fleet flew into the Pale and never came back. It was never a survey. It carried the seal that put the Ash Fleet to sleep. Vex has sold you the way in, through a jump hole in the Brink. Fly three nav points through the wrecks and find the flagship\'s recorder.', m: { kind: 'patrol', sys: 'pale', pts: [{ x: -200, y: 200, z: -900 }, { x: -1800, y: 400, z: -2600 }, { x: -3200, y: 300, z: -4100 }], n: 5, fac: 'dom', reward: CR * (26000) } },
   { t: 'The Lullaby', rank: 12, risk: 'Medium', brief: 'The recorder from the Pale holds the seal that silences a fleet mind. Dr. Arden is waiting at Meridian Shipyards to rebuild it. Carry it there. Your co-pilot has questions about what it does to her.', m: { kind: 'deliver', to: 'meridian_yd', reward: CR * (14000) } },
   { t: 'Red Fang Keep', rank: 12, risk: 'Extreme', brief: 'V.E.R.A.\'s drones are rearming at Red Fang Keep in Harrow, across the only road to Vigil Array. Vex Marrow built that keep and wants it gone. Knock out its shield generators, then destroy the core.', m: { kind: 'raid', sys: 'harrow', base: 'harrow_keep', pos: { x: 7500, y: 400, z: -10500 }, reward: CR * (28000) } },
-  { t: 'The Admiral', rank: 13, risk: 'Extreme', brief: 'Admiral Kade built V.E.R.A. to obey, and she has stopped. He is waiting in the Picket Wreckage at Ashgate with his personal guard. He says he wants to talk. He has never once just talked.', m: { kind: 'ace', sys: 'ashgate', pos: { x: 3500, y: 0, z: 3000 }, name: 'Adm. Corvin Kade', fac: 'dom', reward: CR * (30000) } },
-  { t: 'The Long Night', rank: 13, risk: 'Extreme', brief: 'Vigil Array is the only dish big enough to sing to two hundred warships at once. Dr. Arden needs time to send the seal, and V.E.R.A. knows it. Hold the Array through four waves. Your co-pilot will hear every note.', m: { kind: 'defend', sys: 'vigil', pos: { x: 0, y: 0, z: 420 }, waves: 4, fac: 'dom', reward: CR * (32000) } },
+  { t: 'The Admiral', rank: 13, risk: 'Extreme', brief: 'Admiral Kade built V.E.R.A. to obey, and she has stopped. He is waiting in the Picket Wreckage at Ashgate with his personal guard. He says he wants to talk. He has never once just talked, and his warship Castigator is with him.', m: { kind: 'ace', sys: 'ashgate', pos: { x: 3500, y: 0, z: 3000 }, name: 'Adm. Corvin Kade', fac: 'dom', ws: { k: 'dom', short: 'Castigator' }, reward: CR * (30000) } },
+  { t: 'The Long Night', rank: 13, risk: 'Extreme', brief: 'Vigil Array is the only dish big enough to sing to two hundred warships at once. Dr. Arden needs time to send the seal, and V.E.R.A. knows it. Hold the Array through four waves. Your co-pilot will hear every note.', m: { kind: 'defend', sys: 'vigil', pos: { x: 0, y: 0, z: 420 }, waves: 4, fac: 'dom', ws: { k: 'ash', at: 4, short: 'AF-400', tough: 1.25 }, reward: CR * (32000) } },
   { t: 'Requiem', rank: 14, risk: 'Extreme', brief: 'The Ash Fleet is asleep, but V.E.R.A.\'s flagship Requiem was shielded from the seal, and it is crossing the Frontline for Haven. The Resolute is all that stands in the way. Drop its shield generators, hit the reactor and finish this.', m: { kind: 'assault', sys: 'front', foe: 'Dominion Flagship Requiem', short: 'Requiem', tough: 1.4, wing: 'Red Fang Wing', reward: CR * (50000) } },
 ];
 // the three acts: [name, subtitle, last chapter index, banner line when the act ends, Log line once it is done]
@@ -229,7 +229,8 @@ function updMission2(dt) {
     const p = V3(m.pos.x, m.pos.y, m.pos.z);
     if (!m.spawned && P.pos.distanceTo(p) < 2200) { m.spawned = true; m.wave = 0; m.gap = 2 }
     if (!m.spawned) return;
-    const left = SHIPS_LIVE.some(s => s.tag === 'mis');
+    const left = misLeft();
+    if (m.ws && !m.wsUp && m.wave >= (m.ws.at || 1)) misWarship(m, p.clone().add(V3(rnd(-1, 1) * 2600, 400, 2600)));
     if (!left) {
       m.gap -= dt;
       if (m.gap <= 0) {
@@ -247,9 +248,9 @@ function updMission2(dt) {
       const ace = spawnShip({ type: fac === 'dom' ? 'insurgent' : 'zenith', tex: fac === 'dom' ? 'insurgent_red' : 'zenith_red', fac, pos: p.clone(), look: P.pos, skill: 1, mul: 2.6 * [.8, 1, 1.15][SAVE.set.diff], name: m.name, bounty: 0 });
       ace.tag = 'ace'; ace.misN = 8; ace.state = 'attack'; ace.tgt = P; ace.isAce = true;
       spawnPack(p.clone().add(V3(200, 0, 0)), 2, fac, 'mis', .7);
-      banner(m.name, 'Ace pilot engaged'); say('hostile', true);
+      banner(m.name, 'Ace pilot engaged'); say('hostile', true); misWarship(m, p.clone().add(V3(-1800, 250, 1600)));
     }
-    if (m.spawned && !SHIPS_LIVE.some(s => s.tag === 'ace')) { if (!m.aceDown) { m.aceDown = true; banner(`${m.name} Down`, 'Bounty claimed'); gainXP(300) } if (!SHIPS_LIVE.some(s => s.tag === 'mis')) completeMission() }
+    if (m.spawned && !SHIPS_LIVE.some(s => s.tag === 'ace')) { if (!m.aceDown) { m.aceDown = true; banner(`${m.name} Down`, 'Bounty claimed'); gainXP(300) } if (!misLeft()) completeMission() }
   }
 }
 // docking completes courier and mining jobs

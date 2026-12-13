@@ -3,13 +3,14 @@
 const CAPS = [];
 const capPartMat = () => new THREE.MeshStandardMaterial({ color: 0x8090a0, metalness: .8, roughness: .35, emissive: 0x47d7ff, emissiveIntensity: .0 });
 function buildCap(o) {
-  const def = o.team === 1 ? { model: 'Imperial', tex: 'imperial_red', len: 900 /* (Jacob, Dec 13: "make the capital ship larger") was 560; parts are placed by the hull's size so they follow */ } : MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: 480 } : { model: 'Insurgent', tex: 'insurgent_blue', len: 470 }; // the Coalition flies a real cruiser hull (Meshy, Dec 12); the old stretched gunship is the fallback
+  const def = o.style === 'pir' && MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: o.len || 480 } : o.team === 1 ? { model: 'Imperial', tex: 'imperial_red', len: o.len || 900 /* (Jacob, Dec 13: "make the capital ship larger") was 560; parts are placed by the hull's size so they follow */ } : MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: 480 } : { model: 'Insurgent', tex: 'insurgent_blue', len: 470 }; // the Coalition flies a real cruiser hull (Meshy, Dec 12); the old stretched gunship is the fallback
   const p = PROTO[def.model + def.len] || prepModel(def.model, def.len);
-  const L0 = def.len / p.g.children[0].scale.z, m = p.g.clone(true), mat = def.own ? capOwnMat(p.g) : shipMat(def.tex, def.len / 22 / L0, 1); // one plating tile per ~22 m of hull
+  const L0 = def.len / p.g.children[0].scale.z, m = p.g.clone(true); let mat = def.own ? capOwnMat(p.g) : shipMat(def.tex, def.len / 22 / L0, 1); // one plating tile per ~22 m of hull
+  if (o.tint) { const k = 'tint' + o.tint.join(); mat = CAP_TINT[k] || (CAP_TINT[k] = mat.clone()); mat.color.setRGB(o.tint[0], o.tint[1], o.tint[2]) } // (Dec 13) warship styles: pirate rust, Ash Fleet black
   m.traverse(c => { if (c.isMesh) c.material = mat });
   const g = new THREE.Group(); g.add(m); g.position.copy(o.pos); g.lookAt(o.look); scene.add(g);
   const w = p.w, h = p.h, L = p.l;
-  const c = { g, pos: g.position, q: g.quaternion, team: o.team, name: o.name, w, h, L, alive: true, parts: [], spheres: [], beamT: rnd(1, 3), dying: 0, vel: V3(), r: L * .5, hullObj: m };
+  const c = { g, pos: g.position, q: g.quaternion, team: o.team, name: o.name, w, h, L, alive: true, parts: [], spheres: [], beamT: rnd(1, 3), dying: 0, vel: V3(), r: L * .5, hullObj: m, short: o.short };
   for (let i = 0; i < 5; i++) { const z = -L * .4 + i * L * .2; c.spheres.push({ off: V3(0, 0, z), r: (i === 4 ? .32 : .46) * w }) } // (AI steering still uses these)
   c.slabs = capSlabs(c, def.model + def.len);
   const add = (kind, off, hp, obj, r, dir) => { const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: o.team, alive: true, cd: rnd(0, 1), name: o.name }; if (obj) { const mg = mountPart(c, obj, off, dir); pt.mount = mg; pt.off = mg.position.clone().add(V3(0, r * .5, 0).applyQuaternion(mg.quaternion)) } c.parts.push(pt); return pt };
@@ -40,6 +41,7 @@ function buildCap(o) {
 // engine bays measured from straight-on stern renders: [x, y, z] as fractions of width, height, length, bay radius as a fraction of width
 // a warship model with its own painted textures: its paint, lifted a little so the dark plating reads against space, one material shared by every copy
 let _capOwn = null;
+const CAP_TINT = {};
 function capOwnMat(g) {
   if (_capOwn) return _capOwn; let src = null; g.traverse(o => { if (o.isMesh && !src) src = o.material });
   const m = _capOwn = src.clone(); m.color.setScalar(1.75); m.envMapIntensity = 1.6; m.metalness = M.min(m.metalness, .7); m.side = THREE.FrontSide; return m;

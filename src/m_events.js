@@ -10,6 +10,7 @@ function evClear() {
   if (!EV) return;
   for (const s of EV.ships || []) if (s.alive && s.tag !== 'enc') { if (s.team === 1 && s.pos.distanceTo(PLAYER ? PLAYER.pos : s.pos) < 3000) s.tag = 'enc'; else removeShip(s) }
   if (EV.obj) scene.remove(EV.obj); if (EV.storm) scene.remove(EV.storm.g);
+  if (EV.cap && EV.cap.alive && !(EV.cap.dying > 0) && !(EV.cap.ws && EV.cap.ws.winT > 0)) wsRemove(EV.cap); // flown away from: it moves on
   GAME.jam = false; EV = null;
 }
 function evLater(ms) { const e = EV; if (e) { e.label = null; setTimeout(() => { if (EV === e) evClear() }, ms) } }
@@ -21,6 +22,7 @@ function evStart(kind) {
   if (kind === 'distress') { EV.name = pick(EV_NAMES); EV.trap = M.random() < .33; EV.label = 'Distress Signal'; banner('Distress Signal', `Freighter ${EV.name} · ${fmtD(pos.distanceTo(P.pos))}`); say('ev_distress', true) }
   if (kind === 'derelict') { EV.label = 'Derelict'; evDerelict(); banner('Derelict Detected', `Drifting wreck · ${fmtD(pos.distanceTo(P.pos))}`); say('ev_derelict', true) }
   if (kind === 'convoy') { EV.label = 'Convoy Under Attack'; banner('Convoy Under Attack', `Traders calling for help · ${fmtD(pos.distanceTo(P.pos))}`); say('ev_convoy', true) }
+  if (kind === 'warship') { const k = wsFor(CUR.id) || 'dom'; EV.pos.addScaledVector(fwdOf(P, _v1), 900); EV.cap = spawnWarship(k, EV.pos.clone(), P.pos.clone(), { tag: 'ev' }); EV.label = EV.cap.name; banner('Warship Detected', `${EV.cap.name} · ${fmtD(EV.pos.distanceTo(P.pos))} · fight it or fly clear`); say('hostile', true) }
   if (kind === 'storm') { EV.label = 'Ion Storm'; EV.pos.addScaledVector(fwdOf(P, _v1), 400); evStorm(); banner('Ion Storm Ahead', 'Radar scrambled inside. Ion crystals inside.'); say('ev_storm', true) }
   sfx('alert', .45, .9);
 }
@@ -52,9 +54,10 @@ function updEvents(dt) {
     if (GAME.lane || GAME.jump || P.cruise === 2) return;
     evT -= dt; if (evT > 0) return; evT = rnd(70, 130);
     if (CUR.stations.some(s => s.st.pos.distanceTo(P.pos) < 3000) || hostileNear(2500)) { evT = 15; return }
-    const r = M.random(); evStart(r < .3 ? 'distress' : r < .58 ? 'derelict' : r < .8 ? 'convoy' : 'storm'); return;
+    const r = M.random(), wk = wsFor(CUR.id); evStart(wk && M.random() < .3 ? 'warship' : r < .3 ? 'distress' : r < .58 ? 'derelict' : r < .8 ? 'convoy' : 'storm'); return;
   }
   EV.t += dt; const d = EV.pos.distanceTo(P.pos);
+  if (EV.kind === 'warship') { if (!WSH.includes(EV.cap)) { EV.cap = null; evClear(); evT = rnd(90, 150) } else if (d > 7500 && !(EV.cap.dying > 0)) { banner('Clear Of The Warship', 'It has lost you'); evClear() } return }
   if ((d > 7000 && EV.t > 20) || (EV.stage === 0 && EV.t > 240) || EV.t > 420) { evClear(); return }
   if (EV.kind === 'distress') {
     if (EV.stage === 0 && !EV.trap && d < 1600) { // the freighter is under attack when you arrive
@@ -101,5 +104,61 @@ function updEvents(dt) {
     }
     if (inside) { P.sh = M.max(0, P.sh - dt * 7); if (!EV.inSaid) { EV.inSaid = true; banner('Inside The Storm', 'Shields draining · radar scrambled') } }
     if (EV.t > 160 && !inside) evClear();
+  }
+}
+
+// ================= warship encounters (Dec 13) =================
+// Jacob: "do we have them set up as encounters in campaign? both on story and random?" Warships only ever fought at the Frontline.
+// Now one can turn up anywhere: a Dominion patrol on the border, an Ash Fleet drone warship once the fleet is awake, or a pirate
+// carrier near a pirate base. Same fight as the fleet battle (shields, hull, reactor, hangar, the long death), but no Resolute to
+// help: fight it with your wingmen, or fly away. Story chapters that talk about warships now put one in front of you.
+const WS_KIND = {
+  dom: { name: 'Dominion Warship', shorts: ['Vigilant', 'Inquisitor', 'Harrier', 'Sentinel', 'Castigator'], fac: 'dom', len: 700, cash: 9000, xp: 600, fighters: 4 },
+  ash: { name: 'Ash Fleet Drone Warship', shorts: ['AF-117', 'AF-203', 'AF-341', 'AF-58'], fac: 'dom', len: 640, tint: [.3, .27, .27], cash: 11000, xp: 700, fighters: 4 },
+  pir: { name: 'Pirate Carrier', shorts: ['Bloodmoon', 'Gutter Queen', 'Black Tithe', 'Last Laugh'], fac: 'pir', style: 'pir', tint: [1.35, .72, .5], cash: 8000, xp: 500, fighters: 5 },
+};
+const WS_SYS = { ashgate: 'dom', drift: 'dom', vigil: 'dom', brink: 'dom', rift: 'ash', pale: 'ash', hollow: 'pir', cinder: 'pir', scorch: 'pir', harrow: 'pir', gloam: 'pir' };
+const WSH = [];
+function wsFor(sysId) { let k = WS_SYS[sysId]; if (!k) return null; if (k === 'ash' && (SAVE.story || 0) < 15) k = 'dom'; else if (k === 'dom' && (SAVE.story || 0) >= 15 && M.random() < .5) k = 'ash'; return k }
+function spawnWarship(kind, pos, look, o = {}) {
+  const S = WS_KIND[kind], short = o.short || pick(S.shorts), name = (o.name || S.name) + ' ' + short;
+  const c = buildCap({ team: 1, pos, look, name, short, style: S.style, len: S.len, tint: S.tint });
+  if (o.tough) for (const pt of c.parts) { pt.hp *= o.tough; pt.hpMax *= o.tough }
+  c.ws = { kind, fac: S.fac, launchT: 5, cash: o.cash ?? S.cash, xp: S.xp, max: S.fighters, tag: o.tag || 'ws', winT: 0 };
+  WSH.push(c); wsHooks(); return c;
+}
+function wsHooks() {
+  if (GAME.battle) return; // the fleet battle has its own
+  GAME.onShieldsDown = c => { if (c.ws) { banner('Shields Down', 'Break its hull to half to open the reactor. Hit the hangar to stop its fighters'); say('shields_down', true) } };
+  GAME.onReactorOpen = c => { if (c.ws) banner('Reactor Exposed', 'The hull is breaking. Go for the reactor at the stern') };
+  GAME.onCapDie = c => {
+    if (!c.ws) return; c.ws.winT = CAP_DIE_T + 3.5;
+    for (const s of SHIPS_LIVE) if (s.wsOf === c) { s.tgt = null; s.wp = c.pos.clone().add(V3(rnd(-1, 1), 0, 1).multiplyScalar(8000)); s.cap = 160 }
+  };
+}
+function wsRemove(c) { scene.remove(c.g); for (const p of c.parts) if (p.spr) scene.remove(p.spr); const i = CAPS.indexOf(c); if (i >= 0) CAPS.splice(i, 1); const j = WSH.indexOf(c); if (j >= 0) WSH.splice(j, 1); for (const s of [...SHIPS_LIVE]) if (s.wsOf === c) removeShip(s) }
+function wsClear() { WSH.length = 0 }
+const wsLeft = tag => WSH.some(c => c.ws.tag === tag); // still alive, or still dying
+function updWarships(dt) {
+  for (let i = WSH.length - 1; i >= 0; i--) {
+    const c = WSH[i], w = c.ws;
+    if (w.winT > 0) {
+      if ((w.winT -= dt) <= 0) { // after the cascade and the blast
+        const pay = M.round(w.cash * CR); SAVE.cash += pay; gainXP(w.xp); repAdd(w.fac === 'pir' ? { coal: 4, trd: 4 } : { coal: 8 }); save();
+        banner(`${c.short} Destroyed`, `+${fmt(pay)} credits`); say('cruiser_kill', true);
+        for (const s of [...SHIPS_LIVE]) if (s.wsOf === c) removeShip(s);
+        WSH.splice(i, 1); if (w.tag === 'mis') checkMission(); // a patrol chapter's last target
+      }
+      continue;
+    }
+    if (!c.alive) { WSH.splice(i, 1); continue }
+    if (c.dying > 0 || !PLAYER || !PLAYER.alive) continue;
+    const d = c.pos.distanceTo(PLAYER.pos), hangar = c.parts.some(p => p.kind === 'hangar' && p.alive);
+    if (d > 6000 || !hangar) continue;
+    if ((w.launchT -= dt) > 0) continue; w.launchT = 7;
+    if (SHIPS_LIVE.filter(s => s.wsOf === c).length >= w.max + SAVE.set.diff) continue;
+    const [t, tx] = pick(FAC[w.fac].ships); capWorld(c, c.hangar, _v1);
+    const s = spawnShip({ mul: aiMul(w.fac), type: t, tex: tx, fac: w.fac, pos: _v1.clone().add(V3(rnd(-40, 40), -20, rnd(-40, 40))), look: PLAYER.pos, skill: rnd(.45, .8), bounty: w.fac === 'pir' ? 200 : 250, name: FAC[w.fac].name + ' ' + SHIPS[t].cls });
+    s.state = 'attack'; s.tgt = PLAYER; s.wsOf = c; s.tag = w.tag === 'mis' ? 'mis' : 'enc';
   }
 }
