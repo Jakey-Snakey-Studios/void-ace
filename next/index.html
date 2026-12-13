@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1797177331">
+<meta name="build" content="1797178183">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -2158,7 +2158,7 @@ function aiThink(s, dt) {
     // (Jacob, Dec 13: "I have to rely on it every second because of all the missile locks") one enemy missile chases you at a time, at least
     // 9 s apart across ALL enemies (each fighter had its own 10 s timer, so a big fight meant a launch every second or two), and the chance
     // no longer depends on frame rate (it was per frame, so 120 Hz screens saw twice the missiles)
-    if (t.player && s.misT <= 0 && ST.dot > .95 && dist < 1400 && dist > 300 && s.misN > 0 && performance.now() > (GAME.misNext || 0) && !MISSILES.some(k => k.tgt === t && !k.lost) && M.random() < 1.1 * dt * sk * (GAME.misRate || 1)) { s.misN--; s.misT = 10; GAME.misNext = performance.now() + 14000; fireMissile(s, t) }
+    if (t.player && s.misT <= 0 && ST.dot > .95 && dist < 900 && dist > 300 && s.misN > 0 /* (Dec 13) enemy launch reach was 1.4 km */ && performance.now() > (GAME.misNext || 0) && !MISSILES.some(k => k.tgt === t && !k.lost) && M.random() < 1.1 * dt * sk * (GAME.misRate || 1)) { s.misN--; s.misT = 10; GAME.misNext = performance.now() + 14000; fireMissile(s, t) }
   } else if (s.wp) {
     steer(s, s.wp, ST); pitch = ST.pitch; yaw = ST.yaw; thr = s.team === 2 ? .6 : .7;
     if (ST.dist < 250) { if (s.route) { s.route.i = (s.route.i + 1) % s.route.pts.length; s.wp = s.route.pts[s.route.i] } else s.wp = s.home ? V3(s.home.x + rnd(-900, 900), s.home.y + rnd(-200, 200), s.home.z + rnd(-900, 900)) : null }
@@ -2515,7 +2515,7 @@ function buildCap(o) {
   for (const [x, y, z] of tPos) { const t = tg.clone(); t.scale.setScalar(o.team === 1 ? 12 : 10); hpTint(t, .8); t.userData.turret = 1; add('turret', V3(x * w, y * h, z * L), 380, t, 22) }
   if (o.team === 1) {
     // four shield generators (two on the deck, two on the belly), kitbashed from real sci-fi kit pieces
-    for (const [x, y, z] of [[-.2, .55, -.08], [.2, .55, -.08], [-.18, -.55, .02], [.18, -.55, .02]]) add('shield', V3(x * w, y * h, z * L), 450, shieldGenObj(), 24, V3(0, M.sign(y), 0));
+    for (const [x, y, z] of [[-.2, .55, -.08], [.2, .55, -.08], [-.18, -.55, .02], [.18, -.55, .02]]) add('shield', V3(x * w, y * h, z * L), 450, (() => { const g = shieldGenObj(); g.scale.setScalar(1.45); return g })(), 34, V3(0, M.sign(y), 0)) /* 1.45x (was 1x, r 24) to keep their size on the bigger hull */;
     // reactor: a glowing core at the stern, sealed until the shields drop
     const rc = new THREE.Group();
     const core = new THREE.Mesh(new THREE.SphereGeometry(22, 20, 14), new THREE.MeshStandardMaterial({ color: 0x331a10, emissive: 0xff7a2a, emissiveIntensity: 2.2 })); rc.add(core);
@@ -2721,6 +2721,11 @@ function capDie(c, by) {
   if (c.dying > 0) return;
   c.dying = 7; sfx('breakup', .9, .7, c.pos); if (c.team === 1 && PLAYER && PLAYER.alive && PLAYER.pos.distanceTo(c.pos) < c.L * 2.2) banner('Reactor Critical', 'Get clear! The blast reaches about a kilometre'); for (let i = 0; i < 8; i++) c.fires.push({ off: V3(rnd(-.4, .4) * c.w, rnd(-.3, .4) * c.h, rnd(-.5, .5) * c.L), t: 30 }); GAME.onCapDie && GAME.onCapDie(c, by);
 }
+// (Jacob, Dec 13: "capital ship shields are behind shields? how do I hit them?") the bubble only opened within 85 m of a generator,
+// so a shot coming in at an angle met it further out and splashed off. Worse, the hull's collision spheres are wider than the hull and the
+// generators sit inside them, so only shots from almost straight overhead ever reached one (turrets had the same problem once shields dropped).
+// Now a bolt whose line runs into an open weak point passes the bubble and the collision spheres and reaches it.
+function aimsAtPart(c, b, up) { for (const p of c.parts) if (p.alive && (!up || p.kind === 'shield') && !(p.kind === 'reactor' && c.hull > c.hullMax * .5) && segSphere(b.p, b.d, 700, p.wpos, p.r * 1.25) >= 0) return true; return false }
 // bolts vs capital ships
 function capHit(b, step) {
   for (const c of CAPS) {
@@ -2733,8 +2738,9 @@ function capHit(b, step) {
       if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); hitPart(pt, b.dmg * 2, b.owner, _v2); return true } // weak points: guns and subsystems take double damage, the hull is the sponge
     }
     if (up && c.shell) { // the shield shell sits a little outside the hull: bolts splash off it
-      const t = segEllip(b.p, b.d, step, c); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (!nearGen(c, _v2)) { shellHit(c, _v2, b.owner); return true } } // the shield is open right around each generator, so you can reach them
+      const t = segEllip(b.p, b.d, step, c); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (!nearGen(c, _v2) && !aimsAtPart(c, b, true)) { shellHit(c, _v2, b.owner); return true } } // the shield is open right around each generator, so you can reach them
     }
+    if (aimsAtPart(c, b, up)) return false; // on its way to a weak point: let it fly on
     for (const s of c.spheres) {
       capWorld(c, s.off, _v3); const t = segSphere(b.p, b.d, step, _v3, s.r * .82);
       if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (up) { shellHit(c, _v2, b.owner); return true } if (pl) microBoom(_v2); else sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
@@ -3755,9 +3761,20 @@ function updTail(dt) {
   const T = P.tail; T.fireT = M.max(0, T.fireT - dt);
   if (T.last && !T.last.alive) { if (performance.now() / 1000 - T.lastT < .7) say('tail_kill'); T.last = null }
   T.mg.getWorldPosition(_tw); fwdOf(P, _tf); _tu.set(0, 1, 0).applyQuaternion(P.q);
+  // shells in flight: each bursts where it was aimed (Jacob, Dec 13: "a laser flak canon that shoots away pursuers but also has a good chance of shooting down pursuing enemy missiles")
+  for (let i = TFLAK.length - 1; i >= 0; i--) { const f = TFLAK[i]; f.t -= dt; if (f.t <= 0) { tailBurst(f, P); TFLAK.splice(i, 1) } }
   if ((tailT -= dt) > 0) return;
+  // 1) missiles chasing you come first: anything but dead ahead, inside TAIL_MIS
+  let mis = null, md = TAIL_MIS;
+  for (const k of MISSILES) {
+    if (k.tgt !== P || k.lost || k.life <= 0 || !k.owner || k.owner.player || TFLAK.some(f => f.k === k && f.t > .05)) continue;
+    const d = k.m.position.distanceTo(_tw); if (d > md) continue;
+    if (_td.copy(k.m.position).sub(_tw).divideScalar(d).dot(_tf) > .6) continue;
+    mis = k; md = d;
+  }
+  // 2) otherwise fighters behind or below you
   let best = null, bd = TAIL_R;
-  for (const s of SHIPS_LIVE) {
+  if (!mis) for (const s of SHIPS_LIVE) {
     if (!s.alive || s.team !== 1) continue;
     const d = s.pos.distanceTo(_tw); if (d > bd) continue;
     _td.copy(s.pos).sub(_tw).divideScalar(d);
@@ -3766,15 +3783,34 @@ function updTail(dt) {
     if (!(fwd < -.25 || up < -.35)) continue; // only behind you, or below you
     best = s; bd = d;
   }
-  T.tgt = best;
-  if (!best) { tailT = .2; return }
-  tailT = .19;
-  const tof = bd / BOLT_V; _td.copy(best.pos).addScaledVector(best.vel, tof).addScaledVector(P.vel, -tof * .5); // lead it, allowing for our own speed
+  T.tgt = best; T.mis = mis;
+  if (!mis && !best) { tailT = .2; return }
+  const tp = mis ? mis.m.position : best.pos, d = mis ? md : bd, tof = d / TAIL_V;
+  if (mis) _td.copy(tp).addScaledVector(_v1.copy(FWD).applyQuaternion(mis.m.quaternion), mis.v * tof);
+  else _td.copy(best.pos).addScaledVector(best.vel, tof).addScaledVector(P.vel, -tof * .5); // lead it, allowing for our own speed
+  tailT = mis ? .4 : .32;
   const lp = T.mg.worldToLocal(_v1.copy(_td)); T.obj.rotation.y = M.atan2(lp.x, lp.z);
-  const dir = _td.sub(_tw).normalize(); dir.x += rnd(-.02, .02); dir.y += rnd(-.02, .02); dir.z += rnd(-.02, .02); dir.normalize();
+  const dir = _v3.copy(_td).sub(_tw).normalize();
   const from = _v2.copy(_tw).addScaledVector(dir, P.w * .2);
-  fireBolt(from, dir, BOLT_V, P.team, 5 * (1 + SAVE.upg.gun * .1) * (1 + perk('gun') * .06), P, [.6, 1.7, 2.6], 1.5); // bigger, brighter tracers so you can see it working
-  flash(from, [.6, 1.7, 2.6], 2.2); sfx('laser', .26, 1.6, null, .06); T.fireT = .35; T.last = best; T.lastT = performance.now() / 1000;
+  fireBolt(from, dir, TAIL_V, P.team, 0, P, [.6, 1.7, 2.6], 1.6); { const tb = BOLTS[BOLTS.length - 1]; tb.life = tof; tb.ghost = 1 } // a tracer shell; the burst does the work
+  TFLAK.push({ p: _td.clone(), t: tof, k: mis, s: best });
+  flash(from, [.6, 1.7, 2.6], 2.4); sfx('flak', .22, 1.35, null, .08); T.fireT = .35; if (best) { T.last = best; T.lastT = performance.now() / 1000 }
+}
+// the tail flak burst: shreds a missile now and then, and slaps fighters around it off your six
+const TFLAK = [], TAIL_V = 900, TAIL_MIS = 450;
+function tailBurst(f, P) {
+  const at = f.k && f.k.life > 0 ? f.k.m.position : f.p;
+  sparks(at, [.7, 1.6, 2.4], 9); flash(at, [.6, 1.5, 2.4], 3.2); puff(at, [.5, 1.1, 1.8], 16, .25, 0);
+  if (f.k && f.k.life > 0 && M.random() < .2) { boom(f.k.m.position, .8, false); f.k.life = 0; feed('<b>Missile</b> shot down by your tail gun'); return } // about a 2 in 3 chance across a missile's run in
+  const dmg = 18 * (1 + SAVE.upg.gun * .1) * (1 + perk('gun') * .06);
+  for (const s of [...SHIPS_LIVE]) {
+    if (!s.alive || s.team !== 1) continue;
+    const dd = s.pos.distanceTo(at); if (dd > 45 + s.r) continue;
+    damageShip(s, dmg * (1 - .35 * dd / (45 + s.r)), P, at);
+    if (!s.alive) continue;
+    _v1.copy(s.pos).sub(P.pos).normalize(); s.vel.addScaledVector(_v1, 35); // shoved back off your tail
+    if (s.ai && s.tgt === P && s.breakT <= 0 && M.random() < .35) { s.breakT = rnd(1.4, 2.4); s.breakDir.copy(_v1).add(_v2.set(rnd(-.6, .6), rnd(-.6, .6), rnd(-.6, .6))).normalize() } // and often breaks off its run
+  }
 }
 
 
@@ -4105,7 +4141,7 @@ function denTick(dt) {
     denScanT = .5; let six = 0, near = 0, any = 0; fwdOf(P, _dv);
     for (const s of SHIPS_LIVE) { if (!s.alive || s.team !== 1) continue; any++; const d = s.pos.distanceTo(P.pos); if (d < 1500) near++; if (d < 700 && (s.tgt === P || d < 350) && _dw.copy(s.pos).sub(P.pos).normalize().dot(_dv) < -.6) six++ }
     if (six) say('six'); else if (near >= 3) say('swarm');
-    const t = GAME.tgt; if (t && t.alive && t.hpMax && t.team === 1 && !t.isCap && t.hp < t.hpMax * .25 && t.pos.distanceTo(P.pos) < 1200) say('finish');
+    const t = GAME.tgt; if (t && t.alive && t.hpMax && t.team === 1 && !t.isCap && t.pos && t.hp < t.hpMax * .25 && t.pos.distanceTo(P.pos) < 1200) say('finish');
     if (denHadFoes && !any && GAME.mode === 'camp') say('clear'); denHadFoes = any > 0 && GAME.combatT > 0;
   }
   denIdleT -= dt;
@@ -4703,7 +4739,8 @@ function updPlayer(dt) {
   }
   // missiles: lock on by keeping the target near the crosshair
   const t = GAME.tgt; let lockable = false;
-  if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 2100 && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36)) lockable = true }
+  if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 1000 + (t.r || 0) && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36)) lockable = true }
+  // missile lock reach 1 km plus the target's size (Jacob, Dec 13: "Missiles lock from too far away"; was 2.1 km). Still 2.5x gun range
   if (lockable) { const was = P.lockT; P.lockT = M.min(1.5, P.lockT + dt * 2.4); P.lockGr = .6; if (was < 1 && P.lockT >= 1) { say('lock'); sfx('click', .5) } } else if ((P.lockGr = (P.lockGr || 0) - dt) <= 0 || !t) P.lockT = 0;
   if (PRESS.has('mis')) {
     if (P.misN > 0) { P.misN--; fireMissile(P, P.lockT >= 1 ? t : null); P.lockT = 0; if (!P.misN) setTimeout(() => say('mis_out'), 1500) } else sfx('click', .4);
@@ -5139,9 +5176,9 @@ function drawOverlay() {
   const cx = ma ? IN.px : nx, cy = ma ? IN.py : ny;
   if (ma) { oc.strokeStyle = '#bff0ff66'; oc.lineWidth = 1.4; oc.beginPath(); oc.moveTo(nx - 6, ny); oc.lineTo(nx + 6, ny); oc.moveTo(nx, ny - 6); oc.lineTo(nx, ny + 6); oc.stroke() } // small mark where the nose points
   cv.style.cursor = ma ? 'none' : '';
-  if (P.tail && P.tail.tgt) { // tail gun engaged: a small cue under the reticle, brighter while it's firing
+  if (P.tail && (P.tail.tgt || (P.tail.mis && P.tail.mis.life > 0))) { // tail gun engaged: a small cue under the reticle, brighter while it's firing
     const k = P.tail.fireT > 0 ? 1 : .55, ty = H * .5 + M.min(H * .22, 150); oc.save(); oc.globalAlpha = k; oc.fillStyle = '#7fe0ff'; oc.font = ofn(12); oc.textAlign = 'center';
-    oc.beginPath(); oc.moveTo(W / 2 - 7, ty + 6); oc.lineTo(W / 2 + 7, ty + 6); oc.lineTo(W / 2, ty + 13); oc.closePath(); oc.fill(); oc.fillText('Tail Gun · ' + fmtD(P.tail.tgt.pos.distanceTo(P.pos)), W / 2, ty); oc.restore() }
+    oc.beginPath(); oc.moveTo(W / 2 - 7, ty + 6); oc.lineTo(W / 2 + 7, ty + 6); oc.lineTo(W / 2, ty + 13); oc.closePath(); oc.fill(); oc.fillText(P.tail.tgt ? 'Tail Flak · ' + fmtD(P.tail.tgt.pos.distanceTo(P.pos)) : 'Tail Flak · Missile', W / 2, ty); oc.restore() }
   if (SAVE.set.aim !== 0 && !P.cruise && !GAME.lane && !GAME.ap) { // capture circle (faint) and the gun reticle
     oc.save(); oc.globalAlpha = .3; oc.strokeStyle = '#bff0ff'; oc.lineWidth = 1; oc.setLineDash([3, 6]); oc.beginPath(); oc.arc(cx, cy, pipR(), 0, TAU); oc.stroke(); oc.restore();
     const lk = !!PIP.t; oc.strokeStyle = lk ? '#ff5a4a' : '#e8fbff'; oc.fillStyle = oc.strokeStyle; oc.lineWidth = 2; oc.globalAlpha = .95;
@@ -7019,6 +7056,9 @@ Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO })
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Tail gun is now a laser flak cannon: it shoots down missiles chasing you and knocks fighters off your six',
+  'Shield generators can now be hit from any angle (shots used to splash off unless you came from straight above)',
+  'Missile lock reach is 1 km (was 2.1 km), and enemies launch from closer in',
   'Evade is now a quick sidestep with a gentle roll, ready every 3 seconds',
   'Enemy missiles: only one chases you at a time, with a pause between launches',
   'New explosions: fire and smoke rendered as real volumes',

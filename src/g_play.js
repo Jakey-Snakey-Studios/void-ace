@@ -119,7 +119,8 @@ function updPlayer(dt) {
   }
   // missiles: lock on by keeping the target near the crosshair
   const t = GAME.tgt; let lockable = false;
-  if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 2100 && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36)) lockable = true }
+  if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 1000 + (t.r || 0) && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36)) lockable = true }
+  // missile lock reach 1 km plus the target's size (Jacob, Dec 13: "Missiles lock from too far away"; was 2.1 km). Still 2.5x gun range
   if (lockable) { const was = P.lockT; P.lockT = M.min(1.5, P.lockT + dt * 2.4); P.lockGr = .6; if (was < 1 && P.lockT >= 1) { say('lock'); sfx('click', .5) } } else if ((P.lockGr = (P.lockGr || 0) - dt) <= 0 || !t) P.lockT = 0;
   if (PRESS.has('mis')) {
     if (P.misN > 0) { P.misN--; fireMissile(P, P.lockT >= 1 ? t : null); P.lockT = 0; if (!P.misN) setTimeout(() => say('mis_out'), 1500) } else sfx('click', .4);
@@ -555,9 +556,9 @@ function drawOverlay() {
   const cx = ma ? IN.px : nx, cy = ma ? IN.py : ny;
   if (ma) { oc.strokeStyle = '#bff0ff66'; oc.lineWidth = 1.4; oc.beginPath(); oc.moveTo(nx - 6, ny); oc.lineTo(nx + 6, ny); oc.moveTo(nx, ny - 6); oc.lineTo(nx, ny + 6); oc.stroke() } // small mark where the nose points
   cv.style.cursor = ma ? 'none' : '';
-  if (P.tail && P.tail.tgt) { // tail gun engaged: a small cue under the reticle, brighter while it's firing
+  if (P.tail && (P.tail.tgt || (P.tail.mis && P.tail.mis.life > 0))) { // tail gun engaged: a small cue under the reticle, brighter while it's firing
     const k = P.tail.fireT > 0 ? 1 : .55, ty = H * .5 + M.min(H * .22, 150); oc.save(); oc.globalAlpha = k; oc.fillStyle = '#7fe0ff'; oc.font = ofn(12); oc.textAlign = 'center';
-    oc.beginPath(); oc.moveTo(W / 2 - 7, ty + 6); oc.lineTo(W / 2 + 7, ty + 6); oc.lineTo(W / 2, ty + 13); oc.closePath(); oc.fill(); oc.fillText('Tail Gun · ' + fmtD(P.tail.tgt.pos.distanceTo(P.pos)), W / 2, ty); oc.restore() }
+    oc.beginPath(); oc.moveTo(W / 2 - 7, ty + 6); oc.lineTo(W / 2 + 7, ty + 6); oc.lineTo(W / 2, ty + 13); oc.closePath(); oc.fill(); oc.fillText(P.tail.tgt ? 'Tail Flak · ' + fmtD(P.tail.tgt.pos.distanceTo(P.pos)) : 'Tail Flak · Missile', W / 2, ty); oc.restore() }
   if (SAVE.set.aim !== 0 && !P.cruise && !GAME.lane && !GAME.ap) { // capture circle (faint) and the gun reticle
     oc.save(); oc.globalAlpha = .3; oc.strokeStyle = '#bff0ff'; oc.lineWidth = 1; oc.setLineDash([3, 6]); oc.beginPath(); oc.arc(cx, cy, pipR(), 0, TAU); oc.stroke(); oc.restore();
     const lk = !!PIP.t; oc.strokeStyle = lk ? '#ff5a4a' : '#e8fbff'; oc.fillStyle = oc.strokeStyle; oc.lineWidth = 2; oc.globalAlpha = .95;

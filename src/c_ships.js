@@ -457,7 +457,7 @@ function aiThink(s, dt) {
     // (Jacob, Dec 13: "I have to rely on it every second because of all the missile locks") one enemy missile chases you at a time, at least
     // 9 s apart across ALL enemies (each fighter had its own 10 s timer, so a big fight meant a launch every second or two), and the chance
     // no longer depends on frame rate (it was per frame, so 120 Hz screens saw twice the missiles)
-    if (t.player && s.misT <= 0 && ST.dot > .95 && dist < 1400 && dist > 300 && s.misN > 0 && performance.now() > (GAME.misNext || 0) && !MISSILES.some(k => k.tgt === t && !k.lost) && M.random() < 1.1 * dt * sk * (GAME.misRate || 1)) { s.misN--; s.misT = 10; GAME.misNext = performance.now() + 14000; fireMissile(s, t) }
+    if (t.player && s.misT <= 0 && ST.dot > .95 && dist < 900 && dist > 300 && s.misN > 0 /* (Dec 13) enemy launch reach was 1.4 km */ && performance.now() > (GAME.misNext || 0) && !MISSILES.some(k => k.tgt === t && !k.lost) && M.random() < 1.1 * dt * sk * (GAME.misRate || 1)) { s.misN--; s.misT = 10; GAME.misNext = performance.now() + 14000; fireMissile(s, t) }
   } else if (s.wp) {
     steer(s, s.wp, ST); pitch = ST.pitch; yaw = ST.yaw; thr = s.team === 2 ? .6 : .7;
     if (ST.dist < 250) { if (s.route) { s.route.i = (s.route.i + 1) % s.route.pts.length; s.wp = s.route.pts[s.route.i] } else s.wp = s.home ? V3(s.home.x + rnd(-900, 900), s.home.y + rnd(-200, 200), s.home.z + rnd(-900, 900)) : null }

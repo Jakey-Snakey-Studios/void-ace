@@ -311,6 +311,9 @@ Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO })
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Tail gun is now a laser flak cannon: it shoots down missiles chasing you and knocks fighters off your six',
+  'Shield generators can now be hit from any angle (shots used to splash off unless you came from straight above)',
+  'Missile lock reach is 1 km (was 2.1 km), and enemies launch from closer in',
   'Evade is now a quick sidestep with a gentle roll, ready every 3 seconds',
   'Enemy missiles: only one chases you at a time, with a pause between launches',
   'New explosions: fire and smoke rendered as real volumes',

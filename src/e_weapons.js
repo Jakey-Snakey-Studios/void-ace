@@ -117,9 +117,20 @@ function updTail(dt) {
   const T = P.tail; T.fireT = M.max(0, T.fireT - dt);
   if (T.last && !T.last.alive) { if (performance.now() / 1000 - T.lastT < .7) say('tail_kill'); T.last = null }
   T.mg.getWorldPosition(_tw); fwdOf(P, _tf); _tu.set(0, 1, 0).applyQuaternion(P.q);
+  // shells in flight: each bursts where it was aimed (Jacob, Dec 13: "a laser flak canon that shoots away pursuers but also has a good chance of shooting down pursuing enemy missiles")
+  for (let i = TFLAK.length - 1; i >= 0; i--) { const f = TFLAK[i]; f.t -= dt; if (f.t <= 0) { tailBurst(f, P); TFLAK.splice(i, 1) } }
   if ((tailT -= dt) > 0) return;
+  // 1) missiles chasing you come first: anything but dead ahead, inside TAIL_MIS
+  let mis = null, md = TAIL_MIS;
+  for (const k of MISSILES) {
+    if (k.tgt !== P || k.lost || k.life <= 0 || !k.owner || k.owner.player || TFLAK.some(f => f.k === k && f.t > .05)) continue;
+    const d = k.m.position.distanceTo(_tw); if (d > md) continue;
+    if (_td.copy(k.m.position).sub(_tw).divideScalar(d).dot(_tf) > .6) continue;
+    mis = k; md = d;
+  }
+  // 2) otherwise fighters behind or below you
   let best = null, bd = TAIL_R;
-  for (const s of SHIPS_LIVE) {
+  if (!mis) for (const s of SHIPS_LIVE) {
     if (!s.alive || s.team !== 1) continue;
     const d = s.pos.distanceTo(_tw); if (d > bd) continue;
     _td.copy(s.pos).sub(_tw).divideScalar(d);
@@ -128,13 +139,32 @@ function updTail(dt) {
     if (!(fwd < -.25 || up < -.35)) continue; // only behind you, or below you
     best = s; bd = d;
   }
-  T.tgt = best;
-  if (!best) { tailT = .2; return }
-  tailT = .19;
-  const tof = bd / BOLT_V; _td.copy(best.pos).addScaledVector(best.vel, tof).addScaledVector(P.vel, -tof * .5); // lead it, allowing for our own speed
+  T.tgt = best; T.mis = mis;
+  if (!mis && !best) { tailT = .2; return }
+  const tp = mis ? mis.m.position : best.pos, d = mis ? md : bd, tof = d / TAIL_V;
+  if (mis) _td.copy(tp).addScaledVector(_v1.copy(FWD).applyQuaternion(mis.m.quaternion), mis.v * tof);
+  else _td.copy(best.pos).addScaledVector(best.vel, tof).addScaledVector(P.vel, -tof * .5); // lead it, allowing for our own speed
+  tailT = mis ? .4 : .32;
   const lp = T.mg.worldToLocal(_v1.copy(_td)); T.obj.rotation.y = M.atan2(lp.x, lp.z);
-  const dir = _td.sub(_tw).normalize(); dir.x += rnd(-.02, .02); dir.y += rnd(-.02, .02); dir.z += rnd(-.02, .02); dir.normalize();
+  const dir = _v3.copy(_td).sub(_tw).normalize();
   const from = _v2.copy(_tw).addScaledVector(dir, P.w * .2);
-  fireBolt(from, dir, BOLT_V, P.team, 5 * (1 + SAVE.upg.gun * .1) * (1 + perk('gun') * .06), P, [.6, 1.7, 2.6], 1.5); // bigger, brighter tracers so you can see it working
-  flash(from, [.6, 1.7, 2.6], 2.2); sfx('laser', .26, 1.6, null, .06); T.fireT = .35; T.last = best; T.lastT = performance.now() / 1000;
+  fireBolt(from, dir, TAIL_V, P.team, 0, P, [.6, 1.7, 2.6], 1.6); { const tb = BOLTS[BOLTS.length - 1]; tb.life = tof; tb.ghost = 1 } // a tracer shell; the burst does the work
+  TFLAK.push({ p: _td.clone(), t: tof, k: mis, s: best });
+  flash(from, [.6, 1.7, 2.6], 2.4); sfx('flak', .22, 1.35, null, .08); T.fireT = .35; if (best) { T.last = best; T.lastT = performance.now() / 1000 }
+}
+// the tail flak burst: shreds a missile now and then, and slaps fighters around it off your six
+const TFLAK = [], TAIL_V = 900, TAIL_MIS = 450;
+function tailBurst(f, P) {
+  const at = f.k && f.k.life > 0 ? f.k.m.position : f.p;
+  sparks(at, [.7, 1.6, 2.4], 9); flash(at, [.6, 1.5, 2.4], 3.2); puff(at, [.5, 1.1, 1.8], 16, .25, 0);
+  if (f.k && f.k.life > 0 && M.random() < .2) { boom(f.k.m.position, .8, false); f.k.life = 0; feed('<b>Missile</b> shot down by your tail gun'); return } // about a 2 in 3 chance across a missile's run in
+  const dmg = 18 * (1 + SAVE.upg.gun * .1) * (1 + perk('gun') * .06);
+  for (const s of [...SHIPS_LIVE]) {
+    if (!s.alive || s.team !== 1) continue;
+    const dd = s.pos.distanceTo(at); if (dd > 45 + s.r) continue;
+    damageShip(s, dmg * (1 - .35 * dd / (45 + s.r)), P, at);
+    if (!s.alive) continue;
+    _v1.copy(s.pos).sub(P.pos).normalize(); s.vel.addScaledVector(_v1, 35); // shoved back off your tail
+    if (s.ai && s.tgt === P && s.breakT <= 0 && M.random() < .35) { s.breakT = rnd(1.4, 2.4); s.breakDir.copy(_v1).add(_v2.set(rnd(-.6, .6), rnd(-.6, .6), rnd(-.6, .6))).normalize() } // and often breaks off its run
+  }
 }

@@ -19,6 +19,11 @@ Jacob's Fleet Battle notes: the shine, evade, missiles, explosions, beams, the l
 - Shield generators (Jacob: "bright pixel reflection ... the shield generators"): their energy cores glowed up to three times white and shrank to blown-out specks at a distance; now a deep blue glow. Turret and generator metal is less mirror-like, so thin rails and pipes stop sparkling.
 - D.E.N.I.S.E.'s nine new lines re-recorded to match her combat tone (they were brighter than her other lines).
 
+Second round (Jacob: "Missiles lock from too far away", "capital ship shields are behind shields? how do I hit them?", "does the rear turret do enough? ... a laser flak canon"):
+- Shield generators can be hit from any angle. The hull's collision spheres are wider than the hull and the generators sat inside them, so while shields were up any shot that touched them splashed off the shield. Only shots from almost straight overhead got through (tested: 0 damage at 10 to 45 degrees, now full damage at every angle, deck and belly). Turrets had the same problem once shields dropped. Now a shot aimed at an open weak point flies through to it; shots at bare hull still hit the hull. Generators are 1.45x bigger to suit the larger Tyrant.
+- Missile lock reach 1 km plus the target's size (was 2.1 km); enemies launch from 900 m at most (was 1.4 km). Still well past gun range (400 m).
+- Tail gun is now a laser flak cannon. It fires tracer shells that burst at the target. Enemy missiles chasing you come first: it shot down 19 of 30 in a test with no evade (none without it). Otherwise it covers fighters behind or below you within 550 m: each burst hits everything within 45 m, about 1.7x the old damage (a standard fighter on your six goes down in about 5 s), shoves them back, and a fighter chasing you breaks off about one burst in three. The cue under the reticle reads "Tail Flak".
+
 ## 0.12.5 (Dec 13, 2026; public Dec 13, Jacob: "Ship 0.12.5")
 
 The capital ship pass (Jacob: "should weak points be weaker and the hull of the ship be the bullet sponge?", then "apply your plan"), plus Auto Aim range.

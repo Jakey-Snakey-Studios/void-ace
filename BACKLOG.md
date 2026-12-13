@@ -13,6 +13,10 @@ Jacob's Fleet Battle notes, Dec 13 (0.12.5):
 - [x] 0.12.6: Replace the "tin ping" laser impact
 - [x] 0.12.6: Bigger Tyrant; no sparkle on the shield generators
 - [ ] Jacob to pick the hit sounds on the Laser Hit Sounds page
+- [x] 0.12.6: Generators unhittable unless shot from overhead (hull collision spheres swallowed them)
+- [x] 0.12.6: Missile lock 1 km, enemy launches 900 m
+- [x] 0.12.6: Tail gun becomes a laser flak cannon (missile shoot-down, burst damage, break-offs)
+- [x] 0.12.5 hotfix (public): freeze with a damaged warship part targeted
 
 Jacob's notes, Dec 13, playing 0.12.3 in the browser pane: "The starting sequence makes no sense, we come straight out and everyone is dead. it needs to be a smoother first fight experience", "make Denise a little less chatty ... not repeating one after another", "spawn further out to give you time to get used to movement controls", "are those beams the best we can do?", "shorten the shooting range ... hundreds of feet not kms", "everyone dies too far out".
 - [x] 0.12.4: Smoother first flight: raid in two parts, first raider holds 5 km out for 20 s, only the player can damage them, no missiles, nearly full strength

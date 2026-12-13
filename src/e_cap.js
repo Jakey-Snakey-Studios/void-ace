@@ -18,7 +18,7 @@ function buildCap(o) {
   for (const [x, y, z] of tPos) { const t = tg.clone(); t.scale.setScalar(o.team === 1 ? 12 : 10); hpTint(t, .8); t.userData.turret = 1; add('turret', V3(x * w, y * h, z * L), 380, t, 22) }
   if (o.team === 1) {
     // four shield generators (two on the deck, two on the belly), kitbashed from real sci-fi kit pieces
-    for (const [x, y, z] of [[-.2, .55, -.08], [.2, .55, -.08], [-.18, -.55, .02], [.18, -.55, .02]]) add('shield', V3(x * w, y * h, z * L), 450, shieldGenObj(), 24, V3(0, M.sign(y), 0));
+    for (const [x, y, z] of [[-.2, .55, -.08], [.2, .55, -.08], [-.18, -.55, .02], [.18, -.55, .02]]) add('shield', V3(x * w, y * h, z * L), 450, (() => { const g = shieldGenObj(); g.scale.setScalar(1.45); return g })(), 34, V3(0, M.sign(y), 0)) /* 1.45x (was 1x, r 24) to keep their size on the bigger hull */;
     // reactor: a glowing core at the stern, sealed until the shields drop
     const rc = new THREE.Group();
     const core = new THREE.Mesh(new THREE.SphereGeometry(22, 20, 14), new THREE.MeshStandardMaterial({ color: 0x331a10, emissive: 0xff7a2a, emissiveIntensity: 2.2 })); rc.add(core);
@@ -224,6 +224,11 @@ function capDie(c, by) {
   if (c.dying > 0) return;
   c.dying = 7; sfx('breakup', .9, .7, c.pos); if (c.team === 1 && PLAYER && PLAYER.alive && PLAYER.pos.distanceTo(c.pos) < c.L * 2.2) banner('Reactor Critical', 'Get clear! The blast reaches about a kilometre'); for (let i = 0; i < 8; i++) c.fires.push({ off: V3(rnd(-.4, .4) * c.w, rnd(-.3, .4) * c.h, rnd(-.5, .5) * c.L), t: 30 }); GAME.onCapDie && GAME.onCapDie(c, by);
 }
+// (Jacob, Dec 13: "capital ship shields are behind shields? how do I hit them?") the bubble only opened within 85 m of a generator,
+// so a shot coming in at an angle met it further out and splashed off. Worse, the hull's collision spheres are wider than the hull and the
+// generators sit inside them, so only shots from almost straight overhead ever reached one (turrets had the same problem once shields dropped).
+// Now a bolt whose line runs into an open weak point passes the bubble and the collision spheres and reaches it.
+function aimsAtPart(c, b, up) { for (const p of c.parts) if (p.alive && (!up || p.kind === 'shield') && !(p.kind === 'reactor' && c.hull > c.hullMax * .5) && segSphere(b.p, b.d, 700, p.wpos, p.r * 1.25) >= 0) return true; return false }
 // bolts vs capital ships
 function capHit(b, step) {
   for (const c of CAPS) {
@@ -236,8 +241,9 @@ function capHit(b, step) {
       if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); hitPart(pt, b.dmg * 2, b.owner, _v2); return true } // weak points: guns and subsystems take double damage, the hull is the sponge
     }
     if (up && c.shell) { // the shield shell sits a little outside the hull: bolts splash off it
-      const t = segEllip(b.p, b.d, step, c); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (!nearGen(c, _v2)) { shellHit(c, _v2, b.owner); return true } } // the shield is open right around each generator, so you can reach them
+      const t = segEllip(b.p, b.d, step, c); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (!nearGen(c, _v2) && !aimsAtPart(c, b, true)) { shellHit(c, _v2, b.owner); return true } } // the shield is open right around each generator, so you can reach them
     }
+    if (aimsAtPart(c, b, up)) return false; // on its way to a weak point: let it fly on
     for (const s of c.spheres) {
       capWorld(c, s.off, _v3); const t = segSphere(b.p, b.d, step, _v3, s.r * .82);
       if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (up) { shellHit(c, _v2, b.owner); return true } if (pl) microBoom(_v2); else sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
