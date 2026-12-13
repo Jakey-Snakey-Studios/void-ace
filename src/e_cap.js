@@ -28,6 +28,7 @@ function buildCap(o) {
   // hangar glow (fighters launch from here)
   const hang = new THREE.Mesh(new THREE.PlaneGeometry(w * .3, h * .22), o.team === 1 ? MAT.glowR : MAT.glowC); hang.position.set(0, -h * .2, L * .1); hang.rotation.x = M.PI / 2; g.add(hang);
   c.hangar = V3(0, -h * .45, L * .1);
+  if (o.team === 1) { const hp = add('hangar', V3(0, -h * .42, L * .1), 900, null, 34); hp.obj = hang } // (Dec 13) knock out the hangar and the warship stops launching fighters
   fsDress(c, o);
   capEngines(c, def.model); capNavLights(c);
   capBake(c);
@@ -196,10 +197,15 @@ function capChunks(c, at, n, s0, s1, out) {
 }
 function capWorld(c, off, out) { return out.copy(off).applyQuaternion(c.q).add(c.pos) }
 function capShieldsUp(c) { return c.parts.some(p => p.kind === 'shield' && p.alive) }
+// turret suppression: your hits near a turret or flak gun rattle its crew for 2.5 s (fires half as often, much wilder)
+function capSuppress(c, at) { for (const p of c.parts) if (p.alive && (p.kind === 'turret' || p.kind === 'flak') && p.wpos.distanceToSquared(at) < 110 * 110) p.sup = 2.5 }
 function hitPart(pt, dmg, by, at) {
   if (!pt.alive) return;
   const c = pt.cap;
   if (pt.kind !== 'shield' && capShieldsUp(c)) { shellHit(c, at, by); return }
+  // (Jacob, Dec 13: "should weak points be weaker and the hull the bullet sponge?") the reactor stays sealed until the hull is broken to half
+  if (pt.kind === 'reactor' && c.hullMax && c.hull > c.hullMax * .5) { sparks(at, [1, .8, .5], 4); if (by && by.player && performance.now() - (c.sealMsg || 0) > 6000) { c.sealMsg = performance.now(); feed('<b>Reactor sealed</b>: break the hull below half to open it') } return }
+  if (by && by.player) capSuppress(c, at);
   pt.hp -= dmg; sparks(at, [1, .7, .3], 6);
   if (by && by.player) { HUDS.hitMark = .15; sfx('caphit', .55, 1, at, .08) }
   const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; if (IL.t <= 0) { IL.l.position.copy(at); IL.l.color.set(0xffa050); IL.l.intensity = 1400; IL.l.distance = 220; IL.t = .15 }
@@ -216,7 +222,7 @@ function hitPart(pt, dmg, by, at) {
 }
 function capDie(c, by) {
   if (c.dying > 0) return;
-  c.dying = 7; sfx('breakup', .9, .7, c.pos); for (let i = 0; i < 8; i++) c.fires.push({ off: V3(rnd(-.4, .4) * c.w, rnd(-.3, .4) * c.h, rnd(-.5, .5) * c.L), t: 30 }); GAME.onCapDie && GAME.onCapDie(c, by);
+  c.dying = 7; sfx('breakup', .9, .7, c.pos); if (c.team === 1 && PLAYER && PLAYER.alive && PLAYER.pos.distanceTo(c.pos) < c.L * 2.2) banner('Reactor Critical', 'Get clear! The blast reaches about a kilometre'); for (let i = 0; i < 8; i++) c.fires.push({ off: V3(rnd(-.4, .4) * c.w, rnd(-.3, .4) * c.h, rnd(-.5, .5) * c.L), t: 30 }); GAME.onCapDie && GAME.onCapDie(c, by);
 }
 // bolts vs capital ships
 function capHit(b, step) {
@@ -227,7 +233,7 @@ function capHit(b, step) {
     for (const pt of c.parts) {
       if (!pt.alive || (up && pt.kind !== 'shield')) continue; capWorld(c, pt.off, pt.wpos);
       const t = segSphere(b.p, b.d, step, pt.wpos, pt.r * (pl ? 1.25 : 1));
-      if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); hitPart(pt, b.dmg, b.owner, _v2); return true }
+      if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); hitPart(pt, b.dmg * 2, b.owner, _v2); return true } // weak points: guns and subsystems take double damage, the hull is the sponge
     }
     if (up && c.shell) { // the shield shell sits a little outside the hull: bolts splash off it
       const t = segEllip(b.p, b.d, step, c); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (!nearGen(c, _v2)) { shellHit(c, _v2, b.owner); return true } } // the shield is open right around each generator, so you can reach them
@@ -287,13 +293,14 @@ function updCaps(dt) {
     for (const pt of c.parts) {
       if (!pt.alive) continue; capWorld(c, pt.off, pt.wpos);
       if (pt.kind === 'shield' && pt.obj) animGen(pt.obj, dt);
+      if (pt.sup > 0) pt.sup -= dt;
       if (pt.kind !== 'turret') continue;
       pt.cd -= dt; if (pt.cd > 0) continue;
       let best = null, bd = 1700 * 1700;
       for (const s of SHIPS_LIVE) { if (s.team === c.team || s.team === 2) continue; const d = s.pos.distanceToSquared(pt.wpos); if (d < bd) { bd = d; best = s } }
       if (!best) { pt.cd = .5; continue }
-      pt.cd = c.team === 1 ? rnd(.55, .9) / DIFF().acc : rnd(.5, .8);
-      const tof = M.sqrt(bd) / 600; _v1.copy(best.pos).addScaledVector(best.vel, tof * .85).add(_v2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(best.player ? 14 : 8));
+      const sup = pt.sup > 0; pt.cd = (c.team === 1 ? rnd(.55, .9) / DIFF().acc : rnd(.5, .8)) * (sup ? 2.2 : 1); // suppressed: under your fire it shoots half as often and wild
+      const tof = M.sqrt(bd) / 600; _v1.copy(best.pos).addScaledVector(best.vel, tof * .85).add(_v2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar((best.player ? 14 : 8) * (sup ? 3.5 : 1)));
       _v2.copy(_v1).sub(pt.wpos).normalize();
       if (pt.obj) { const lp = _v3.copy(_v1); pt.obj.parent.worldToLocal(lp); pt.obj.rotation.y = M.atan2(lp.x, lp.z) + (pt.yawOff || 0) }
       const dmg = c.team === 1 ? 12 * DIFF().dmg : 14;

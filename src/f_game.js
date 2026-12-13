@@ -74,7 +74,8 @@ function startBattle(solo) {
   if (sm && sm.wing) for (let i = 0; i < 3; i++) { const s = spawnShip({ mul: aiMul('coal'), type: 'corsair', fac: 'coal', pos: V3(-700 + i * 90, -60, -2300 - i * 60), look: V3(0, 0, 2000), skill: .7, bounty: 0, name: sm.wing }); s.state = 'attack'; s.spd = 80 } // old enemies on your side for one fight
   GAME.leash = { c: V3(0, 0, 0), r: 4800 };
   for (let i = 0; i < 6; i++) spawnFighter(0); for (let i = 0; i < 8; i++) spawnFighter(1);
-  GAME.onShieldsDown = c => { if (c.team === 1) { B.phase = 1; banner('Shields Down', 'Its hull is exposed. Knock out the beams, or hit the reactor at the stern'); say('shields_down', true); setObj() } };
+  GAME.onShieldsDown = c => { if (c.team === 1) { B.phase = 1; banner('Shields Down', 'Break its hull to half to open the reactor. Hit the hangar to stop its fighters'); say('shields_down', true); setObj() } };
+  GAME.onReactorOpen = c => { if (c.team === 1) { banner('Reactor Exposed', 'The hull is breaking. Go for the reactor at the stern'); setObj() } };
   GAME.onCapDie = (c, by) => {
     if (c.team === 1) {
       B.won = true; GAME.frontWon = performance.now(); setObj();
@@ -102,7 +103,7 @@ function updBattle(dt) {
   if (B.waveT <= 0) {
     B.waveT = 3.5;
     const a = SHIPS_LIVE.filter(s => s.team === 0 && !s.player).length, f = SHIPS_LIVE.filter(s => s.fac === 'dom').length;
-    if (a < 6) spawnFighter(0); if (f < (B.won ? 0 : 8 + SAVE.set.diff)) spawnFighter(1);
+    if (a < 6) spawnFighter(0); if (f < (B.won ? 0 : B.foe && B.foe.parts.some(p => p.kind === 'hangar' && !p.alive) ? 2 : 8 + SAVE.set.diff)) spawnFighter(1); // hangar gone: only stragglers
   }
 }
 function battleResults(won) {
@@ -126,7 +127,7 @@ function onKill(s) {
 }
 function onPartKill(pt) {
   if (pt.kind !== 'shield' && pt.kind !== 'reactor') say('sub_kill');
-  const B = GAME.battle; const nm = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reactor' }[pt.kind];
+  const B = GAME.battle; const nm = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reactor', hangar: 'Hangar' }[pt.kind];
   const pts = pt.kind === 'reactor' ? 2000 : pt.kind === 'shield' ? 600 : 300;
   if (B) { B.parts = (B.parts || 0) + 1; B.score += pts; heroPts(pts / 2) } gainXP(pts / 5);
   if (GAME.mode === 'camp') { SAVE.cash += pts * CR; feed(`<b>+${fmt(pts * CR)} cr</b> ${nm} destroyed`) } else feed(`<b>+${pts}</b> ${nm} destroyed`);
@@ -435,6 +436,7 @@ function setObj() {
   if (GAME.mode === 'battle' || (B && !B.quiet && CUR && CUR.id === 'front')) {
     if (B.won) { t.textContent = 'Victory'; s.textContent = B.quiet ? 'The Dominion line is broken' : `The ${B.foeShort} is destroyed` }
     else if (B.phase === 0) { const n = B.foe.parts.filter(p => p.kind === 'shield' && p.alive).length; t.textContent = 'Fleet Assault'; s.textContent = `Destroy the shield generators (${n} left)` }
+    else if (B.foe && !B.foe.rOpen) { t.textContent = 'Fleet Assault'; s.textContent = `Break the hull to open the reactor (hull ${M.round(B.foe.hull / B.foe.hullMax * 100)}%)` }
     else { t.textContent = 'Fleet Assault'; s.textContent = 'Destroy the reactor at the stern' }
     return;
   }

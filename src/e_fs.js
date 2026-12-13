@@ -89,7 +89,7 @@ function fsDress(c, o) {
   if (red) for (const [x, y, z] of [[.2, -.5, .2], [-.2, -.5, .2], [.18, .5, -.3], [-.18, .5, -.3]]) mk('flak', V3(x * w, y * h, z * L), 300, 14);
   c.beacons = [];
   if (red) { makeShell(c); c.shellOn = true }
-  c.hull = c.hullMax = red ? 16000 : 1e9;
+  c.hull = c.hullMax = red ? 12000 : 1e9; // (Dec 13) was 16,000: the hull is the sponge, but half of it now has to go before the reactor opens
   c.fires = []; c.scorch = 0;
 }
 // the targeting line a beam draws on you while it charges: watch for it and move off the line
@@ -198,7 +198,7 @@ function segEllip(p, d, len, c) { // segment vs the shell ellipsoid: work in the
 }
 function nearGen(c, at) { for (const p of c.parts) if (p.kind === 'shield' && p.alive) { capWorld(c, p.off, _gb); if (_gb.distanceToSquared(at) < 85 * 85) return true } return false }
 
-const PART_NAME = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reactor', beam: 'Beam Cannon', flak: 'Flak Gun' };
+const PART_NAME = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reactor', beam: 'Beam Cannon', flak: 'Flak Gun', hangar: 'Hangar' };
 // can you actually hit this hardpoint from where you are, or is the hull in the way?
 const _ls1 = V3(), _ls2 = V3(), _vrc = new THREE.Raycaster();
 function partVisible(c, p, from) {
@@ -219,7 +219,9 @@ function partName(p) { return p.kind === 'beam' ? (p.big ? 'Main Beam Cannon' : 
 function hullHit(c, dmg, by, at) {
   if (!c.alive || c.dying > 0 || !c.hullMax || c.hullMax > 1e8) return;
   c.hull -= dmg * (capShieldsUp(c) ? .2 : 1);
-  if (by && by.player) HUDS.hitMark = .12;
+  if (by && by.player) { HUDS.hitMark = .12; capSuppress(c, at) }
+  { const pc = M.floor(c.hull / c.hullMax * 20); if (pc !== c.objPc) { c.objPc = pc; if (c.team === 1 && GAME.battle) setObj() } } // keep the hull % in the objective current
+  if (!c.rOpen && c.reactor && c.hull <= c.hullMax * .5) { c.rOpen = 1; GAME.onReactorOpen && GAME.onReactorOpen(c) }
   if (M.random() < .08) c.fires.push({ off: V3().copy(at).sub(c.pos).applyQuaternion(_q1.copy(c.q).invert()), t: rnd(6, 14) }); // hits start fires on the hull
   if (c.secQ === undefined) c.secQ = 4; const q4 = M.max(0, M.floor(c.hull / c.hullMax * 4)); if (q4 < c.secQ && c.hull > 0) { c.secQ = q4; capSection(c, at) }
   if (c.hull <= 0) { c.hull = 0; capDie(c, by) }
@@ -323,9 +325,9 @@ function updBeamPart(c, pt, dt) {
 function updFlakPart(c, pt, dt) {
   pt.cd -= dt; if (pt.cd > 0) return;
   const f = beamFoeFighter(c, pt, 1100); if (!f) { pt.cd = .8; return }
-  pt.cd = rnd(.7, 1.1) / DIFF().acc;
+  const sup = pt.sup > 0; pt.cd = rnd(.7, 1.1) / DIFF().acc * (sup ? 2.2 : 1);
   const d = f.pos.distanceTo(pt.wpos), tof = d / 900;
-  const p = f.pos.clone().addScaledVector(f.vel, tof).add(_bB.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(f.player ? 60 : 35));
+  const p = f.pos.clone().addScaledVector(f.vel, tof).add(_bB.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar((f.player ? 60 : 35) * (sup ? 2.2 : 1)));
   FLAK.push({ p, t: tof, team: c.team }); fireBolt(_bA.copy(pt.wpos), _bD.copy(p).sub(pt.wpos).normalize(), 900, c.team, 0, null, [1, .7, .35], 1.2); { const tb = BOLTS[BOLTS.length - 1]; tb.life = tof; tb.ghost = 1 } // a visible tracer shell; the burst does the damage
   if (M.random() < .3) { emit(pt.wpos, null, .05, 4, 7, [2, 1.4, .8], 1); sfx('cannon', .18, 1.6, pt.wpos, .1) }
 }
@@ -336,7 +338,7 @@ function updFS(dt) {
     if (!c.alive || c.dying > 0) continue;
     for (const pt of c.parts) {
       if (!pt.alive) { if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr); continue }
-      capWorld(c, pt.off, pt.wpos);
+      capWorld(c, pt.off, pt.wpos); if (pt.sup > 0 && pt.kind === 'flak') pt.sup -= dt;
       if (pt.kind === 'beam') updBeamPart(c, pt, dt); else if (pt.kind === 'flak') updFlakPart(c, pt, dt);
     }
     // hull fires: flames and smoke pouring out of damage
@@ -361,6 +363,7 @@ const DEB_N = 140, DEBS = [];
 const debFGeo = new THREE.DodecahedronGeometry(1, 0); debFGeo.scale(1.6, .5, 1);
 const DEBF = new THREE.InstancedMesh(debFGeo, new THREE.MeshStandardMaterial({ color: 0x5b636e, metalness: .8, roughness: .5 }), DEB_N); DEBF.count = 0; DEBF.frustumCulled = false; scene.add(DEBF);
 function capBreak(c) {
+  if (c.team === 1) GAME.slowT = 1.4; // a moment of slow motion as the warship goes
   const p = c.pos.clone(), fw = V3(0, 0, 1).applyQuaternion(c.q), up = V3(0, 1, 0).applyQuaternion(c.q), cut = rnd(-.15, .2) * c.L;
   // flash, shockwave shell, sound
   boom(p, 9, false); emit(p, null, .5, c.L * .5, c.L * 1.6, [3, 2.6, 2.2], 1);

@@ -402,6 +402,7 @@ function killShip(s, by) {
 
 // ================= AI pilots =================
 const ST = { pitch: 0, yaw: 0, dot: 0, dist: 0 };
+function allyCapPart(s) { const c = GAME.battle.foe, up = capShieldsUp(c); let best = null, bd = Infinity; for (const p of c.parts) { if (!p.alive || (up && p.kind !== 'shield') || (p.kind === 'reactor' && !c.rOpen)) continue; const d = p.wpos.distanceToSquared(s.pos); if (d < bd) { bd = d; best = p } } return best }
 function nearestFoe(s, range) {
   let best = null, bd = range * range;
   for (const o of SHIPS_LIVE) {
@@ -410,6 +411,8 @@ function nearestFoe(s, range) {
   }
   if (s.siege && (!best || !best.player || bd > 650 * 650)) { const g = siegeTarget(s); if (g) return g } // raiders go for the station's cannons unless you get in their face
   if (!best && s.team === 1 && GAME.capPartsFor) { const p = GAME.capPartsFor(s); if (p) return p }
+  // (Dec 13) in a fleet battle about half your wingmen make attack runs on the enemy warship's open weak points, unless a fighter is right on them
+  if (s.team === 0 && GAME.battle && GAME.battle.foe && GAME.battle.foe.alive && !GAME.battle.foe.dying) { if (s.capRun === undefined) s.capRun = M.random() < .5; if (s.capRun && (!best || bd > 500 * 500)) { const p = allyCapPart(s); if (p) return p } }
   return best;
 }
 function aiThink(s, dt) {

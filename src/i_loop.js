@@ -175,6 +175,7 @@ function qDown() {
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - last) / 1000; last = now; if (dt > .25) dt = 1 / 60; dt = M.min(dt, 1 / 24);
+  if (GAME.slowT > 0) { GAME.slowT -= dt; dt *= .3 }
   frameAvg = frameAvg * .95 + dt * 1000 * .05;
   try { padUI(dt) } catch (e) { }
   const station = !$('station').classList.contains('hide');

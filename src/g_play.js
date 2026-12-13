@@ -112,7 +112,7 @@ function updPlayer(dt) {
       // (Jacob, Dec 12) not every shot lands: about one in five streaks just past the hull, the way a real dogfight looks.
       // Fewer miss up close; big targets (capital ship parts) are never missed this way.
       const tr = PIP.t.r || 8;
-      if (tr < 40 && M.random() < .2 * clamp(PIP.d / 500, .4, 1)) { _v1.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).cross(_v2.copy(aim).sub(P.pos)).normalize(); aim.addScaledVector(_v1, tr * rnd(1.9, 2.8) + 4) }
+      if (tr < 40 && !PIP.t.cap && M.random() < .2 * clamp(PIP.d / 500, .4, 1)) { _v1.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).cross(_v2.copy(aim).sub(P.pos)).normalize(); aim.addScaledVector(_v1, tr * rnd(1.9, 2.8) + 4) }
     }
     else if (mAim()) aim = aimPoint(P, new THREE.Vector3());
     shoot(P, aim);
