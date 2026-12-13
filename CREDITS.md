@@ -10,7 +10,6 @@ Original space combat and space travel game. Gameplay ideas inspired by classic 
 ## Sound Effects
 From the Sonniss GDC game audio bundles (royalty-free, commercial use): Rescopic Sound, BluezoneCorp, David Dumais, Chupapsound, CB Sounddesign, 344 Audio, Mechanical Wave, InMotionAudio, Justsoundeffects, Doex Studio. Trimmed and loudness-matched.
 
-- Laser hull impact: "Bullet hits the car" by BorekPL (freesound.org/s/399550), CC0.
 - Explosion fire and smoke puffs rendered in Blender (Cycles volumes) for this game.
 
 ## Co-Pilot Voice

@@ -6,7 +6,7 @@ Newest first. Plain language: what a player would notice.
 
 - Fixed a freeze: with a warship part (generator, turret, beam, hangar) targeted below a quarter health, a D.E.N.I.S.E. check threw an error every frame and the rest of the frame was skipped. Found while testing 0.12.6. Only this one line changed in the public game.
 
-## 0.12.6 (Dec 13, 2026; on the test page)
+## 0.12.6 (Dec 13, 2026; public Dec 13, Jacob: "Ship 0.12.6")
 
 Jacob's Fleet Battle notes: the shine, evade, missiles, explosions, beams, the laser hit sound, the warship's size.
 
@@ -14,7 +14,7 @@ Jacob's Fleet Battle notes: the shine, evade, missiles, explosions, beams, the l
 - Enemy missiles: at most one chasing you at a time, and at least 14 s between enemy launches. In a 90 s test fight that works out to about one missile every 15 s, where before it could be several at once. A hard turn across a missile's path now also shakes it, so evade isn't the only answer.
 - Warship beams (Jacob: "really shiny when you enter the fleet battle", "Beams are also having trouble rendering smoothly at a distance"): beams keep at least a few pixels of width far away, so they no longer break up into dashes, and fade out when they pass close to your camera instead of filling the view with a white strip. Their white core is toned down.
 - Explosions (Jacob: "coming off as low quality"): new fire and smoke puffs rendered as real volumes in Blender (Cycles), replacing the flat cartoon puffs. Same colours and timing, much more depth.
-- Laser hits (Jacob: "I hear the tin ping sound on laser impact"): new recorded impacts. Shields: an electric crackle (InMotionAudio Electromagnesis). Hull: a bullet striking a car body (Freesound, BorekPL, CC0). Enemy hits are no longer pitched up 25 to 30%, which was what made them ping. A shortlist to audition is on the Laser Hit Sounds page.
+- Laser hits (Jacob: "I hear the tin ping sound on laser impact"): enemy hits are no longer pitched up 25 to 30%, which was what made them ping. From the Laser Hit Sounds shortlist Jacob picked an armour block clang for hull hits (Justsoundeffects, Melee Weapons) and kept the old shield sound, now at its natural pitch.
 - The Tyrant is bigger (Jacob: "Can we make the capital ship larger?"): about 940 m long (was about 600). Its turrets, generators and reactor are placed by the hull's size, so they moved with it.
 - Shield generators (Jacob: "bright pixel reflection ... the shield generators"): their energy cores glowed up to three times white and shrank to blown-out specks at a distance; now a deep blue glow. Turret and generator metal is less mirror-like, so thin rails and pipes stop sparkling.
 - D.E.N.I.S.E.'s nine new lines re-recorded to match her combat tone (they were brighter than her other lines).

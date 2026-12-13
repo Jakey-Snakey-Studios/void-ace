@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.12.5 (public since Dec 13); 0.12.6 on the test page
+Current version: 0.12.6 (public since Dec 13)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -12,7 +12,7 @@ Jacob's Fleet Battle notes, Dec 13 (0.12.5):
 - [x] 0.12.6: Explosions rebuilt from Blender volume renders
 - [x] 0.12.6: Replace the "tin ping" laser impact
 - [x] 0.12.6: Bigger Tyrant; no sparkle on the shield generators
-- [ ] Jacob to pick the hit sounds on the Laser Hit Sounds page
+- [x] 0.12.6: Jacob picked the hit sounds (armour clang for hull, old shield sound)
 - [x] 0.12.6: Generators unhittable unless shot from overhead (hull collision spheres swallowed them)
 - [x] 0.12.6: Missile lock 1 km, enemy launches 900 m
 - [x] 0.12.6: Tail gun becomes a laser flak cannon (missile shoot-down, burst damage, break-offs)
