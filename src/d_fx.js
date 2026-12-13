@@ -131,6 +131,8 @@ function rmApply() { document.body.classList.toggle('rm', RM()) }
 function addTrauma(t) { if (!SAVE.set.shake || RM()) return; trauma = M.min(1, trauma + t) }
 function shakeCam(dt) {
   if (trauma <= 0) return; const s = trauma * trauma, t = performance.now() / 1000;
+  // (Jacob, Dec 13: "why so shaky") cutscene cameras use a long lens, which magnifies every wobble: there the shake is a slow, small rumble
+  if (GAME.intro) { const r = .12 * s; cam.position.x += 6 * r * M.sin(t * 7.3); cam.position.y += 6 * r * M.sin(t * 5.9 + 1.3); cam.rotateZ(.004 * r * M.sin(t * 4.1)); trauma = M.max(0, trauma - 1.3 * dt); return }
   cam.position.x += 1.6 * s * M.sin(t * 37.1) ; cam.position.y += 1.6 * s * M.sin(t * 41.7 + 1.3);
   cam.rotateZ(.04 * s * M.sin(t * 29.3 + 2.1)); trauma = M.max(0, trauma - 1.3 * dt);
 }

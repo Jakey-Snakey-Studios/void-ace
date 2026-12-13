@@ -14,6 +14,7 @@ Newest first. Plain language: what a player would notice.
   - "Reactor Critical" with the time and the blast size, then 10 and 5 second calls that tell you whether you're clear.
   - The finale: a screen-whitening flash, one huge rolling fireball that swallows the ship, a bright shockwave ring racing out flat in the ship's plane, and the hull breaking in two. Every fighter within 1.35 km is destroyed, on both sides; you take a beating scaled by how close you were (lethal near the middle).
   - A cinematic camera cuts in 2 s before the reactor goes: side-on, from outside the blast on your side, held through the break-up, then pulling back for the shockwave. Fire or Enter skips it.
+  - Cutscene camera shake is a slow, small rumble (Jacob: "why so shaky"): the cinematic's long lens magnified the normal shake into a violent wobble.
   - Beams firing at the dying ship stand down, and the "Destroyed" banner waits until after the blast.
 
 ## 0.12.7 (Dec 13, 2026; public)
