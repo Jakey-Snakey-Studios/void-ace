@@ -13,7 +13,17 @@ The capital ship pass (Jacob: "should weak points be weaker and the hull of the 
 - Turret suppression: your hits within 110 m of a turret or flak gun rattle it for 2.5 s (fires about half as often, aim 2 to 3.5 times wilder).
 - Death: a "Reactor Critical: get clear" banner if you are within about 1.2 km when it starts to go, and 1.4 s of slow motion at the blast.
 - Auto Aim (Jacob: "autoaim is shooting at 1.3kms away but range should only be what the shot range is"): the gun reticle only locks targets inside gun range (400 m plus the target's size), so it no longer bends your shots at ships 1.3 km out.
-- Not done: the warship never moves, so engine parts would do nothing yet. D.E.N.I.S.E.'s "shields down" lines still say to go for the reactor; they are on the re-record list.
+- D.E.N.I.S.E. rewrites from Jacob's line review, recorded Dec 13 with Kokoro v1.0 (her voice, af_heart), toned and levelled to her other lines and added to the end of her voice file, so every other line keeps its place:
+  - "That's their ace. He was their ace. Now he's dead."
+  - "Sky's clear. Your praise and admiration are thanks enough."
+  - "All hostiles down. Sweet, beautiful destruction."
+  - "Launching. Good luck keeping up, bozos."
+  - "Engines hot, like the fury of a thousand suns!"
+  - "New ship. Same genius. You're here too."
+  - "On our six! I'll take care of it, as always."
+  - Her two shields-down lines now match the new fight: "Shields are down! Break the hull and the reactor opens!" and "Generators gone. Look at them. Helpless. Now tear into that hull." (Claude's wording; Jacob to review.)
+- Missiles keep their long reach (Jacob: "missiles stay long range, lasers short"): lock out to 2.1 km, enemy launches from up to 1.4 km. Only lasers were shortened.
+- Not done: the warship never moves, so engine parts would do nothing yet.
 
  public Dec 13, Jacob: "approve everything else")
 

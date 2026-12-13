@@ -13,10 +13,10 @@ Jacob's notes, Dec 13, playing 0.12.3 in the browser pane: "The starting sequenc
 - [x] 0.12.4: D.E.N.I.S.E. spaced out and not repeating; doubled-word missile line removed
 - [x] 0.12.4: Mouse steering circle capped at 245 px (the pane's feel) for every window size
 - [x] 0.12.4: Station solar wings dark blue, not bright copper-red
-- [ ] D.E.N.I.S.E. rewrites from Jacob's line review (needs Kokoro on this laptop): ace 0 "That's their Ace. He was their Ace, now he's dead."; clear 0 "Sky's clear. Your praise and admiration are thanks enough."; clear 1 "All hostiles down. Sweet, beautiful destruction."; launch 0 "Launching. Good luck keeping up, bozos."; launch 2 "Engines hot, like the fury of 1000 suns!"; respawn 0 "New ship. Same genius. You're here too."; six 0 "On our six! I'll take care of it, as always."
+- [x] 0.12.5: D.E.N.I.S.E. rewrites from Jacob's line review, recorded with Kokoro (tools/voice/denise_rewrite.py; model files in Downloads\Claude\tools\kokoro): ace 0 "That's their Ace. He was their Ace, now he's dead."; clear 0 "Sky's clear. Your praise and admiration are thanks enough."; clear 1 "All hostiles down. Sweet, beautiful destruction."; launch 0 "Launching. Good luck keeping up, bozos."; launch 2 "Engines hot, like the fury of 1000 suns!"; respawn 0 "New ship. Same genius. You're here too."; six 0 "On our six! I'll take care of it, as always."
 - [x] 0.12.5: Capital ship fight pass: parts x2 damage, reactor opens at half hull (hull 12,000), hangar part stops launches, wingmen attack runs, turret suppression, blast warning and slow motion. Jacob to try it in Fleet Battle
 - [x] 0.12.5: Auto Aim locks only inside gun range (was 1.3 km)
-- [ ] Re-record D.E.N.I.S.E. shields_down lines: both point at the reactor, which now opens only at half hull
+- [x] 0.12.5: Re-recorded D.E.N.I.S.E. shields_down lines for the half-hull reactor (Claude's wording, Jacob to review)
 - [ ] Warship engines as a part, once warships move
 - [ ] Check every fight away from the first flight still feels right at 400 m gun range (raids, bases, Fleet Battle, capital ship hardpoints)
 

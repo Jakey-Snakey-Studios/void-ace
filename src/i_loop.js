@@ -311,6 +311,7 @@ Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO })
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'D.E.N.I.S.E. has nine re-recorded lines, from the studio head\'s review',
   'Warship fights reworked: guns and subsystems take double damage, the hull is the sponge, and the reactor only opens once the hull is broken to half',
   'Warships have a hangar: destroy it and they stop launching fighters',
   'Your wingmen now make attack runs on the enemy warship',
