@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.12.3 (public since Dec 13, after Jacob's check on the test page); 0.12.4 on the test page
+Current version: 0.12.4 (public since Dec 13)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -13,6 +13,7 @@ Jacob's notes, Dec 13, playing 0.12.3 in the browser pane: "The starting sequenc
 - [x] 0.12.4: D.E.N.I.S.E. spaced out and not repeating; doubled-word missile line removed
 - [x] 0.12.4: Mouse steering circle capped at 245 px (the pane's feel) for every window size
 - [x] 0.12.4: Station solar wings dark blue, not bright copper-red
+- [ ] D.E.N.I.S.E. rewrites from Jacob's line review (needs Kokoro on this laptop): ace 0 "That's their Ace. He was their Ace, now he's dead."; clear 0 "Sky's clear. Your praise and admiration are thanks enough."; clear 1 "All hostiles down. Sweet, beautiful destruction."; launch 0 "Launching. Good luck keeping up, bozos."; launch 2 "Engines hot, like the fury of 1000 suns!"; respawn 0 "New ship. Same genius. You're here too."; six 0 "On our six! I'll take care of it, as always."
 - [ ] Capital ship fight pass (Jacob: "should weak points be weaker and the hull the bullet sponge?"): survey done Dec 13, proposal sent to Jacob
 - [ ] Check every fight away from the first flight still feels right at 400 m gun range (raids, bases, Fleet Battle, capital ship hardpoints)
 

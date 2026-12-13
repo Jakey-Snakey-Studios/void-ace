@@ -2,7 +2,7 @@
 
 Newest first. Plain language: what a player would notice.
 
-## 0.12.4 (Dec 13, 2026; on the test page)
+## 0.12.4 (Dec 13, 2026; public Dec 13, Jacob: "approve everything else")
 
 Jacob's notes from playing 0.12.3 in the browser pane.
 
@@ -17,6 +17,7 @@ Jacob's notes from playing 0.12.3 in the browser pane.
   - She skips any line she has said in the last four minutes while she has others for that call.
   - Fewer casual remarks: more quiet between them, and kill comments less often.
   - The missile warning "They fired at me? At me?" is gone; it sounded like a glitch.
+  - From Jacob's line review: "Area clear. Breathe. I know I'm a lot." and "Tone! Missile away, now!" are cut. His seven rewrites wait for the voice to be re-recorded.
 - Station solar wings (Jacob: "very bright and reddish"): the Gateway model's wing texture is copper brown and the material was fully metallic, so it mirrored the sun in red. Now dark blue cells, half metallic, with a soft sheen.
 - Mouse steering (Jacob: Chrome did not match the browser pane): the full-turn circle was 30% of the window's short side, so a big window needed a much longer mouse move. It is now capped at 245 px, the feel Jacob picked in the pane.
 
