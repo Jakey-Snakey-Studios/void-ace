@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1797194165">
+<meta name="build" content="1797194780">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -1741,6 +1741,20 @@ const GUN_RANGE = 400;
 
 // ----- model prep -----
 const SHIPMAT = {};
+// ----- one fleet finish (Jacob: "All the ships need a texture and shading pass to make sure they are all the same") -----
+// Every fighter, from the flat-painted kit ships to the Sketchfab and Meshy hulls, gets the same detail layer: a tile baked in Blender
+// (tex/fleet_detail: R panel seams, G per-panel tone, B per-panel roughness), projected from three sides in the ship's own frame at a
+// fixed size in metres (one tile every 3.6 m), so the seams line up the same way on every hull. The seams fade out once they would be
+// smaller than a pixel, so far ships never shimmer (the 0.12.3 plating rework did).
+const FLEET = { tex: { value: null } };
+function fleetGLSL(sh) {
+  sh.uniforms.fleetTex = FLEET.tex;
+  sh.vertexShader = 'varying vec3 vFP; varying vec3 vFN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFP = position * length(modelMatrix[0].xyz); vFN = normal;');
+  sh.fragmentShader = 'uniform sampler2D fleetTex; varying vec3 vFP; varying vec3 vFN;\n' + sh.fragmentShader
+    .replace('#include <map_fragment>', '#include <map_fragment>\n vec3 fW = pow(abs(normalize(vFN)), vec3(4.)); fW /= fW.x + fW.y + fW.z; vec3 fq = vFP * .28;\n vec3 fD = texture2D(fleetTex, fq.zy).rgb * fW.x + texture2D(fleetTex, fq.xz).rgb * fW.y + texture2D(fleetTex, fq.xy).rgb * fW.z;\n float fFade = 1. - smoothstep(.012, .04, length(fwidth(fq)));\n diffuseColor.rgb *= (1. - fD.r * .32 * fFade) * mix(.94, 1.06, fD.g);')
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor * mix(.88, 1.12, fD.b), .1, 1.);');
+}
+function fleetFinish(m) { if (!m || m.userData.fleet) return m; m.userData.fleet = 1; const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); fleetGLSL(sh) }; const k = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null; m.customProgramCacheKey = () => (k ? k() : '') + '|fleet'; return m }
 // panel detail from the paint itself: a normal map from the texture's brightness (panel lines and plates catch the light)
 // and a roughness map (light paint is glossy, dark metal is rough)
 function detailMaps(img) {
@@ -1787,6 +1801,7 @@ function shipMat(tex, det = .16, cap = 0) {
           ` vec3 wc = mix(vec3(1., .76, .48), vec3(.5, .82, 1.), step(.92, rw));` +
           ` totalEmissiveRadiance += wc * pat * sideF * 1.7; }` : ''));
   };
+  if (!cap) fleetFinish(m);
   if (cap) { m.metalness = .5; m.envMapIntensity = 1.6; m.clearcoat = .25; m.clearcoatRoughness = .35; m.emissiveIntensity = .09; m.normalScale.set(.7, .7) } // big hulls: brighter, cleaner plating that still catches the light
   return SHIPMAT[key] = m;
 }
@@ -1798,15 +1813,20 @@ function prepModel(key, len) {
   const src = MODELS['ship_' + key]; const g = src.clone(true);
   const b = new THREE.Box3().setFromObject(g), c = b.getCenter(V3()), s = b.getSize(V3());
   const k = len / s.z; g.position.sub(c).multiplyScalar(k); g.scale.setScalar(k);
-  if (SHIPS_BY_MODEL[key] && SHIPS_BY_MODEL[key].own) g.traverse(o => { if (o.isMesh) { const mt = o.material = o.material.clone(); mt.envMapIntensity = 1.15; if (key === 'Marauder') { mt.roughness = 1.9; mt.envMapIntensity = .8 } /* Meshy paint: its gloss turned flat plates white under the sun */ if (mt.emissiveMap) mt.emissiveIntensity = M.max(mt.emissiveIntensity, 1.5) } }); // a model with its own painted materials (Sketchfab ships)
+  if (SHIPS_BY_MODEL[key] && SHIPS_BY_MODEL[key].own) g.traverse(o => { if (o.isMesh) { const mt = o.material = o.material.clone(); mt.envMapIntensity = 1.05; mt.roughness = clamp(mt.roughness, .3, .9); fleetFinish(mt); if (key === 'Marauder') { mt.roughness = 1.9; mt.envMapIntensity = .8 } /* Meshy paint: its gloss turned flat plates white under the sun */ if (mt.emissiveMap) mt.emissiveIntensity = M.max(mt.emissiveIntensity, 1.5) } }); // a model with its own painted materials (Sketchfab ships)
   const wrap = new THREE.Group(); wrap.add(g);
   PROTO[key + len] = { g: wrap, w: s.x * k, h: s.y * k, l: len };
   return PROTO[key + len];
 }
+// per-model brightness, measured from renders under the same light: each ship is pulled halfway to the fleet median, so a white hull
+// no longer glares next to a near-black one, but paint colours still differ (Dec 13 2026 finish pass)
+const FLEET_B = {Striker: 0.83, Bob: 0.96, Dispatcher: 1.06, Challenger: 0.92, Spitfire: 1.4, Executioner: 1.0, Omen: 0.94, Pancake: 1.1, Zenith: 1.27, Corsair: 0.65, Delta: 1.4, Reaper: 1.35, Wraith: 1.0, Northstar: 0.88, Insurgent: 0.97, Marauder: 1.31, Lancer: 0.65};
+function fleetBright(m, model) { const f = FLEET_B[model]; if (!f) return; m.traverse(o => { if (!o.isMesh) return; for (const mt of [].concat(o.material)) if (mt && mt.userData.fleet && !mt.userData.fb) { mt.userData.fb = f; mt.color.multiplyScalar(f) } }) }
 function shipMesh(def, tex) {
   const p = PROTO[def.model + def.len] || prepModel(def.model, def.len);
   const m = p.g.clone(true);
   if (!def.own) { const mat = shipMat(tex); m.traverse(o => { if (o.isMesh) { o.material = mat } }) }
+  fleetBright(m, def.model);
   return { m, w: p.w, h: p.h, l: p.l };
 }
 
@@ -4018,7 +4038,7 @@ function fitKit(m, def, u, fin) {
   const sideOk = p => M.abs(p.n.x) > .6 && M.abs(p.y - cy) < h * .3, topOk = p => p.n.y > .6; // plates only on panels that really face out, never on a fin edge
   const fr = a => a.map(f => cz + f * l), xr = a => a.map(f => cx + f * w), yr = a => a.map(f => cy + f * h);
   const paint = shipPaint(hull), pm = {};
-  const dress = (o, glow) => { o.traverse(c => { if (!c.isMesh) return; const n = c.material.name; if (n === 'kit_paint' && paint) { c.material = pm.p || (pm.p = c.material.clone()); pm.p.color.copy(paint).multiplyScalar(.78); pm.p.metalness = .55; pm.p.roughness = .62; pm.p.envMapIntensity = .9 /* the ship colour, a shade darker and duller, so bolt-on parts read as fitted, not plastic */ } else if (glow && /glow/.test(n)) { c.material = c.material.clone(); c.material.emissiveIntensity *= glow } }); return o };
+  const dress = (o, glow) => { o.traverse(c => { if (!c.isMesh) return; const n = c.material.name; if (n === 'kit_paint' && paint) { c.material = pm.p || (pm.p = c.material.clone()); pm.p.color.copy(paint).multiplyScalar(.78); pm.p.metalness = .55; pm.p.roughness = .62; fleetFinish(pm.p); pm.p.envMapIntensity = .9 /* the ship colour, a shade darker and duller, so bolt-on parts read as fitted, not plastic */ } else if (glow && /glow/.test(n)) { c.material = c.material.clone(); c.material.emissiveIntensity *= glow } }); return o };
   const g = new THREE.Group(); g.userData.kit = 1; const S = l; // parts are sized from the hull length
   const put = (name, p, sc, ry = 0, rz = 0, glow) => { const o = kitPart(name); if (!o || !p) return null; dress(o, glow); o.position.copy(p); o.rotation.set(0, ry, rz); o.scale.setScalar(sc); g.add(o); return o };
   // seat a part on the hull: its local +Y along the surface normal (or against it, for parts that hang), its nose kept pointing forward.
@@ -7403,7 +7423,7 @@ async function boot() {
     T.textContent = 'Loading hull textures…';
     const tex = ['striker_blue', 'bob_orange', 'dispatcher_purple', 'challenger_green', 'spitfire_red', 'executioner_blue', 'omen_orange', 'pancake_orange', 'zenith_red', 'insurgent_blue', 'insurgent_red', 'imperial_red', 'imperial_orange'];
     let n = 0; await Promise.all(tex.map(k => loadTex(k).then(t => { t.flipY = false; t.needsUpdate = true; setP(.05 + ++n / tex.length * .3) })));
-    await Promise.all([loadTex('plates_c', true, true), loadTex('plates_n', false, true), loadTex('plates_r', false, true), loadTex('metal_c', true, true), loadTex('metal_n', false, true), loadTex('pnl_c', true, true), loadTex('pnl_n', false, true), loadTex('pnl_r', false, true), loadTex('hex_c', true, true), loadTex('hex_n', false, true)]);
+    await Promise.all([loadTex('plates_c', true, true), loadTex('plates_n', false, true), loadTex('plates_r', false, true), loadTex('metal_c', true, true), loadTex('metal_n', false, true), loadTex('pnl_c', true, true), loadTex('pnl_n', false, true), loadTex('pnl_r', false, true), loadTex('hex_c', true, true), loadTex('hex_n', false, true), loadTex('fleet_detail', false, true)]); FLEET.tex.value = TEX.fleet_detail;
     for (const k of ['plates_c', 'plates_n', 'plates_r']) TEX[k].repeat.set(6, 3);
     T.textContent = 'Loading ships…';
     const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial', 'Reaper', 'Northstar', 'Delta', 'Lancer', 'Wraith', 'Corsair'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'turret_Gun_8', 'turret_Gun_9', 'turret_Long_1', 'hangar_kit', 'hangar_props']);
@@ -7452,6 +7472,7 @@ const CHANGES = [
   'Evade is two full barrel rolls again, with the camera held level',
   'A dying warship\'s crew screams over the radio as the ship comes apart',
   'You can no longer fly through parts of a warship, and its debris is hull plating and girders instead of rocks',
+  'One finish for the whole fleet: shared panel detail and balanced brightness on all 17 ships',
   'Upgrades show on your ship: cannons, missile racks, armour plates, engine collars and boosters, shield emitters and cargo pods',
   'New warship hulls: the Dominion dreadnought Requiem, the Ash Fleet drone warship and the pirate carrier',
   'Hits light your shield up as a hex energy barrier and knock the ship back; with the shields down the barrier flickers broken and amber',

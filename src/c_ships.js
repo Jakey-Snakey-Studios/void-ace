@@ -38,6 +38,20 @@ const GUN_RANGE = 400;
 
 // ----- model prep -----
 const SHIPMAT = {};
+// ----- one fleet finish (Jacob: "All the ships need a texture and shading pass to make sure they are all the same") -----
+// Every fighter, from the flat-painted kit ships to the Sketchfab and Meshy hulls, gets the same detail layer: a tile baked in Blender
+// (tex/fleet_detail: R panel seams, G per-panel tone, B per-panel roughness), projected from three sides in the ship's own frame at a
+// fixed size in metres (one tile every 3.6 m), so the seams line up the same way on every hull. The seams fade out once they would be
+// smaller than a pixel, so far ships never shimmer (the 0.12.3 plating rework did).
+const FLEET = { tex: { value: null } };
+function fleetGLSL(sh) {
+  sh.uniforms.fleetTex = FLEET.tex;
+  sh.vertexShader = 'varying vec3 vFP; varying vec3 vFN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFP = position * length(modelMatrix[0].xyz); vFN = normal;');
+  sh.fragmentShader = 'uniform sampler2D fleetTex; varying vec3 vFP; varying vec3 vFN;\n' + sh.fragmentShader
+    .replace('#include <map_fragment>', '#include <map_fragment>\n vec3 fW = pow(abs(normalize(vFN)), vec3(4.)); fW /= fW.x + fW.y + fW.z; vec3 fq = vFP * .28;\n vec3 fD = texture2D(fleetTex, fq.zy).rgb * fW.x + texture2D(fleetTex, fq.xz).rgb * fW.y + texture2D(fleetTex, fq.xy).rgb * fW.z;\n float fFade = 1. - smoothstep(.012, .04, length(fwidth(fq)));\n diffuseColor.rgb *= (1. - fD.r * .32 * fFade) * mix(.94, 1.06, fD.g);')
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor * mix(.88, 1.12, fD.b), .1, 1.);');
+}
+function fleetFinish(m) { if (!m || m.userData.fleet) return m; m.userData.fleet = 1; const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); fleetGLSL(sh) }; const k = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null; m.customProgramCacheKey = () => (k ? k() : '') + '|fleet'; return m }
 // panel detail from the paint itself: a normal map from the texture's brightness (panel lines and plates catch the light)
 // and a roughness map (light paint is glossy, dark metal is rough)
 function detailMaps(img) {
@@ -84,6 +98,7 @@ function shipMat(tex, det = .16, cap = 0) {
           ` vec3 wc = mix(vec3(1., .76, .48), vec3(.5, .82, 1.), step(.92, rw));` +
           ` totalEmissiveRadiance += wc * pat * sideF * 1.7; }` : ''));
   };
+  if (!cap) fleetFinish(m);
   if (cap) { m.metalness = .5; m.envMapIntensity = 1.6; m.clearcoat = .25; m.clearcoatRoughness = .35; m.emissiveIntensity = .09; m.normalScale.set(.7, .7) } // big hulls: brighter, cleaner plating that still catches the light
   return SHIPMAT[key] = m;
 }
@@ -95,15 +110,20 @@ function prepModel(key, len) {
   const src = MODELS['ship_' + key]; const g = src.clone(true);
   const b = new THREE.Box3().setFromObject(g), c = b.getCenter(V3()), s = b.getSize(V3());
   const k = len / s.z; g.position.sub(c).multiplyScalar(k); g.scale.setScalar(k);
-  if (SHIPS_BY_MODEL[key] && SHIPS_BY_MODEL[key].own) g.traverse(o => { if (o.isMesh) { const mt = o.material = o.material.clone(); mt.envMapIntensity = 1.15; if (key === 'Marauder') { mt.roughness = 1.9; mt.envMapIntensity = .8 } /* Meshy paint: its gloss turned flat plates white under the sun */ if (mt.emissiveMap) mt.emissiveIntensity = M.max(mt.emissiveIntensity, 1.5) } }); // a model with its own painted materials (Sketchfab ships)
+  if (SHIPS_BY_MODEL[key] && SHIPS_BY_MODEL[key].own) g.traverse(o => { if (o.isMesh) { const mt = o.material = o.material.clone(); mt.envMapIntensity = 1.05; mt.roughness = clamp(mt.roughness, .3, .9); fleetFinish(mt); if (key === 'Marauder') { mt.roughness = 1.9; mt.envMapIntensity = .8 } /* Meshy paint: its gloss turned flat plates white under the sun */ if (mt.emissiveMap) mt.emissiveIntensity = M.max(mt.emissiveIntensity, 1.5) } }); // a model with its own painted materials (Sketchfab ships)
   const wrap = new THREE.Group(); wrap.add(g);
   PROTO[key + len] = { g: wrap, w: s.x * k, h: s.y * k, l: len };
   return PROTO[key + len];
 }
+// per-model brightness, measured from renders under the same light: each ship is pulled halfway to the fleet median, so a white hull
+// no longer glares next to a near-black one, but paint colours still differ (Dec 13 2026 finish pass)
+const FLEET_B = {Striker: 0.83, Bob: 0.96, Dispatcher: 1.06, Challenger: 0.92, Spitfire: 1.4, Executioner: 1.0, Omen: 0.94, Pancake: 1.1, Zenith: 1.27, Corsair: 0.65, Delta: 1.4, Reaper: 1.35, Wraith: 1.0, Northstar: 0.88, Insurgent: 0.97, Marauder: 1.31, Lancer: 0.65};
+function fleetBright(m, model) { const f = FLEET_B[model]; if (!f) return; m.traverse(o => { if (!o.isMesh) return; for (const mt of [].concat(o.material)) if (mt && mt.userData.fleet && !mt.userData.fb) { mt.userData.fb = f; mt.color.multiplyScalar(f) } }) }
 function shipMesh(def, tex) {
   const p = PROTO[def.model + def.len] || prepModel(def.model, def.len);
   const m = p.g.clone(true);
   if (!def.own) { const mat = shipMat(tex); m.traverse(o => { if (o.isMesh) { o.material = mat } }) }
+  fleetBright(m, def.model);
   return { m, w: p.w, h: p.h, l: p.l };
 }
 

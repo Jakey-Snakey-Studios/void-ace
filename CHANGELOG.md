@@ -17,6 +17,11 @@ Newest first. Plain language: what a player would notice.
   - Cargo Hold: a belly pod from level 2, two from 4.
   - Every part is placed where a ray finds the real hull, so it fits all 17 ships. Painted parts take the ship's own colour and your paint finish. You see them in the hangar, the Shipyard, and in flight, and they appear the moment you buy an upgrade.
 
+- One finish for the whole fleet (Jacob: "All the ships need a texture and shading pass to make sure they are all the same"):
+  - Every fighter now carries the same hull detail: panel seams, slightly different tone from panel to panel, and gloss that varies between panels. It comes from one tile baked in Blender, laid on at the same size in metres on every hull, and fades out at a distance so far ships never shimmer.
+  - Brightness balanced across the 17 ships, measured from renders under the same light. Before, the brightest ship was 3.4 times the darkest; now most sit in one band and paint colours still differ. The Wraith stays mirror black on purpose.
+  - Gloss on the Sketchfab and Meshy hulls held to the same range as the rest, so no ship looks like plastic or wet paint next to another.
+
 ## 0.12.8 (Dec 13, 2026; public)
 
 - Three new warship hulls (Meshy, approved by Jacob): the Dominion flagship Requiem (a long crimson dagger with four engines), the Ash Fleet drone warship (a black ribbed carapace with ember glow) and the pirate carrier (a rusty patched freighter with an open hangar mouth). The Requiem chapter fights the real Requiem. A quarter of Dominion warship encounters are now Requiem-class dreadnoughts, including Admiral Kade's Castigator. Ash Fleet and pirate encounters use their own hulls. Each hull is 40k triangles with 1024 px textures (under 1 MB) and loads in the background.
