@@ -250,7 +250,7 @@ function pipCenter() { if (mAim()) return [IN.px, IN.py]; const P = PLAYER; cons
 function updPip(dt) {
   const P = PLAYER, [cx, cy] = pipCenter(), R = pipR(); let best = null, bd = R, bx = cx, by = cy;
   if (SAVE.set.aim !== 0 && !P.cruise && !GAME.lane && !GAME.ap) for (const t of targetables()) {
-    if (t.isRock) continue; const lp = leadPoint(t); const dist = lp.distanceTo(P.pos); if (dist > 1300) continue; // only lock what your guns can reach
+    if (t.isRock) continue; const lp = leadPoint(t); const dist = lp.distanceTo(P.pos); if (dist > GUN_RANGE + 40 + (t.r || 0)) continue; // only lock what your guns can reach (Jacob, Dec 13: it locked and fired at 1.3 km; guns reach 400 m)
     const [x, y, on] = proj(lp); if (!on) continue; let d = M.hypot(x - cx, y - cy); if (t === GAME.tgt) d -= R * .35; if (t === PIP.t) d -= R * .2; // stick to what you're already on
     if (d < bd) { bd = d; best = t; bx = x; by = y }
   }
