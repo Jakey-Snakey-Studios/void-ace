@@ -9,6 +9,11 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+// Sun glare cap (Jacob, Dec 13: "same extra shine in the same places" in the capital battle). Measured: the white sheets on warship decks
+// and on the player's wing are the sun's highlight on flat panels, which the glow then spreads; the sun alone accounts for all of it,
+// hull colour and reflections barely matter. So every lit surface's direct highlight is capped: it still reads as a sheen, never a white-out.
+const SPEC_CAP = +(new URLSearchParams(location.search).get('spec') || .35);
+THREE.ShaderChunk.lights_fragment_end += `\n reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(${SPEC_CAP.toFixed(3)}));\n#ifdef USE_CLEARCOAT\n clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(${SPEC_CAP.toFixed(3)}));\n#endif`; // the clear coat has its own sharper highlight: the white strip on the Striker's wing
 
 // ================= basics =================
 const M = Math, $ = id => document.getElementById(id), TAU = M.PI * 2;
