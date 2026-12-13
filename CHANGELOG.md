@@ -2,6 +2,10 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.12.5 hotfix (Dec 13, 2026; public)
+
+- Fixed a freeze: with a warship part (generator, turret, beam, hangar) targeted below a quarter health, a D.E.N.I.S.E. check threw an error every frame and the rest of the frame was skipped. Found while testing 0.12.6. Only this one line changed in the public game.
+
 ## 0.12.6 (Dec 13, 2026; on the test page)
 
 Jacob's Fleet Battle notes: the shine, evade, missiles, explosions, beams, the laser hit sound, the warship's size.

@@ -97,7 +97,7 @@ function denTick(dt) {
     denScanT = .5; let six = 0, near = 0, any = 0; fwdOf(P, _dv);
     for (const s of SHIPS_LIVE) { if (!s.alive || s.team !== 1) continue; any++; const d = s.pos.distanceTo(P.pos); if (d < 1500) near++; if (d < 700 && (s.tgt === P || d < 350) && _dw.copy(s.pos).sub(P.pos).normalize().dot(_dv) < -.6) six++ }
     if (six) say('six'); else if (near >= 3) say('swarm');
-    const t = GAME.tgt; if (t && t.alive && t.hpMax && t.team === 1 && !t.isCap && t.hp < t.hpMax * .25 && t.pos.distanceTo(P.pos) < 1200) say('finish');
+    const t = GAME.tgt; if (t && t.alive && t.hpMax && t.team === 1 && !t.isCap && t.pos && t.hp < t.hpMax * .25 && t.pos.distanceTo(P.pos) < 1200) say('finish');
     if (denHadFoes && !any && GAME.mode === 'camp') say('clear'); denHadFoes = any > 0 && GAME.combatT > 0;
   }
   denIdleT -= dt;
