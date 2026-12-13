@@ -47,6 +47,7 @@ function updPlayer(dt) {
   // (Jacob, Dec 12 14:15) guns are locked while the cruise engine charges or runs: fire does nothing and never drops you out of cruise. A short hint shows when you try
   P.gunLockT = M.max(0, (P.gunLockT || 0) - dt);
   if (P.cruise && IN.fire) { IN.fire = false; P.gunLockT = 1.6 }
+  if (FEAT.cold && (IN.fire || PRESS.has('mis'))) { IN.fire = false; PRESS.delete('mis'); P.gunLockT = 1.6 } // Solace: weapons stay cold inside the sanctuary buoys
   if (P.cruise && (P.hitT > 0 || IN.boost)) { P.cruise = 0; if (P.hitT > 0) banner('Cruise Disrupted', '') }
   P.cruiseSpdUse = P.cruise === 2;
   // aim help: when the target's lead point is near the crosshair, the nose drifts onto it and slows a little (sticky aim)
@@ -105,7 +106,7 @@ function updPlayer(dt) {
   // so a near miss still lands. Nothing fires at empty space or at rocks on its own any more.
   P.autoF = false;
   updPip(dt);
-  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < GUN_RANGE + 40 && PIP.near && !P.cruise && !GAME.lane && !GAME.ap) { IN.fire = true; P.autoF = true }
+  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < GUN_RANGE + 40 && PIP.near && !P.cruise && !FEAT.cold && !GAME.lane && !GAME.ap) { IN.fire = true; P.autoF = true }
   // guns
   fireCd -= dt;
   if (IN.fire && fireCd <= 0 && !GAME.dock) {
@@ -333,7 +334,7 @@ function updHud(dt) {
     $('bMisN').textContent = P.misN; $('bRepN').textContent = P.repCd > 0 ? M.ceil(P.repCd) : '✓'; $('bRep').classList.toggle('cd', P.repCd > 0);
     const sp = $('spd'); sp.innerHTML = `${M.round(P.vel.length())}<small>M/S${GAME.lane ? ' · LANE' : P.cruise === 2 ? ' · CRUISE' : P.cruise === 1 ? ' · CHARGING' : ''}</small>`; sp.classList.toggle('cruise', P.cruise > 0 || !!GAME.lane);
     { const sb = appRect($('stat')), cb = $('bCruise'), top = M.round(sb[3] + 10) + 'px'; if (sb[3] > sb[1] && cb.style.top !== top) cb.style.top = top } // sit just under the status panel, never on it
-    $('bCruise').classList.toggle('on', P.cruise > 0); $('bEvade').classList.toggle('cd', P.evadeCd > 0); $('bMis').classList.toggle('cd', P.misN <= 0); $('bMis').classList.toggle('lock', P.lockT >= 1); $('afire').classList.toggle('on', !!P.autoF); $('crTip').classList.toggle('on', P.cruise > 0 && P.gunLockT > 0);
+    $('bCruise').classList.toggle('on', P.cruise > 0); $('bEvade').classList.toggle('cd', P.evadeCd > 0); $('bMis').classList.toggle('cd', P.misN <= 0); $('bMis').classList.toggle('lock', P.lockT >= 1); $('afire').classList.toggle('on', !!P.autoF); $('crTip').classList.toggle('on', (P.cruise > 0 || FEAT.cold) && P.gunLockT > 0); $('crTip').textContent = FEAT.cold ? 'Weapons Cold: Solace Sanctuary' : 'Guns Locked In Cruise';
     const cb = $('ctxB'), h = $('hint');
     if (GAME.lane) { cb.textContent = 'Exit Lane'; cb.classList.remove('hide') } else if (GAME.ctx === 'dock') { cb.textContent = 'Dock'; cb.classList.remove('hide') } else if (GAME.ctx === 'sell') { cb.textContent = 'Sell Junk'; cb.classList.remove('hide') } else cb.classList.add('hide');
     const [hint, pulse] = hintFor(P); h.innerHTML = hint; h.classList.toggle('hide', !hint || !!GAME.jump); h.classList.toggle('pulse', !!pulse); cb.classList.toggle('low', !hint);

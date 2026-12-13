@@ -703,6 +703,7 @@ function buildPlanet(p, sys, id) {
 }
 
 function clearWorld() {
+  featClear();
   // Only textures painted for this one system (marked userData.sys) are let go. The old test let go of every canvas texture, which on tablets
   // (where shared textures are shrunk through a canvas) threw away the station plating on every jump and uploaded it again.
   // Each animated model copy owns a small bone texture, and each instanced mesh its own buffers: both stayed behind after every jump.
@@ -728,5 +729,6 @@ function buildSystem(id) {
   CUR = { id, sys, stations: sys.stations.map(buildStation), gates: sys.gates.map(buildGate), lanes: sys.lanes.map(buildLane), fields: sys.fields.map(f => buildField(f)), planet: sys.planet ? buildPlanet(sys.planet, sys, id) : null };
   CUR.bases = (sys.bases || []).filter(b => !baseDead(b.id)).map(buildBase);
   if (sys.wrecks) for (let i = 0; i < sys.wrecks; i++) { const [t, tx] = pick([['pancake', 'pancake_orange'], ['omen', 'omen_orange'], ['insurgent', 'insurgent_red'], ['executioner', 'executioner_blue']]); const { m } = shipMesh(SHIPS[t], tx); m.traverse(o => { if (o.isMesh) o.material = DERELICT_MAT }); const f = sys.fields[0]; m.position.copy(f.pos).add(V3(rnd(-1, 1), rnd(-.2, .2), rnd(-1, 1)).multiplyScalar(f.r * .8)); m.scale.multiplyScalar(rnd(2.5, 5)); m.rotation.set(rnd(0, TAU), rnd(0, TAU), rnd(0, TAU)); WORLD.add(m) }
+  featBuild(id); // the system's signature: mines, flares, sanctuary (u_feat.js)
   return CUR;
 }

@@ -6,6 +6,14 @@ Newest first. Plain language: what a player would notice.
 
 - Fixed a freeze: with a warship part (generator, turret, beam, hangar) targeted below a quarter health, a D.E.N.I.S.E. check threw an error every frame and the rest of the frame was skipped. Found while testing 0.12.6. Only this one line changed in the public game.
 
+## 0.13.0 (Dec 13, 2026; on the test page)
+
+World expansion, batch 1: systems you can feel (Jacob: "expand the feel of the game now that gameplay and graphics are good"). Most of the 24 systems were a sky, a station and a market, and their descriptions promised things you never met. Three now play the way they read:
+- Ashgate ("No station, no law, just mines"): 72 Dominion proximity mines round both gates. A red glow marks each one at any range; one near you blinks and beeps as it arms, then blows (about 70 damage at 50 m, more up close). Shoot them from range to clear a path. Dominion ships carry the codes, so they never set one off.
+- Corona ("A giant white star that fills half the sky"): solar flares every 70 to 110 seconds. A 10-second countdown tells you whether you're in cover; then five seconds of white light strip the shields from anything in the open, then hull. Put an asteroid, the station or the planet between you and the star and you're untouched. In testing, a ship in the open lost all its shields and 15% of its hull; one behind a rock lost nothing.
+- Solace ("weapons stay cold here"): a ring of 32 green buoys 4.5 km round the sanctuary. Inside it your guns and missiles are locked (Weapons Cold shows when you try), and enemy ships break off their attack.
+- The rest of the world plan (more system signatures, jobs that fit each system, factions you can read at a glance) is in the backlog.
+
 ## 0.12.11 (Dec 13, 2026; on the test page)
 
 - Targeting only what you can see (Jacob: "I only want to take shots and have locks on targets available to me from my angle, not have to shoot through the ship"):
