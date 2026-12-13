@@ -2,7 +2,20 @@
 
 Newest first. Plain language: what a player would notice.
 
-## 0.12.4 (Dec 13, 2026; public Dec 13, Jacob: "approve everything else")
+## 0.12.5 (Dec 13, 2026; on the test page)
+
+The capital ship pass (Jacob: "should weak points be weaker and the hull of the ship be the bullet sponge?", then "apply your plan"), plus Auto Aim range.
+
+- Weak points: every part (generators, turrets, beams, flak, hangar, reactor) takes double damage from guns. A generator now takes about 2.5 s of steady fire with the starting laser (was 5). The deliberate near-miss no longer applies to parts; it was making about one shot in six miss them.
+- The hull is the sponge: 12,000 (was 16,000), and the reactor stays sealed until the hull is below half. Hitting it early sparks and says "Reactor sealed". The objective shows the hull %, and a "Reactor Exposed" banner marks the switch. Without the reactor shortcut a solo kill takes about 1.5 minutes of trigger time instead of 35 s, less with wingmen.
+- New hangar part under the hull: destroy it and the warship stops launching fighters (2 stragglers instead of 8 or more).
+- Wingmen: about half your fighters make attack runs on the warship's open weak points, unless an enemy fighter is within 500 m of them. Before this no AI ever attacked it.
+- Turret suppression: your hits within 110 m of a turret or flak gun rattle it for 2.5 s (fires about half as often, aim 2 to 3.5 times wilder).
+- Death: a "Reactor Critical: get clear" banner if you are within about 1.2 km when it starts to go, and 1.4 s of slow motion at the blast.
+- Auto Aim (Jacob: "autoaim is shooting at 1.3kms away but range should only be what the shot range is"): the gun reticle only locks targets inside gun range (400 m plus the target's size), so it no longer bends your shots at ships 1.3 km out.
+- Not done: the warship never moves, so engine parts would do nothing yet. D.E.N.I.S.E.'s "shields down" lines still say to go for the reactor; they are on the re-record list.
+
+ public Dec 13, Jacob: "approve everything else")
 
 Jacob's notes from playing 0.12.3 in the browser pane.
 

@@ -174,7 +174,7 @@ function genMissions(stId) {
   const story = storyMission(); const extra = extraMissions(stId, r);
   list.length = 1; // keep one bounty
   list.push({ id: 'pat' + SAVE.done, kind: 'patrol', sys, pts: [0, 1, 2].map(i => { const a = r(i + 20) * TAU, d = 4000 + r(i + 30) * 6000; return { x: M.cos(a) * d, y: (r(i + 40) - .5) * 600, z: M.sin(a) * d } }), n: 3, reward: CR * (2600), risk: 'Medium', title: 'Patrol Run', desc: `Fly three nav points in the ${SYS[sys].name} system and deal with anything waiting there.` });
-  list.push({ id: 'as' + SAVE.done, kind: 'assault', sys: 'front', reward: CR * (15000), risk: 'Extreme', title: `Fleet Assault: ${capShort()}`, desc: `Join the battle in the Frontline system. Destroy the ${capShort()}'s four shield generators, then its reactor.` });
+  list.push({ id: 'as' + SAVE.done, kind: 'assault', sys: 'front', reward: CR * (15000), risk: 'Extreme', title: `Fleet Assault: ${capShort()}`, desc: `Join the battle in the Frontline system. Destroy the ${capShort()}'s four shield generators, break its hull to half, then destroy its reactor.` });
   const pool = [...list.slice(1), ...extra].sort((a, b) => r(a.id.length + b.reward) - .5); const out = [list[0], ...pool.slice(0, 4)];
   return story ? [story, ...out] : out;
 }

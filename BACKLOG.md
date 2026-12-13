@@ -14,7 +14,10 @@ Jacob's notes, Dec 13, playing 0.12.3 in the browser pane: "The starting sequenc
 - [x] 0.12.4: Mouse steering circle capped at 245 px (the pane's feel) for every window size
 - [x] 0.12.4: Station solar wings dark blue, not bright copper-red
 - [ ] D.E.N.I.S.E. rewrites from Jacob's line review (needs Kokoro on this laptop): ace 0 "That's their Ace. He was their Ace, now he's dead."; clear 0 "Sky's clear. Your praise and admiration are thanks enough."; clear 1 "All hostiles down. Sweet, beautiful destruction."; launch 0 "Launching. Good luck keeping up, bozos."; launch 2 "Engines hot, like the fury of 1000 suns!"; respawn 0 "New ship. Same genius. You're here too."; six 0 "On our six! I'll take care of it, as always."
-- [ ] Capital ship fight pass (Jacob: "should weak points be weaker and the hull the bullet sponge?"): survey done Dec 13, proposal sent to Jacob
+- [x] 0.12.5: Capital ship fight pass: parts x2 damage, reactor opens at half hull (hull 12,000), hangar part stops launches, wingmen attack runs, turret suppression, blast warning and slow motion. Jacob to try it in Fleet Battle
+- [x] 0.12.5: Auto Aim locks only inside gun range (was 1.3 km)
+- [ ] Re-record D.E.N.I.S.E. shields_down lines: both point at the reactor, which now opens only at half hull
+- [ ] Warship engines as a part, once warships move
 - [ ] Check every fight away from the first flight still feels right at 400 m gun range (raids, bases, Fleet Battle, capital ship hardpoints)
 
 Jacob's note, Dec 13 (PC, Shipyard preview of the Spitfire, engine pods circled): "All the ships need a texture and shading pass to make sure they are all the same, i see variances in textures and lighting on certain ships"

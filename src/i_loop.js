@@ -311,6 +311,12 @@ Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO })
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Warship fights reworked: guns and subsystems take double damage, the hull is the sponge, and the reactor only opens once the hull is broken to half',
+  'Warships have a hangar: destroy it and they stop launching fighters',
+  'Your wingmen now make attack runs on the enemy warship',
+  'Shooting near a turret or flak gun rattles its crew: it fires less often and much wilder',
+  'A warning to get clear when a warship\'s reactor goes critical, and a moment of slow motion as it blows',
+  'Auto Aim only locks on inside gun range, about 400 m',
   'A gentler first flight: the first raider waits far out while you get used to flying, then two more come once it is down. Haven\'s guns leave the raid to you, and no missiles yet',
   'Guns reach about 400 m now (they reached 1.5 km), so fights happen up close, for you and the enemy alike',
   'Slimmer, softer laser bolts',
