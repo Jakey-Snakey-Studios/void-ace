@@ -167,14 +167,47 @@ function extraMissions(stId, r) {
 function mpos(m) {
   if (m.kind === 'escort') { const cv = SHIPS_LIVE.filter(s => s.tag === 'convoy'); if (cv.length) return cv[0].pos.clone(); return V3(m.from.x, m.from.y, m.from.z) }
   if (m.kind === 'deliver') { const s = stationSys(m.to), st = SYS[s].stations.find(x => x.id === m.to); return st.pos.clone().add(V3(0, 0, 420)) }
+  if (m.kind === 'pod') { if (m.got) { const st = SYS[m.sys].stations.find(x => x.id === m.to); return st.pos.clone().add(V3(0, 0, 420)) } return V3(m.pos.x, m.pos.y, m.pos.z) }
   if (m.kind === 'mine') { const have = SAVE.cargo[m.k] || 0; if (have >= m.q) { const st = SYS[stationSys(m.st)].stations.find(x => x.id === m.st); return st.pos.clone().add(V3(0, 0, 420)) } const f = mineField(m.k); return f ? f.f.pos.clone() : V3() }
   return null;
 }
 function mineSys(m) { if (m.kind === 'deliver') return stationSys(m.to); if (m.kind === 'mine') { if ((SAVE.cargo[m.k] || 0) >= m.q) return stationSys(m.st); const f = mineField(m.k); return f ? f.sys : stationSys(m.st) } return m.sys }
 function mineField(k) { for (const s in SYS) for (const f of SYS[s].fields) if ((ORE[f.name] || []).includes(k)) return { sys: s, f }; return null }
 function failMission(why) { const m = SAVE.mission; if (!m) return; SAVE.mission = null; save(); banner('Mission Failed', why); say('death', true); setObj(); for (const s of [...SHIPS_LIVE]) if (s.tag === 'convoy') { s.tag = null } }
+// lost pod jobs (0.12.3): the pod in space while the job is on and you are in its system
+let MPOD = null;
+const MPOD_BAND = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, .9, .2).multiplyScalar(2), toneMapped: false });
+function podDrop() { if (MPOD) { scene.remove(MPOD.obj); MPOD = null } }
+function podBuild(m) {
+  const g = new THREE.Group(), body = new THREE.Mesh(podGeo, podMat); g.add(body);
+  for (const y of [-.8, 0, .8]) { const b = new THREE.Mesh(bandGeo, MPOD_BAND); b.rotation.x = M.PI / 2; b.position.y = y; g.add(b) }
+  g.scale.setScalar(3.2); g.position.set(m.pos.x, m.pos.y, m.pos.z); g.rotation.set(rnd(-1, 1), rnd(0, TAU), rnd(-1, 1)); scene.add(g);
+  MPOD = { id: m.id, sys: CUR.id, obj: g, haul: 0, guards: false, blink: 0 };
+}
+function updPod(m, P, dt) {
+  if (m.got) return;
+  if (!MPOD) podBuild(m);
+  const p = MPOD.obj.position, d = p.distanceTo(P.pos);
+  MPOD.obj.rotation.x += dt * .12; MPOD.obj.rotation.z += dt * .07;
+  MPOD.blink += dt; MPOD_BAND.color.setRGB(1.6, .9, .2).multiplyScalar(MPOD.blink % 1.2 < .25 ? 3 : 1.2); // the beacon blinks
+  if (m.n && !MPOD.guards && d < 2600) { MPOD.guards = true; spawnPack(p.clone().add(V3(250, 60, -200)), m.n, m.fac || 'pir', 'mis'); say('hostile', true); banner('Raiders At The Pod', 'Clear them, then haul it in') }
+  const guarded = SHIPS_LIVE.some(s => s.tag === 'mis'); if (guarded !== MPOD.g) { MPOD.g = guarded; setObj() } // the objective line follows the raiders
+  if (d < 150 && !guarded) {
+    MPOD.haul += dt; if (M.random() < dt * 6) sparks(p.clone().lerp(P.pos, M.random()), [.3, 1, .85], 2);
+    const pct = M.min(100, M.round(MPOD.haul / 3 * 100)); if (pct !== MPOD.pct) { MPOD.pct = pct; setObj() }
+    if (MPOD.haul >= 3) { m.got = true; podDrop(); sfx('caphit', .45, 1.2); gainXP(40); const st = SYS[m.sys].stations.find(x => x.id === m.to);
+      banner(m.crew ? 'Crew Pod Aboard' : 'Pod Recovered', 'Dock at ' + st.name + ' to hand it over'); save(); setObj(); setWaypointToMission() }
+  } else if (MPOD.haul > 0) { MPOD.haul = M.max(0, MPOD.haul - dt * 2); MPOD.pct = null; setObj() }
+}
+function podHint() { const m = SAVE.mission; if (!m || m.kind !== 'pod') return '';
+  if (m.got) return m.crew ? 'Dock to bring the crew home' : 'Dock to hand over the pod';
+  if (SHIPS_LIVE.some(s => s.tag === 'mis')) return 'Clear the raiders at the pod';
+  return MPOD && MPOD.haul > 0 ? `Hauling in the pod: ${MPOD.pct || 0}%` : 'Fly within 150 m of the pod to haul it in' }
 function updMission2(dt) {
-  const m = SAVE.mission, P = PLAYER; if (!m || !P || !P.alive) return;
+  const m = SAVE.mission, P = PLAYER;
+  if (MPOD && (!m || m.kind !== 'pod' || m.id !== MPOD.id || m.got || MPOD.sys !== CUR.id)) podDrop();
+  if (!m || !P || !P.alive) return;
+  if (m.kind === 'pod' && m.sys === CUR.id) { updPod(m, P, dt); return }
   if (m.kind === 'deliver' || m.kind === 'mine') return; // finished on docking
   if (m.sys !== CUR.id) return;
   if (m.kind === 'escort') {
@@ -223,5 +256,6 @@ function updMission2(dt) {
 function dockMission(stId) {
   const m = SAVE.mission; if (!m) return;
   if (m.kind === 'deliver' && m.to === stId) { setTimeout(() => completeMission(), 900) }
+  if (m.kind === 'pod' && m.got && m.to === stId) { setTimeout(() => completeMission(), 900) }
   if (m.kind === 'mine' && m.st === stId && (SAVE.cargo[m.k] || 0) >= m.q) { SAVE.cargo[m.k] -= m.q; if (!SAVE.cargo[m.k]) delete SAVE.cargo[m.k]; setTimeout(() => completeMission(), 900) }
 }

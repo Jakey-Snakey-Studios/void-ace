@@ -303,6 +303,9 @@ Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, c
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'New hail job: a freighter may ask you to recover a lost cargo pod or a crew pod drifting near an asteroid field. Clear any raiders, fly in close to haul it aboard, then dock at the nearest station to hand it over',
+  'The Spitfire heavy fighter has a cleaner hull: bevelled edges catch the light and flat plates stay crisp instead of smearing dark up close',
+  'Phones: station screen text is a little larger and easier to read',
   'Ramming a warship now hurts it: hit an enemy capital ship hard and its hull takes damage by how fast you were going (a fast ram is worth a few seconds of gunfire), and enough of it blows plating off like gunfire does. You still bounce off with a scrape',
   'New hail job: a freighter may ask you to escort its two-ship convoy to the nearest station. Keep one alive until it reaches the dock',
   'Auto Fire is now Auto Aim: tap the screen (or press fire) to shoot, and your guns bend onto the enemy nearest your crosshair and take the shot when you are close enough. Aiming is a little easier',

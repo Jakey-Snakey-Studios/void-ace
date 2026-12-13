@@ -21,7 +21,7 @@ function spawnPlayer(pos, look, spd) {
 }
 function snapCam() { if (!PLAYER) return; camQ.copy(PLAYER.q); camPos.copy(_v1.set(0, PLAYER.h * 1.2 + 3, -(PLAYER.l * 1.9 + 8)).applyQuaternion(PLAYER.q).add(PLAYER.pos)); camVel.set(0, 0, 0) }
 
-function clearShips() { clearPods(); clearMines(); for (const s of [...SHIPS_LIVE]) removeShip(s); for (const m of MISSILES) scene.remove(m.m); MISSILES.length = 0; BOLTS.length = 0; clearCaps(); PLAYER = null }
+function clearShips() { clearPods(); podDrop(); clearMines(); for (const s of [...SHIPS_LIVE]) removeShip(s); for (const m of MISSILES) scene.remove(m.m); MISSILES.length = 0; BOLTS.length = 0; clearCaps(); PLAYER = null }
 
 // ================= systems: enter, spawn life =================
 function enterSystem(id, how) {
@@ -183,7 +183,7 @@ function checkMission() {
   if (m.kind === 'bounty' || (m.kind === 'patrol' && m.step >= 2)) { if (!SHIPS_LIVE.some(s => s.tag === 'mis')) completeMission() }
 }
 function completeMission() {
-  const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 5 / CR);
+  const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' || m.kind === 'pod' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 5 / CR);
   if (m.story !== undefined) setTimeout(() => storyScene(m.story, 'end'), 1400);
   if (m.story !== undefined && m.story === SAVE.story) { SAVE.story++; storyFind(SAVE.story); const A = ACTS[actOf(m.story)], actEnd = m.story === A[2], last = SAVE.story >= STORY.length;
     setTimeout(() => banner(actEnd ? `${A[0]} Complete` : m.story === 0 ? 'Prologue Complete' : `Chapter ${m.story} Complete`, actEnd || last ? A[3] : `Next: ${STORY[SAVE.story].t}`), 3200) }
@@ -438,7 +438,7 @@ function setObj() {
   if (GAME.raid) { t.textContent = 'Station Under Attack'; s.textContent = `Defend ${GAME.raid.st.st.name}: ${GAME.raid.ships.filter(x => x.alive).length} raiders`; return }
   if (GAME.tut === 1) { t.textContent = 'Station Under Attack'; s.textContent = 'Shoot down the pirate raiders'; return }
   if (GAME.tut === 2) { t.textContent = 'Head Inside'; s.textContent = 'Fly to Haven Station and dock'; return }
-  if (m) { const ms = mineSys(m); t.textContent = m.title; s.textContent = ms !== CUR.id ? `Travel to the ${SYS[ms].name} system` : m.kind === 'patrol' ? `Nav point ${M.min(3, (m.step || 0) + 1)} of 3` : m.kind === 'assault' ? `Destroy the ${m.short || capShort()}` : m.kind === 'escort' ? (m.spawned ? 'Protect the convoy' : 'Meet the convoy') : m.kind === 'defend' ? (m.spawned ? `Hold out: wave ${m.wave || 1} of ${m.waves}` : 'Get to the station') : m.kind === 'ace' ? `Hunt down ${m.name}` : m.kind === 'deliver' ? 'Dock to deliver the package' : m.kind === 'mine' ? ((SAVE.cargo[m.k] || 0) >= m.q ? 'Dock to deliver the ore' : `Mine ${COM[m.k].n}: ${SAVE.cargo[m.k] || 0} of ${m.q}`) : 'Destroy the targets'; return }
+  if (m) { const ms = mineSys(m); t.textContent = m.title; s.textContent = ms !== CUR.id ? `Travel to the ${SYS[ms].name} system` : m.kind === 'patrol' ? `Nav point ${M.min(3, (m.step || 0) + 1)} of 3` : m.kind === 'assault' ? `Destroy the ${m.short || capShort()}` : m.kind === 'escort' ? (m.spawned ? 'Protect the convoy' : 'Meet the convoy') : m.kind === 'defend' ? (m.spawned ? `Hold out: wave ${m.wave || 1} of ${m.waves}` : 'Get to the station') : m.kind === 'ace' ? `Hunt down ${m.name}` : m.kind === 'deliver' ? 'Dock to deliver the package' : m.kind === 'pod' ? podHint() : m.kind === 'mine' ? ((SAVE.cargo[m.k] || 0) >= m.q ? 'Dock to deliver the ore' : `Mine ${COM[m.k].n}: ${SAVE.cargo[m.k] || 0} of ${m.q}`) : 'Destroy the targets'; return }
   t.textContent = SYS[CUR.id].name + ' System'; s.textContent = 'Free flight. Open the map to set a course.';
 }
 // nav beacon: a glowing ring and light pillar at the current waypoint

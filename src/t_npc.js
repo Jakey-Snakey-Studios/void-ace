@@ -128,6 +128,9 @@ const HAILS = [ // longer contacts that lead to work: a short scene, then a job 
   { fac: 'trd', lines: ['Hey, pilot. The {n} here. Quiet word?', 'Some Red Fang fighters are waiting for freighters near {p}. Nobody else will touch them.', 'Do us all a favour. The traders guild will pay.'], who: 'Red Fang', title: 'Guild Job: {p}' },
   // escort jobs (0.12.2): the freighter's two-ship convoy needs cover as far as the next station (runs as a normal escort contract)
   { fac: 'trd', esc: 1, lines: ['{n} to the fighter off our wing. Got a minute?', 'We are forming a two-ship convoy for {s}, and raiders have been shadowing us all day.', 'Fly cover until we dock and the guild pays you.'], title: 'Convoy To {s}' },
+  // lost pod jobs (0.12.3): a pod came loose near a field; haul it in and hand it over at the nearest station (sometimes raiders are sitting on it)
+  { fac: 'trd', pod: 1, lines: ['{n} calling. We lost a cargo pod when we ran past {p}.', 'Its beacon is still pinging. We cannot turn back for it on this schedule.', 'Haul it in and drop it at {s}. The guild pays for every pod that comes home.'], title: 'Lost Pod At {p}' },
+  { fac: 'trd', pod: 1, lines: ['Pilot, this is the {n}. Our engineer ejected in a crew pod when the reactor flared.', 'The pod is drifting near {p} and the scavengers will hear its beacon too.', 'Bring her home to {s}. Please hurry.'], title: 'Crew Pod At {p}', crew: 1 },
   { fac: 'trd', esc: 1, lines: ['This is the {n}. Our escort turned back at the gate.', 'We still have a run to {s} and a hold full of medicine.', 'Ride along with us? Keep one of us alive and the reward is yours.'], title: 'Escort To {s}' },
 ];
 let chatT = 20, hailT = 140;
@@ -150,10 +153,12 @@ function escStation(s) {
   for (const st of CUR.stations) { const d = st.dock.distanceTo(s.pos); if (d > 2500 && d < bd) { bd = d; best = st } }
   return best;
 }
+// the station a recovered pod goes to: the one nearest the field it drifted from
+function podStation(F) { let best = null, bd = 1e12; if (F) for (const st of CUR.stations) { const d = st.dock.distanceTo(F.pos); if (d < bd) { bd = d; best = st } } return best }
 function hail(s) {
-  const st = escStation(s), ok = h => h.fac === s.fac && (h.esc ? !!st : CUR.fields.length > 0);
-  const H = pick(HAILS.filter(ok)) || HAILS[0], F = CUR.fields.length ? pick(CUR.fields).f : null, nm = s.name.replace(/^Freighter /, '');
-  const fill = t => t.replace('{n}', nm).replace('{p}', F ? F.name : '').replace('{s}', st ? st.st.name : '');
+  const st = escStation(s), ok = h => h.fac === s.fac && (h.esc ? !!st : h.pod ? CUR.fields.length > 0 && CUR.stations.length > 0 : CUR.fields.length > 0);
+  const H = pick(HAILS.filter(ok)) || HAILS[0], F = CUR.fields.length ? pick(CUR.fields).f : null, nm = s.name.replace(/^Freighter /, ''), pst = H.pod ? podStation(F) : null;
+  const fill = t => t.replace('{n}', nm).replace('{p}', F ? F.name : '').replace('{s}', pst ? pst.st.name : st ? st.st.name : '');
   const col = s.fac === 'trd' ? '#d0d8e0' : '#47d7ff', role = s.fac === 'trd' ? 'Freighter' : 'Coalition Patrol';
   for (const l of H.lines) CM.q.push({ raw: 1, name: s.name, role, col, text: fill(l) });
   if (!CM.cur) commsNext(); sfx('beep', .3, .7);
@@ -161,6 +166,9 @@ function hail(s) {
   if (H.esc) { // an escort contract: the convoy forms up beside the freighter that called and runs to the station's dock
     const from = s.pos.clone().add(V3().copy(st.dock).sub(s.pos).normalize().cross(V3(0, 1, 0)).multiplyScalar(300)), to = st.dock, rk = rankOf();
     m = { id: 'hail' + Date.now(), kind: 'escort', sys: CUR.id, from: { x: from.x, y: from.y, z: from.z }, to: { x: to.x, y: to.y, z: to.z }, cv: nm + ' Convoy', reward: CR * (3200 + rk * 300), risk: 'Medium', title: fill(H.title), desc: `Two freighters are running to ${st.st.name}, about ${(from.distanceTo(to) / 1000).toFixed(1)} km. Raiders will try for them on the way. Keep at least one alive. Asked for by the ${nm}.` };
+  } else if (H.pod) { // a lost pod: drifting just off the field, guarded half the time
+    const pos = F.pos.clone().add(V3(-F.r * .45, rnd(-80, 80), F.r * .4)), n = M.random() < .5 ? 0 : 2 + (SAVE.done > 6 ? 1 : 0), rk = rankOf(), who = H.crew ? 'crew pod' : 'cargo pod';
+    m = { id: 'hail' + Date.now(), kind: 'pod', sys: CUR.id, pos: { x: pos.x, y: pos.y, z: pos.z }, to: pst.st.id, n, crew: H.crew ? 1 : 0, reward: CR * (2400 + rk * 250 + n * 700), risk: n ? 'Medium' : 'Low', title: fill(H.title), desc: `A ${who} is drifting near the ${F.name}. Haul it in and hand it over at ${pst.st.name}.${n ? ' Raiders have been seen near it.' : ''}` };
   } else {
     const n = 2 + (SAVE.done > 4 ? 1 : 0) + (M.random() < .4 ? 1 : 0), pos = F.pos.clone().add(V3(F.r * .5, 0, -F.r * .3));
     m = { id: 'hail' + Date.now(), kind: 'bounty', sys: CUR.id, pos: { x: pos.x, y: pos.y, z: pos.z }, n, reward: CR * (1600 + n * 800), risk: n <= 2 ? 'Low' : n <= 3 ? 'Medium' : 'High', title: fill(H.title), desc: `${n} ${H.who} fighters near the ${F.name}. Asked for by the ${nm}.` };

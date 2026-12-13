@@ -2,9 +2,15 @@
 
 Newest first. Plain language: what a player would notice.
 
-## Next build (in the source only; not on the test page, so 0.12.2 stays as it is for Jacob's iPad mini test)
+## 0.12.3 (Dec 13, 2026; on the test page, not public until it passes on the iPad mini)
 
+Art and content, after 0.12.2 passed Jacob's iPad mini test ("All good") and went live.
+
+- New hail job: Lost Pod. A freighter may hail you about a cargo pod, or a crew pod with its engineer aboard, drifting just off an asteroid field. Half the time two or three raiders are sitting on it. Clear them, fly within 150 m and hold there for three seconds while the pod is hauled in (its amber beacon blinks, sparks run along the line), then dock at the station nearest that field to hand it over. Pays more than a bounty of the same risk (2,400 credits a rank step up, more with raiders) and counts for the traders guild like an escort.
+- The Spitfire heavy fighter's hull was reworked in Blender: every hard edge has a small bevel that catches the light, and the shading no longer smears across flat plates (that is what made it look soft and dark up close). Same size, same red paint, 7,366 triangles (was 3,512; the Lancer has about 9,000).
 - Phones: no station screen text is smaller than 13 px any more (mission text, the Shipyard ship names, Loadout descriptions, level counters, Trade weights, tabs, Log entries). Every tab was measured at phone landscape (844x390) and held upright (393x852) with nothing cut off. Tablets and computers are unchanged.
+
+Checked: build syntax, galaxy, market and map checks pass (the story check needs ffprobe, which this laptop lacks; the story was not touched). The Lost Pod job was flown start to finish on the laptop's graphics card at Haven: the raiders appeared with a Raiders At The Pod banner, the objective line followed them, the haul ran once they were down, and docking at Haven Station paid the reward. Forty test hails produced both pod kinds with the field and station names filled in. The new Spitfire was looked at in Blender with its paint; not yet flown in a dogfight on a real screen or seen on the iPad mini.
 
 ## 0.12.2 (Dec 12, 2026; public Dec 13 after Jacob's iPad mini test: "All good")
 

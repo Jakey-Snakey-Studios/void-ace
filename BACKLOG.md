@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.12.2 (public since Dec 13, after it passed Jacob's iPad mini test)
+Current version: 0.12.2 (public since Dec 13, after it passed Jacob's iPad mini test); 0.12.3 on the test page for Jacob's iPad mini test
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -25,7 +25,7 @@ Jacob's notes, Dec 12 (after his play: "Amazing. Looks great, plays great."):
 - [x] 0.12.2: ramming an enemy warship damages its hull through the same hull-section hit as bolts (shields let a fifth through). Passed the iPad mini test, live Dec 13
 - [ ] Radio chatter and hails are text with a radio click, no voices. Record lines (Kokoro, like the story cast) if Jacob wants them heard
 - [x] 0.12.2: freighters can hail you for a convoy escort job to the nearest station. Passed the iPad mini test, live Dec 13
-- [ ] A third hail job kind (recover a lost pod) would make hails drive more of the game
+- [x] 0.12.3: Lost Pod hail job (cargo pod or crew pod near a field, raiders half the time, haul it in, dock to hand it over). Flown start to finish on the laptop; iPad mini test pending
 - [ ] Fleet Battle and the warzone systems get no extra traffic (the battle is already the busiest scene)
 - [ ] Demo reel in the Visual Editor (Jacob's note 1, Dec 12): areas, ships, weapons and upgrades from a bot run. Dropped for now (Jacob, Dec 12 14:03: "just complete the work on the games"). A capture script was written and tried (virtual 60 fps clock, scripted scenes for every 0.12.0 fix plus five ships-and-weapons scenes); it ran out of memory in the shared cloud workspace at the iPad mini size. Pick up when asked
 
@@ -53,12 +53,12 @@ Jacob's notes, Dec 12 (after his play: "Amazing. Looks great, plays great."):
   - Planets: fly at Aurora's planet from the Solace gate (level off, warning line, ground grain, round towns); the autopilot goes round a planet
   - Story comms never over the co-pilot's line; lock-ring labels in Fleet Battle; Shipyard Cargo in tonnes
   - Menu crawl of every station tab, Pause and Settings at 1133 x 744 and 844 x 390
-- [ ] Spitfire model: plain hull that looks soft and boxy up close (title camera now avoids it; the Shipyard still shows it). Needs an art pass or a better model
+- [x] 0.12.3: Spitfire hull reworked in Blender (bevelled edges, crisp shading on flat plates, 7,366 triangles). Looked at in Blender; needs a look in a dogfight and on the iPad mini. Its blocky silhouette is the Quaternius design; a new model from Sketchfab is the next step if it still reads as boxy (the Sketchfab connector needs SKETCHFAB_API_KEY)
 - [x] 0.11.0: second look on the laptop graphics card (Dec 11) found white engine trails at 165 frames a second, texture count growing with each jump, cut-off iPad station tabs, wrapped price tags, the loot list over the radar, low-contrast speed readout, 8.5 px thumb labels, the Hero Ship box over the ship's tail on phones, stacked labels, blotchy night lights, four look-alike sky pairs and a draw-call counter stuck at 1. All fixed in code; none of the fixes has been seen on a screen yet
 - [x] 0.11.0: graphics memory fitted to the device profile (texture cap from `JSS_DEV.tex`, reflections from a 256 px copy of the sky, sky without mip levels, half-size planet bake on tablets, no edge-smoothing samples on the composer's first buffer). Estimate for the iPad mini: about 250 MB, was about 580 MB. `?dev=ipad-mini-6` runs the iPad mini profile on a computer
 - [ ] Texture count rose with each jump on the laptop tour (176 to 256). By reading the code this is caches filling (each new station kind and ship type loads its textures once), not a leak. Confirm with a second lap of the tour: the count must stop rising
 - [ ] Title screen: close-up ships looked blocky on the laptop. The title camera did not change between builds, so find which ship models and fix them
-- [x] Next build (in source, not staged): phone station screens have no text under 13 px (every tab measured at 844x390 and 393x852 on the no-3D page, nothing clipped; tablets unchanged). Only the Log's play icon stays smaller. Still wants a look on a real phone
+- [x] 0.12.3: phone station screens have no text under 13 px (every tab measured at 844x390 and 393x852 on the no-3D page, nothing clipped; tablets unchanged). Only the Log's play icon stays smaller. Still wants a look on a real phone
 - [ ] Shipyard and Hangar buttons: the left arrow glyph on the Hangar button and the Shipyard arrows looks cut off on the no-3D page; check on a real phone
 - [ ] Studio shell: the Showcase chip on the title screen is 11 px text. It is the same block in every studio game, so it changes in the shell, not in one game.
 - [x] 0.11.0: on touch screens the co-pilot's line and the story panel sit under the objective (the line sat across the ship on phones; on the iPad mini layout the story panel sat under the Cruise button and over the zone banner). Looked at on the layout page at iPad mini and phone sizes; not seen in play
