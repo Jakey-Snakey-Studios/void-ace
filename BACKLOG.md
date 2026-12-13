@@ -6,6 +6,9 @@ Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
 
+Jacob's note, Dec 13 (PC, Shipyard preview of the Spitfire, engine pods circled): "All the ships need a texture and shading pass to make sure they are all the same, i see variances in textures and lighting on certain ships"
+- [x] 0.12.3: Ship texture and shading pass. The 11 Quaternius hulls had weathered paint, a blue edge glow, bumps read off the compressed paint, speckled shine and plating sized by model units; all fixed, and all 17 ships were compared side by side. Needs Jacob's look in the hangar and on the iPad mini
+
 Jacob's rule (Dec 11): get the graphics right. The studio does not go for realism over performance, and it all needs to look right.
 
 Jacob's rule (Dec 11): every game has to run flawlessly on the iPad mini. It is the target device and his final test. No build changes the public page until it has run on his iPad mini from the test page.
