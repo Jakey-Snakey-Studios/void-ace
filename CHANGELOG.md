@@ -2,7 +2,7 @@
 
 Newest first. Plain language: what a player would notice.
 
-## 0.12.3 (Dec 13, 2026; on the test page, not public until it passes on the iPad mini)
+## 0.12.3 (Dec 13, 2026; public Dec 13 after Jacob's check on the test page: "Gone")
 
 A slip while staging: the new Spitfire model and the cleaned paints were first written over the live files, and the test page and the public game share those files. So for about an hour (Spitfire) and a few minutes (paints) the public 0.12.2 game showed them. Both were put back; the new art now lives in `models/v123/` and `tex/v123/`, used only by this build.
 

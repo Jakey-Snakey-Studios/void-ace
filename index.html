@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1797164312">
+<meta name="build" content="1797168681">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -498,6 +498,10 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 #app:not(.touch) #hud:has(#ctxB:not(.hide):not(.low)):has(#heroBtn:not(.hide):not(.ready)) #sub{bottom:calc(max(8px,var(--sb)) + 134px)}
 /* on a tablet the objective keeps clear of the status panel and the top right buttons, which are drawn larger there */
 .uiz #obj{max-width:max(200px,calc(calc(calc(100 * var(--vw)) / var(--z,1)) - 600px))}
+/* phones (Dec 13): no station screen text under 13 px. Tablets already draw these 29% larger, so this is scoped to short screens. Comes last so it wins over the .short squeezes above */
+.short #station .mis p,.short #station .misg .mis p,.short #station .mis .kv,.short #station .mis .kv .btn.sm,.short #station .up h3,.short #station .up .btn.sm,.short #station .perks .up p,.short #station .itN,.short #station .itN small,.short #station .itB .btn.sm,.short #station .chip,.short #station .purse,.short #station .st,.short #station .yact p,.short #station .rew small,.short #station .btn.locked,.short #station .mkNow,.short #station .lgK small,.short #station .lgK p,.short #station .lgS p,.short #station .lgH .mut,.short #station .lgC summary em,.short #station .lgN,.short #station .risk,.short #station .tn i,.short #station .tn small,.short #station .wrow small,.short #station .up h3 .mut,.short #station .kv small{font-size:13px}
+.short #station .tabs button{font-size:13px!important;padding:8px 9px 6px!important}
+.short #station .perks .up p{line-height:1.25}
 </style>
 <script src="jss-dev.js"></script>
 </head>
@@ -672,10 +676,12 @@ const rpass = new RenderPass(scene, cam); composer.addPass(rpass);
 // so it does not need edge-smoothing samples. On an iPad mini that is about 33 MB of graphics memory back.
 if (LOCK_AA) composer.renderTarget1.samples = 0;
 composer.renderTarget1.depthBuffer = false; // full-screen passes need no depth buffer either (about 7 MB on an iPad mini)
+// (Dec 13, Jacob: "broken squares of light" by the engines) the cap was 40: a laser or muzzle light on a glossy hull panel came out
+// 45 times over the glow threshold and the glow blur spread it into hard squares. Capped at 8, still well over every glow colour the game draws (6 at most)
 // guard before the glow: a light touching a hull can overflow the half-float buffer (Inf), and the bloom blur turns one
 // bad pixel into a fully black frame. Clamp it and zero any NaN/Inf.
 composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);/* written as min(max(x,0),40): where a graphics driver drops the test above, a not-a-number still comes out as 0 here and not as 40 */gl_FragColor=vec4(min(max(c.rgb,vec3(0.)),vec3(40.)),c.a);}' }));
+  fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);/* written as min(max(x,0),8): where a graphics driver drops the test above, a not-a-number still comes out as 0 here and not as 40 */gl_FragColor=vec4(min(max(c.rgb,vec3(0.)),vec3(8.)),c.a);}' }));
 // shader warm-up must compile for the buffer the game really draws into: with glow on that is the composer's
 // linear off-screen buffer, with glow off it is the screen. Programs built for the wrong one get rebuilt mid-fight (a hitch)
 // glowOn: the player's Glow setting, unless the automatic quality steps have switched it off for this session.
@@ -730,7 +736,10 @@ const gltfL = new GLTFLoader(), texL = new THREE.TextureLoader();
 async function loadGlb(k) { const g = await gltfL.loadAsync('models/' + k + '.glb'); g.scene.userData.anims = g.animations; MODELS[k] = capModelTex(g.scene, k === 'ship_Resolute' && !WEAK ? 1024 : TEXCAP, DETCAP); return g.scene } // stations and their guns: surface-detail maps at the small size
 const MODELS = {}, TEX = {};
 // models ship as JSON-wrapped GLB (decoded here, no data: URL fetches)
-async function loadModel(k) { const j = await (await fetch('models/' + k + '.json')).json(); const b = atob(j.glb), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((res, rej) => gltfL.parse(u.buffer, '', g => { capModelTex(g.scene, k === 'hangar_kit' && !WEAK ? 1024 : TEXCAP, k === 'hangar_props' ? DETCAP : TEXCAP); res(g) }, rej)) }
+// (Dec 13) art made for 0.12.3 sits in its own folders, because the test page reads the live game's files: the live build keeps the old art
+// until this build ships. When it ships, these can move back over the old files and the two lists can go
+const NEW_MODELS = new Set(['ship_Spitfire']), NEW_TEX = new Set(['bob_orange', 'challenger_green', 'dispatcher_purple', 'executioner_blue', 'imperial_orange', 'imperial_red', 'insurgent_blue', 'insurgent_purple', 'insurgent_red', 'omen_orange', 'pancake_orange', 'spitfire_red', 'striker_blue', 'zenith_red']);
+async function loadModel(k) { const j = await (await fetch('models/' + (NEW_MODELS.has(k) ? 'v123/' : '') + k + '.json')).json(); const b = atob(j.glb), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((res, rej) => gltfL.parse(u.buffer, '', g => { capModelTex(g.scene, k === 'hangar_kit' && !WEAK ? 1024 : TEXCAP, k === 'hangar_props' ? DETCAP : TEXCAP); res(g) }, rej)) }
 // Graphics memory: the device profile gives a largest texture size (512 on iPhones and iPads, 1024 on computers). Files are 1024, so on those
 // devices each one is scaled down once at load: a quarter of the graphics memory (5.6 MB down to 1.4 MB each, and there are about 25).
 const TEXCAP = (window.JSS_DEV && JSS_DEV.tex) || 1024;
@@ -756,7 +765,7 @@ function capModelTex(root, colCap = TEXCAP, detCap = TEXCAP) {
   });
   return root;
 }
-async function loadTex(n, srgb = true, rep = false) { const t = capTex(await texL.loadAsync('tex/' + n + '.webp')); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping } TEX[n] = t; return t }
+async function loadTex(n, srgb = true, rep = false) { const t = capTex(await texL.loadAsync('tex/' + (NEW_TEX.has(n) ? 'v123/' : '') + n + '.webp')); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping } TEX[n] = t; return t }
 
 // ================= input =================
 const KEY = {}, IN = { pitch: 0, yaw: 0, roll: 0, fire: false, boost: false, slow: false, thr: null, mx: 0, my: 0, mouse: false };
@@ -1747,7 +1756,8 @@ function shipMat(tex, det = .16, cap = 0) {
   // hull detail: a tiled plating texture projected onto the model from three sides (no UVs needed), used as
   // fine bump, a little colour variation and roughness, so the flat palette paint reads as panelled metal
   m.onBeforeCompile = sh => {
-    sh.uniforms.rimCol = RIM; sh.uniforms.detTex = { value: TEX.plates_c }; sh.uniforms.detScale = { value: det }; sh.uniforms.detAmp = { value: cap ? .1 : .35 }; sh.uniforms.rimK = { value: cap ? .1 : .28 };
+    sh.uniforms.rimCol = RIM; sh.uniforms.detTex = { value: TEX.plates_c }; sh.uniforms.detScale = { value: det }; sh.uniforms.detAmp = { value: cap ? .1 : .35 }; sh.uniforms.rimK = { value: cap ? .1 : 0 }; // (Dec 13) fighters: no blue rim (it tinted every Quaternius ship blue; the Sketchfab ships never had it). The rest of 0.12.2's
+    // shading is kept as it was: the 0.12.3 rework of gloss, bumps and plating made hulls shimmer in squares under lights and was taken back out
     sh.vertexShader = 'varying vec3 vOP; varying vec3 vON;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOP = position; vON = normal;');
     sh.fragmentShader = 'uniform vec3 rimCol; uniform sampler2D detTex; uniform float detScale, detAmp, rimK; varying vec3 vOP; varying vec3 vON;\n' +
       'float detH(){ vec3 w = pow(abs(normalize(vON)), vec3(4.)); w /= (w.x + w.y + w.z); vec3 p = vOP * detScale;' +
@@ -4082,7 +4092,7 @@ function spawnPlayer(pos, look, spd) {
 }
 function snapCam() { if (!PLAYER) return; camQ.copy(PLAYER.q); camPos.copy(_v1.set(0, PLAYER.h * 1.2 + 3, -(PLAYER.l * 1.9 + 8)).applyQuaternion(PLAYER.q).add(PLAYER.pos)); camVel.set(0, 0, 0) }
 
-function clearShips() { clearPods(); clearMines(); for (const s of [...SHIPS_LIVE]) removeShip(s); for (const m of MISSILES) scene.remove(m.m); MISSILES.length = 0; BOLTS.length = 0; clearCaps(); PLAYER = null }
+function clearShips() { clearPods(); podDrop(); clearMines(); for (const s of [...SHIPS_LIVE]) removeShip(s); for (const m of MISSILES) scene.remove(m.m); MISSILES.length = 0; BOLTS.length = 0; clearCaps(); PLAYER = null }
 
 // ================= systems: enter, spawn life =================
 function enterSystem(id, how) {
@@ -4244,7 +4254,7 @@ function checkMission() {
   if (m.kind === 'bounty' || (m.kind === 'patrol' && m.step >= 2)) { if (!SHIPS_LIVE.some(s => s.tag === 'mis')) completeMission() }
 }
 function completeMission() {
-  const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 5 / CR);
+  const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' || m.kind === 'pod' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 5 / CR);
   if (m.story !== undefined) setTimeout(() => storyScene(m.story, 'end'), 1400);
   if (m.story !== undefined && m.story === SAVE.story) { SAVE.story++; storyFind(SAVE.story); const A = ACTS[actOf(m.story)], actEnd = m.story === A[2], last = SAVE.story >= STORY.length;
     setTimeout(() => banner(actEnd ? `${A[0]} Complete` : m.story === 0 ? 'Prologue Complete' : `Chapter ${m.story} Complete`, actEnd || last ? A[3] : `Next: ${STORY[SAVE.story].t}`), 3200) }
@@ -4499,7 +4509,7 @@ function setObj() {
   if (GAME.raid) { t.textContent = 'Station Under Attack'; s.textContent = `Defend ${GAME.raid.st.st.name}: ${GAME.raid.ships.filter(x => x.alive).length} raiders`; return }
   if (GAME.tut === 1) { t.textContent = 'Station Under Attack'; s.textContent = 'Shoot down the pirate raiders'; return }
   if (GAME.tut === 2) { t.textContent = 'Head Inside'; s.textContent = 'Fly to Haven Station and dock'; return }
-  if (m) { const ms = mineSys(m); t.textContent = m.title; s.textContent = ms !== CUR.id ? `Travel to the ${SYS[ms].name} system` : m.kind === 'patrol' ? `Nav point ${M.min(3, (m.step || 0) + 1)} of 3` : m.kind === 'assault' ? `Destroy the ${m.short || capShort()}` : m.kind === 'escort' ? (m.spawned ? 'Protect the convoy' : 'Meet the convoy') : m.kind === 'defend' ? (m.spawned ? `Hold out: wave ${m.wave || 1} of ${m.waves}` : 'Get to the station') : m.kind === 'ace' ? `Hunt down ${m.name}` : m.kind === 'deliver' ? 'Dock to deliver the package' : m.kind === 'mine' ? ((SAVE.cargo[m.k] || 0) >= m.q ? 'Dock to deliver the ore' : `Mine ${COM[m.k].n}: ${SAVE.cargo[m.k] || 0} of ${m.q}`) : 'Destroy the targets'; return }
+  if (m) { const ms = mineSys(m); t.textContent = m.title; s.textContent = ms !== CUR.id ? `Travel to the ${SYS[ms].name} system` : m.kind === 'patrol' ? `Nav point ${M.min(3, (m.step || 0) + 1)} of 3` : m.kind === 'assault' ? `Destroy the ${m.short || capShort()}` : m.kind === 'escort' ? (m.spawned ? 'Protect the convoy' : 'Meet the convoy') : m.kind === 'defend' ? (m.spawned ? `Hold out: wave ${m.wave || 1} of ${m.waves}` : 'Get to the station') : m.kind === 'ace' ? `Hunt down ${m.name}` : m.kind === 'deliver' ? 'Dock to deliver the package' : m.kind === 'pod' ? podHint() : m.kind === 'mine' ? ((SAVE.cargo[m.k] || 0) >= m.q ? 'Dock to deliver the ore' : `Mine ${COM[m.k].n}: ${SAVE.cargo[m.k] || 0} of ${m.q}`) : 'Destroy the targets'; return }
   t.textContent = SYS[CUR.id].name + ' System'; s.textContent = 'Free flight. Open the map to set a course.';
 }
 // nav beacon: a glowing ring and light pillar at the current waypoint
@@ -6110,14 +6120,47 @@ function extraMissions(stId, r) {
 function mpos(m) {
   if (m.kind === 'escort') { const cv = SHIPS_LIVE.filter(s => s.tag === 'convoy'); if (cv.length) return cv[0].pos.clone(); return V3(m.from.x, m.from.y, m.from.z) }
   if (m.kind === 'deliver') { const s = stationSys(m.to), st = SYS[s].stations.find(x => x.id === m.to); return st.pos.clone().add(V3(0, 0, 420)) }
+  if (m.kind === 'pod') { if (m.got) { const st = SYS[m.sys].stations.find(x => x.id === m.to); return st.pos.clone().add(V3(0, 0, 420)) } return V3(m.pos.x, m.pos.y, m.pos.z) }
   if (m.kind === 'mine') { const have = SAVE.cargo[m.k] || 0; if (have >= m.q) { const st = SYS[stationSys(m.st)].stations.find(x => x.id === m.st); return st.pos.clone().add(V3(0, 0, 420)) } const f = mineField(m.k); return f ? f.f.pos.clone() : V3() }
   return null;
 }
 function mineSys(m) { if (m.kind === 'deliver') return stationSys(m.to); if (m.kind === 'mine') { if ((SAVE.cargo[m.k] || 0) >= m.q) return stationSys(m.st); const f = mineField(m.k); return f ? f.sys : stationSys(m.st) } return m.sys }
 function mineField(k) { for (const s in SYS) for (const f of SYS[s].fields) if ((ORE[f.name] || []).includes(k)) return { sys: s, f }; return null }
 function failMission(why) { const m = SAVE.mission; if (!m) return; SAVE.mission = null; save(); banner('Mission Failed', why); say('death', true); setObj(); for (const s of [...SHIPS_LIVE]) if (s.tag === 'convoy') { s.tag = null } }
+// lost pod jobs (0.12.3): the pod in space while the job is on and you are in its system
+let MPOD = null;
+const MPOD_BAND = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, .9, .2).multiplyScalar(2), toneMapped: false });
+function podDrop() { if (MPOD) { scene.remove(MPOD.obj); MPOD = null } }
+function podBuild(m) {
+  const g = new THREE.Group(), body = new THREE.Mesh(podGeo, podMat); g.add(body);
+  for (const y of [-.8, 0, .8]) { const b = new THREE.Mesh(bandGeo, MPOD_BAND); b.rotation.x = M.PI / 2; b.position.y = y; g.add(b) }
+  g.scale.setScalar(3.2); g.position.set(m.pos.x, m.pos.y, m.pos.z); g.rotation.set(rnd(-1, 1), rnd(0, TAU), rnd(-1, 1)); scene.add(g);
+  MPOD = { id: m.id, sys: CUR.id, obj: g, haul: 0, guards: false, blink: 0 };
+}
+function updPod(m, P, dt) {
+  if (m.got) return;
+  if (!MPOD) podBuild(m);
+  const p = MPOD.obj.position, d = p.distanceTo(P.pos);
+  MPOD.obj.rotation.x += dt * .12; MPOD.obj.rotation.z += dt * .07;
+  MPOD.blink += dt; MPOD_BAND.color.setRGB(1.6, .9, .2).multiplyScalar(MPOD.blink % 1.2 < .25 ? 3 : 1.2); // the beacon blinks
+  if (m.n && !MPOD.guards && d < 2600) { MPOD.guards = true; spawnPack(p.clone().add(V3(250, 60, -200)), m.n, m.fac || 'pir', 'mis'); say('hostile', true); banner('Raiders At The Pod', 'Clear them, then haul it in') }
+  const guarded = SHIPS_LIVE.some(s => s.tag === 'mis'); if (guarded !== MPOD.g) { MPOD.g = guarded; setObj() } // the objective line follows the raiders
+  if (d < 150 && !guarded) {
+    MPOD.haul += dt; if (M.random() < dt * 6) sparks(p.clone().lerp(P.pos, M.random()), [.3, 1, .85], 2);
+    const pct = M.min(100, M.round(MPOD.haul / 3 * 100)); if (pct !== MPOD.pct) { MPOD.pct = pct; setObj() }
+    if (MPOD.haul >= 3) { m.got = true; podDrop(); sfx('caphit', .45, 1.2); gainXP(40); const st = SYS[m.sys].stations.find(x => x.id === m.to);
+      banner(m.crew ? 'Crew Pod Aboard' : 'Pod Recovered', 'Dock at ' + st.name + ' to hand it over'); save(); setObj(); setWaypointToMission() }
+  } else if (MPOD.haul > 0) { MPOD.haul = M.max(0, MPOD.haul - dt * 2); MPOD.pct = null; setObj() }
+}
+function podHint() { const m = SAVE.mission; if (!m || m.kind !== 'pod') return '';
+  if (m.got) return m.crew ? 'Dock to bring the crew home' : 'Dock to hand over the pod';
+  if (SHIPS_LIVE.some(s => s.tag === 'mis')) return 'Clear the raiders at the pod';
+  return MPOD && MPOD.haul > 0 ? `Hauling in the pod: ${MPOD.pct || 0}%` : 'Fly within 150 m of the pod to haul it in' }
 function updMission2(dt) {
-  const m = SAVE.mission, P = PLAYER; if (!m || !P || !P.alive) return;
+  const m = SAVE.mission, P = PLAYER;
+  if (MPOD && (!m || m.kind !== 'pod' || m.id !== MPOD.id || m.got || MPOD.sys !== CUR.id)) podDrop();
+  if (!m || !P || !P.alive) return;
+  if (m.kind === 'pod' && m.sys === CUR.id) { updPod(m, P, dt); return }
   if (m.kind === 'deliver' || m.kind === 'mine') return; // finished on docking
   if (m.sys !== CUR.id) return;
   if (m.kind === 'escort') {
@@ -6166,6 +6209,7 @@ function updMission2(dt) {
 function dockMission(stId) {
   const m = SAVE.mission; if (!m) return;
   if (m.kind === 'deliver' && m.to === stId) { setTimeout(() => completeMission(), 900) }
+  if (m.kind === 'pod' && m.got && m.to === stId) { setTimeout(() => completeMission(), 900) }
   if (m.kind === 'mine' && m.st === stId && (SAVE.cargo[m.k] || 0) >= m.q) { SAVE.cargo[m.k] -= m.q; if (!SAVE.cargo[m.k]) delete SAVE.cargo[m.k]; setTimeout(() => completeMission(), 900) }
 }
 
@@ -6564,6 +6608,9 @@ const HAILS = [ // longer contacts that lead to work: a short scene, then a job 
   { fac: 'trd', lines: ['Hey, pilot. The {n} here. Quiet word?', 'Some Red Fang fighters are waiting for freighters near {p}. Nobody else will touch them.', 'Do us all a favour. The traders guild will pay.'], who: 'Red Fang', title: 'Guild Job: {p}' },
   // escort jobs (0.12.2): the freighter's two-ship convoy needs cover as far as the next station (runs as a normal escort contract)
   { fac: 'trd', esc: 1, lines: ['{n} to the fighter off our wing. Got a minute?', 'We are forming a two-ship convoy for {s}, and raiders have been shadowing us all day.', 'Fly cover until we dock and the guild pays you.'], title: 'Convoy To {s}' },
+  // lost pod jobs (0.12.3): a pod came loose near a field; haul it in and hand it over at the nearest station (sometimes raiders are sitting on it)
+  { fac: 'trd', pod: 1, lines: ['{n} calling. We lost a cargo pod when we ran past {p}.', 'Its beacon is still pinging. We cannot turn back for it on this schedule.', 'Haul it in and drop it at {s}. The guild pays for every pod that comes home.'], title: 'Lost Pod At {p}' },
+  { fac: 'trd', pod: 1, lines: ['Pilot, this is the {n}. Our engineer ejected in a crew pod when the reactor flared.', 'The pod is drifting near {p} and the scavengers will hear its beacon too.', 'Bring her home to {s}. Please hurry.'], title: 'Crew Pod At {p}', crew: 1 },
   { fac: 'trd', esc: 1, lines: ['This is the {n}. Our escort turned back at the gate.', 'We still have a run to {s} and a hold full of medicine.', 'Ride along with us? Keep one of us alive and the reward is yours.'], title: 'Escort To {s}' },
 ];
 let chatT = 20, hailT = 140;
@@ -6586,10 +6633,12 @@ function escStation(s) {
   for (const st of CUR.stations) { const d = st.dock.distanceTo(s.pos); if (d > 2500 && d < bd) { bd = d; best = st } }
   return best;
 }
+// the station a recovered pod goes to: the one nearest the field it drifted from
+function podStation(F) { let best = null, bd = 1e12; if (F) for (const st of CUR.stations) { const d = st.dock.distanceTo(F.pos); if (d < bd) { bd = d; best = st } } return best }
 function hail(s) {
-  const st = escStation(s), ok = h => h.fac === s.fac && (h.esc ? !!st : CUR.fields.length > 0);
-  const H = pick(HAILS.filter(ok)) || HAILS[0], F = CUR.fields.length ? pick(CUR.fields).f : null, nm = s.name.replace(/^Freighter /, '');
-  const fill = t => t.replace('{n}', nm).replace('{p}', F ? F.name : '').replace('{s}', st ? st.st.name : '');
+  const st = escStation(s), ok = h => h.fac === s.fac && (h.esc ? !!st : h.pod ? CUR.fields.length > 0 && CUR.stations.length > 0 : CUR.fields.length > 0);
+  const H = pick(HAILS.filter(ok)) || HAILS[0], F = CUR.fields.length ? pick(CUR.fields).f : null, nm = s.name.replace(/^Freighter /, ''), pst = H.pod ? podStation(F) : null;
+  const fill = t => t.replace('{n}', nm).replace('{p}', F ? F.name : '').replace('{s}', pst ? pst.st.name : st ? st.st.name : '');
   const col = s.fac === 'trd' ? '#d0d8e0' : '#47d7ff', role = s.fac === 'trd' ? 'Freighter' : 'Coalition Patrol';
   for (const l of H.lines) CM.q.push({ raw: 1, name: s.name, role, col, text: fill(l) });
   if (!CM.cur) commsNext(); sfx('beep', .3, .7);
@@ -6597,6 +6646,9 @@ function hail(s) {
   if (H.esc) { // an escort contract: the convoy forms up beside the freighter that called and runs to the station's dock
     const from = s.pos.clone().add(V3().copy(st.dock).sub(s.pos).normalize().cross(V3(0, 1, 0)).multiplyScalar(300)), to = st.dock, rk = rankOf();
     m = { id: 'hail' + Date.now(), kind: 'escort', sys: CUR.id, from: { x: from.x, y: from.y, z: from.z }, to: { x: to.x, y: to.y, z: to.z }, cv: nm + ' Convoy', reward: CR * (3200 + rk * 300), risk: 'Medium', title: fill(H.title), desc: `Two freighters are running to ${st.st.name}, about ${(from.distanceTo(to) / 1000).toFixed(1)} km. Raiders will try for them on the way. Keep at least one alive. Asked for by the ${nm}.` };
+  } else if (H.pod) { // a lost pod: drifting just off the field, guarded half the time
+    const pos = F.pos.clone().add(V3(-F.r * .45, rnd(-80, 80), F.r * .4)), n = M.random() < .5 ? 0 : 2 + (SAVE.done > 6 ? 1 : 0), rk = rankOf(), who = H.crew ? 'crew pod' : 'cargo pod';
+    m = { id: 'hail' + Date.now(), kind: 'pod', sys: CUR.id, pos: { x: pos.x, y: pos.y, z: pos.z }, to: pst.st.id, n, crew: H.crew ? 1 : 0, reward: CR * (2400 + rk * 250 + n * 700), risk: n ? 'Medium' : 'Low', title: fill(H.title), desc: `A ${who} is drifting near the ${F.name}. Haul it in and hand it over at ${pst.st.name}.${n ? ' Raiders have been seen near it.' : ''}` };
   } else {
     const n = 2 + (SAVE.done > 4 ? 1 : 0) + (M.random() < .4 ? 1 : 0), pos = F.pos.clone().add(V3(F.r * .5, 0, -F.r * .3));
     m = { id: 'hail' + Date.now(), kind: 'bounty', sys: CUR.id, pos: { x: pos.x, y: pos.y, z: pos.z }, n, reward: CR * (1600 + n * 800), risk: n <= 2 ? 'Low' : n <= 3 ? 'Medium' : 'High', title: fill(H.title), desc: `${n} ${H.who} fighters near the ${F.name}. Asked for by the ${nm}.` };
@@ -6906,9 +6958,14 @@ async function boot() {
 window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgts: () => targetables(), hitP: (p, d) => hitPart(p, d, PLAYER, p.wpos), fireBolt, useRepair, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, stTab: t => stTabSet(t), boom: (p, s, sh) => boom(p, s, sh), shockwave, storyMission: () => storyMission(), acceptMission: m => acceptMission(m), completeMission: () => completeMission(), commsSkip: () => commsSkip(), CM, gainXP: n => gainXP(n), grantRewards: () => grantRewards(), applyFinish: (o, k) => applyFinish(o, k), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, cargoUsed, cargoCap, dropPod, COM, CM, updCruiseFx }); // Dec 12 test hooks: far traffic, junk dealers, radio
+Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO }); // Dec 13 test hooks: ship lineup for the shading pass
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'New hail job: a freighter may ask you to recover a lost cargo pod or a crew pod drifting near an asteroid field. Clear any raiders, fly in close to haul it aboard, then dock at the nearest station to hand it over',
+  'The older ships have clean paint now, with no weathering blotches, and no blue glow around their edges',
+  'The Spitfire heavy fighter has a cleaner hull: bevelled edges catch the light and flat plates stay crisp instead of smearing dark up close',
+  'Phones: station screen text is a little larger and easier to read',
   'Ramming a warship now hurts it: hit an enemy capital ship hard and its hull takes damage by how fast you were going (a fast ram is worth a few seconds of gunfire), and enough of it blows plating off like gunfire does. You still bounce off with a scrape',
   'New hail job: a freighter may ask you to escort its two-ship convoy to the nearest station. Keep one alive until it reaches the dock',
   'Auto Fire is now Auto Aim: tap the screen (or press fire) to shoot, and your guns bend onto the enemy nearest your crosshair and take the shot when you are close enough. Aiming is a little easier',

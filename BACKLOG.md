@@ -1,15 +1,16 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.12.2 (public since Dec 13, after it passed Jacob's iPad mini test); 0.12.3 on the test page for Jacob's iPad mini test
+Current version: 0.12.3 (public since Dec 13, after Jacob's check on the test page)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
 
 Jacob's note, Dec 13 (PC, Shipyard preview of the Spitfire, engine pods circled): "All the ships need a texture and shading pass to make sure they are all the same, i see variances in textures and lighting on certain ships"
-- [x] 0.12.3: Ship texture and shading pass. The 11 Quaternius hulls had weathered paint, a blue edge glow, bumps read off the compressed paint, speckled shine and plating sized by model units; all fixed, and all 17 ships were compared side by side. Needs Jacob's look in the hangar and on the iPad mini
-- [x] 0.12.3: P1 squares of light by the engines on the title screen (Jacob, Dec 13). Glossy panels lit by laser and muzzle lights bloomed into blocks: glow input capped at 8 (was 40), fighter gloss softened. Needs Jacob's eyes on the test page
-- [ ] P1 shimmering squares of light on hulls, and sluggish (Jacob, Dec 13, PC, test page). Not cured by capping the glow input or by 4x edge smoothing on the PC glow buffer (that one was taken out again). Bisect on the test page: hull shading back to 0.12.2's (minus the blue rim). If it is gone, the 0.12.3 shading rework was the cause; if not, look at the cleaned paints next, then the live 0.12.2 build
+- [x] 0.12.3: Ship texture and shading pass, first half: all 14 Quaternius paints cleaned (no weathering blotches) and the blue edge glow removed from fighters (the Insurgent's blue cast). Live Dec 13
+- [x] 0.12.3: P1 shimmering squares of light on hulls and sluggishness (Jacob, Dec 13, PC, test page). Caused by the 0.12.3 rework of the fighter shader (even gloss, 4 m plating, smoothed bumps); capping the glow input and 4x PC edge smoothing did not cure it. Hull shading put back to 0.12.2's minus the blue rim: Jacob, "Gone". The glow input cap of 8 (was 40) stays
+- [ ] Ship finish pass, second half, if Jacob still sees differences between the older hulls and the Sketchfab ships: change one thing at a time (gloss, then plating size, then bump), each checked by Jacob on the PC under lights before the next. Never the whole rework at once again
+- [ ] Housekeeping: move tex/v123/* and models/v123/ship_Spitfire.json back over the originals and empty NEW_TEX and NEW_MODELS in src/a_core.js (they only kept the test page apart from the live game)
 
 Jacob's rule (Dec 11): get the graphics right. The studio does not go for realism over performance, and it all needs to look right.
 
