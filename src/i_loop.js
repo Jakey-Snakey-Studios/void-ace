@@ -316,6 +316,7 @@ const CHANGES = [
   'Evade is two full barrel rolls again, with the camera held level',
   'A dying warship\'s crew screams over the radio as the ship comes apart',
   'You can no longer fly through parts of a warship, and its debris is hull plating and girders instead of rocks',
+  'Targets and missile locks only on warship parts you can see, never through the hull',
   'Glare fixed: sunlight no longer blows warship decks and fighter wings out to white',
   'One finish for the whole fleet: shared panel detail and balanced brightness on all 17 ships',
   'Upgrades show on your ship: cannons, missile racks, armour plates, engine collars and boosters, shield emitters and cargo pods',

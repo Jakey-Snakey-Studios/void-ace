@@ -6,6 +6,16 @@ Newest first. Plain language: what a player would notice.
 
 - Fixed a freeze: with a warship part (generator, turret, beam, hangar) targeted below a quarter health, a D.E.N.I.S.E. check threw an error every frame and the rest of the frame was skipped. Found while testing 0.12.6. Only this one line changed in the public game.
 
+## 0.12.11 (Dec 13, 2026; on the test page)
+
+- Targeting only what you can see (Jacob: "I only want to take shots and have locks on targets available to me from my angle, not have to shoot through the ship"):
+  - A warship part that slips behind the hull stops being your target after 0.4 s out of sight, and a missile lock can't build on it; the reticle moves to a part you can see.
+  - A part mounted on the far face of the hull can't be targeted even through a gap in the plating.
+  - Fixed: on the Ash Fleet warship nothing could be targeted from most angles. The quick hull check used rough spheres that swallowed its deck guns; it now skips the sphere a part sits in and lets the real hull decide.
+  - Tested from six sides of all four enemy warship types: no part behind the hull is targetable from any side.
+- Hull hits on your own ship (Jacob's screenshot): the impact light sat on the hull and washed the whole ship white-gold for a moment. On your ship it's now lifted off the hull and dimmed, and the fire puff is smaller, so a hit is a spark, not a white-out.
+- Warship windows fade out when you fly close over a deck, so they no longer grow into pale squares.
+
 ## 0.12.10 (Dec 13, 2026; public)
 
 - Capital battle glare fixed (Jacob: "same extra shine in the same places"). Measured with the glow on, frame by frame: the white sheets on the Resolute's deck as the battle opens, and the white strip on the Striker's right wing in flight, were the sun's highlight on flat panels (and on the fighters' clear coat), which the glow then spread. Switching the sun off removed all of it; hull colour, reflections and the other lights made no difference. Every surface's direct highlight is now capped, so it still shows as a sheen and never blows out. The white on the Resolute in the opening shot went from about 7,200 pixels to none, and the wing strip from about 300 to none.

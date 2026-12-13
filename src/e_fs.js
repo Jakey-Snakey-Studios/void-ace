@@ -207,7 +207,11 @@ const PART_NAME = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reac
 const _ls1 = V3(), _ls2 = V3(), _vrc = new THREE.Raycaster();
 function partVisible(c, p, from) {
   _ls1.copy(p.wpos).sub(from); const len = _ls1.length() - p.r * 1.3; if (len <= 0) return true; _ls1.normalize();
-  for (const sp of c.spheres) { capWorld(c, sp.off, _ls2); if (segSphere(from, _ls1, len, _ls2, sp.r * .6) >= 0) return false }
+  // a part mounted on the far face of the hull points away from you: you can't see it, even through a gap in the plating
+  if (p.mount) { _ls2.set(0, 1, 0).applyQuaternion(p.mount.quaternion).applyQuaternion(c.q); if (_ls2.dot(_ls1) > .2) return false }
+  // quick test against the rough collision spheres, skipping any sphere the part itself sits in: on the tall Ash hull those spheres
+  // swallowed the deck guns, so nothing on it could be targeted from any side. The real hull ray below has the last word.
+  for (const sp of c.spheres) { capWorld(c, sp.off, _ls2); const rr = sp.r * .6; if (_ls2.distanceToSquared(p.wpos) < (rr + p.r) * (rr + p.r)) continue; if (segSphere(from, _ls1, len, _ls2, rr) >= 0) return false }
   // then ask the real hull: cast a ray at the hardpoint and see if plating gets there first (cached for a moment, it's not cheap)
   const now = performance.now();
   if (p.visT && now - p.visT < 280 && p.visFrom && p.visFrom.distanceToSquared(from) < 900) return p.vis;

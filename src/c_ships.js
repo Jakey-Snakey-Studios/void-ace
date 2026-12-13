@@ -96,7 +96,7 @@ function shipMat(tex, det = .16, cap = 0) {
           ` float win = smoothstep(.26, .34, fq.x) * smoothstep(.74, .66, fq.x) * smoothstep(.28, .38, fq.y) * smoothstep(.72, .62, fq.y);` +
           ` float fw = max(fwidth(q.x), fwidth(q.y)); float pat = mix(win * lit, .3 * .84 * .4 * .3, smoothstep(.3, .9, fw));` +
           ` vec3 wc = mix(vec3(1., .76, .48), vec3(.5, .82, 1.), step(.92, rw));` +
-          ` totalEmissiveRadiance += wc * pat * sideF * 1.7; }` : ''));
+          ` totalEmissiveRadiance += wc * pat * sideF * 1.7 * smoothstep(60., 260., length(vViewPosition)); }` /* windows fade out up close: low over a deck they grew into pale squares */ : ''));
   };
   if (!cap) fleetFinish(m);
   if (cap) { m.metalness = .5; m.envMapIntensity = 1.6; m.clearcoat = .25; m.clearcoatRoughness = .35; m.emissiveIntensity = .09; m.normalScale.set(.7, .7) } // big hulls: brighter, cleaner plating that still catches the light
@@ -405,13 +405,15 @@ function damageShip(s, dmg, by, at) {
   if (at) { _v2.copy(s.pos).sub(at); const L = _v2.length(); if (L > .01) { const kick = M.min(s.player ? 16 : 9, (s.player ? 5 : 3) + dmg / M.max(1, s.hpMax) * 60); s.vel.addScaledVector(_v2.divideScalar(L), kick) }
     if (s.player && left === dmg) { _q1.setFromEuler(_e1.set(rnd(-.03, .03), rnd(-.03, .03), rnd(-.05, .05))); s.q.multiply(_q1) } }
   if (left > 0) {
-    s.hp -= left; sparks(at, [1, .7, .3], 12); puff(at, [1, .5, .15], 3.5, .35, 6); puff(at, [.15, .13, .12], 4, 1, 4);
+    s.hp -= left; sparks(at, [1, .7, .3], s.player ? 7 : 12); if (s.player) puff(at, [.6, .28, .08], 1.8, .3, 4); else puff(at, [1, .5, .15], 3.5, .35, 6); // smaller and dimmer on your own ship: it sits right in front of the camera puff(at, [.15, .13, .12], 4, 1, 4);
     // the hit knocks the ship a little
     _q1.setFromEuler(_e1.set(rnd(-.05, .05), rnd(-.05, .05), rnd(-.08, .08))); s.q.multiply(_q1);
     sfx('hull', s.player ? .55 : .3, 1, s.player ? null : at, .08); // (Jacob, Dec 13: "tin ping" on laser impact) recorded impacts at their own pitch; enemy hits were pitched up 25-30%
     if (s.player) { shieldFlash(s, at, true); addTrauma(.1); buzz(10); if (left > s.hpMax * .08 && M.random() < .3) say('hit') }
   }
-  const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; if (IL.t <= 0) { IL.l.position.copy(at); IL.l.color.set(s.sh > 0 ? 0x66ccff : 0xffa050); IL.l.intensity = 450; IL.l.distance = 140; IL.t = .12 }
+  const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; if (IL.t <= 0) { IL.l.position.copy(at); IL.l.color.set(s.sh > 0 ? 0x66ccff : 0xffa050); IL.l.intensity = 450; IL.l.distance = 140; IL.t = .12;
+    // your own ship fills the screen, so a light touching its hull washed the whole ship white-gold (Jacob's screenshot, Dec 13): lift it off the hull and dim it
+    if (s.player) { IL.l.position.sub(s.pos).setLength(s.l * .9).add(s.pos); IL.l.intensity = 60 } }
   if (s.player) { s.hullT = 6; if (left > 0) HUDS.dmgFlash = .4; else HUDS.shHit = .5 } // shields soak it: a blue flicker; hull hit: the red flash
   if (by && by.player) { HUDS.hitMark = .15 }
   if (s.hp <= 0) killShip(s, by);

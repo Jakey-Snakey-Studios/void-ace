@@ -94,6 +94,9 @@ function updPlayer(dt) {
   if (PRESS.has('tgt')) cycleTarget();
   if (PRESS.has('sub')) cycleSub();
   if (GAME.tgt && (GAME.tgt.alive === false || (GAME.tgt.pos || GAME.tgt.wpos).distanceTo(P.pos) > 5000)) GAME.tgt = null;
+  // a warship part that has gone behind the hull stops being your target after 0.4 s out of sight (Jacob, Dec 13: "I only want to take shots
+  // and have locks on targets available to me from my angle, not have to shoot through the ship"); the reticle then picks one you can see
+  { const t = GAME.tgt; if (t && t.cap) { capWorld(t.cap, t.off, t.wpos); if (partVisible(t.cap, t, P.pos)) t.hidT = 0; else if ((t.hidT = (t.hidT || 0) + dt) > .4) { t.hidT = 0; GAME.tgt = null; P.lockT = 0 } } }
   if (!GAME.tgt || (GAME.tgtAuto && !GAME.tgt.isRock)) autoTarget();
   // tap to target
   if (tapAt) { let best = null, bd = 70; for (const t of targetables(true)) { const [x, y, on] = proj(t.pos || t.wpos); if (!on) continue; const d = M.hypot(x - tapAt[0], y - tapAt[1]); if (d < bd) { bd = d; best = t } } if (best) { GAME.tgt = best; GAME.tgtAuto = false; sfx('click', .45) } tapAt = null }
@@ -119,7 +122,7 @@ function updPlayer(dt) {
   }
   // missiles: lock on by keeping the target near the crosshair
   const t = GAME.tgt; let lockable = false;
-  if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 1000 + (t.r || 0) && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36)) lockable = true }
+  if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 1000 + (t.r || 0) && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36) && (!t.cap || partVisible(t.cap, t, P.pos))) lockable = true } // no lock through the hull
   // missile lock reach 1 km plus the target's size (Jacob, Dec 13: "Missiles lock from too far away"; was 2.1 km). Still 2.5x gun range
   if (lockable) { const was = P.lockT; P.lockT = M.min(1.5, P.lockT + dt * 2.4); P.lockGr = .6; if (was < 1 && P.lockT >= 1) { say('lock'); sfx('click', .5) } } else if ((P.lockGr = (P.lockGr || 0) - dt) <= 0 || !t) P.lockT = 0;
   if (PRESS.has('mis')) {
@@ -263,7 +266,7 @@ function updPip(dt) {
 }
 function autoTarget() {
   // keep the current target while it's alive, in range and roughly ahead: no flipping between ships every frame
-  const cur = GAME.tgt; if (cur && GAME.tgtAuto && cur.alive !== false) { const tp = cur.pos || cur.wpos; _v1.copy(tp).sub(PLAYER.pos); const d = _v1.length(); if (d < 2600 && fwdOf(PLAYER, _v4).dot(_v1.divideScalar(d)) > M.cos(1.1)) return }
+  const cur = GAME.tgt; if (cur && GAME.tgtAuto && cur.alive !== false && !(cur.cap && cur.hidT > 0)) { const tp = cur.pos || cur.wpos; _v1.copy(tp).sub(PLAYER.pos); const d = _v1.length(); if (d < 2600 && fwdOf(PLAYER, _v4).dot(_v1.divideScalar(d)) > M.cos(1.1)) return }
   const fw = fwdOf(PLAYER, _v4); let best = null, ba = .45;
   for (const t of targetables()) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(PLAYER.pos); const d = _v1.length(); if (d > 2400) continue; const a = M.acos(clamp(fw.dot(_v1.divideScalar(d)), -1, 1)) + d / 12000; if (a < ba) { ba = a; best = t } }
   if (best && best !== GAME.tgt) { GAME.tgt = best; GAME.tgtAuto = true }
