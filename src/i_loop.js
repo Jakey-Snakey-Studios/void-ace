@@ -313,6 +313,7 @@ Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO })
 const CHANGES = [
   'Evade is two full barrel rolls again, with the camera held level',
   'A dying warship\'s crew screams over the radio as the ship comes apart',
+  'You can no longer fly through parts of a warship, and its debris is hull plating and girders instead of rocks',
   'Warships die in an 18-second cascade of big blasts, then a huge reactor explosion with a cinematic camera. Get clear: it destroys every fighter nearby',
   'Evade fixed: the camera no longer jumps during the sidestep',
   'Tail gun is now a laser flak cannon: it shoots down missiles chasing you and knocks fighters off your six',

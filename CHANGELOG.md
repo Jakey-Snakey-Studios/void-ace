@@ -22,6 +22,9 @@ Newest first. Plain language: what a player would notice.
   - "Destroyed" banner timed on game time, so pausing can't make it appear early.
   - Beams firing at the dying ship stand down, and the "Destroyed" banner waits until after the blast.
 
+- No more flying through warships (Jacob: "I was able to clip through some of the capital ship"): the hull used to be five spheres along its spine, which left 40-50 m gaps on the lengthened Tyrant and missed the superstructure. Now it's 32 slices measured from the model itself, for ships and bolts alike (tested: 120 fly-ins at 80 to 320 m/s, none got inside; 35 of 40 shots at the hull hit it, the rest hit guns or fighters in the way).
+- Warship debris is wreckage, not rocks (Jacob: "I noticed rocks coming off the damaged ship"): torn and bent hull plates, I-beam girders and armour wedges in hull red, gunmetal and scorched black, glowing hot while they burn.
+
 ## 0.12.7 (Dec 13, 2026; public)
 
 - Evade fixed (Jacob: "evade seems to be broken"). The 0.12.6 sidestep moved the ship sideways faster than the chase camera's spring could follow, so the camera's catch-up snap fired every frame and the view jumped. The camera now carries most of the sidestep, so the ship slides a few metres in frame and the view eases after it, with no jumps (tested frame by frame). The sidestep is a little softer too: about 57 m (was 73).

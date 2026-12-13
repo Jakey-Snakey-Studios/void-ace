@@ -10,7 +10,8 @@ function buildCap(o) {
   const g = new THREE.Group(); g.add(m); g.position.copy(o.pos); g.lookAt(o.look); scene.add(g);
   const w = p.w, h = p.h, L = p.l;
   const c = { g, pos: g.position, q: g.quaternion, team: o.team, name: o.name, w, h, L, alive: true, parts: [], spheres: [], beamT: rnd(1, 3), dying: 0, vel: V3(), r: L * .5, hullObj: m };
-  for (let i = 0; i < 5; i++) { const z = -L * .4 + i * L * .2; c.spheres.push({ off: V3(0, 0, z), r: (i === 4 ? .32 : .46) * w }) }
+  for (let i = 0; i < 5; i++) { const z = -L * .4 + i * L * .2; c.spheres.push({ off: V3(0, 0, z), r: (i === 4 ? .32 : .46) * w }) } // (AI steering still uses these)
+  c.slabs = capSlabs(c, def.model + def.len);
   const add = (kind, off, hp, obj, r, dir) => { const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: o.team, alive: true, cd: rnd(0, 1), name: o.name }; if (obj) { const mg = mountPart(c, obj, off, dir); pt.mount = mg; pt.off = mg.position.clone().add(V3(0, r * .5, 0).applyQuaternion(mg.quaternion)) } c.parts.push(pt); return pt };
   // turrets along the deck
   const tg = MODELS.turret_Laser_Quad;
@@ -302,22 +303,74 @@ function capHit(b, step) {
       const t = segEllip(b.p, b.d, step, c); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (!nearGen(c, _v2) && !aimsAtPart(c, b, true)) { shellHit(c, _v2, b.owner); return true } } // the shield is open right around each generator, so you can reach them
     }
     if (aimsAtPart(c, b, up)) return false; // on its way to a weak point: let it fly on
-    for (const s of c.spheres) {
-      capWorld(c, s.off, _v3); const t = segSphere(b.p, b.d, step, _v3, s.r * .82);
+    {
+      const t = capSegHull(c, b.p, b.d, step); // the hull as measured from the model (was five spheres)
       if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (up) { shellHit(c, _v2, b.owner); return true } if (pl) microBoom(_v2); else sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
     }
   }
   return false;
+}
+// ----- hull collision measured from the model (Jacob, Dec 13: "I was able to clip through some of the capital ship") -----
+// Five spheres along the spine used to stand in for the hull: on the 900 m Tyrant they left 40-50 m gaps between them and missed the
+// superstructure entirely. Now the hull is cut into 32 slices along its length and each slice is the box around the model's own
+// vertices in it (worked out once per model), so ships and bolts meet the hull where it really is.
+const CAP_SLABS = 32, PROTO_SLABS = {}, _cs1 = V3(), _cs2 = V3(), _csq = new THREE.Quaternion();
+function capSlabs(c, key) {
+  if (PROTO_SLABS[key]) return PROTO_SLABS[key];
+  // every triangle of the hull is clipped to each slice it crosses (a low-poly hull has long faces with no corner inside a slice)
+  c.g.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(c.g.matrixWorld).invert(), m = new THREE.Matrix4(), tris = []; let z0 = 1e9, z1 = -1e9;
+  c.hullObj.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; m.multiplyMatrices(inv, o.matrixWorld); const pa = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : pa.count;
+    const P = []; for (let i = 0; i < pa.count; i++) { const v = V3().fromBufferAttribute(pa, i).applyMatrix4(m); P.push(v); if (v.z < z0) z0 = v.z; if (v.z > z1) z1 = v.z }
+    for (let i = 0; i + 2 < n; i += 3) tris.push([P[ix ? ix.getX(i) : i], P[ix ? ix.getX(i + 1) : i + 1], P[ix ? ix.getX(i + 2) : i + 2]]) });
+  if (!tris.length) return null;
+  const dz = (z1 - z0) / CAP_SLABS, B = []; for (let i = 0; i < CAP_SLABS; i++) B.push([1e9, -1e9, 1e9, -1e9]);
+  const clip = (poly, zc, keepAbove) => { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], ia = keepAbove ? a.z >= zc : a.z <= zc, ib = keepAbove ? b.z >= zc : b.z <= zc;
+      if (ia) out.push(a); if (ia !== ib) { const t = (zc - a.z) / (b.z - a.z); out.push(V3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, zc)) } } return out };
+  for (const t of tris) {
+    const tz0 = M.min(t[0].z, t[1].z, t[2].z), tz1 = M.max(t[0].z, t[1].z, t[2].z);
+    const k0 = M.max(0, M.floor((tz0 - z0) / dz)), k1 = M.min(CAP_SLABS - 1, M.floor((tz1 - z0) / dz));
+    for (let k = k0; k <= k1; k++) { const zl = z0 + k * dz, zh = zl + dz; let poly = k0 === k1 ? t : clip(clip(t, zl, true), zh, false); const b = B[k];
+      for (const v of poly) { if (v.x < b[0]) b[0] = v.x; if (v.x > b[1]) b[1] = v.x; if (v.y < b[2]) b[2] = v.y; if (v.y > b[3]) b[3] = v.y } }
+  }
+  return PROTO_SLABS[key] = { z0, z1, dz, B };
+}
+// a sphere (world point p, radius r) inside the hull? returns how far to push it out, and the way out in `out` (world); 0 when clear
+function capPush(c, p, r, out) {
+  const S = c.slabs; if (!S) return 0;
+  _csq.copy(c.q).invert(); const l = _cs1.copy(p).sub(c.pos).applyQuaternion(_csq);
+  if (l.z < S.z0 - r || l.z > S.z1 + r) return 0;
+  const k0 = M.max(0, M.floor((l.z - r - S.z0) / S.dz)), k1 = M.min(CAP_SLABS - 1, M.floor((l.z + r - S.z0) / S.dz));
+  let px = -1e9, nx = -1e9, py = -1e9, ny = -1e9, hit = false;
+  for (let k = k0; k <= k1; k++) { const b = S.B[k]; if (b[0] > b[1]) continue;
+    if (l.x < b[0] - r || l.x > b[1] + r || l.y < b[2] - r || l.y > b[3] + r) continue; hit = true;
+    px = M.max(px, b[1] + r - l.x); nx = M.max(nx, l.x - (b[0] - r)); py = M.max(py, b[3] + r - l.y); ny = M.max(ny, l.y - (b[2] - r)) }
+  if (!hit) return 0;
+  const pz = S.z1 + r - l.z, nz = l.z - (S.z0 - r), d = M.min(px, nx, py, ny, pz, nz);
+  out.set(d === px ? 1 : d === nx ? -1 : 0, d === py ? 1 : d === ny ? -1 : 0, d === pz ? 1 : d === nz ? -1 : 0);
+  if (out.x && (out.y || out.z)) out.y = out.z = 0; else if (out.y && out.z) out.z = 0;
+  out.applyQuaternion(c.q); return d;
+}
+// a bolt's path (world p, unit d, length len) against the hull slices: distance along it to the first hull it meets, or -1
+function capSegHull(c, p, d, len) {
+  const S = c.slabs; if (!S) return -1;
+  _csq.copy(c.q).invert(); const o = _cs1.copy(p).sub(c.pos).applyQuaternion(_csq), u = _cs2.copy(d).applyQuaternion(_csq);
+  const za = M.min(o.z, o.z + u.z * len), zb = M.max(o.z, o.z + u.z * len); if (zb < S.z0 || za > S.z1) return -1;
+  const k0 = M.max(0, M.floor((za - S.z0) / S.dz)), k1 = M.min(CAP_SLABS - 1, M.floor((zb - S.z0) / S.dz)); let best = -1;
+  for (let k = k0; k <= k1; k++) { const b = S.B[k]; if (b[0] > b[1]) continue; const lo = [b[0], b[2], S.z0 + k * S.dz], hi = [b[1], b[3], S.z0 + (k + 1) * S.dz], O = [o.x, o.y, o.z], U = [u.x, u.y, u.z];
+    let t0 = 0, t1 = len, ok = true;
+    for (let a = 0; a < 3 && ok; a++) { if (M.abs(U[a]) < 1e-9) { if (O[a] < lo[a] || O[a] > hi[a]) ok = false; continue } let ta = (lo[a] - O[a]) / U[a], tb = (hi[a] - O[a]) / U[a]; if (ta > tb) { const t = ta; ta = tb; tb = t } t0 = M.max(t0, ta); t1 = M.min(t1, tb); if (t0 > t1) ok = false }
+    if (ok && (best < 0 || t0 < best)) best = t0 }
+  return best;
 }
 // keep fighters from flying through hulls
 function capCollide(s) {
   for (const c of CAPS) {
     if (!c.alive && c.dying <= 0) continue;
     if (s.pos.distanceTo(c.pos) > c.L * .7) continue;
-    for (const sp of c.spheres) {
-      capWorld(c, sp.off, _v1); const d = s.pos.distanceTo(_v1), rr = sp.r * .8 + s.r;
-      if (d < rr) {
-        _v2.copy(s.pos).sub(_v1).normalize(); s.pos.copy(_v1).addScaledVector(_v2, rr); const vn = s.vel.dot(_v2); if (vn < 0) s.vel.addScaledVector(_v2, -vn * 1.6);
+    { // (was: five spheres along the spine)
+      const dd = capPush(c, s.pos, s.r, _v2);
+      if (dd > 0) {
+        s.pos.addScaledVector(_v2, dd); const vn = s.vel.dot(_v2); if (vn < 0) s.vel.addScaledVector(_v2, -vn * 1.6);
         if (s.player && -vn > 25) { // ramming a warship: you bounce off with a scrape (Dec 12)
           const at = _v1.copy(s.pos).addScaledVector(_v2, -s.r).clone();
           damageShip(s, M.min(14, -vn * .08), null, s.pos); sfx('crash', .6); sparks(at, [1, .8, .5], 14); addTrauma(.35);

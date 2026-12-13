@@ -353,7 +353,7 @@ function updFS(dt) {
   const blink = (performance.now() / 1000) % 2 < .25; for (const c of CAPS) if (c.beacons) for (const b of c.beacons) b.visible = blink && c.alive && !(c.dying > 0);
   updWrecks(dt);
 }
-function clearFS() { FLAK.length = 0; for (const b of BEAMFX) { b.busy = false; b.g.visible = false } for (const w of WRECKS) { for (const h of w.halves) scene.remove(h.g); if (w.shell) scene.remove(w.shell) } WRECKS.length = 0; DEBF.count = 0; DEBS.length = 0 }
+function clearFS() { FLAK.length = 0; for (const b of BEAMFX) { b.busy = false; b.g.visible = false } for (const w of WRECKS) { for (const h of w.halves) scene.remove(h.g); if (w.shell) scene.remove(w.shell) } WRECKS.length = 0; for (const m of DEBK) m.count = 0; DEBS.length = 0 }
 
 // ----- the death of a capital ship -----
 // 7 seconds of chain explosions and fires, then a blinding flash, a shockwave, the hull breaking in two and a debris field
@@ -364,8 +364,32 @@ const fsShellMat = new THREE.ShaderMaterial({
   transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
 });
 const DEB_N = 140, DEBS = [];
-const debFGeo = new THREE.DodecahedronGeometry(1, 0); debFGeo.scale(1.6, .5, 1);
-const DEBF = new THREE.InstancedMesh(debFGeo, new THREE.MeshStandardMaterial({ color: 0x5b636e, metalness: .8, roughness: .5 }), DEB_N); DEBF.count = 0; DEBF.frustumCulled = false; scene.add(DEBF);
+/* (Jacob, Dec 13: "I noticed rocks coming off the damaged ship, can we make that ship debris instead") the chunks were squashed
+   12-sided stones. Now they're wreckage in three shapes: a torn, bent hull plate, an I-beam girder and a wedge of armour, in hull
+   red, gunmetal and scorched black. Three instanced meshes, so still three draws for the whole debris field. */
+function debMerge(list) { // join non-indexed geometries into one
+  const gs = list.map(g => g.index ? g.toNonIndexed() : g); let n = 0; for (const g of gs) n += g.attributes.position.count;
+  const P = new Float32Array(n * 3), N = new Float32Array(n * 3); let o = 0;
+  for (const g of gs) { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N, 3)); return out;
+}
+const DEB_GEO = (() => {
+  // a hull plate, bent along its middle, with a torn, ragged edge
+  const plate = new THREE.BoxGeometry(2.4, .1, 1.6, 6, 1, 4), pp = plate.attributes.position;
+  for (let i = 0; i < pp.count; i++) { let x = pp.getX(i), y = pp.getY(i), z = pp.getZ(i); if (x > 0) { const a = .55; const nx = x * M.cos(a) - y * M.sin(a), ny = x * M.sin(a) + y * M.cos(a); x = nx; y = ny }
+    if (M.abs(z) > .7 || x > 1) { x += (M.random() - .5) * .35; z *= .75 + M.random() * .35 } pp.setXYZ(i, x, y, z) }
+  plate.computeVertexNormals();
+  // an I-beam girder: web and two flanges, its end sheared off at an angle
+  const web = new THREE.BoxGeometry(.07, .5, 3.2), f1 = new THREE.BoxGeometry(.42, .07, 3.2), f2 = f1.clone(); f1.translate(0, .25, 0); f2.translate(0, -.25, 0);
+  const girder = debMerge([web, f1, f2]), gp = girder.attributes.position; for (let i = 0; i < gp.count; i++) if (gp.getZ(i) > 0) gp.setZ(i, gp.getZ(i) - gp.getY(i) * .9);
+  // a wedge of armour: a thick triangular slab with a bevelled face
+  const wedge = new THREE.CylinderGeometry(1, 1.1, .45, 3, 1); wedge.rotateZ(.12); wedge.scale(1.3, 1, .9);
+  return [plate, girder, wedge.toNonIndexed()];
+})();
+const DEB_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: .5, roughness: .68, envMapIntensity: .55 });
+const DEB_TINT = [[.42, .1, .08], [.3, .31, .33], [.07, .065, .06], [.5, .14, .1]]; // hull red, gunmetal, scorched black, bright red plating
+const DEBK = DEB_GEO.map(g => { const m = new THREE.InstancedMesh(g, DEB_MAT, DEB_N); m.count = 0; m.frustumCulled = false; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(DEB_N * 3), 3); scene.add(m); return m });
+const DEBF = DEBK[0]; // (older code clears this one)
 function capBreak(c) {
   if (c.team === 1) GAME.slowT = 1.4; // a moment of slow motion as the warship goes
   const p = c.pos.clone(), fw = V3(0, 0, 1).applyQuaternion(c.q), up = V3(0, 1, 0).applyQuaternion(c.q), cut = rnd(-.15, .2) * c.L;
@@ -434,15 +458,18 @@ function updWrecks(dt) {
     if (W.t > 150) { for (const h of W.halves) scene.remove(h.g); WRECKS.splice(i, 1) }
   }
   // debris field
-  let n = 0;
+  let n = 0; const nk = [0, 0, 0];
   for (let i = DEBS.length - 1; i >= 0; i--) {
     const d = DEBS[i]; d.t += dt; d.p.addScaledVector(d.v, dt); d.v.multiplyScalar(M.exp(-dt * .12));
     _wq.setFromEuler(_e1.set(d.w.x * dt, d.w.y * dt, d.w.z * dt)); d.q.multiply(_wq);
     if (d.burn > d.t && M.random() < dt * 10) emit(d.p, null, rnd(.4, .9), d.s * .5, d.s * 1.4, d.t < 4 ? [1.4, .6, .2] : [.14, .12, .11], .7, .5);
     if (d.t > 160) { DEBS.splice(i, 1); continue }
-    _wm.compose(d.p, d.q, _ws.setScalar(d.s)); DEBF.setMatrixAt(n++, _wm);
+    if (d.k === undefined) { d.k = M.random() < .55 ? 0 : M.random() < .5 ? 1 : 2; d.col = DEB_TINT[M.floor(M.random() * DEB_TINT.length)] }
+    const im = DEBK[d.k], j = nk[d.k]++; _wm.compose(d.p, d.q, _ws.setScalar(d.s * (d.k === 1 ? .8 : 1))); im.setMatrixAt(j, _wm);
+    const ch = d.burn > d.t ? 1 - .7 * (1 - (d.t / d.burn)) : 1; im.instanceColor.setXYZ(j, d.col[0] * ch + (1 - ch) * .9, d.col[1] * ch + (1 - ch) * .35, d.col[2] * ch + (1 - ch) * .1); // glowing hot while it burns
+    n++;
   }
-  DEBF.count = n; DEBF.instanceMatrix.needsUpdate = true;
+  for (let k = 0; k < 3; k++) { DEBK[k].count = nk[k]; DEBK[k].instanceMatrix.needsUpdate = true; DEBK[k].instanceColor.needsUpdate = true }
   // fighters bounce off the big chunks of debris
   if (PLAYER && PLAYER.alive) for (const d of DEBS) { if (d.s < 7) continue; const dd = d.p.distanceTo(PLAYER.pos); if (dd < d.s + PLAYER.r) { _v1.copy(PLAYER.pos).sub(d.p).normalize(); PLAYER.pos.copy(d.p).addScaledVector(_v1, d.s + PLAYER.r); const vn = PLAYER.vel.dot(_v1); if (vn < 0) { PLAYER.vel.addScaledVector(_v1, -vn * 1.5); if (-vn > 30) { damageShip(PLAYER, M.min(40, -vn * .3), null, PLAYER.pos); sfx('crash', .5) } } } }
 }

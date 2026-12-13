@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script><script>/* no-3D test page (tools/mknogl.py) */(function(){var q=new URLSearchParams(location.search);try{window.AudioContext=undefined;window.webkitAudioContext=undefined;HTMLMediaElement.prototype.play=function(){return Promise.resolve()}}catch(e){}if(q.get('touch')==='1')window.ontouchstart=null;if(q.get('seed')==='rich'){var R="{\"v\": 1, \"rep\": {\"coal\": 42, \"trd\": 30, \"pir\": -60, \"dom\": -80}, \"name\": \"Ace\", \"cash\": 2500000, \"ship\": \"lancer\", \"owned\": [\"striker\", \"lancer\", \"challenger\", \"omen\", \"northstar\"], \"upg\": {\"gun\": 3, \"shd\": 5, \"hull\": 2, \"eng\": 1, \"mis\": 2, \"cargo\": 1}, \"nano\": 3, \"bat\": 2, \"sys\": \"haven\", \"st\": \"haven_st\", \"mission\": null, \"done\": 14, \"kills\": 120, \"xp\": 9000, \"story\": 9, \"storyV2\": 1, \"started\": 1, \"crV2\": 1, \"supV2\": 1, \"xpV2\": 1, \"set\": {\"diff\": 1, \"music\": 0.7, \"sfx\": 0.9, \"invert\": 0, \"shake\": 1, \"glow\": 1, \"aim\": 1, \"sens\": 1, \"auto\": 1, \"view\": 0, \"copilot\": 1, \"chat\": 1, \"assist\": 1}}",g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return k==='novalanes1'?R:g.call(this,k)}}window.addEventListener('error',function(e){var d=document.getElementById('noglErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'noglErr'}));d.style.cssText='position:fixed;left:0;bottom:0;z-index:99999;background:#400;color:#fff;font:12px monospace;padding:2px 6px;max-width:100vw';d.textContent='Script error: '+e.message+' @'+e.lineno});})()</script>
-<meta name="build" content="1797181254">
+<meta name="build" content="1797181724">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -95,7 +95,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797181257","three/addons/":"./lib/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797181726","three/addons/":"./lib/jsm/"}}</script>
 <style>
 :root{--vw:1vw;--vh:1vh}/* one hundredth of the app's width and height: the screen's own, except when a device is held upright and the app is turned a quarter (set in resize) */
 @font-face{font-family:'Orbitron';font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}
@@ -2512,7 +2512,8 @@ function buildCap(o) {
   const g = new THREE.Group(); g.add(m); g.position.copy(o.pos); g.lookAt(o.look); scene.add(g);
   const w = p.w, h = p.h, L = p.l;
   const c = { g, pos: g.position, q: g.quaternion, team: o.team, name: o.name, w, h, L, alive: true, parts: [], spheres: [], beamT: rnd(1, 3), dying: 0, vel: V3(), r: L * .5, hullObj: m };
-  for (let i = 0; i < 5; i++) { const z = -L * .4 + i * L * .2; c.spheres.push({ off: V3(0, 0, z), r: (i === 4 ? .32 : .46) * w }) }
+  for (let i = 0; i < 5; i++) { const z = -L * .4 + i * L * .2; c.spheres.push({ off: V3(0, 0, z), r: (i === 4 ? .32 : .46) * w }) } // (AI steering still uses these)
+  c.slabs = capSlabs(c, def.model + def.len);
   const add = (kind, off, hp, obj, r, dir) => { const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: o.team, alive: true, cd: rnd(0, 1), name: o.name }; if (obj) { const mg = mountPart(c, obj, off, dir); pt.mount = mg; pt.off = mg.position.clone().add(V3(0, r * .5, 0).applyQuaternion(mg.quaternion)) } c.parts.push(pt); return pt };
   // turrets along the deck
   const tg = MODELS.turret_Laser_Quad;
@@ -2804,22 +2805,74 @@ function capHit(b, step) {
       const t = segEllip(b.p, b.d, step, c); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (!nearGen(c, _v2) && !aimsAtPart(c, b, true)) { shellHit(c, _v2, b.owner); return true } } // the shield is open right around each generator, so you can reach them
     }
     if (aimsAtPart(c, b, up)) return false; // on its way to a weak point: let it fly on
-    for (const s of c.spheres) {
-      capWorld(c, s.off, _v3); const t = segSphere(b.p, b.d, step, _v3, s.r * .82);
+    {
+      const t = capSegHull(c, b.p, b.d, step); // the hull as measured from the model (was five spheres)
       if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (up) { shellHit(c, _v2, b.owner); return true } if (pl) microBoom(_v2); else sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
     }
   }
   return false;
+}
+// ----- hull collision measured from the model (Jacob, Dec 13: "I was able to clip through some of the capital ship") -----
+// Five spheres along the spine used to stand in for the hull: on the 900 m Tyrant they left 40-50 m gaps between them and missed the
+// superstructure entirely. Now the hull is cut into 32 slices along its length and each slice is the box around the model's own
+// vertices in it (worked out once per model), so ships and bolts meet the hull where it really is.
+const CAP_SLABS = 32, PROTO_SLABS = {}, _cs1 = V3(), _cs2 = V3(), _csq = new THREE.Quaternion();
+function capSlabs(c, key) {
+  if (PROTO_SLABS[key]) return PROTO_SLABS[key];
+  // every triangle of the hull is clipped to each slice it crosses (a low-poly hull has long faces with no corner inside a slice)
+  c.g.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(c.g.matrixWorld).invert(), m = new THREE.Matrix4(), tris = []; let z0 = 1e9, z1 = -1e9;
+  c.hullObj.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; m.multiplyMatrices(inv, o.matrixWorld); const pa = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : pa.count;
+    const P = []; for (let i = 0; i < pa.count; i++) { const v = V3().fromBufferAttribute(pa, i).applyMatrix4(m); P.push(v); if (v.z < z0) z0 = v.z; if (v.z > z1) z1 = v.z }
+    for (let i = 0; i + 2 < n; i += 3) tris.push([P[ix ? ix.getX(i) : i], P[ix ? ix.getX(i + 1) : i + 1], P[ix ? ix.getX(i + 2) : i + 2]]) });
+  if (!tris.length) return null;
+  const dz = (z1 - z0) / CAP_SLABS, B = []; for (let i = 0; i < CAP_SLABS; i++) B.push([1e9, -1e9, 1e9, -1e9]);
+  const clip = (poly, zc, keepAbove) => { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], ia = keepAbove ? a.z >= zc : a.z <= zc, ib = keepAbove ? b.z >= zc : b.z <= zc;
+      if (ia) out.push(a); if (ia !== ib) { const t = (zc - a.z) / (b.z - a.z); out.push(V3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, zc)) } } return out };
+  for (const t of tris) {
+    const tz0 = M.min(t[0].z, t[1].z, t[2].z), tz1 = M.max(t[0].z, t[1].z, t[2].z);
+    const k0 = M.max(0, M.floor((tz0 - z0) / dz)), k1 = M.min(CAP_SLABS - 1, M.floor((tz1 - z0) / dz));
+    for (let k = k0; k <= k1; k++) { const zl = z0 + k * dz, zh = zl + dz; let poly = k0 === k1 ? t : clip(clip(t, zl, true), zh, false); const b = B[k];
+      for (const v of poly) { if (v.x < b[0]) b[0] = v.x; if (v.x > b[1]) b[1] = v.x; if (v.y < b[2]) b[2] = v.y; if (v.y > b[3]) b[3] = v.y } }
+  }
+  return PROTO_SLABS[key] = { z0, z1, dz, B };
+}
+// a sphere (world point p, radius r) inside the hull? returns how far to push it out, and the way out in `out` (world); 0 when clear
+function capPush(c, p, r, out) {
+  const S = c.slabs; if (!S) return 0;
+  _csq.copy(c.q).invert(); const l = _cs1.copy(p).sub(c.pos).applyQuaternion(_csq);
+  if (l.z < S.z0 - r || l.z > S.z1 + r) return 0;
+  const k0 = M.max(0, M.floor((l.z - r - S.z0) / S.dz)), k1 = M.min(CAP_SLABS - 1, M.floor((l.z + r - S.z0) / S.dz));
+  let px = -1e9, nx = -1e9, py = -1e9, ny = -1e9, hit = false;
+  for (let k = k0; k <= k1; k++) { const b = S.B[k]; if (b[0] > b[1]) continue;
+    if (l.x < b[0] - r || l.x > b[1] + r || l.y < b[2] - r || l.y > b[3] + r) continue; hit = true;
+    px = M.max(px, b[1] + r - l.x); nx = M.max(nx, l.x - (b[0] - r)); py = M.max(py, b[3] + r - l.y); ny = M.max(ny, l.y - (b[2] - r)) }
+  if (!hit) return 0;
+  const pz = S.z1 + r - l.z, nz = l.z - (S.z0 - r), d = M.min(px, nx, py, ny, pz, nz);
+  out.set(d === px ? 1 : d === nx ? -1 : 0, d === py ? 1 : d === ny ? -1 : 0, d === pz ? 1 : d === nz ? -1 : 0);
+  if (out.x && (out.y || out.z)) out.y = out.z = 0; else if (out.y && out.z) out.z = 0;
+  out.applyQuaternion(c.q); return d;
+}
+// a bolt's path (world p, unit d, length len) against the hull slices: distance along it to the first hull it meets, or -1
+function capSegHull(c, p, d, len) {
+  const S = c.slabs; if (!S) return -1;
+  _csq.copy(c.q).invert(); const o = _cs1.copy(p).sub(c.pos).applyQuaternion(_csq), u = _cs2.copy(d).applyQuaternion(_csq);
+  const za = M.min(o.z, o.z + u.z * len), zb = M.max(o.z, o.z + u.z * len); if (zb < S.z0 || za > S.z1) return -1;
+  const k0 = M.max(0, M.floor((za - S.z0) / S.dz)), k1 = M.min(CAP_SLABS - 1, M.floor((zb - S.z0) / S.dz)); let best = -1;
+  for (let k = k0; k <= k1; k++) { const b = S.B[k]; if (b[0] > b[1]) continue; const lo = [b[0], b[2], S.z0 + k * S.dz], hi = [b[1], b[3], S.z0 + (k + 1) * S.dz], O = [o.x, o.y, o.z], U = [u.x, u.y, u.z];
+    let t0 = 0, t1 = len, ok = true;
+    for (let a = 0; a < 3 && ok; a++) { if (M.abs(U[a]) < 1e-9) { if (O[a] < lo[a] || O[a] > hi[a]) ok = false; continue } let ta = (lo[a] - O[a]) / U[a], tb = (hi[a] - O[a]) / U[a]; if (ta > tb) { const t = ta; ta = tb; tb = t } t0 = M.max(t0, ta); t1 = M.min(t1, tb); if (t0 > t1) ok = false }
+    if (ok && (best < 0 || t0 < best)) best = t0 }
+  return best;
 }
 // keep fighters from flying through hulls
 function capCollide(s) {
   for (const c of CAPS) {
     if (!c.alive && c.dying <= 0) continue;
     if (s.pos.distanceTo(c.pos) > c.L * .7) continue;
-    for (const sp of c.spheres) {
-      capWorld(c, sp.off, _v1); const d = s.pos.distanceTo(_v1), rr = sp.r * .8 + s.r;
-      if (d < rr) {
-        _v2.copy(s.pos).sub(_v1).normalize(); s.pos.copy(_v1).addScaledVector(_v2, rr); const vn = s.vel.dot(_v2); if (vn < 0) s.vel.addScaledVector(_v2, -vn * 1.6);
+    { // (was: five spheres along the spine)
+      const dd = capPush(c, s.pos, s.r, _v2);
+      if (dd > 0) {
+        s.pos.addScaledVector(_v2, dd); const vn = s.vel.dot(_v2); if (vn < 0) s.vel.addScaledVector(_v2, -vn * 1.6);
         if (s.player && -vn > 25) { // ramming a warship: you bounce off with a scrape (Dec 12)
           const at = _v1.copy(s.pos).addScaledVector(_v2, -s.r).clone();
           damageShip(s, M.min(14, -vn * .08), null, s.pos); sfx('crash', .6); sparks(at, [1, .8, .5], 14); addTrauma(.35);
@@ -3229,7 +3282,7 @@ function updFS(dt) {
   const blink = (performance.now() / 1000) % 2 < .25; for (const c of CAPS) if (c.beacons) for (const b of c.beacons) b.visible = blink && c.alive && !(c.dying > 0);
   updWrecks(dt);
 }
-function clearFS() { FLAK.length = 0; for (const b of BEAMFX) { b.busy = false; b.g.visible = false } for (const w of WRECKS) { for (const h of w.halves) scene.remove(h.g); if (w.shell) scene.remove(w.shell) } WRECKS.length = 0; DEBF.count = 0; DEBS.length = 0 }
+function clearFS() { FLAK.length = 0; for (const b of BEAMFX) { b.busy = false; b.g.visible = false } for (const w of WRECKS) { for (const h of w.halves) scene.remove(h.g); if (w.shell) scene.remove(w.shell) } WRECKS.length = 0; for (const m of DEBK) m.count = 0; DEBS.length = 0 }
 
 // ----- the death of a capital ship -----
 // 7 seconds of chain explosions and fires, then a blinding flash, a shockwave, the hull breaking in two and a debris field
@@ -3240,8 +3293,32 @@ const fsShellMat = new THREE.ShaderMaterial({
   transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
 });
 const DEB_N = 140, DEBS = [];
-const debFGeo = new THREE.DodecahedronGeometry(1, 0); debFGeo.scale(1.6, .5, 1);
-const DEBF = new THREE.InstancedMesh(debFGeo, new THREE.MeshStandardMaterial({ color: 0x5b636e, metalness: .8, roughness: .5 }), DEB_N); DEBF.count = 0; DEBF.frustumCulled = false; scene.add(DEBF);
+/* (Jacob, Dec 13: "I noticed rocks coming off the damaged ship, can we make that ship debris instead") the chunks were squashed
+   12-sided stones. Now they're wreckage in three shapes: a torn, bent hull plate, an I-beam girder and a wedge of armour, in hull
+   red, gunmetal and scorched black. Three instanced meshes, so still three draws for the whole debris field. */
+function debMerge(list) { // join non-indexed geometries into one
+  const gs = list.map(g => g.index ? g.toNonIndexed() : g); let n = 0; for (const g of gs) n += g.attributes.position.count;
+  const P = new Float32Array(n * 3), N = new Float32Array(n * 3); let o = 0;
+  for (const g of gs) { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N, 3)); return out;
+}
+const DEB_GEO = (() => {
+  // a hull plate, bent along its middle, with a torn, ragged edge
+  const plate = new THREE.BoxGeometry(2.4, .1, 1.6, 6, 1, 4), pp = plate.attributes.position;
+  for (let i = 0; i < pp.count; i++) { let x = pp.getX(i), y = pp.getY(i), z = pp.getZ(i); if (x > 0) { const a = .55; const nx = x * M.cos(a) - y * M.sin(a), ny = x * M.sin(a) + y * M.cos(a); x = nx; y = ny }
+    if (M.abs(z) > .7 || x > 1) { x += (M.random() - .5) * .35; z *= .75 + M.random() * .35 } pp.setXYZ(i, x, y, z) }
+  plate.computeVertexNormals();
+  // an I-beam girder: web and two flanges, its end sheared off at an angle
+  const web = new THREE.BoxGeometry(.07, .5, 3.2), f1 = new THREE.BoxGeometry(.42, .07, 3.2), f2 = f1.clone(); f1.translate(0, .25, 0); f2.translate(0, -.25, 0);
+  const girder = debMerge([web, f1, f2]), gp = girder.attributes.position; for (let i = 0; i < gp.count; i++) if (gp.getZ(i) > 0) gp.setZ(i, gp.getZ(i) - gp.getY(i) * .9);
+  // a wedge of armour: a thick triangular slab with a bevelled face
+  const wedge = new THREE.CylinderGeometry(1, 1.1, .45, 3, 1); wedge.rotateZ(.12); wedge.scale(1.3, 1, .9);
+  return [plate, girder, wedge.toNonIndexed()];
+})();
+const DEB_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: .5, roughness: .68, envMapIntensity: .55 });
+const DEB_TINT = [[.42, .1, .08], [.3, .31, .33], [.07, .065, .06], [.5, .14, .1]]; // hull red, gunmetal, scorched black, bright red plating
+const DEBK = DEB_GEO.map(g => { const m = new THREE.InstancedMesh(g, DEB_MAT, DEB_N); m.count = 0; m.frustumCulled = false; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(DEB_N * 3), 3); scene.add(m); return m });
+const DEBF = DEBK[0]; // (older code clears this one)
 function capBreak(c) {
   if (c.team === 1) GAME.slowT = 1.4; // a moment of slow motion as the warship goes
   const p = c.pos.clone(), fw = V3(0, 0, 1).applyQuaternion(c.q), up = V3(0, 1, 0).applyQuaternion(c.q), cut = rnd(-.15, .2) * c.L;
@@ -3310,15 +3387,18 @@ function updWrecks(dt) {
     if (W.t > 150) { for (const h of W.halves) scene.remove(h.g); WRECKS.splice(i, 1) }
   }
   // debris field
-  let n = 0;
+  let n = 0; const nk = [0, 0, 0];
   for (let i = DEBS.length - 1; i >= 0; i--) {
     const d = DEBS[i]; d.t += dt; d.p.addScaledVector(d.v, dt); d.v.multiplyScalar(M.exp(-dt * .12));
     _wq.setFromEuler(_e1.set(d.w.x * dt, d.w.y * dt, d.w.z * dt)); d.q.multiply(_wq);
     if (d.burn > d.t && M.random() < dt * 10) emit(d.p, null, rnd(.4, .9), d.s * .5, d.s * 1.4, d.t < 4 ? [1.4, .6, .2] : [.14, .12, .11], .7, .5);
     if (d.t > 160) { DEBS.splice(i, 1); continue }
-    _wm.compose(d.p, d.q, _ws.setScalar(d.s)); DEBF.setMatrixAt(n++, _wm);
+    if (d.k === undefined) { d.k = M.random() < .55 ? 0 : M.random() < .5 ? 1 : 2; d.col = DEB_TINT[M.floor(M.random() * DEB_TINT.length)] }
+    const im = DEBK[d.k], j = nk[d.k]++; _wm.compose(d.p, d.q, _ws.setScalar(d.s * (d.k === 1 ? .8 : 1))); im.setMatrixAt(j, _wm);
+    const ch = d.burn > d.t ? 1 - .7 * (1 - (d.t / d.burn)) : 1; im.instanceColor.setXYZ(j, d.col[0] * ch + (1 - ch) * .9, d.col[1] * ch + (1 - ch) * .35, d.col[2] * ch + (1 - ch) * .1); // glowing hot while it burns
+    n++;
   }
-  DEBF.count = n; DEBF.instanceMatrix.needsUpdate = true;
+  for (let k = 0; k < 3; k++) { DEBK[k].count = nk[k]; DEBK[k].instanceMatrix.needsUpdate = true; DEBK[k].instanceColor.needsUpdate = true }
   // fighters bounce off the big chunks of debris
   if (PLAYER && PLAYER.alive) for (const d of DEBS) { if (d.s < 7) continue; const dd = d.p.distanceTo(PLAYER.pos); if (dd < d.s + PLAYER.r) { _v1.copy(PLAYER.pos).sub(d.p).normalize(); PLAYER.pos.copy(d.p).addScaledVector(_v1, d.s + PLAYER.r); const vn = PLAYER.vel.dot(_v1); if (vn < 0) { PLAYER.vel.addScaledVector(_v1, -vn * 1.5); if (-vn > 30) { damageShip(PLAYER, M.min(40, -vn * .3), null, PLAYER.pos); sfx('crash', .5) } } } }
 }
@@ -7158,6 +7238,7 @@ Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO })
 const CHANGES = [
   'Evade is two full barrel rolls again, with the camera held level',
   'A dying warship\'s crew screams over the radio as the ship comes apart',
+  'You can no longer fly through parts of a warship, and its debris is hull plating and girders instead of rocks',
   'Warships die in an 18-second cascade of big blasts, then a huge reactor explosion with a cinematic camera. Get clear: it destroys every fighter nearby',
   'Evade fixed: the camera no longer jumps during the sidestep',
   'Tail gun is now a laser flak cannon: it shoots down missiles chasing you and knocks fighters off your six',
