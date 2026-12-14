@@ -111,11 +111,13 @@ function engineFx(s, dt) {
   const boost = s.boosting || s.cruise === 2 || (s.player && GAME.lane), thr = clamp(s.spd / (s.def.spd * .9), .25, 1.4);
   const c = s.player ? [.35, .7, 1.25] : s.team === 1 ? [1.25, .38, .22] : s.team === 2 ? [1.1, .75, .4] : [.4, .75, 1.25];
   if (boost) { c[0] *= 1.15; c[1] *= 1.15 }
+  // (Jacob, Dec 13: "The engines are a bit too bright and distract on the screen") your own jets burn at about half the light, other ships a little softer
+  { const k = s.player ? .5 : .85; c[0] *= k; c[1] *= k; c[2] *= k }
   if (s.player && cockpitOn()) return;
   const d = cam.position.distanceToSquared(s.pos); if (d > 4500 * 4500) return;
   const jit = .9 + M.random() * .2;
   for (let i = 0; i < s.eng.length; i++) { // one jet per real nozzle, sized to it
-    const e = s.eng[i], r = s.engR[i] * (s.player ? .85 : 1), len = r * (2.6 + thr * 3.6 + (boost ? 5 : 0)) * jit;
+    const e = s.eng[i], r = s.engR[i] * (s.player ? .85 : 1), len = r * (2.6 + thr * 3.6 + (boost ? 5 : 0)) * jit * (s.player ? .75 : 1);
     _pv.copy(e).applyQuaternion(s.q).add(s.pos);
     flameAdd(_pv, s.q, r, len, c);
     emit(_pv, null, M.min(.03, dt * 1.5), r * .9 * (boost ? 1.3 : 1), r * .7, [c[0] * .5, c[1] * .5, c[2] * .5], .4); // one or two alive at any frame rate (a fixed 30 ms stacked five deep on a 165 Hz screen)
@@ -311,7 +313,7 @@ function trailsDraw() {
   let v = 0, ix = 0; const now = performance.now() / 1000, cp = cam.position;
   for (const s of SHIPS_LIVE) {
     if (!s.trails || (s.player && cockpitOn())) continue;
-    const c = s.player ? [.35, .7, 1.25] : s.team === 1 ? [1.25, .38, .22] : s.team === 2 ? [1.1, .75, .4] : [.4, .75, 1.25];
+    const c = s.player ? [.2, .4, .72] : s.team === 1 ? [1.06, .32, .19] : s.team === 2 ? [.94, .64, .34] : [.34, .64, 1.06]; // a touch dimmer than the old trails, your own about 40% dimmer (Dec 13)
     const bw = s.boosting || s.cruise === 2 ? 1.35 : 1, life = s.player ? TRAIL_LIFE_P : TRAIL_LIFE;
     // several nozzles side by side add up: share the light between them so a four-engine ship keeps its colour and does not burn to white
     const share = 1 / M.sqrt(M.max(1, s.eng.length));

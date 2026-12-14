@@ -103,7 +103,7 @@ function updPlayer(dt) {
   if (tapAt) { let best = null, bd = 70; for (const t of targetables(true)) { const [x, y, on] = proj(t.pos || t.wpos); if (!on) continue; const d = M.hypot(x - tapAt[0], y - tapAt[1]); if (d < bd) { bd = d; best = t } } if (best) { GAME.tgt = best; GAME.tgtAuto = false; sfx('click', .45) } tapAt = null }
   // Auto Aim (Jacob, Dec 12: Auto Fire was too much). You fire: a tap, the fire button or a trigger. The guns bend every shot onto the
   // lead point of the enemy under the gun reticle, and when your aim is close enough on that lead point they fire by themselves,
-  // so a near miss still lands. Nothing fires at empty space or at rocks on its own any more.
+  // so a near miss still lands. Nothing fires at empty space on its own; asteroids get the Drilling Laser (drillTick) instead.
   P.autoF = false;
   updPip(dt);
   if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < GUN_RANGE + 40 && PIP.near && !P.cruise && !FEAT.cold && !GAME.lane && !GAME.ap) { IN.fire = true; P.autoF = true }
@@ -121,6 +121,7 @@ function updPlayer(dt) {
     else if (mAim()) aim = aimPoint(P, new THREE.Vector3());
     shoot(P, aim);
   }
+  drillTick(P, dt, IN.fire || !!PIP.t || !!P.cruise || !!GAME.lane || !!GAME.ap || !!GAME.dock || !!FEAT.cold);
   // missiles: lock on by keeping the target near the crosshair
   const t = GAME.tgt; let lockable = false;
   if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 1000 + (t.r || 0) && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36) && (!t.cap || partVisible(t.cap, t, P.pos))) lockable = true } // no lock through the hull
@@ -679,3 +680,55 @@ function updCockpit(dt) {
   cockT -= dt; if (cockT <= 0) { cockT = .12; drawCockScreen() }
 }
 function toggleView() { SAVE.set.view = SAVE.set.view === 1 ? 0 : 1; save(); sfx('click', .5); banner(SAVE.set.view ? 'Cockpit View' : 'Chase View', ''); if (!SAVE.set.view) snapCam() }
+
+// ================= Drilling Laser =================
+// (Jacob, Dec 13: "Autofire didn't feel like working on the asteroids. Change the asteroid autofire to a drilling laser that shoots a yellow beam,
+// make it have a range of 1000 meters, works only on asteroids.") Point the nose at an asteroid or chunk within 1 km and a yellow beam
+// locks on by itself and cuts it apart. It never touches ships, and it holds off while your guns are firing or an enemy is under the reticle.
+// The Mining Laser utility makes it cut faster, the same way it made the guns hit rocks harder.
+const DRILL_RANGE = 1000, DRILL_DPS = 80, DRILL_TICK = .12;
+let DRILL = null;
+function drillFx() {
+  if (DRILL) return DRILL;
+  const geo = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true); geo.rotateX(M.PI / 2); geo.translate(0, 0, .5); // base at the origin, runs along +z
+  const mat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const g = new THREE.Group(), core = new THREE.Mesh(geo, mat(0xffd02a, .8)), glow = new THREE.Mesh(geo, mat(0xffaa00, .22));
+  g.add(glow, core); g.visible = false; core.frustumCulled = glow.frustumCulled = false; scene.add(g);
+  return DRILL = { g, core, glow, tk: 0, snd: null, rk: null };
+}
+function drillSound(on) {
+  if (!AC || !BUF.tractor || AC.state !== 'running') return; const D = DRILL;
+  if (!D.snd) { const s = AC.createBufferSource(); s.buffer = BUF.tractor; s.loop = true; s.playbackRate.value = 1.35; const g = AC.createGain(); g.gain.value = 0; s.connect(g); g.connect(SFXG); s.start(); D.snd = { s, g } }
+  D.snd.g.gain.setTargetAtTime(on ? .16 : 0, AC.currentTime, on ? .05 : .12);
+}
+function drillTick(P, dt, busy) {
+  const D = drillFx(); D.live = 1; let best = null, bt = 1e9;
+  if (!busy && P.alive) {
+    const fw = aimFwd(P, _v4);
+    for (const o of OBST) {
+      const rk = o.rock; if (!rk || rk.gone || !o.r) continue;
+      _v1.copy(o.pos).sub(P.pos); const along = _v1.dot(fw), R = o.r * .9; if (along <= 0 || along - R > DRILL_RANGE) continue;
+      const perp = M.sqrt(M.max(0, _v1.lengthSq() - along * along));
+      if (perp > R + M.min(30, along * .05)) continue; // a little help: the beam takes a rock just off the crosshair
+      const t = along - R; if (t < bt) { bt = t; best = o }
+    }
+  }
+  const on = !!best; D.g.visible = on; drillSound(on);
+  if (!on) { D.tk = 0; D.rk = null; return }
+  // from between the guns to the near face of the rock
+  const g0 = P.guns[0], g1 = P.guns[1] || g0, from = _v2.copy(g0).add(g1).multiplyScalar(.5).applyQuaternion(P.q).add(P.pos);
+  if (cockpitOn()) from.addScaledVector(fwdOf(P, _v3), 22);
+  const to = _v3.copy(from).sub(best.pos).normalize().multiplyScalar(best.r * .82).add(best.pos), len = from.distanceTo(to);
+  D.g.position.copy(from); D.g.lookAt(to);
+  const fl = .85 + M.random() * .3, w = M.min(2.2, .5 + len / 900);
+  D.core.scale.set(.16 * w * fl, .16 * w * fl, len); D.glow.scale.set(.7 * w * fl, .7 * w * fl, len);
+  // hot yellow sparks and grit where it bites
+  if (M.random() < dt * 40) { _v1.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(10, 30)).addScaledVector(_v2.copy(from).sub(to).normalize(), 12); emit(to, _v1, rnd(.2, .4), rnd(1, 2), .3, [1.5, 1.15, .35], 1, .5) }
+  if (D.rk !== best) { D.rk = best; D.tk = 0 }
+  if ((D.tk -= dt) <= 0) {
+    D.tk = DRILL_TICK;
+    const mine = fitted('util') === 'mlaser' ? 2 + wmk('mlaser') : 1;
+    rockHit(best, DRILL_DPS * DRILL_TICK * mine * (1 + SAVE.upg.gun * .1), P, to.clone());
+  }
+}
+function drillOff() { if (DRILL) { DRILL.g.visible = false; DRILL.rk = null; drillSound(false) } }

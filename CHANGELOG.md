@@ -2,6 +2,13 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.13.2 (Dec 13, 2026; test page)
+
+Jacob's notes after flying 0.13.1:
+- Drilling Laser ("Autofire didn't feel like working on the asteroids"): point your nose at an asteroid or chunk within 1 km and a yellow beam locks on by itself and cuts it apart. It works only on asteroids, never ships, and holds off while your guns fire or an enemy is under the reticle. The Mining Laser makes it cut faster.
+- Engines glow softer: your own flames and trails burn at about half the light, other ships a little softer.
+- A ship you turned on the hangar pad now swings back and launches nose first, instead of flying out sideways.
+
 ## 0.12.5 hotfix (Dec 13, 2026; public)
 
 - Fixed a freeze: with a warship part (generator, turret, beam, hangar) targeted below a quarter health, a D.E.N.I.S.E. check threw an error every frame and the rest of the frame was skipped. Found while testing 0.12.6. Only this one line changed in the public game.

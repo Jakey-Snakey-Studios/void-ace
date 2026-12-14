@@ -122,7 +122,7 @@ function updRaids(dt) {
 let gateT = 0;
 function step(dt) {
   gateT += dt; updPorts(gateT); if (CUR) for (const g of CUR.gates) g.disc.material.uniforms.t.value = gateT;
-  if (GAME.mode !== 'title') updPlayer(dt);
+  if (DRILL) DRILL.live = 0; if (GAME.mode !== 'title') updPlayer(dt); if (DRILL && !DRILL.live && DRILL.g.visible) drillOff(); // the drilling laser shuts off whenever the flying controls are not running (dead, docking, a lane, the title)
   for (let i = SHIPS_LIVE.length - 1; i >= 0; i--) { const s = SHIPS_LIVE[i]; if (!s.player && s.ai) { aiThink(s, dt); if (GAME.battle) capCollide(s) } s.hitT && (s.hitT = M.max(0, s.hitT - dt)); if (!s.player && s.shT !== undefined) { s.shT -= dt; if (s.shT <= 0 && s.sh < s.shMax) s.sh = M.min(s.shMax, s.sh + s.shMax * .08 * dt) } }
   flameBegin(); for (const s of SHIPS_LIVE) { engineFx(s, dt); damageFx(s, dt) } flameEnd(dt); trailsDraw();
   updBattle(dt); updWarships(dt); updCaps(dt); updFS(dt); updTail(dt); updRaids(dt); updTurrets(dt);
@@ -183,11 +183,11 @@ function frame(now) {
   if (PRESS.has('pause') && GAME.mode !== 'title') { GAME.paused ? closePause() : (!anyPanel() && openPause()) }
   if (PRESS.has('map') && GAME.mode !== 'title' && !GAME.docked) { $('map').classList.contains('hide') ? (!anyPanel() && openMap()) : show('map', false) }
   if (station && !GAME.hangar) {
-    if (!frozenDrawn) { draw(); frozenDrawn = true } // render once behind the station menu
+    if (!frozenDrawn) { draw(); frozenDrawn = true; drillOff() } // render once behind the station menu
     PRESS.clear(); return;
   }
   frozenDrawn = false;
-  if (!paused) step(dt);
+  if (!paused) step(dt); else if (DRILL && DRILL.snd) drillOff(); // no drill hum under the pause menu or the map
   if (GAME.hangar) hangarTick(dt); // the hangar keeps moving while its panels are open
   PRESS.clear();
   // keep it smooth: lower the resolution if frames run slow (before drawing, so a resize never shows a blank frame)
@@ -309,10 +309,12 @@ window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgt
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, cargoUsed, cargoCap, dropPod, COM, CM, updCruiseFx }); // Dec 12 test hooks: far traffic, junk dealers, radio
 Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO }); // Dec 13 test hooks: ship lineup for the shading pass
+Object.assign(window.__nl, { DRILL: () => DRILL, drillTick }); // Dec 13 test hook: the drilling laser
 Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, wsFor, SV: () => SAVE, STORY }); // Dec 13 test hooks: warship encounters, wingmen
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Drilling Laser: point at an asteroid within 1 km and a yellow beam cuts it apart by itself (asteroids only). Your engines glow softer, and a ship turned on the hangar pad launches nose first',
   'Evade is two full barrel rolls again, with the camera held level',
   'A dying warship\'s crew screams over the radio as the ship comes apart',
   'You can no longer fly through parts of a warship, and its debris is hull plating and girders instead of rocks',

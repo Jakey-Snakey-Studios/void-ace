@@ -190,6 +190,8 @@ function hangarTick(dt) {
     camP = V3(-22, 6, -20); look.set(0, 5, sh.position.z * -1 * .6);
     if (H0.mt > 1.7) { const r = M.min(1, (H0.mt - 1.7) / 1.1), er = r * r * (3 - 2 * r); H0.turn.rotation.y = M.PI * (1 - er); if (r >= 1) { H0.mode = 'idle'; H0.mt = 0; cineBars(false); hangarUI(true) } if (H0.mt - 1.7 < dt) sfx('zoom', .35, .5) }
   } else if (H0.mode === 'out') {
+    // (Jacob, Dec 13: "the ship launched out of the dock sideways when it was turned") a ship you had turned on the pad swings back to face the bay door while it lifts, then flies out nose first
+    if (H0.mt <= dt) H0.yaw = M.atan2(M.sin(H0.yaw), M.cos(H0.yaw)); H0.yaw *= M.exp(-dt * 9); if (M.abs(H0.yaw) < .002) H0.yaw = 0;
     const k = H0.mt; sh.position.y = H0.PADY + M.min(1, k / .4) * 2; const a = M.max(0, k - .4); sh.position.z = a * a * 70; flame = 1 + M.min(2, a * 2);
     look.set(0, 4, sh.position.z * .5);
   } else { sh.position.y = H0.PADY + M.sin(t * 1.1) * .25; sh.rotation.z = M.sin(t * .7) * .02; sh.rotation.x = M.sin(t * .5) * .015 }
