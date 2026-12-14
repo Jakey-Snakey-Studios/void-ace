@@ -534,24 +534,76 @@ function buildLane(ln) {
   return { ln, rings, dir, len, q };
 }
 
-// procedural rocks: displaced icospheres with a painted rock texture
+// ----- asteroids (Dec 14 rock pass, Jacob: "asteroids, they need to look a little more rock like") -----
+// Shapes: icospheres pushed out by layered 3D noise, with a few ridges, crater dents and broken-off flat faces, so each reads as a
+// chunk of stone, not a smooth blob. Crevices are darkened in the vertex colours.
+// Surface: real stone (ambientCG Gravel043, CC0) painted on three sides at once (triplanar), so there's no stretching or seam, at about
+// 30 m a tile, with a bump from its height map. The old rocks wore a painted dot pattern and the metal plating's normal map, which is
+// why they read as metal or gem.
 let ROCK_GEOS = null, ROCK_MAT = null;
+function rkHash(x, y, z) { const h = M.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - M.floor(h) }
+function rkNoise(x, y, z) {
+  const ix = M.floor(x), iy = M.floor(y), iz = M.floor(z), fx = x - ix, fy = y - iy, fz = z - iz, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz);
+  const l = (a, b, t) => a + (b - a) * t, h = (a, b, c) => rkHash(ix + a, iy + b, iz + c);
+  return l(l(l(h(0, 0, 0), h(1, 0, 0), u), l(h(0, 1, 0), h(1, 1, 0), u), v), l(l(h(0, 0, 1), h(1, 0, 1), u), l(h(0, 1, 1), h(1, 1, 1), u), v), w) * 2 - 1;
+}
+function rockShade(m) { // the triplanar stone surface; also used by Lumen's ice, which tints it
+  m.onBeforeCompile = sh => {
+    sh.uniforms.rkC = { value: TEX.rock_c }; sh.uniforms.rkH = { value: TEX.rock_h }; sh.uniforms.rkK = { value: TEX.rock_k };
+    sh.vertexShader = 'varying vec3 vRkP; varying vec3 vRkN;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float rkS = 1.;
+      #ifdef USE_INSTANCING
+        rkS = length(instanceMatrix[0].xyz);
+      #endif
+      vRkP = position * rkS / 55.; vRkN = normal;`);
+    sh.fragmentShader = 'uniform sampler2D rkC; uniform sampler2D rkH; uniform sampler2D rkK; varying vec3 vRkP; varying vec3 vRkN;\n'
+      + `vec3 rkBump(vec3 sp, vec3 sn, vec2 dH, float fd) { vec3 sx = normalize(dFdx(sp)), sy = normalize(dFdy(sp)), r1 = cross(sy, sn), r2 = cross(sn, sx); float det = dot(sx, r1) * fd; vec3 g = sign(det) * (dH.x * r1 + dH.y * r2); return normalize(abs(det) * sn - g); }\n`
+      + sh.fragmentShader.replace('#include <map_fragment>', `
+      vec3 rkW = pow(abs(normalize(vRkN)), vec3(4.)); rkW /= rkW.x + rkW.y + rkW.z;
+      vec3 rkCol = texture2D(rkC, vRkP.zy).rgb * rkW.x + texture2D(rkC, vRkP.xz).rgb * rkW.y + texture2D(rkC, vRkP.xy).rgb * rkW.z;
+      vec3 rkQ = vRkP * .31 + .37;
+      vec3 rkMac = texture2D(rkC, rkQ.zy).rgb * rkW.x + texture2D(rkC, rkQ.xz).rgb * rkW.y + texture2D(rkC, rkQ.xy).rgb * rkW.z;
+      float rkHt = clamp(((texture2D(rkH, vRkP.zy).r * rkW.x + texture2D(rkH, vRkP.xz).r * rkW.y + texture2D(rkH, vRkP.xy).r * rkW.z) - .27) * 5., 0., 1.);
+      // big fissures and broken plates (ambientCG Ground031's cracked height) at about 120 m a tile, over the stone grain
+      vec3 rkF = vRkP * .45 + .11;
+      float rkCk = texture2D(rkK, rkF.zy).r * rkW.x + texture2D(rkK, rkF.xz).r * rkW.y + texture2D(rkK, rkF.xy).r * rkW.z;
+      float rkTone = smoothstep(.15, .55, dot(rkMac, vec3(.333)));
+      diffuseColor.rgb *= rkCol * mix(.6, 1.5, rkTone) * mix(.62, 1.1, rkHt) * mix(.3, 1.1, smoothstep(.38, .6, rkCk)) * 2.7;
+      diffuseColor.rgb *= mix(vec3(.92, .95, 1.), vec3(1.08, 1., .9), rkTone); // warmer and cooler patches
+      rkHt = rkHt * .25 + smoothstep(.3, .75, rkCk) * .9;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      vec2 rkD = vec2(dFdx(rkHt), dFdy(rkHt)); rkD *= 1.3 / (1. + 18. * length(rkD)); /* soft at grazing angles: no sparkle on the edges */
+      normal = rkBump(-vViewPosition, normal, rkD, faceDirection);`);
+  };
+  m.customProgramCacheKey = () => 'rock'; return m;
+}
+// the icosphere's corners are separate per face, so its shading came out in flat facets (a gem, not a rock): average them
+function rkSmooth(g) {
+  const p = g.attributes.position, n = g.attributes.normal, acc = new Map(), key = i => `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`;
+  for (let i = 0; i < p.count; i++) { const k = key(i), a = acc.get(k) || [0, 0, 0]; a[0] += n.getX(i); a[1] += n.getY(i); a[2] += n.getZ(i); acc.set(k, a) }
+  for (let i = 0; i < p.count; i++) { const a = acc.get(key(i)), l = M.hypot(a[0], a[1], a[2]) || 1; _v3.set(a[0] / l, a[1] / l, a[2] / l).lerp(_v4.fromBufferAttribute(n, i), .45).normalize(); n.setXYZ(i, _v3.x, _v3.y, _v3.z) } // a little of each face's own slope stays: chiselled, not polished
+}
 function rockAssets() {
   if (ROCK_GEOS) return;
   ROCK_GEOS = [];
   for (let k = 0; k < 4; k++) {
-    const g = new THREE.IcosahedronGeometry(1, k < 2 ? 2 : 3), p = g.attributes.position, s = rnd(0, 100);
+    const g = new THREE.IcosahedronGeometry(1, WEAK && k < 2 ? 2 : 3), p = g.attributes.position, s = rnd(0, 100), col = new Float32Array(p.count * 3);
+    // a few broken-off faces and impact dents, different for each of the four shapes
+    const cuts = [0, 1, 2, 3, 4].map(() => ({ n: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(), d: rnd(.66, .88) })), dents = [0, 1, 2, 3].map(() => ({ c: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(), r: rnd(.25, .5), d: rnd(.06, .14) }));
     for (let i = 0; i < p.count; i++) {
-      _v1.fromBufferAttribute(p, i); const d = _v1.clone().normalize();
-      const nn = M.sin(d.x * 3.1 + s) * M.sin(d.y * 2.7 + s * 1.3) * M.sin(d.z * 3.3 + s * .7) * .35 + M.sin(d.x * 9 + d.y * 7 + s) * .07 + M.sin(d.z * 13 - d.x * 11) * .04;
-      _v1.multiplyScalar(1 + nn); _v1.y *= .8 + k * .05; _v1.x *= 1.1; p.setXYZ(i, _v1.x, _v1.y, _v1.z);
+      const d = _v1.fromBufferAttribute(p, i).normalize().clone();
+      let n = 0, a = .6, f = 1.3; for (let o = 0; o < 5; o++) { n += a * rkNoise(d.x * f + s, d.y * f + s * .7, d.z * f + s * 1.3); a *= .5; f *= 2.1 }
+      const ridge = 1 - M.abs(rkNoise(d.x * 3.2 - s, d.y * 3.2, d.z * 3.2 + s)); // sharp creases
+      let r = 1 + n * .42 + ridge * ridge * .1;
+      for (const t of dents) { const q = d.distanceTo(t.c) / t.r; if (q < 1) r -= t.d * (1 - q * q) * (1 - q * q) - (q > .75 ? t.d * .35 * (1 - (q - .75) * 4) : 0) } // a dent with a slight raised rim
+      _v2.copy(d).multiplyScalar(r);
+      for (const c of cuts) { const h = _v2.dot(c.n); if (h > c.d) _v2.addScaledVector(c.n, (c.d - h) * .95) } // knock the top off: flat broken faces
+      _v2.y *= .8 + k * .05; _v2.x *= 1.1; p.setXYZ(i, _v2.x, _v2.y, _v2.z);
+      const ao = clamp(.55 + (r - .85) * 1.6, .45, 1.05); col.set([ao, ao * .98, ao * .95], i * 3); // hollows darker
     }
-    g.computeVertexNormals(); ROCK_GEOS.push(g);
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); rkSmooth(g); ROCK_GEOS.push(g);
   }
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#6b6158'; x.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 2600; i++) { const v = M.random(); x.fillStyle = `rgba(${v < .5 ? '40,34,30' : '150,140,128'},${rnd(.05, .25)})`; const r = rnd(1, 9); x.beginPath(); x.arc(rnd(0, 256), rnd(0, 256), r, 0, TAU); x.fill() }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
-  ROCK_MAT = new THREE.MeshStandardMaterial({ map: t, roughness: .95, metalness: .05, color: 0xc8b8a8, normalMap: TEX.metal_n, normalScale: new THREE.Vector2(.6, .6) });
+  ROCK_MAT = rockShade(new THREE.MeshStandardMaterial({ color: 0xc8b8a8, roughness: .92, metalness: .02, vertexColors: true, envMapIntensity: .35 }));
 }
 function buildField(f, tint) {
   rockAssets();

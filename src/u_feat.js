@@ -297,7 +297,7 @@ function updStorm(dt) {
 
 // ---------- Lumen: ice fields ----------
 function buildIce() {
-  rockAssets(); const mat = ROCK_MAT.clone(); mat.color.set(0xe2f2ff); mat.roughness = .3; mat.metalness = .05; mat.emissive = new THREE.Color(0x0a1822); mat.envMapIntensity = 1.6; mat.normalScale = new THREE.Vector2(.35, .35);
+  rockAssets(); const mat = rockShade(ROCK_MAT.clone()); mat.color.set(0xe2f2ff); mat.roughness = .3; mat.metalness = .05; mat.emissive = new THREE.Color(0x0a1822); mat.envMapIntensity = 1.6; 
   const ims = new Set(), ps = [];
   for (const F of CUR.fields) {
     if (!/Hailstone|Rime/.test(F.f.name)) continue;

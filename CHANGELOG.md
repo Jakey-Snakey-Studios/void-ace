@@ -2,6 +2,13 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.13.3 (Dec 14, 2026; on the test page)
+
+- Asteroids look like rock (Jacob: "asteroids, they need to look a little more rock like"). They wore a painted dot pattern and the hull plating's bump map, so they read as metal or gem. Now:
+  - Real stone on every side (ambientCG Gravel043), with no stretching or seams, plus big fissures and cracks from a second, larger stone layer (ambientCG Ground031).
+  - Rougher shapes: broken-off flat faces, impact dents with a slight rim, and ridges, with darker hollows.
+  - Same triangle count as before, so no cost on the iPad.
+
 ## 0.13.2 (Dec 14, 2026; public)
 
 Jacob's notes after flying 0.13.1:

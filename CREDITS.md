@@ -5,6 +5,7 @@ Original space combat and space travel game. Gameplay ideas inspired by classic 
 ## Models And Textures
 - Ships and turrets: Quaternius (quaternius.com) Ultimate Spaceships (May 2021) and Turret Pack (March 2020), CC0 public domain. Converted to GLB in Blender (stored as JSON-wrapped GLB in `models/`), textures resized.
 - Hull plating: ambientCG MetalPlates013 and Metal032 (ambientcg.com), CC0.
+- Asteroid stone: ambientCG Gravel043 and Ground031 (ambientcg.com), CC0.
 - Skies, planets, asteroids, stations, gates and trade lane rings are generated in code.
 
 ## Sound Effects
