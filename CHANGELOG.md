@@ -6,6 +6,15 @@ Newest first. Plain language: what a player would notice.
 
 - Fixed a freeze: with a warship part (generator, turret, beam, hangar) targeted below a quarter health, a D.E.N.I.S.E. check threw an error every frame and the rest of the frame was skipped. Found while testing 0.12.6. Only this one line changed in the public game.
 
+## 0.13.1 (Dec 13, 2026; on the test page)
+
+World expansion, batch 2: five more systems with something of their own, built from models already in the game.
+- The Pale: the lost survey fleet's hulks can be stripped. Slow down beside one (an amber beacon marks each) and hold for four seconds. Each gives rich salvage and one entry of the fleet's last survey log, eight in all, kept in your save.
+- Scorch: Scrapjaw salvage gangs are cutting up wrecks in the Cinderslag (sparks fly off the hulls). Come close and they fight for their claim. Drive them off and the wreck is yours to strip.
+- Tarn: fuel skimmers dive into the gas giant and climb back out, and storm cells hang along their route. Inside one: lightning, no shield recharge and scrambled radar, and strikes that leave ion crystals behind.
+- Lumen: the Hailstone Ring and the Rime Shoal are ice now, glittering in the pale sun.
+- Meridian: two Resolute-class cruisers sit in dry docks off the shipyard, one finished and one half built, with welders working on both. You can't fly through them.
+
 ## 0.13.0 (Dec 13, 2026; on the test page)
 
 World expansion, batch 1: systems you can feel (Jacob: "expand the feel of the game now that gameplay and graphics are good"). Most of the 24 systems were a sky, a station and a market, and their descriptions promised things you never met. Three now play the way they read:

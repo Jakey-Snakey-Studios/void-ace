@@ -1,14 +1,15 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.12.10 (public since Dec 13); 0.12.11 and 0.13.0 on the test page
+Current version: 0.12.10 (public since Dec 13); 0.12.11 to 0.13.1 on the test page
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
 
 World expansion (Jacob, Dec 13: "expand the feel of the game now that gameplay and graphics are good"; compared with Galaxy on Fire 2, Void Ace wins on combat, GoF2 on a lived-in world). Audit: 24 systems with their own skies and one-line descriptions, a working trade economy, mining and reputation, but 11 systems have no gameplay of their own and most descriptions promise things you never meet. Plan, a batch at a time, each on the test page first:
 - [x] 0.13.0 (test page): Batch 1, signature systems: Ashgate minefield round the gates, Corona solar flares (take cover behind rock or the station), Solace weapons-cold sanctuary
-- [ ] Batch 2, more signatures: The Pale's dead survey fleet (salvage among drifting hulks), Scorch salvage gangs working the wrecks, Tarn gas skimmers and storm lanes, Lumen ice fields, Meridian warships on the slips
+- [x] 0.13.1 (test page): Batch 2, more signatures: The Pale's dead survey fleet (salvage among drifting hulks), Scorch salvage gangs working the wrecks, Tarn gas skimmers and storm lanes, Lumen ice fields, Meridian warships on the slips
+- [ ] Later art pass: a modelled dry-dock gantry for Meridian and a purpose-built gas skimmer for Tarn (both use stand-ins from the game's own parts today)
 - [ ] Batch 3, reasons to fly between fights: station job boards that match each system (Lumen wants medicine, Bastion buys weapons), hauling and mining contracts, a few rare-goods runs
 - [ ] Batch 4, factions you can read at a glance: each faction's fighters in their own colours and markings, Red Fang mercenaries in Harrow, Dominion scouts in Vigil
 

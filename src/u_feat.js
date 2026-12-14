@@ -21,6 +21,7 @@ function featClear() {
   if (FEAT.sanct) { scene.remove(FEAT.sanct.im, FEAT.sanct.pts); FEAT.sanct.im.geometry.dispose(); FEAT.sanct.im.material.dispose(); FEAT.sanct.pts.geometry.dispose(); FEAT.sanct.pts.material.dispose() }
   if (FEAT.flare && FEAT.flare.tint) FEAT.flare.tint.style.opacity = 0;
   if (SUN && FEAT.flare) SUN.intensity = 3.2;
+  featClear2();
   FEAT.id = null; FEAT.mines = null; FEAT.flare = null; FEAT.sanct = null; FEAT.cold = false;
 }
 
@@ -29,6 +30,10 @@ function featBuild(id) {
   if (kind === 'mines') buildMines();
   else if (kind === 'flare') FEAT.flare = { t: 35, phase: 'calm', tint: flareTint(), warned: 0, hint: 0 };
   else if (kind === 'sanct') buildSanct();
+  else if (kind === 'salv') buildSalv();
+  else if (kind === 'storm') buildStorm();
+  else if (kind === 'ice') buildIce();
+  else if (kind === 'slips') buildSlips();
 }
 
 // ---------- Ashgate minefield ----------
@@ -136,4 +141,213 @@ function updFeat(dt) {
   if (FEAT.mines) updMines(dt);
   if (FEAT.flare) updFlare(dt);
   if (FEAT.sanct) updSanct(dt); else FEAT.cold = false;
+  if (FEAT.salv) updSalv(dt);
+  if (FEAT.storm) updStorm(dt);
+  if (FEAT.ice) updIce(dt);
+  if (FEAT.slips) updSlips(dt);
+}
+
+// ================= World expansion, batch 2 (Dec 13 2026): five more systems that play the way they read =================
+//   The Pale:  the lost survey fleet's hulks can be stripped (slow down beside one and hold). Each gives salvage and one entry of
+//              the fleet's last survey log, eight in all, kept in your save.
+//   Scorch:    Scrapjaw salvage gangs cut up wrecks in the Cinderslag. Come close and they fight for their claim; drive them off and strip it.
+//   Tarn:      fuel skimmers dive into the gas giant, and storm cells hang along their route: lightning, no shield recharge, radar
+//              scrambled, and strikes that leave ion crystals behind.
+//   Lumen:     the Hailstone Ring and the Rime Shoal are ice, glittering in the pale sun.
+//   Meridian:  two Resolute-class cruisers in dry docks off the shipyard, one finished, one half built, welders at work on both.
+Object.assign(FEAT_SYS, { pale: 'salv', scorch: 'salv', tarn: 'storm', lumen: 'ice', meridian: 'slips' });
+function featGroup() { if (!FEAT.grp) { FEAT.grp = new THREE.Group(); scene.add(FEAT.grp) } return FEAT.grp }
+function featOwn(o) { o.userData.featOwn = true; return o } // made here, so disposed here (shared ship and station materials are left alone)
+function featClear2() {
+  if (FEAT.grp) { FEAT.grp.traverse(o => { if (!o.userData.featOwn) return; if (o.geometry) o.geometry.dispose(); if (o.material && !o.userData.keepMat) o.material.dispose() }); scene.remove(FEAT.grp) }
+  if (FEAT.ice) FEAT.ice.mat.dispose();
+  if (FEAT._slipMat) { FEAT._slipMat.dispose(); FEAT._slipMat = null }
+  if (FEAT.storm && FEAT.storm.jam) GAME.jam = false;
+  FEAT.grp = null; FEAT.salv = null; FEAT.storm = null; FEAT.ice = null; FEAT.slips = null;
+}
+
+// ---------- salvage: the Pale's survey hulks, Scorch's claimed wrecks ----------
+const SURVEY_SHIPS = ['SV Long Quiet', 'SV Thessaly', 'SV Cartographer', 'SV Ondine Vale'];
+const SURVEY_LOG = [
+  "Day 3. The white dust blinds the long scopes, so we're charting by hand. Captain Varga says that's how the old crews did it.",
+  "Day 9. A signal under the dust. Not a beacon. It repeats every forty-one seconds, and it isn't coming from any star.",
+  "Day 14. The Thessaly's drive went cold overnight. No fault on the boards. Engineering says the fuel is simply gone.",
+  "Day 20. We followed the signal to a rock the size of a moon. It's hollow. Somebody built rooms in it before there were people out here.",
+  "Day 22. The Captain has sealed the find. Coalition eyes only. Half the crew want to go home. Half want to go inside.",
+  "Day 23. The second team went in at oh-four-hundred. Their suit cameras show white, then nothing. Their beacons still read alive.",
+  "Day 27. Every drive in the fleet is cold now. The signal has changed. It answers when we talk.",
+  "Final entry. The charts are in the nav cores and the cores are in the hulls. If you're reading this, don't go looking for the rock. Go home.",
+];
+const GANG_HAIL = ["This hulk's claimed, Coalition. Turn round or join it.", 'Scrapjaw salvage. Paid in full, signed in blood. Back off.', "You want the wreck? You'll have to make another one first.", 'Cutters down, boys. We got a tourist.'];
+const SALV_SHIPS = [['pancake', 'pancake_orange'], ['omen', 'omen_orange'], ['bob', 'bob_orange'], ['dispatcher', 'dispatcher_purple']];
+function wreckInfo(m, gangN = 0) { const s = new THREE.Box3().setFromObject(m).getBoundingSphere(new THREE.Sphere()); return { m, pos: s.center.clone(), r: s.radius * .6, done: false, prog: 0, gangN, gang: null, cutT: 0 } }
+function buildSalv() {
+  const pale = CUR.id === 'pale', list = (CUR.wrecks || []).map(m => wreckInfo(m));
+  if (!pale) { // Scorch: five fresh wrecks in and round the Cinderslag, three of them being cut up by a gang
+    const f = CUR.fields[0].f, lane = CUR.lanes[0];
+    for (let i = 0; i < 5; i++) {
+      const [t, tx] = pick(SALV_SHIPS), { m } = shipMesh(SHIPS[t], tx); m.traverse(o => { if (o.isMesh) o.material = DERELICT_MAT });
+      const at = i < 3 ? f.pos.clone().add(V3(rnd(-1, 1), rnd(-.15, .15), rnd(-1, 1)).normalize().multiplyScalar(f.r * rnd(.35, .8))) : lane.ln.a.clone().lerp(lane.ln.b, i === 3 ? .35 : .7).add(V3(rnd(-900, 900), rnd(-120, 120), rnd(-900, 900)));
+      m.position.copy(at); m.scale.multiplyScalar(rnd(3, 4.5)); m.rotation.set(rnd(-.6, .6), rnd(0, TAU), rnd(-1, 1)); featGroup().add(m);
+      list.push(wreckInfo(m, i < 3 ? 2 + (i === 0 ? 1 : 0) : 0));
+    }
+  }
+  // an amber beacon on every hulk not yet stripped, seen at any range
+  const pts = featOwn(glowPoints(list.map(w => w.pos), new THREE.Color(1, .6, .2).multiplyScalar(1.3), 10)); scene.remove(pts); featGroup().add(pts);
+  FEAT.salv = { list, pale, pts, t: 0, bT: 0, warnT: 0, cur: null };
+}
+function spawnGang(w) {
+  w.gang = [];
+  for (let i = 0; i < w.gangN; i++) {
+    const [t, tx] = pick(FAC.pir.ships), at = w.pos.clone().add(V3(rnd(-1, 1), rnd(-.3, .3), rnd(-1, 1)).normalize().multiplyScalar(w.r + rnd(50, 110)));
+    const s = spawnShip({ mul: aiMul('pir'), type: t, tex: tx, fac: 'pir', pos: at, look: w.pos, skill: rnd(.35, .6), home: w.pos.clone(), bounty: 220, name: 'Scrapjaw ' + SHIPS[t].cls, tag: 'gang' });
+    s.vel.set(0, 0, 0); w.gang.push(s);
+  }
+  radio('Scrapjaw Crew', 'Salvage Gang', '#ff8a50', pick(GANG_HAIL));
+}
+function salvDone(w) {
+  const F = FEAT.salv, P = PLAYER; w.done = true; w.prog = 0; F.cur = null;
+  const i = F.list.indexOf(w), pa = F.pts.geometry.attributes.position; pa.setXYZ(i, 0, -1e7, 0); pa.needsUpdate = true;
+  const at = w.pos.clone().lerp(P.pos, .5);
+  const o = dropPod(at, 'box', { name: F.pale ? 'Survey Hulk Salvage' : 'Scrapjaw Salvage', items: F.pale ? rollBox('cap', 4 + M.floor(M.random() * 3)) : [...rollBox('pir', 5), ['parts', 1]] }); o.v.multiplyScalar(.2);
+  sfx('tractor', .5); sparks(at, [1, .8, .4], 18);
+  if (F.pale) {
+    const n = SAVE.paleLog || 0;
+    if (n < SURVEY_LOG.length) { radio(`Survey Log, ${n + 1} Of ${SURVEY_LOG.length}`, SURVEY_SHIPS[n % SURVEY_SHIPS.length], '#cfd8ff', SURVEY_LOG[n]); SAVE.paleLog = n + 1; save() }
+    else feed('<b>Survey hulk</b> stripped. Its nav core is blank');
+  } else feed('<b>Wreck</b> stripped');
+}
+function updSalv(dt) {
+  const F = FEAT.salv, P = PLAYER; if (!P || !P.alive || GAME.docked) return;
+  F.t += dt; F.pts.material.opacity = .45 + .4 * (.5 + .5 * M.sin(F.t * 3));
+  for (const w of F.list) {
+    if (w.gangN && !w.gang && w.pos.distanceTo(P.pos) < 2600 && GAME.mode === 'camp') spawnGang(w);
+    if (!w.gang) continue;
+    const alive = w.gang.filter(s => s.alive);
+    if (!alive.length) { if (!w.freed) { w.freed = true; feed('<b>Scrapjaw crew</b> driven off. The wreck is yours'); sfx('click', .5, 1.2) } continue }
+    // cutting torches: crew not yet fighting throw sparks off the hull
+    if ((w.cutT -= dt) <= 0) { w.cutT = .3; for (const s of alive) if (!s.tgt && s.pos.distanceTo(w.pos) < w.r + 300) sparks(_fv1.copy(s.pos).sub(w.pos).setLength(w.r * .7).add(w.pos), [1, .75, .35], 6) }
+  }
+  let best = null, bd = 1e9; for (const w of F.list) { if (w.done) continue; const d = w.pos.distanceTo(P.pos) - w.r; if (d < bd) { bd = d; best = w } }
+  if (!best || bd > 110) { if (F.cur) { F.cur.prog = 0; F.cur = null } return }
+  if (best.gang && best.gang.some(s => s.alive)) { if ((F.warnT -= dt) <= 0) { F.warnT = 4; banner('Wreck Claimed', 'Drive off the Scrapjaw crew before you strip it') } return }
+  if (P.vel.length() > 45) { if ((F.warnT -= dt) <= 0) { F.warnT = 3; banner(F.pale ? 'Survey Hulk' : 'Wreck', 'Slow down beside it to strip it') } return }
+  F.cur = best; best.prog += dt / 4;
+  if ((F.bT -= dt) <= 0) { F.bT = .3; banner(`Salvaging ${M.min(99, M.floor(best.prog * 100))}%`, 'Hold position'); sparks(_fv1.copy(P.pos).sub(best.pos).setLength(best.r * .7).add(best.pos), [1, .8, .45], 5) }
+  if (best.prog >= 1) salvDone(best);
+}
+
+// ---------- Tarn: skimmers and the storm lanes ----------
+function buildStorm() {
+  const g = featGroup(), pl = SYS.tarn.planet, st = CUR.stations[0], home = (st.st ? st.st.pos : st.pos).clone();
+  const toSt = home.clone().sub(pl.pos).normalize(), cells = [];
+  // the storm lanes: a band of cells hanging just off the cloud tops, on the skimmers' way down
+  for (let i = 0; i < 4; i++) {
+    const d = toSt.clone().applyAxisAngle(UP, (i - 1.5) * .22).add(V3(0, rnd(-.08, .08), 0)).normalize(), c = pl.pos.clone().addScaledVector(d, pl.r + 2600 + rnd(-400, 400)), R = rnd(1200, 1500);
+    const N = 260, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+    for (let k = 0; k < N; k++) { const r = R * M.cbrt(M.random()), a = rnd(0, TAU), b = M.acos(rnd(-1, 1)); pos.set([r * M.sin(b) * M.cos(a), r * M.cos(b) * .5, r * M.sin(b) * M.sin(a)], k * 3); const q = M.random(); col.set([.5 + q * .25, .3 + q * .14, .16 + q * .14], k * 3) }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const cloud = featOwn(new THREE.Points(geo, new THREE.PointsMaterial({ size: 900, map: glowTex(), vertexColors: true, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })));
+    cloud.position.copy(c); cloud.frustumCulled = false; g.add(cloud);
+    const bolt = featOwn(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(), V3(), V3(), V3(), V3()]), new THREE.LineBasicMaterial({ color: new THREE.Color(1.4, 1.5, 3), toneMapped: false, transparent: true })));
+    bolt.frustumCulled = false; bolt.visible = false; g.add(bolt);
+    cells.push({ c, R, cloud, bolt, zap: rnd(.5, 2) });
+  }
+  // three fuel skimmers on the run between the Skimworks and the cloud tops
+  const sk = [];
+  for (let i = 0; i < 3; i++) {
+    const { m } = shipMesh(SHIPS.pancake, 'pancake_orange'); m.scale.multiplyScalar(1.6); g.add(m);
+    const down = toSt.clone().applyAxisAngle(UP, (i - 1) * .3).normalize(), a = home.clone().add(V3(rnd(-400, 400), rnd(-80, 80), rnd(-400, 400))), b = pl.pos.clone().addScaledVector(down, pl.r * .97);
+    sk.push({ m, a, b, t: i / 3, dir: i % 2 ? 1 : -1, hold: 0 });
+  }
+  const eng = featOwn(glowPoints(sk.map(() => V3()), new THREE.Color(1, .7, .35).multiplyScalar(1.4), 8)); scene.remove(eng); g.add(eng);
+  FEAT.storm = { cells, sk, eng, inside: false, jam: false };
+}
+function updStorm(dt) {
+  const F = FEAT.storm, P = PLAYER;
+  // skimmers: down into the clouds, a few seconds out of sight filling up, then back up
+  const ep = F.eng.geometry.attributes.position;
+  F.sk.forEach((s, i) => {
+    if (s.hold > 0) { s.hold -= dt; s.m.visible = false; ep.setXYZ(i, 0, -1e7, 0); return }
+    const L = s.a.distanceTo(s.b); s.t += s.dir * dt * 240 / L;
+    if (s.t >= 1 || s.t <= 0) { s.t = clamp(s.t, 0, 1); s.dir *= -1; s.hold = s.t >= 1 ? 8 : 3; return }
+    s.m.visible = true; s.m.position.copy(s.a).lerp(s.b, s.t); _fv1.copy(s.dir > 0 ? s.b : s.a); s.m.lookAt(_fv1);
+    _fv2.copy(_fv1).sub(s.m.position).setLength(-9 * s.m.scale.x).add(s.m.position); ep.setXYZ(i, _fv2.x, _fv2.y, _fv2.z);
+  });
+  ep.needsUpdate = true;
+  if (!P || !P.alive) return;
+  let inside = false;
+  for (const C of F.cells) {
+    C.cloud.rotation.y += dt * .02; C.lit = M.max(0, (C.lit || 0) - dt * 4); C.cloud.material.opacity = .1 + .22 * C.lit; const bm = C.bolt.material; bm.opacity = M.max(0, bm.opacity - dt * 5); C.bolt.visible = bm.opacity > 0;
+    const d = P.pos.distanceTo(C.c); if (d < C.R) inside = true;
+    if ((C.zap -= dt) > 0 || d > C.R + 4000) continue;
+    C.zap = rnd(.6, 2.2);
+    const a = V3(rnd(-1, 1), rnd(-.4, .4), rnd(-1, 1)).multiplyScalar(C.R * .75).add(C.c), strike = d < C.R && M.random() < .3;
+    const b = strike ? P.pos.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(30)) : a.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(300, 700)));
+    const j = a.distanceTo(b) * .08, pts = [a]; for (let k = 1; k < 4; k++) pts.push(a.clone().lerp(b, k / 4).add(V3(rnd(-j, j), rnd(-j, j), rnd(-j, j)))); pts.push(b);
+    C.bolt.geometry.setFromPoints(pts); bm.opacity = 1; C.bolt.visible = true; C.lit = 1; flash(b, [.8, .85, 2.5], 5);
+    sfx('boom', .35 * (1 - M.min(1, b.distanceTo(P.pos) / 4000)) + .08, rnd(.35, .5));
+    for (const s of SHIPS_LIVE) if (s.alive && s.pos.distanceTo(b) < 70) { damageShip(s, s.player ? 40 : 60, null, b.clone()); if (s.player) addTrauma(.3) }
+    if (M.random() < .3) { const o = dropPod(b.clone(), 'com', { k: 'ion', q: 1 }); o.v.multiplyScalar(.2) } // charged by the strike: ion crystals
+  }
+  if (inside) P.shT = M.max(P.shT, .5); // no shield recharge in the storm
+  if (inside !== F.inside) { F.inside = inside; banner(inside ? 'Storm Lane' : 'Clear Of The Storm', inside ? 'No shield recharge, radar scrambled. Strikes leave ion crystals' : 'Shields recharging'); sfx('click', .45, inside ? .7 : 1.2) }
+  if (inside) { GAME.jam = true; F.jam = true } else if (F.jam) { GAME.jam = false; F.jam = false }
+}
+
+// ---------- Lumen: ice fields ----------
+function buildIce() {
+  rockAssets(); const mat = ROCK_MAT.clone(); mat.color.set(0xe2f2ff); mat.roughness = .3; mat.metalness = .05; mat.emissive = new THREE.Color(0x0a1822); mat.envMapIntensity = 1.6; mat.normalScale = new THREE.Vector2(.35, .35);
+  const ims = new Set(), ps = [];
+  for (const F of CUR.fields) {
+    if (!/Hailstone|Rime/.test(F.f.name)) continue;
+    for (const rk of F.rocks) { ims.add(rk.im); if (!rk.vol && !rk.rich) rk.name = 'Ice Asteroid'; if (M.random() < .6) ps.push(rk.p.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rk.s * 1.02))) }
+  }
+  for (const im of ims) im.material = mat;
+  const g = featGroup(), col = new THREE.Color(.75, .9, 1).multiplyScalar(1.5), mk = l => { const p = featOwn(glowPoints(l, col, 4)); scene.remove(p); g.add(p); return p };
+  FEAT.ice = { mat, a: mk(ps.filter((_, i) => i % 2)), b: mk(ps.filter((_, i) => !(i % 2))), t: 0 };
+}
+function updIce(dt) { const F = FEAT.ice; F.t += dt; F.a.material.opacity = .3 + .5 * (.5 + .5 * M.sin(F.t * 5.3)); F.b.material.opacity = .3 + .5 * (.5 + .5 * M.sin(F.t * 4.1 + 2)) }
+
+// ---------- Meridian: warships on the slips ----------
+function buildSlips() {
+  if (!MODELS.ship_Resolute) return;
+  const g = featGroup(), proto = PROTO['Resolute480'] || prepModel('Resolute', 480), base = capOwnMat(proto.g), S = stMats('coalition');
+  const beamGeo = featOwn(new THREE.BoxGeometry(1, 1, 1)), list = [], lights = [], reds = [];
+  [{ p: V3(2100, 260, 2500), built: 1 }, { p: V3(-600, 260, 3100), built: .55 }].forEach(sp => {
+    const m = proto.g.clone(true); let mat = base;
+    if (sp.built < 1) { mat = FEAT._slipMat = base.clone(); mat.side = THREE.DoubleSide } // its own copy: cut off where the build has got to
+    m.traverse(o => { if (o.isMesh) { o.material = mat; o.userData.keepGeo = true } });
+    m.position.copy(sp.p); m.lookAt(sp.p.clone().add(V3(1, 0, 0))); g.add(m); m.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(V3()), sz = bb.getSize(V3());
+    let cut = bb.max.x; if (sp.built < 1) { cut = bb.min.x + sz.x * sp.built; mat.clippingPlanes = [new THREE.Plane(V3(-1, 0, 0), cut)] }
+    // the dock: pylons both sides, cross beams over and under, rails along the top
+    // pale station plating for the pylons and rails, gunmetal for the cross beams: it reads as part of the yard
+    const ims = [S.hull, S.dark].map(mt => { const im = featOwn(new THREE.InstancedMesh(beamGeo, mt, 48)); im.userData.keepMat = true; im.count = 0; im.frustumCulled = false; g.add(im); return im });
+    const m4 = new THREE.Matrix4(), put = (x, y, z, sx, sy, sz2, k = 0) => { const im = ims[k]; m4.compose(V3(x, y, z), new THREE.Quaternion(), V3(sx, sy, sz2)); im.setMatrixAt(im.count++, m4); im.instanceMatrix.needsUpdate = true };
+    const z0 = bb.min.z - 40, z1 = bb.max.z + 40, y0 = bb.min.y - 45, y1 = bb.max.y + 45, steps = M.max(4, M.round(sz.x / 85));
+    for (let k = 0; k <= steps; k++) {
+      const x = bb.min.x - 20 + (sz.x + 40) * k / steps;
+      put(x, (y0 + y1) / 2, z0, 18, y1 - y0, 18); put(x, (y0 + y1) / 2, z1, 18, y1 - y0, 18); put(x, y1, (z0 + z1) / 2, 12, 12, z1 - z0, 1); put(x, y0, (z0 + z1) / 2, 12, 12, z1 - z0, 1);
+      reds.push(V3(x, y1 + 6, z0), V3(x, y1 + 6, z1));
+    }
+    put(c.x, y1, z0, sz.x + 60, 12, 12); put(c.x, y1, z1, sz.x + 60, 12, 12); put(c.x, (y0 + y1) / 2, z0, sz.x + 60, 7, 7, 1); put(c.x, (y0 + y1) / 2, z1, sz.x + 60, 7, 7, 1);
+    for (let x = bb.min.x; x <= bb.max.x; x += 40) lights.push(V3(x, y1 - 8, z0 + 8), V3(x, y1 - 8, z1 - 8));
+    // you can't fly through a hull
+    const rr = M.min(sz.y, sz.z) * .45; for (let x = bb.min.x + rr; x <= cut - rr * .5; x += rr) OBST.push({ pos: V3(x, c.y, c.z), r: rr });
+    list.push({ bb, c, sz, cut, built: sp.built, weldT: 0 });
+  });
+  const wl = featOwn(glowPoints(lights, new THREE.Color(1, .9, .7).multiplyScalar(1.3), 6)), rd = featOwn(glowPoints(reds, new THREE.Color(1, .2, .15).multiplyScalar(1.5), 7));
+  scene.remove(wl, rd); g.add(wl, rd);
+  FEAT.slips = { list, rd, t: 0 };
+}
+function updSlips(dt) {
+  const F = FEAT.slips, P = PLAYER; F.t += dt; F.rd.material.opacity = M.sin(F.t * 2.2) > 0 ? .95 : .15;
+  if (!P || P.pos.distanceTo(F.list[0].c) > 6000) return;
+  for (const s of F.list) {
+    if ((s.weldT -= dt) > 0) continue; s.weldT = rnd(.12, .4);
+    // welders: along the open end of the half-built hull, anywhere on the finished one
+    const pt = s.built < 1 ? V3(s.cut - 3, s.c.y + rnd(-.4, .4) * s.sz.y, s.c.z + rnd(-.4, .4) * s.sz.z) : V3(rnd(s.bb.min.x, s.bb.max.x), s.bb.max.y - s.sz.y * .1, s.c.z + rnd(-.3, .3) * s.sz.z);
+    sparks(pt, [1, .85, .55], 7); if (M.random() < .35) flash(pt, [1, .8, .5], 1.2);
+  }
 }
