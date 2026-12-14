@@ -6,7 +6,7 @@ Newest first. Plain language: what a player would notice.
 
 - Fixed a freeze: with a warship part (generator, turret, beam, hangar) targeted below a quarter health, a D.E.N.I.S.E. check threw an error every frame and the rest of the frame was skipped. Found while testing 0.12.6. Only this one line changed in the public game.
 
-## 0.13.1 (Dec 13, 2026; on the test page)
+## 0.13.1 (Dec 13, 2026; public)
 
 World expansion, batch 2: five more systems with something of their own, built from models already in the game.
 - The Pale: the lost survey fleet's hulks can be stripped. Slow down beside one (an amber beacon marks each) and hold for four seconds. Each gives rich salvage and one entry of the fleet's last survey log, eight in all, kept in your save.
@@ -15,7 +15,7 @@ World expansion, batch 2: five more systems with something of their own, built f
 - Lumen: the Hailstone Ring and the Rime Shoal are ice now, glittering in the pale sun.
 - Meridian: two Resolute-class cruisers sit in dry docks off the shipyard, one finished and one half built, with welders working on both. You can't fly through them.
 
-## 0.13.0 (Dec 13, 2026; on the test page)
+## 0.13.0 (Dec 13, 2026; public)
 
 World expansion, batch 1: systems you can feel (Jacob: "expand the feel of the game now that gameplay and graphics are good"). Most of the 24 systems were a sky, a station and a market, and their descriptions promised things you never met. Three now play the way they read:
 - Ashgate ("No station, no law, just mines"): 72 Dominion proximity mines round both gates. A red glow marks each one at any range; one near you blinks and beeps as it arms, then blows (about 70 damage at 50 m, more up close). Shoot them from range to clear a path. Dominion ships carry the codes, so they never set one off.
@@ -23,7 +23,7 @@ World expansion, batch 1: systems you can feel (Jacob: "expand the feel of the g
 - Solace ("weapons stay cold here"): a ring of 32 green buoys 4.5 km round the sanctuary. Inside it your guns and missiles are locked (Weapons Cold shows when you try), and enemy ships break off their attack.
 - The rest of the world plan (more system signatures, jobs that fit each system, factions you can read at a glance) is in the backlog.
 
-## 0.12.11 (Dec 13, 2026; on the test page)
+## 0.12.11 (Dec 13, 2026; public)
 
 - Targeting only what you can see (Jacob: "I only want to take shots and have locks on targets available to me from my angle, not have to shoot through the ship"):
   - A warship part that slips behind the hull stops being your target after 0.4 s out of sight, and a missile lock can't build on it; the reticle moves to a part you can see.

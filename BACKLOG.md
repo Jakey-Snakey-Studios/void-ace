@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.12.10 (public since Dec 13); 0.12.11 to 0.13.1 on the test page
+Current version: 0.13.1 public since Dec 13
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0

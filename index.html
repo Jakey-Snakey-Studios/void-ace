@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1797197195">
+<meta name="build" content="1797214805">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -1678,6 +1678,7 @@ function buildPlanet(p, sys, id) {
 }
 
 function clearWorld() {
+  featClear();
   // Only textures painted for this one system (marked userData.sys) are let go. The old test let go of every canvas texture, which on tablets
   // (where shared textures are shrunk through a canvas) threw away the station plating on every jump and uploaded it again.
   // Each animated model copy owns a small bone texture, and each instanced mesh its own buffers: both stayed behind after every jump.
@@ -1702,7 +1703,8 @@ function buildSystem(id) {
   if (!FILL) { FILL = new THREE.DirectionalLight(0xbfd8ff, 1.3); cam.add(FILL); FILL.position.set(0, 2, 1); FILL.target.position.set(0, 0, -10); cam.add(FILL.target) }
   CUR = { id, sys, stations: sys.stations.map(buildStation), gates: sys.gates.map(buildGate), lanes: sys.lanes.map(buildLane), fields: sys.fields.map(f => buildField(f)), planet: sys.planet ? buildPlanet(sys.planet, sys, id) : null };
   CUR.bases = (sys.bases || []).filter(b => !baseDead(b.id)).map(buildBase);
-  if (sys.wrecks) for (let i = 0; i < sys.wrecks; i++) { const [t, tx] = pick([['pancake', 'pancake_orange'], ['omen', 'omen_orange'], ['insurgent', 'insurgent_red'], ['executioner', 'executioner_blue']]); const { m } = shipMesh(SHIPS[t], tx); m.traverse(o => { if (o.isMesh) o.material = DERELICT_MAT }); const f = sys.fields[0]; m.position.copy(f.pos).add(V3(rnd(-1, 1), rnd(-.2, .2), rnd(-1, 1)).multiplyScalar(f.r * .8)); m.scale.multiplyScalar(rnd(2.5, 5)); m.rotation.set(rnd(0, TAU), rnd(0, TAU), rnd(0, TAU)); WORLD.add(m) }
+  if (sys.wrecks) for (let i = 0; i < sys.wrecks; i++) { const [t, tx] = pick([['pancake', 'pancake_orange'], ['omen', 'omen_orange'], ['insurgent', 'insurgent_red'], ['executioner', 'executioner_blue']]); const { m } = shipMesh(SHIPS[t], tx); m.traverse(o => { if (o.isMesh) o.material = DERELICT_MAT }); const f = sys.fields[0]; m.position.copy(f.pos).add(V3(rnd(-1, 1), rnd(-.2, .2), rnd(-1, 1)).multiplyScalar(f.r * .8)); m.scale.multiplyScalar(rnd(2.5, 5)); m.rotation.set(rnd(0, TAU), rnd(0, TAU), rnd(0, TAU)); WORLD.add(m); (CUR.wrecks ||= []).push(m) } // kept: the Pale's hulks can be stripped (u_feat.js)
+  featBuild(id); // the system's signature: mines, flares, sanctuary (u_feat.js)
   return CUR;
 }
 
@@ -1804,7 +1806,7 @@ function shipMat(tex, det = .16, cap = 0) {
           ` float win = smoothstep(.26, .34, fq.x) * smoothstep(.74, .66, fq.x) * smoothstep(.28, .38, fq.y) * smoothstep(.72, .62, fq.y);` +
           ` float fw = max(fwidth(q.x), fwidth(q.y)); float pat = mix(win * lit, .3 * .84 * .4 * .3, smoothstep(.3, .9, fw));` +
           ` vec3 wc = mix(vec3(1., .76, .48), vec3(.5, .82, 1.), step(.92, rw));` +
-          ` totalEmissiveRadiance += wc * pat * sideF * 1.7; }` : ''));
+          ` totalEmissiveRadiance += wc * pat * sideF * 1.7 * smoothstep(60., 260., length(vViewPosition)); }` /* windows fade out up close: low over a deck they grew into pale squares */ : ''));
   };
   if (!cap) fleetFinish(m);
   if (cap) { m.metalness = .5; m.envMapIntensity = 1.6; m.clearcoat = .25; m.clearcoatRoughness = .35; m.emissiveIntensity = .09; m.normalScale.set(.7, .7) } // big hulls: brighter, cleaner plating that still catches the light
@@ -2113,13 +2115,15 @@ function damageShip(s, dmg, by, at) {
   if (at) { _v2.copy(s.pos).sub(at); const L = _v2.length(); if (L > .01) { const kick = M.min(s.player ? 16 : 9, (s.player ? 5 : 3) + dmg / M.max(1, s.hpMax) * 60); s.vel.addScaledVector(_v2.divideScalar(L), kick) }
     if (s.player && left === dmg) { _q1.setFromEuler(_e1.set(rnd(-.03, .03), rnd(-.03, .03), rnd(-.05, .05))); s.q.multiply(_q1) } }
   if (left > 0) {
-    s.hp -= left; sparks(at, [1, .7, .3], 12); puff(at, [1, .5, .15], 3.5, .35, 6); puff(at, [.15, .13, .12], 4, 1, 4);
+    s.hp -= left; sparks(at, [1, .7, .3], s.player ? 7 : 12); if (s.player) puff(at, [.6, .28, .08], 1.8, .3, 4); else puff(at, [1, .5, .15], 3.5, .35, 6); // smaller and dimmer on your own ship: it sits right in front of the camera puff(at, [.15, .13, .12], 4, 1, 4);
     // the hit knocks the ship a little
     _q1.setFromEuler(_e1.set(rnd(-.05, .05), rnd(-.05, .05), rnd(-.08, .08))); s.q.multiply(_q1);
     sfx('hull', s.player ? .55 : .3, 1, s.player ? null : at, .08); // (Jacob, Dec 13: "tin ping" on laser impact) recorded impacts at their own pitch; enemy hits were pitched up 25-30%
     if (s.player) { shieldFlash(s, at, true); addTrauma(.1); buzz(10); if (left > s.hpMax * .08 && M.random() < .3) say('hit') }
   }
-  const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; if (IL.t <= 0) { IL.l.position.copy(at); IL.l.color.set(s.sh > 0 ? 0x66ccff : 0xffa050); IL.l.intensity = 450; IL.l.distance = 140; IL.t = .12 }
+  const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; if (IL.t <= 0) { IL.l.position.copy(at); IL.l.color.set(s.sh > 0 ? 0x66ccff : 0xffa050); IL.l.intensity = 450; IL.l.distance = 140; IL.t = .12;
+    // your own ship fills the screen, so a light touching its hull washed the whole ship white-gold (Jacob's screenshot, Dec 13): lift it off the hull and dim it
+    if (s.player) { IL.l.position.sub(s.pos).setLength(s.l * .9).add(s.pos); IL.l.intensity = 60 } }
   if (s.player) { s.hullT = 6; if (left > 0) HUDS.dmgFlash = .4; else HUDS.shHit = .5 } // shields soak it: a blue flicker; hull hit: the red flash
   if (by && by.player) { HUDS.hitMark = .15 }
   if (s.hp <= 0) killShip(s, by);
@@ -3186,7 +3190,11 @@ const PART_NAME = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reac
 const _ls1 = V3(), _ls2 = V3(), _vrc = new THREE.Raycaster();
 function partVisible(c, p, from) {
   _ls1.copy(p.wpos).sub(from); const len = _ls1.length() - p.r * 1.3; if (len <= 0) return true; _ls1.normalize();
-  for (const sp of c.spheres) { capWorld(c, sp.off, _ls2); if (segSphere(from, _ls1, len, _ls2, sp.r * .6) >= 0) return false }
+  // a part mounted on the far face of the hull points away from you: you can't see it, even through a gap in the plating
+  if (p.mount) { _ls2.set(0, 1, 0).applyQuaternion(p.mount.quaternion).applyQuaternion(c.q); if (_ls2.dot(_ls1) > .2) return false }
+  // quick test against the rough collision spheres, skipping any sphere the part itself sits in: on the tall Ash hull those spheres
+  // swallowed the deck guns, so nothing on it could be targeted from any side. The real hull ray below has the last word.
+  for (const sp of c.spheres) { capWorld(c, sp.off, _ls2); const rr = sp.r * .6; if (_ls2.distanceToSquared(p.wpos) < (rr + p.r) * (rr + p.r)) continue; if (segSphere(from, _ls1, len, _ls2, rr) >= 0) return false }
   // then ask the real hull: cast a ray at the hardpoint and see if plating gets there first (cached for a moment, it's not cheap)
   const now = performance.now();
   if (p.visT && now - p.visT < 280 && p.visFrom && p.visFrom.distanceToSquared(from) < 900) return p.vis;
@@ -5033,6 +5041,7 @@ function updPlayer(dt) {
   // (Jacob, Dec 12 14:15) guns are locked while the cruise engine charges or runs: fire does nothing and never drops you out of cruise. A short hint shows when you try
   P.gunLockT = M.max(0, (P.gunLockT || 0) - dt);
   if (P.cruise && IN.fire) { IN.fire = false; P.gunLockT = 1.6 }
+  if (FEAT.cold && (IN.fire || PRESS.has('mis'))) { IN.fire = false; PRESS.delete('mis'); P.gunLockT = 1.6 } // Solace: weapons stay cold inside the sanctuary buoys
   if (P.cruise && (P.hitT > 0 || IN.boost)) { P.cruise = 0; if (P.hitT > 0) banner('Cruise Disrupted', '') }
   P.cruiseSpdUse = P.cruise === 2;
   // aim help: when the target's lead point is near the crosshair, the nose drifts onto it and slows a little (sticky aim)
@@ -5080,6 +5089,9 @@ function updPlayer(dt) {
   if (PRESS.has('tgt')) cycleTarget();
   if (PRESS.has('sub')) cycleSub();
   if (GAME.tgt && (GAME.tgt.alive === false || (GAME.tgt.pos || GAME.tgt.wpos).distanceTo(P.pos) > 5000)) GAME.tgt = null;
+  // a warship part that has gone behind the hull stops being your target after 0.4 s out of sight (Jacob, Dec 13: "I only want to take shots
+  // and have locks on targets available to me from my angle, not have to shoot through the ship"); the reticle then picks one you can see
+  { const t = GAME.tgt; if (t && t.cap) { capWorld(t.cap, t.off, t.wpos); if (partVisible(t.cap, t, P.pos)) t.hidT = 0; else if ((t.hidT = (t.hidT || 0) + dt) > .4) { t.hidT = 0; GAME.tgt = null; P.lockT = 0 } } }
   if (!GAME.tgt || (GAME.tgtAuto && !GAME.tgt.isRock)) autoTarget();
   // tap to target
   if (tapAt) { let best = null, bd = 70; for (const t of targetables(true)) { const [x, y, on] = proj(t.pos || t.wpos); if (!on) continue; const d = M.hypot(x - tapAt[0], y - tapAt[1]); if (d < bd) { bd = d; best = t } } if (best) { GAME.tgt = best; GAME.tgtAuto = false; sfx('click', .45) } tapAt = null }
@@ -5088,7 +5100,7 @@ function updPlayer(dt) {
   // so a near miss still lands. Nothing fires at empty space or at rocks on its own any more.
   P.autoF = false;
   updPip(dt);
-  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < GUN_RANGE + 40 && PIP.near && !P.cruise && !GAME.lane && !GAME.ap) { IN.fire = true; P.autoF = true }
+  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < GUN_RANGE + 40 && PIP.near && !P.cruise && !FEAT.cold && !GAME.lane && !GAME.ap) { IN.fire = true; P.autoF = true }
   // guns
   fireCd -= dt;
   if (IN.fire && fireCd <= 0 && !GAME.dock) {
@@ -5105,7 +5117,7 @@ function updPlayer(dt) {
   }
   // missiles: lock on by keeping the target near the crosshair
   const t = GAME.tgt; let lockable = false;
-  if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 1000 + (t.r || 0) && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36)) lockable = true }
+  if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 1000 + (t.r || 0) && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36) && (!t.cap || partVisible(t.cap, t, P.pos))) lockable = true } // no lock through the hull
   // missile lock reach 1 km plus the target's size (Jacob, Dec 13: "Missiles lock from too far away"; was 2.1 km). Still 2.5x gun range
   if (lockable) { const was = P.lockT; P.lockT = M.min(1.5, P.lockT + dt * 2.4); P.lockGr = .6; if (was < 1 && P.lockT >= 1) { say('lock'); sfx('click', .5) } } else if ((P.lockGr = (P.lockGr || 0) - dt) <= 0 || !t) P.lockT = 0;
   if (PRESS.has('mis')) {
@@ -5249,7 +5261,7 @@ function updPip(dt) {
 }
 function autoTarget() {
   // keep the current target while it's alive, in range and roughly ahead: no flipping between ships every frame
-  const cur = GAME.tgt; if (cur && GAME.tgtAuto && cur.alive !== false) { const tp = cur.pos || cur.wpos; _v1.copy(tp).sub(PLAYER.pos); const d = _v1.length(); if (d < 2600 && fwdOf(PLAYER, _v4).dot(_v1.divideScalar(d)) > M.cos(1.1)) return }
+  const cur = GAME.tgt; if (cur && GAME.tgtAuto && cur.alive !== false && !(cur.cap && cur.hidT > 0)) { const tp = cur.pos || cur.wpos; _v1.copy(tp).sub(PLAYER.pos); const d = _v1.length(); if (d < 2600 && fwdOf(PLAYER, _v4).dot(_v1.divideScalar(d)) > M.cos(1.1)) return }
   const fw = fwdOf(PLAYER, _v4); let best = null, ba = .45;
   for (const t of targetables()) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(PLAYER.pos); const d = _v1.length(); if (d > 2400) continue; const a = M.acos(clamp(fw.dot(_v1.divideScalar(d)), -1, 1)) + d / 12000; if (a < ba) { ba = a; best = t } }
   if (best && best !== GAME.tgt) { GAME.tgt = best; GAME.tgtAuto = true }
@@ -5316,7 +5328,7 @@ function updHud(dt) {
     $('bMisN').textContent = P.misN; $('bRepN').textContent = P.repCd > 0 ? M.ceil(P.repCd) : '✓'; $('bRep').classList.toggle('cd', P.repCd > 0);
     const sp = $('spd'); sp.innerHTML = `${M.round(P.vel.length())}<small>M/S${GAME.lane ? ' · LANE' : P.cruise === 2 ? ' · CRUISE' : P.cruise === 1 ? ' · CHARGING' : ''}</small>`; sp.classList.toggle('cruise', P.cruise > 0 || !!GAME.lane);
     { const sb = appRect($('stat')), cb = $('bCruise'), top = M.round(sb[3] + 10) + 'px'; if (sb[3] > sb[1] && cb.style.top !== top) cb.style.top = top } // sit just under the status panel, never on it
-    $('bCruise').classList.toggle('on', P.cruise > 0); $('bEvade').classList.toggle('cd', P.evadeCd > 0); $('bMis').classList.toggle('cd', P.misN <= 0); $('bMis').classList.toggle('lock', P.lockT >= 1); $('afire').classList.toggle('on', !!P.autoF); $('crTip').classList.toggle('on', P.cruise > 0 && P.gunLockT > 0);
+    $('bCruise').classList.toggle('on', P.cruise > 0); $('bEvade').classList.toggle('cd', P.evadeCd > 0); $('bMis').classList.toggle('cd', P.misN <= 0); $('bMis').classList.toggle('lock', P.lockT >= 1); $('afire').classList.toggle('on', !!P.autoF); $('crTip').classList.toggle('on', (P.cruise > 0 || FEAT.cold) && P.gunLockT > 0); $('crTip').textContent = FEAT.cold ? 'Weapons Cold: Solace Sanctuary' : 'Guns Locked In Cruise';
     const cb = $('ctxB'), h = $('hint');
     if (GAME.lane) { cb.textContent = 'Exit Lane'; cb.classList.remove('hide') } else if (GAME.ctx === 'dock') { cb.textContent = 'Dock'; cb.classList.remove('hide') } else if (GAME.ctx === 'sell') { cb.textContent = 'Sell Junk'; cb.classList.remove('hide') } else cb.classList.add('hide');
     const [hint, pulse] = hintFor(P); h.innerHTML = hint; h.classList.toggle('hide', !hint || !!GAME.jump); h.classList.toggle('pulse', !!pulse); cb.classList.toggle('low', !hint);
@@ -7159,6 +7171,360 @@ function hail(s) {
   setTimeout(() => { if (SAVE.mission || !PLAYER || !PLAYER.alive || GAME.mode !== 'camp' || anyPanel()) return; dialog('Incoming Job', `<p style="font-size:15px"><b>${m.title}</b></p><p style="font-size:14px">${m.desc}</p><p class="am" style="font-size:14px">Reward ${fmt(m.reward)} cr · Risk ${m.risk}</p>`, [['Accept Job', 'am', () => { acceptMission(m); setWaypointToMission() }], ['Decline', 'alt', () => radio(s.name, role, col, 'Understood. Fly safe.')]]) }, H.lines.length * 3600 + 600);
 }
 
+// ================= system signatures (World expansion, batch 1, Dec 13 2026) =================
+// Jacob: "expand the feel of the game now that gameplay and graphics are good". Most systems were a sky, a station and a market, and
+// their one-line descriptions promised things you never met. Each feature here makes one description real, data-driven by system id:
+//   Ashgate: "No station, no law, just mines": Dominion proximity mines round both gates. They arm when a ship comes close, can be
+//            shot from range, and never trip for Dominion ships.
+//   Corona:  "A giant white star that fills half the sky": solar flares. Ten seconds' warning, then five seconds that strip shields
+//            and hull from anything in the open. Rock or the station between you and the star keeps you safe.
+//   Solace:  "weapons stay cold here": a ring of buoys round the sanctuary. Inside it your guns and missiles are locked and hostile
+//            ships break off.
+const FEAT = { id: null, mines: null, flare: null, cold: false, sanct: null };
+const _fv1 = V3(), _fv2 = V3();
+// a soft round glow that stays a few pixels wide at any range, so a 4 m mine or a buoy 4 km off can be seen (one draw call per set).
+// Round, never square: square sprites under the glow read as the "squares of light" Jacob flagged before
+let _glowTex = null;
+function glowTex() { if (_glowTex) return _glowTex; const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return _glowTex = new THREE.CanvasTexture(c) }
+function glowPoints(ps, col, px) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(ps.flatMap(p => [p.x, p.y, p.z]), 3)); const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: col, size: px, sizeAttenuation: false, map: glowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); pts.frustumCulled = false; scene.add(pts); return pts }
+const FEAT_SYS = { ashgate: 'mines', corona: 'flare', solace: 'sanct' };
+
+function featClear() {
+  if (FEAT.mines) { scene.remove(FEAT.mines.im, FEAT.mines.pts); FEAT.mines.im.geometry.dispose(); FEAT.mines.im.material.dispose(); FEAT.mines.pts.geometry.dispose(); FEAT.mines.pts.material.dispose() }
+  if (FEAT.sanct) { scene.remove(FEAT.sanct.im, FEAT.sanct.pts); FEAT.sanct.im.geometry.dispose(); FEAT.sanct.im.material.dispose(); FEAT.sanct.pts.geometry.dispose(); FEAT.sanct.pts.material.dispose() }
+  if (FEAT.flare && FEAT.flare.tint) FEAT.flare.tint.style.opacity = 0;
+  if (SUN && FEAT.flare) SUN.intensity = 3.2;
+  featClear2();
+  FEAT.id = null; FEAT.mines = null; FEAT.flare = null; FEAT.sanct = null; FEAT.cold = false;
+}
+
+function featBuild(id) {
+  featClear(); FEAT.id = id; const kind = FEAT_SYS[id]; if (!kind || !CUR) return;
+  if (kind === 'mines') buildMines();
+  else if (kind === 'flare') FEAT.flare = { t: 35, phase: 'calm', tint: flareTint(), warned: 0, hint: 0 };
+  else if (kind === 'sanct') buildSanct();
+  else if (kind === 'salv') buildSalv();
+  else if (kind === 'storm') buildStorm();
+  else if (kind === 'ice') buildIce();
+  else if (kind === 'slips') buildSlips();
+}
+
+// ---------- Ashgate minefield ----------
+function buildMines() {
+  const list = [];
+  for (const g of CUR.gates) for (let i = 0; i < 36; i++) { // a loose shell round each gate: you fly through it on the way in and out
+    _fv1.set(rnd(-1, 1), rnd(-.35, .35), rnd(-1, 1)).normalize().multiplyScalar(rnd(450, 2300)); list.push({ p: (g.gt ? g.gt.pos : g.pos).clone().add(_fv1), alive: true, arm: 0 });
+  }
+  const geo = new THREE.IcosahedronGeometry(4.5, 0);
+  const mat = new THREE.MeshStandardMaterial({ color: 0x2b2a30, metalness: .7, roughness: .45, emissive: new THREE.Color(1, .12, .08), emissiveIntensity: .7 });
+  const im = new THREE.InstancedMesh(geo, mat, list.length); im.frustumCulled = false; // one draw call for the whole field
+  const m4 = new THREE.Matrix4(); list.forEach((mn, i) => im.setMatrixAt(i, m4.makeTranslation(mn.p.x, mn.p.y, mn.p.z)));
+  scene.add(im); FEAT.mines = { list, im, pts: glowPoints(list.map(m => m.p), new THREE.Color(1, .18, .1).multiplyScalar(1.4), 9), near: [], nearT: 0, warned: false, spin: 0 };
+}
+function mineGone(i) {
+  const F = FEAT.mines, mn = F.list[i]; mn.alive = false;
+  F.im.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0)); F.im.instanceMatrix.needsUpdate = true;
+  const pa = F.pts.geometry.attributes.position; pa.setXYZ(i, 0, -1e7, 0); pa.needsUpdate = true; // its glow goes with it
+}
+function mineBlow(i, byPlayer) {
+  const mn = FEAT.mines.list[i]; if (!mn.alive) return; mineGone(i);
+  boom(mn.p, 1.5, true);
+  for (const s of SHIPS_LIVE) { if (!s.alive) continue; const d = s.pos.distanceTo(mn.p); if (d < 95) damageShip(s, (s.player ? 90 : 160) * (1 - d / 95) + 30, byPlayer ? PLAYER : null, mn.p.clone()) }
+  if (byPlayer) feed('<b>Mine</b> cleared');
+}
+function updMines(dt) {
+  const F = FEAT.mines, P = PLAYER; if (!P) return;
+  // only mines within 1.5 km are checked each frame; the list is refreshed twice a second
+  if ((F.nearT -= dt) <= 0) { F.nearT = .5; F.near = []; for (let i = 0; i < F.list.length; i++) if (F.list[i].alive && F.list[i].p.distanceToSquared(P.pos) < 1500 * 1500) F.near.push(i) }
+  if (!F.warned && F.near.length) { F.warned = true; banner('Minefield', 'Dominion proximity mines. Shoot them from range or fly wide'); sfx('alarm', .4) }
+  let arming = false;
+  for (const i of F.near) {
+    const mn = F.list[i]; if (!mn.alive) continue;
+    // a ship close by arms it; too close sets it off at once. Dominion ships carry the picket's codes
+    let close = 1e9; for (const s of SHIPS_LIVE) { if (!s.alive || s.fac === 'dom') continue; const d = s.pos.distanceTo(mn.p); if (d < close) close = d }
+    if (close < 24) { mineBlow(i, false); continue }
+    if (close < 75) { mn.arm += dt; arming = true; if (mn.arm > .8) { mineBlow(i, false); continue } } else mn.arm = M.max(0, mn.arm - dt);
+    // your bolts set them off from range
+    // checked along the whole path the bolt flew this frame: at 30 m a frame it would skip clean past a 3 m mine
+    for (const b of BOLTS) if (b.owner && b.owner.player && b.life > 0) { const st = b.v * dt; _fv2.copy(b.p).addScaledVector(b.d, -st); if (segSphere(_fv2, b.d, st, mn.p, 10) >= 0) { b.life = 0; mineBlow(i, true); break } }
+  }
+  // the whole field breathes red; it blinks fast while one near you is arming
+  F.spin += dt; F.im.material.emissiveIntensity = arming ? (M.sin(F.spin * 30) > 0 ? 2.2 : .3) : .55 + .35 * M.sin(F.spin * 2.5); F.pts.material.opacity = arming ? (M.sin(F.spin * 30) > 0 ? 1 : .25) : .55 + .3 * M.sin(F.spin * 2.5);
+  if (arming && (F.beepT = (F.beepT || 0) - dt) <= 0) { F.beepT = .18; sfx('click', .45, 1.6) }
+}
+
+// ---------- Corona solar flares ----------
+function flareTint() {
+  let d = $('flareTint');
+  if (!d) { d = document.createElement('div'); d.id = 'flareTint'; d.style.cssText = 'position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;z-index:4;background:radial-gradient(circle at 50% 40%,rgba(255,250,230,.75),rgba(255,190,110,.45) 60%,rgba(255,140,60,.35))'; document.body.appendChild(d) }
+  return d;
+}
+// is there rock, a station or the planet between this point and the star?
+function inShade(p) {
+  const dir = _fv1.copy(SUN.position).normalize(), L = 5000;
+  for (const o of OBST) { _fv2.copy(o.pos).sub(p); const t = _fv2.dot(dir); if (t < 0 || t > L) continue; if (_fv2.lengthSq() - t * t < (o.r * .9) ** 2) return true }
+  const pl = CUR.planet; if (pl && pl.pos) { _fv2.copy(pl.pos).sub(p); const t = _fv2.dot(dir); if (t > 0 && _fv2.lengthSq() - t * t < pl.r * pl.r) return true }
+  return false;
+}
+function updFlare(dt) {
+  const F = FEAT.flare, P = PLAYER; if (!P || !SUN || GAME.docked) return;
+  F.t -= dt;
+  if (F.phase === 'calm') {
+    if (F.t <= 0) { F.phase = 'warn'; F.t = 10; F.sec = 11; sfx('alarm', .55) }
+  } else if (F.phase === 'warn') {
+    const s = M.ceil(F.t); if (s !== F.sec) { F.sec = s; banner(`Solar Flare In ${s}`, inShade(P.pos) ? 'In cover. Stay behind it' : 'Exposed. Get rock or the station between you and the star') }
+    SUN.intensity = 3.2 + (1 - F.t / 10) * 1.2;
+    if (F.t <= 0) { F.phase = 'flare'; F.t = 5; F.sec = 0; sfx('bigboom', .5, .6); addTrauma(.35) }
+  } else if (F.phase === 'flare') {
+    const k = M.min(1, (5 - F.t) * 3) * M.min(1, F.t * 1.5); SUN.intensity = 3.2 + 4.5 * k; F.tint.style.opacity = (.55 * k).toFixed(3);
+    const shade = inShade(P.pos), s = M.ceil(F.t);
+    if (s !== F.sec) { F.sec = s; banner(shade ? 'In Cover' : 'Exposed To The Flare', shade ? 'Hold position until it passes' : 'Shields failing. Find cover') }
+    if (!shade) {
+      // shields go first, fast; then the hull. A fresh ship caught in the open for the whole flare loses most of its shields and about a fifth of its hull
+      const d = (P.shMax * .45 + P.hpMax * .05) * dt; P.shT = 3; P.hullT = 3; if (P.sh > 0) P.sh -= M.min(P.sh, d); else P.hp = M.max(1, P.hp - P.hpMax * .05 * dt); // counts as a hit: shield and hull repair wait
+      addTrauma(dt * .25); P.hitT = .2;
+    }
+    for (const sh of SHIPS_LIVE) if (!sh.player && sh.alive && sh.sh > 0 && !inShadeCheap(sh)) sh.sh = M.max(0, sh.sh - sh.shMax * .3 * dt);
+    if (F.t <= 0) { F.phase = 'calm'; F.t = rnd(70, 110); SUN.intensity = 3.2; F.tint.style.opacity = 0; banner('Flare Passed', 'Shields recharging') }
+  }
+}
+function inShadeCheap(s) { return (s._shc = (s._shc || 0) + 1) % 4 ? s._sh : (s._sh = inShade(s.pos)) } // NPCs re-check every fourth frame
+
+// ---------- Solace sanctuary ----------
+function buildSanct() {
+  const st = CUR.stations[0]; if (!st) return; const c = (st.st ? st.st.pos : st.pos).clone(), R = 4500, n = 32;
+  const geo = new THREE.OctahedronGeometry(6, 0), mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(.55, 1, .8).multiplyScalar(1.6), toneMapped: false });
+  const im = new THREE.InstancedMesh(geo, mat, n); im.frustumCulled = false; const m4 = new THREE.Matrix4();
+  for (let i = 0; i < n; i++) { const a = i / n * M.PI * 2; im.setMatrixAt(i, m4.makeTranslation(c.x + M.cos(a) * R, c.y + M.sin(a * 3) * 120, c.z + M.sin(a) * R)) }
+  const ps = []; for (let i = 0; i < n; i++) { const a = i / n * M.PI * 2; ps.push(V3(c.x + M.cos(a) * R, c.y + M.sin(a * 3) * 120, c.z + M.sin(a) * R)) }
+  scene.add(im); FEAT.sanct = { c, R, im, pts: glowPoints(ps, new THREE.Color(.5, 1, .75), 11), t: 0, inside: null };
+}
+function updSanct(dt) {
+  const F = FEAT.sanct, P = PLAYER; if (!P) return;
+  F.t += dt; F.im.material.color.setRGB(.55, 1, .8).multiplyScalar(1.1 + .6 * (.5 + .5 * M.sin(F.t * 2))); F.pts.material.opacity = .55 + .35 * (.5 + .5 * M.sin(F.t * 2));
+  const inside = P.pos.distanceTo(F.c) < F.R;
+  if (inside !== F.inside) { if (F.inside !== null) { banner(inside ? 'Solace Sanctuary' : 'Leaving The Sanctuary', inside ? 'Weapons cold inside the buoys' : 'Weapons free'); sfx('click', .5, inside ? .8 : 1.2) } F.inside = inside }
+  FEAT.cold = inside;
+  // hostile ships inside the ring break off: the wardens' word is law here
+  for (const s of SHIPS_LIVE) if (!s.player && s.alive && s.ai && s.pos.distanceToSquared(F.c) < F.R * F.R && s.tgt === PLAYER) { s.tgt = null; if (s.state === 'attack') s.state = 'patrol' }
+}
+
+function updFeat(dt) {
+  if (!FEAT.id || GAME.mode === 'title') return;
+  if (FEAT.mines) updMines(dt);
+  if (FEAT.flare) updFlare(dt);
+  if (FEAT.sanct) updSanct(dt); else FEAT.cold = false;
+  if (FEAT.salv) updSalv(dt);
+  if (FEAT.storm) updStorm(dt);
+  if (FEAT.ice) updIce(dt);
+  if (FEAT.slips) updSlips(dt);
+}
+
+// ================= World expansion, batch 2 (Dec 13 2026): five more systems that play the way they read =================
+//   The Pale:  the lost survey fleet's hulks can be stripped (slow down beside one and hold). Each gives salvage and one entry of
+//              the fleet's last survey log, eight in all, kept in your save.
+//   Scorch:    Scrapjaw salvage gangs cut up wrecks in the Cinderslag. Come close and they fight for their claim; drive them off and strip it.
+//   Tarn:      fuel skimmers dive into the gas giant, and storm cells hang along their route: lightning, no shield recharge, radar
+//              scrambled, and strikes that leave ion crystals behind.
+//   Lumen:     the Hailstone Ring and the Rime Shoal are ice, glittering in the pale sun.
+//   Meridian:  two Resolute-class cruisers in dry docks off the shipyard, one finished, one half built, welders at work on both.
+Object.assign(FEAT_SYS, { pale: 'salv', scorch: 'salv', tarn: 'storm', lumen: 'ice', meridian: 'slips' });
+function featGroup() { if (!FEAT.grp) { FEAT.grp = new THREE.Group(); scene.add(FEAT.grp) } return FEAT.grp }
+function featOwn(o) { o.userData.featOwn = true; return o } // made here, so disposed here (shared ship and station materials are left alone)
+function featClear2() {
+  if (FEAT.grp) { FEAT.grp.traverse(o => { if (!o.userData.featOwn) return; if (o.geometry) o.geometry.dispose(); if (o.material && !o.userData.keepMat) o.material.dispose() }); scene.remove(FEAT.grp) }
+  if (FEAT.ice) FEAT.ice.mat.dispose();
+  if (FEAT._slipMat) { FEAT._slipMat.dispose(); FEAT._slipMat = null }
+  if (FEAT.storm && FEAT.storm.jam) GAME.jam = false;
+  FEAT.grp = null; FEAT.salv = null; FEAT.storm = null; FEAT.ice = null; FEAT.slips = null;
+}
+
+// ---------- salvage: the Pale's survey hulks, Scorch's claimed wrecks ----------
+const SURVEY_SHIPS = ['SV Long Quiet', 'SV Thessaly', 'SV Cartographer', 'SV Ondine Vale'];
+const SURVEY_LOG = [
+  "Day 3. The white dust blinds the long scopes, so we're charting by hand. Captain Varga says that's how the old crews did it.",
+  "Day 9. A signal under the dust. Not a beacon. It repeats every forty-one seconds, and it isn't coming from any star.",
+  "Day 14. The Thessaly's drive went cold overnight. No fault on the boards. Engineering says the fuel is simply gone.",
+  "Day 20. We followed the signal to a rock the size of a moon. It's hollow. Somebody built rooms in it before there were people out here.",
+  "Day 22. The Captain has sealed the find. Coalition eyes only. Half the crew want to go home. Half want to go inside.",
+  "Day 23. The second team went in at oh-four-hundred. Their suit cameras show white, then nothing. Their beacons still read alive.",
+  "Day 27. Every drive in the fleet is cold now. The signal has changed. It answers when we talk.",
+  "Final entry. The charts are in the nav cores and the cores are in the hulls. If you're reading this, don't go looking for the rock. Go home.",
+];
+const GANG_HAIL = ["This hulk's claimed, Coalition. Turn round or join it.", 'Scrapjaw salvage. Paid in full, signed in blood. Back off.', "You want the wreck? You'll have to make another one first.", 'Cutters down, boys. We got a tourist.'];
+const SALV_SHIPS = [['pancake', 'pancake_orange'], ['omen', 'omen_orange'], ['bob', 'bob_orange'], ['dispatcher', 'dispatcher_purple']];
+function wreckInfo(m, gangN = 0) { const s = new THREE.Box3().setFromObject(m).getBoundingSphere(new THREE.Sphere()); return { m, pos: s.center.clone(), r: s.radius * .6, done: false, prog: 0, gangN, gang: null, cutT: 0 } }
+function buildSalv() {
+  const pale = CUR.id === 'pale', list = (CUR.wrecks || []).map(m => wreckInfo(m));
+  if (!pale) { // Scorch: five fresh wrecks in and round the Cinderslag, three of them being cut up by a gang
+    const f = CUR.fields[0].f, lane = CUR.lanes[0];
+    for (let i = 0; i < 5; i++) {
+      const [t, tx] = pick(SALV_SHIPS), { m } = shipMesh(SHIPS[t], tx); m.traverse(o => { if (o.isMesh) o.material = DERELICT_MAT });
+      const at = i < 3 ? f.pos.clone().add(V3(rnd(-1, 1), rnd(-.15, .15), rnd(-1, 1)).normalize().multiplyScalar(f.r * rnd(.35, .8))) : lane.ln.a.clone().lerp(lane.ln.b, i === 3 ? .35 : .7).add(V3(rnd(-900, 900), rnd(-120, 120), rnd(-900, 900)));
+      m.position.copy(at); m.scale.multiplyScalar(rnd(3, 4.5)); m.rotation.set(rnd(-.6, .6), rnd(0, TAU), rnd(-1, 1)); featGroup().add(m);
+      list.push(wreckInfo(m, i < 3 ? 2 + (i === 0 ? 1 : 0) : 0));
+    }
+  }
+  // an amber beacon on every hulk not yet stripped, seen at any range
+  const pts = featOwn(glowPoints(list.map(w => w.pos), new THREE.Color(1, .6, .2).multiplyScalar(1.3), 10)); scene.remove(pts); featGroup().add(pts);
+  FEAT.salv = { list, pale, pts, t: 0, bT: 0, warnT: 0, cur: null };
+}
+function spawnGang(w) {
+  w.gang = [];
+  for (let i = 0; i < w.gangN; i++) {
+    const [t, tx] = pick(FAC.pir.ships), at = w.pos.clone().add(V3(rnd(-1, 1), rnd(-.3, .3), rnd(-1, 1)).normalize().multiplyScalar(w.r + rnd(50, 110)));
+    const s = spawnShip({ mul: aiMul('pir'), type: t, tex: tx, fac: 'pir', pos: at, look: w.pos, skill: rnd(.35, .6), home: w.pos.clone(), bounty: 220, name: 'Scrapjaw ' + SHIPS[t].cls, tag: 'gang' });
+    s.vel.set(0, 0, 0); w.gang.push(s);
+  }
+  radio('Scrapjaw Crew', 'Salvage Gang', '#ff8a50', pick(GANG_HAIL));
+}
+function salvDone(w) {
+  const F = FEAT.salv, P = PLAYER; w.done = true; w.prog = 0; F.cur = null;
+  const i = F.list.indexOf(w), pa = F.pts.geometry.attributes.position; pa.setXYZ(i, 0, -1e7, 0); pa.needsUpdate = true;
+  const at = w.pos.clone().lerp(P.pos, .5);
+  const o = dropPod(at, 'box', { name: F.pale ? 'Survey Hulk Salvage' : 'Scrapjaw Salvage', items: F.pale ? rollBox('cap', 4 + M.floor(M.random() * 3)) : [...rollBox('pir', 5), ['parts', 1]] }); o.v.multiplyScalar(.2);
+  sfx('tractor', .5); sparks(at, [1, .8, .4], 18);
+  if (F.pale) {
+    const n = SAVE.paleLog || 0;
+    if (n < SURVEY_LOG.length) { radio(`Survey Log, ${n + 1} Of ${SURVEY_LOG.length}`, SURVEY_SHIPS[n % SURVEY_SHIPS.length], '#cfd8ff', SURVEY_LOG[n]); SAVE.paleLog = n + 1; save() }
+    else feed('<b>Survey hulk</b> stripped. Its nav core is blank');
+  } else feed('<b>Wreck</b> stripped');
+}
+function updSalv(dt) {
+  const F = FEAT.salv, P = PLAYER; if (!P || !P.alive || GAME.docked) return;
+  F.t += dt; F.pts.material.opacity = .45 + .4 * (.5 + .5 * M.sin(F.t * 3));
+  for (const w of F.list) {
+    if (w.gangN && !w.gang && w.pos.distanceTo(P.pos) < 2600 && GAME.mode === 'camp') spawnGang(w);
+    if (!w.gang) continue;
+    const alive = w.gang.filter(s => s.alive);
+    if (!alive.length) { if (!w.freed) { w.freed = true; feed('<b>Scrapjaw crew</b> driven off. The wreck is yours'); sfx('click', .5, 1.2) } continue }
+    // cutting torches: crew not yet fighting throw sparks off the hull
+    if ((w.cutT -= dt) <= 0) { w.cutT = .3; for (const s of alive) if (!s.tgt && s.pos.distanceTo(w.pos) < w.r + 300) sparks(_fv1.copy(s.pos).sub(w.pos).setLength(w.r * .7).add(w.pos), [1, .75, .35], 6) }
+  }
+  let best = null, bd = 1e9; for (const w of F.list) { if (w.done) continue; const d = w.pos.distanceTo(P.pos) - w.r; if (d < bd) { bd = d; best = w } }
+  if (!best || bd > 110) { if (F.cur) { F.cur.prog = 0; F.cur = null } return }
+  if (best.gang && best.gang.some(s => s.alive)) { if ((F.warnT -= dt) <= 0) { F.warnT = 4; banner('Wreck Claimed', 'Drive off the Scrapjaw crew before you strip it') } return }
+  if (P.vel.length() > 45) { if ((F.warnT -= dt) <= 0) { F.warnT = 3; banner(F.pale ? 'Survey Hulk' : 'Wreck', 'Slow down beside it to strip it') } return }
+  F.cur = best; best.prog += dt / 4;
+  if ((F.bT -= dt) <= 0) { F.bT = .3; banner(`Salvaging ${M.min(99, M.floor(best.prog * 100))}%`, 'Hold position'); sparks(_fv1.copy(P.pos).sub(best.pos).setLength(best.r * .7).add(best.pos), [1, .8, .45], 5) }
+  if (best.prog >= 1) salvDone(best);
+}
+
+// ---------- Tarn: skimmers and the storm lanes ----------
+function buildStorm() {
+  const g = featGroup(), pl = SYS.tarn.planet, st = CUR.stations[0], home = (st.st ? st.st.pos : st.pos).clone();
+  const toSt = home.clone().sub(pl.pos).normalize(), cells = [];
+  // the storm lanes: a band of cells hanging just off the cloud tops, on the skimmers' way down
+  for (let i = 0; i < 4; i++) {
+    const d = toSt.clone().applyAxisAngle(UP, (i - 1.5) * .22).add(V3(0, rnd(-.08, .08), 0)).normalize(), c = pl.pos.clone().addScaledVector(d, pl.r + 2600 + rnd(-400, 400)), R = rnd(1200, 1500);
+    const N = 260, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+    for (let k = 0; k < N; k++) { const r = R * M.cbrt(M.random()), a = rnd(0, TAU), b = M.acos(rnd(-1, 1)); pos.set([r * M.sin(b) * M.cos(a), r * M.cos(b) * .5, r * M.sin(b) * M.sin(a)], k * 3); const q = M.random(); col.set([.5 + q * .25, .3 + q * .14, .16 + q * .14], k * 3) }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const cloud = featOwn(new THREE.Points(geo, new THREE.PointsMaterial({ size: 900, map: glowTex(), vertexColors: true, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })));
+    cloud.position.copy(c); cloud.frustumCulled = false; g.add(cloud);
+    const bolt = featOwn(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(), V3(), V3(), V3(), V3()]), new THREE.LineBasicMaterial({ color: new THREE.Color(1.4, 1.5, 3), toneMapped: false, transparent: true })));
+    bolt.frustumCulled = false; bolt.visible = false; g.add(bolt);
+    cells.push({ c, R, cloud, bolt, zap: rnd(.5, 2) });
+  }
+  // three fuel skimmers on the run between the Skimworks and the cloud tops
+  const sk = [];
+  for (let i = 0; i < 3; i++) {
+    const { m } = shipMesh(SHIPS.pancake, 'pancake_orange'); m.scale.multiplyScalar(1.6); g.add(m);
+    const down = toSt.clone().applyAxisAngle(UP, (i - 1) * .3).normalize(), a = home.clone().add(V3(rnd(-400, 400), rnd(-80, 80), rnd(-400, 400))), b = pl.pos.clone().addScaledVector(down, pl.r * .97);
+    sk.push({ m, a, b, t: i / 3, dir: i % 2 ? 1 : -1, hold: 0 });
+  }
+  const eng = featOwn(glowPoints(sk.map(() => V3()), new THREE.Color(1, .7, .35).multiplyScalar(1.4), 8)); scene.remove(eng); g.add(eng);
+  FEAT.storm = { cells, sk, eng, inside: false, jam: false };
+}
+function updStorm(dt) {
+  const F = FEAT.storm, P = PLAYER;
+  // skimmers: down into the clouds, a few seconds out of sight filling up, then back up
+  const ep = F.eng.geometry.attributes.position;
+  F.sk.forEach((s, i) => {
+    if (s.hold > 0) { s.hold -= dt; s.m.visible = false; ep.setXYZ(i, 0, -1e7, 0); return }
+    const L = s.a.distanceTo(s.b); s.t += s.dir * dt * 240 / L;
+    if (s.t >= 1 || s.t <= 0) { s.t = clamp(s.t, 0, 1); s.dir *= -1; s.hold = s.t >= 1 ? 8 : 3; return }
+    s.m.visible = true; s.m.position.copy(s.a).lerp(s.b, s.t); _fv1.copy(s.dir > 0 ? s.b : s.a); s.m.lookAt(_fv1);
+    _fv2.copy(_fv1).sub(s.m.position).setLength(-9 * s.m.scale.x).add(s.m.position); ep.setXYZ(i, _fv2.x, _fv2.y, _fv2.z);
+  });
+  ep.needsUpdate = true;
+  if (!P || !P.alive) return;
+  let inside = false;
+  for (const C of F.cells) {
+    C.cloud.rotation.y += dt * .02; C.lit = M.max(0, (C.lit || 0) - dt * 4); C.cloud.material.opacity = .1 + .22 * C.lit; const bm = C.bolt.material; bm.opacity = M.max(0, bm.opacity - dt * 5); C.bolt.visible = bm.opacity > 0;
+    const d = P.pos.distanceTo(C.c); if (d < C.R) inside = true;
+    if ((C.zap -= dt) > 0 || d > C.R + 4000) continue;
+    C.zap = rnd(.6, 2.2);
+    const a = V3(rnd(-1, 1), rnd(-.4, .4), rnd(-1, 1)).multiplyScalar(C.R * .75).add(C.c), strike = d < C.R && M.random() < .3;
+    const b = strike ? P.pos.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(30)) : a.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(300, 700)));
+    const j = a.distanceTo(b) * .08, pts = [a]; for (let k = 1; k < 4; k++) pts.push(a.clone().lerp(b, k / 4).add(V3(rnd(-j, j), rnd(-j, j), rnd(-j, j)))); pts.push(b);
+    C.bolt.geometry.setFromPoints(pts); bm.opacity = 1; C.bolt.visible = true; C.lit = 1; flash(b, [.8, .85, 2.5], 5);
+    sfx('boom', .35 * (1 - M.min(1, b.distanceTo(P.pos) / 4000)) + .08, rnd(.35, .5));
+    for (const s of SHIPS_LIVE) if (s.alive && s.pos.distanceTo(b) < 70) { damageShip(s, s.player ? 40 : 60, null, b.clone()); if (s.player) addTrauma(.3) }
+    if (M.random() < .3) { const o = dropPod(b.clone(), 'com', { k: 'ion', q: 1 }); o.v.multiplyScalar(.2) } // charged by the strike: ion crystals
+  }
+  if (inside) P.shT = M.max(P.shT, .5); // no shield recharge in the storm
+  if (inside !== F.inside) { F.inside = inside; banner(inside ? 'Storm Lane' : 'Clear Of The Storm', inside ? 'No shield recharge, radar scrambled. Strikes leave ion crystals' : 'Shields recharging'); sfx('click', .45, inside ? .7 : 1.2) }
+  if (inside) { GAME.jam = true; F.jam = true } else if (F.jam) { GAME.jam = false; F.jam = false }
+}
+
+// ---------- Lumen: ice fields ----------
+function buildIce() {
+  rockAssets(); const mat = ROCK_MAT.clone(); mat.color.set(0xe2f2ff); mat.roughness = .3; mat.metalness = .05; mat.emissive = new THREE.Color(0x0a1822); mat.envMapIntensity = 1.6; mat.normalScale = new THREE.Vector2(.35, .35);
+  const ims = new Set(), ps = [];
+  for (const F of CUR.fields) {
+    if (!/Hailstone|Rime/.test(F.f.name)) continue;
+    for (const rk of F.rocks) { ims.add(rk.im); if (!rk.vol && !rk.rich) rk.name = 'Ice Asteroid'; if (M.random() < .6) ps.push(rk.p.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rk.s * 1.02))) }
+  }
+  for (const im of ims) im.material = mat;
+  const g = featGroup(), col = new THREE.Color(.75, .9, 1).multiplyScalar(1.5), mk = l => { const p = featOwn(glowPoints(l, col, 4)); scene.remove(p); g.add(p); return p };
+  FEAT.ice = { mat, a: mk(ps.filter((_, i) => i % 2)), b: mk(ps.filter((_, i) => !(i % 2))), t: 0 };
+}
+function updIce(dt) { const F = FEAT.ice; F.t += dt; F.a.material.opacity = .3 + .5 * (.5 + .5 * M.sin(F.t * 5.3)); F.b.material.opacity = .3 + .5 * (.5 + .5 * M.sin(F.t * 4.1 + 2)) }
+
+// ---------- Meridian: warships on the slips ----------
+function buildSlips() {
+  if (!MODELS.ship_Resolute) return;
+  const g = featGroup(), proto = PROTO['Resolute480'] || prepModel('Resolute', 480), base = capOwnMat(proto.g), S = stMats('coalition');
+  const beamGeo = featOwn(new THREE.BoxGeometry(1, 1, 1)), list = [], lights = [], reds = [];
+  [{ p: V3(2100, 260, 2500), built: 1 }, { p: V3(-600, 260, 3100), built: .55 }].forEach(sp => {
+    const m = proto.g.clone(true); let mat = base;
+    if (sp.built < 1) { mat = FEAT._slipMat = base.clone(); mat.side = THREE.DoubleSide } // its own copy: cut off where the build has got to
+    m.traverse(o => { if (o.isMesh) { o.material = mat; o.userData.keepGeo = true } });
+    m.position.copy(sp.p); m.lookAt(sp.p.clone().add(V3(1, 0, 0))); g.add(m); m.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(V3()), sz = bb.getSize(V3());
+    let cut = bb.max.x; if (sp.built < 1) { cut = bb.min.x + sz.x * sp.built; mat.clippingPlanes = [new THREE.Plane(V3(-1, 0, 0), cut)] }
+    // the dock: pylons both sides, cross beams over and under, rails along the top
+    // pale station plating for the pylons and rails, gunmetal for the cross beams: it reads as part of the yard
+    const ims = [S.hull, S.dark].map(mt => { const im = featOwn(new THREE.InstancedMesh(beamGeo, mt, 48)); im.userData.keepMat = true; im.count = 0; im.frustumCulled = false; g.add(im); return im });
+    const m4 = new THREE.Matrix4(), put = (x, y, z, sx, sy, sz2, k = 0) => { const im = ims[k]; m4.compose(V3(x, y, z), new THREE.Quaternion(), V3(sx, sy, sz2)); im.setMatrixAt(im.count++, m4); im.instanceMatrix.needsUpdate = true };
+    const z0 = bb.min.z - 40, z1 = bb.max.z + 40, y0 = bb.min.y - 45, y1 = bb.max.y + 45, steps = M.max(4, M.round(sz.x / 85));
+    for (let k = 0; k <= steps; k++) {
+      const x = bb.min.x - 20 + (sz.x + 40) * k / steps;
+      put(x, (y0 + y1) / 2, z0, 18, y1 - y0, 18); put(x, (y0 + y1) / 2, z1, 18, y1 - y0, 18); put(x, y1, (z0 + z1) / 2, 12, 12, z1 - z0, 1); put(x, y0, (z0 + z1) / 2, 12, 12, z1 - z0, 1);
+      reds.push(V3(x, y1 + 6, z0), V3(x, y1 + 6, z1));
+    }
+    put(c.x, y1, z0, sz.x + 60, 12, 12); put(c.x, y1, z1, sz.x + 60, 12, 12); put(c.x, (y0 + y1) / 2, z0, sz.x + 60, 7, 7, 1); put(c.x, (y0 + y1) / 2, z1, sz.x + 60, 7, 7, 1);
+    for (let x = bb.min.x; x <= bb.max.x; x += 40) lights.push(V3(x, y1 - 8, z0 + 8), V3(x, y1 - 8, z1 - 8));
+    // you can't fly through a hull
+    const rr = M.min(sz.y, sz.z) * .45; for (let x = bb.min.x + rr; x <= cut - rr * .5; x += rr) OBST.push({ pos: V3(x, c.y, c.z), r: rr });
+    list.push({ bb, c, sz, cut, built: sp.built, weldT: 0 });
+  });
+  const wl = featOwn(glowPoints(lights, new THREE.Color(1, .9, .7).multiplyScalar(1.3), 6)), rd = featOwn(glowPoints(reds, new THREE.Color(1, .2, .15).multiplyScalar(1.5), 7));
+  scene.remove(wl, rd); g.add(wl, rd);
+  FEAT.slips = { list, rd, t: 0 };
+}
+function updSlips(dt) {
+  const F = FEAT.slips, P = PLAYER; F.t += dt; F.rd.material.opacity = M.sin(F.t * 2.2) > 0 ? .95 : .15;
+  if (!P || P.pos.distanceTo(F.list[0].c) > 6000) return;
+  for (const s of F.list) {
+    if ((s.weldT -= dt) > 0) continue; s.weldT = rnd(.12, .4);
+    // welders: along the open end of the half-built hull, anywhere on the finished one
+    const pt = s.built < 1 ? V3(s.cut - 3, s.c.y + rnd(-.4, .4) * s.sz.y, s.c.z + rnd(-.4, .4) * s.sz.z) : V3(rnd(s.bb.min.x, s.bb.max.x), s.bb.max.y - s.sz.y * .1, s.c.z + rnd(-.3, .3) * s.sz.z);
+    sparks(pt, [1, .85, .55], 7); if (M.random() < .35) flash(pt, [1, .8, .5], 1.2);
+  }
+}
+
 
 // ================= music follows the action =================
 function updMood(dt) {
@@ -7287,7 +7653,7 @@ function step(dt) {
   for (let i = SHIPS_LIVE.length - 1; i >= 0; i--) { const s = SHIPS_LIVE[i]; if (!s.player && s.ai) { aiThink(s, dt); if (GAME.battle) capCollide(s) } s.hitT && (s.hitT = M.max(0, s.hitT - dt)); if (!s.player && s.shT !== undefined) { s.shT -= dt; if (s.shT <= 0 && s.sh < s.shMax) s.sh = M.min(s.shMax, s.sh + s.shMax * .08 * dt) } }
   flameBegin(); for (const s of SHIPS_LIVE) { engineFx(s, dt); damageFx(s, dt) } flameEnd(dt); trailsDraw();
   updBattle(dt); updWarships(dt); updCaps(dt); updFS(dt); updTail(dt); updRaids(dt); updTurrets(dt);
-  updBolts(dt); updMissiles(dt); updWeapons(dt); updBases(dt); updFx(dt); updPods(dt); updRocks(dt); updTraffic(dt); updVendors(dt);
+  updBolts(dt); updMissiles(dt); updWeapons(dt); updBases(dt); updFx(dt); updPods(dt); updRocks(dt); updTraffic(dt); updVendors(dt); updFeat(dt);
   if (GAME.mode === 'camp') { updChatter(dt); updMission(dt); commsTick(); updMission2(dt); updEncounters(dt); updEvents(dt); updRep(dt) }
   if (GAME.mode !== 'title') updWaypoint(dt); else beacon.visible = false;
   if (GAME.jump) updJump(dt);
@@ -7466,7 +7832,7 @@ async function boot() {
   if (QS.has('auto')) setTimeout(() => startMode(QS.get('auto')), 600);
 }
 // test hook
-window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgts: () => targetables(), hitP: (p, d) => hitPart(p, d, PLAYER, p.wpos), fireBolt, useRepair, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, drawNow: () => { if (viaBuffers()) { bloom.enabled = glowOn(); composer.render() } else renderer.render(scene, cam); return { glow: glowOn(), buf: viaBuffers() } }, damageShip, fitKit, shipMesh, SHIPS, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, stTab: t => stTabSet(t), boom: (p, s, sh) => boom(p, s, sh), shockwave, storyMission: () => storyMission(), acceptMission: m => acceptMission(m), completeMission: () => completeMission(), commsSkip: () => commsSkip(), CM, gainXP: n => gainXP(n), grantRewards: () => grantRewards(), applyFinish: (o, k) => applyFinish(o, k), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
+window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgts: () => targetables(), hitP: (p, d) => hitPart(p, d, PLAYER, p.wpos), fireBolt, useRepair, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, FEAT, SHIP_ORDER, WPN, BOLTS, fireBolt, OBST, inShade, IN, drawNow: () => { if (viaBuffers()) { bloom.enabled = glowOn(); composer.render() } else renderer.render(scene, cam); return { glow: glowOn(), buf: viaBuffers() } }, damageShip, fitKit, shipMesh, SHIPS, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, stTab: t => stTabSet(t), boom: (p, s, sh) => boom(p, s, sh), shockwave, storyMission: () => storyMission(), acceptMission: m => acceptMission(m), completeMission: () => completeMission(), commsSkip: () => commsSkip(), CM, gainXP: n => gainXP(n), grantRewards: () => grantRewards(), applyFinish: (o, k) => applyFinish(o, k), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, cargoUsed, cargoCap, dropPod, COM, CM, updCruiseFx }); // Dec 12 test hooks: far traffic, junk dealers, radio
 Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO }); // Dec 13 test hooks: ship lineup for the shading pass
@@ -7477,6 +7843,9 @@ const CHANGES = [
   'Evade is two full barrel rolls again, with the camera held level',
   'A dying warship\'s crew screams over the radio as the ship comes apart',
   'You can no longer fly through parts of a warship, and its debris is hull plating and girders instead of rocks',
+  'Pale survey hulks to strip, Scrapjaw gangs in Scorch, Tarn storm lanes, Lumen ice, Meridian dry docks',
+  'Ashgate minefields, Corona solar flares and the Solace weapons-cold sanctuary',
+  'Targets and missile locks only on warship parts you can see, never through the hull',
   'Glare fixed: sunlight no longer blows warship decks and fighter wings out to white',
   'One finish for the whole fleet: shared panel detail and balanced brightness on all 17 ships',
   'Upgrades show on your ship: cannons, missile racks, armour plates, engine collars and boosters, shield emitters and cargo pods',
