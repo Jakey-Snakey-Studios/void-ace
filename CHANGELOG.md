@@ -2,7 +2,7 @@
 
 Newest first. Plain language: what a player would notice.
 
-## 0.13.2 (Dec 13, 2026; test page)
+## 0.13.2 (Dec 14, 2026; public)
 
 Jacob's notes after flying 0.13.1:
 - Drilling Laser ("Autofire didn't feel like working on the asteroids"): point your nose at an asteroid or chunk within 1 km and a yellow beam locks on by itself and cuts it apart. It works only on asteroids, never ships, and holds off while your guns fire or an enemy is under the reticle. The Mining Laser makes it cut faster.
