@@ -314,6 +314,7 @@ Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, ws
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Faster download: the 3D ships and stations take 60% less space, with the same look',
   'Drilling Laser: point at an asteroid within 1 km and a yellow beam cuts it apart by itself (asteroids only). Your engines glow softer, and a ship turned on the hangar pad launches nose first',
   'Evade is two full barrel rolls again, with the camera held level',
   'A dying warship\'s crew screams over the radio as the ship comes apart',

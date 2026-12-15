@@ -2,6 +2,10 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.13.4 (Dec 15, 2026; public)
+
+- Faster download. The 3D ships, stations, turrets and hangar now ship compressed (Draco), so the models take 12.4 MB instead of 30.4 MB. They look the same: every model was rendered before and after and compared, with no visible difference. Graphics memory on the iPad is unchanged.
+
 ## 0.13.3 (Dec 14, 2026; public)
 
 - Asteroids look like rock (Jacob: "asteroids, they need to look a little more rock like"). They wore a painted dot pattern and the hull plating's bump map, so they read as metal or gem. Now:
