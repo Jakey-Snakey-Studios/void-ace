@@ -97,7 +97,7 @@ function updPlayer(dt) {
   if (GAME.tgt && (GAME.tgt.alive === false || (GAME.tgt.pos || GAME.tgt.wpos).distanceTo(P.pos) > 5000)) GAME.tgt = null;
   // a warship part that has gone behind the hull stops being your target after 0.4 s out of sight (Jacob, Dec 13: "I only want to take shots
   // and have locks on targets available to me from my angle, not have to shoot through the ship"); the reticle then picks one you can see
-  { const t = GAME.tgt; if (t && t.cap) { capWorld(t.cap, t.off, t.wpos); if (partVisible(t.cap, t, P.pos)) t.hidT = 0; else if ((t.hidT = (t.hidT || 0) + dt) > .4) { t.hidT = 0; GAME.tgt = null; P.lockT = 0 } } }
+  { const t = GAME.tgt; if (t && t.cap && t.off) { capWorld(t.cap, t.off, t.wpos); if (partVisible(t.cap, t, P.pos)) t.hidT = 0; else if ((t.hidT = (t.hidT || 0) + dt) > .4) { t.hidT = 0; GAME.tgt = null; P.lockT = 0 } } }
   if (!GAME.tgt || (GAME.tgtAuto && !GAME.tgt.isRock)) autoTarget();
   // tap to target
   if (tapAt) { let best = null, bd = 70; for (const t of targetables(true)) { const [x, y, on] = proj(t.pos || t.wpos); if (!on) continue; const d = M.hypot(x - tapAt[0], y - tapAt[1]); if (d < bd) { bd = d; best = t } } if (best) { GAME.tgt = best; GAME.tgtAuto = false; sfx('click', .45) } tapAt = null }
@@ -392,7 +392,7 @@ function hudZones() { const now = performance.now(); if (now - hudzT < 500) retu
   if (IS_TOUCH) for (const e of document.querySelectorAll('#ctl .cbtn')) { if (e.offsetParent === null) continue; const r = appRect(e); if (r[2] - r[0] > 4) LABZ.push(r) } // labels also stay out from under the thumb buttons
   for (const id of ['stat', 'obj', 'topR', 'radar', 'spd', 'comms', 'feed', 'sub', 'hint', 'ctxB', 'heroBtn', 'msg']) { const e = $(id); if (!e || e.offsetParent === null || ((id === 'comms' || id === 'sub' || id === 'msg') && !e.classList.contains('on'))) continue; const r = appRect(e); if (r[2] - r[0] > 4 && r[3] - r[1] > 4) HUDZ.push([r[0] - 4, r[1] - 4, r[2] + 4, r[3] + 4]) } }
 function hudClip() { oc.beginPath(); oc.rect(0, 0, W, H); for (const [l, t, r, b] of HUDZ) oc.rect(l, t, r - l, b - t); oc.clip('evenodd') }
-const ofn = (px, orb) => (orb ? '400 ' : '600 ') + M.round(px * UIZ) + (orb ? 'px Orbitron' : 'px "Exo 2"'); // overlay text grows with the tablet UI scale
+const ofn = (px, orb) => (orb ? '400 ' : '600 ') + M.round(px * UIZ) + (orb ? 'px "VA Head"' : 'px "VA Body"'); // overlay text grows with the tablet UI scale
 // text with a dark outline: a soft shadow vanished against bright skies (Lumen, Tarsis, Tarn)
 function inkText(txt, x, y) { const st = oc.strokeStyle, lw = oc.lineWidth, lj = oc.lineJoin; oc.lineJoin = 'round'; oc.lineWidth = 3.2 * UIZ; oc.strokeStyle = 'rgba(3,8,16,.78)'; oc.strokeText(txt, x, y); oc.fillText(txt, x, y); oc.strokeStyle = st; oc.lineWidth = lw; oc.lineJoin = lj }
 function labFree(txt, x, y) { const w = (txt.length * 3.4 + 4) * UIZ, hh = 14 * UIZ; for (const [l, t, r, b] of HUDZ) if (x + w > l && x - w < r && y + 4 > t && y - hh < b) return false; for (const [l, t, r, b] of LABZ) if (x + w > l && x - w < r && y + 4 > t && y - hh < b) return false; for (const [a, b, c] of LABS) if (M.abs(a - x) < w + c && M.abs(b - y) < hh) return false; LABS.push([x, y, w]); return true }
@@ -529,6 +529,22 @@ function drawOverlay() {
       if (p.kind !== 'turret' && p.kind !== 'flak' && p !== GAME.tgt) { oc.fillStyle = col; oc.fillText(partName(p) + ' · ' + fmtD(d), x, y - s - 6) }
     }
   }
+  // pirate base markers (Dec 15): the generators were never marked, so all you saw was a red bubble. Within 2.5 km: the generators
+  // while the shield is up (an edge arrow when off screen), then the core, turrets and hangars once it is down. Same look as the warships.
+  if (CUR && CUR.bases) for (const B of CUR.bases) {
+    if (!B.alive || B.b.pos.distanceTo(P.pos) > 2500) continue;
+    const up = genAlive(B);
+    for (const p of B.parts) {
+      if (!p.alive || (up && p.kind !== 'gen')) continue;
+      const [x, y, on, bh] = proj(p.pos); const d = p.pos.distanceTo(P.pos), key = 'b' + p.kind;
+      const col = p.kind === 'gen' || p.kind === 'core' ? '#ffbf3c' : '#ff7a6a', nm = p.kind === 'gen' ? 'Shield Generator' : p.kind === 'core' ? 'Base Core' : p.kind === 'hangar' ? 'Fighter Hangar' : 'Turret';
+      if (!on) { if (p.kind !== 'tur' && !arrowed.has(key) && arrowed.add(key)) edgeArrow(x, y, bh, col, nm); continue }
+      oc.strokeStyle = col; oc.fillStyle = col; const s = p.kind === 'tur' ? 7 : 11;
+      oc.beginPath(); oc.moveTo(x, y - s); oc.lineTo(x + s, y); oc.lineTo(x, y + s); oc.lineTo(x - s, y); oc.closePath(); oc.stroke();
+      oc.fillStyle = '#0008'; oc.fillRect(x - 18, y + s + 4, 36, 4); oc.fillStyle = col; oc.fillRect(x - 18, y + s + 4, 36 * M.max(0, p.hp) / p.hpMax, 4);
+      if (p.kind !== 'tur' && p !== GAME.tgt) { oc.fillStyle = col; oc.fillText(nm + ' · ' + fmtD(d), x, y - s - 6) }
+    }
+  }
   // waypoint
   const W8 = GAME.wp;
   if (W8) {
@@ -600,7 +616,7 @@ function drawRadar() {
   rx.beginPath(); rx.moveTo(R, R - 8); rx.lineTo(R + 5, R + 5); rx.lineTo(R - 5, R + 5); rx.closePath(); rx.fillStyle = '#bff0ff'; rx.fill();
   if (GAME.jam) { // ion storm: radar shows static
     for (let i = 0; i < 60; i++) { rx.fillStyle = `rgba(160,180,255,${M.random() * .5})`; const a = M.random() * TAU, r = M.sqrt(M.random()) * (R - 4); rx.fillRect(R + M.cos(a) * r, R + M.sin(a) * r, 2, 2) }
-    rx.fillStyle = '#9fb4ff'; rx.font = '600 11px "Exo 2"'; rx.textAlign = 'center'; rx.fillText('NO SIGNAL', R, R + 22); return;
+    rx.fillStyle = '#9fb4ff'; rx.font = '600 11px "VA Body"'; rx.textAlign = 'center'; rx.fillText('NO SIGNAL', R, R + 22); return;
   }
   _q2.copy(P.q).invert();
   const dot = (p, col, sz) => {
@@ -652,13 +668,13 @@ function drawCockScreen() {
   const x = cockCtx, P = PLAYER; if (!x || !P) return;
   x.fillStyle = '#04101c'; x.fillRect(0, 0, 768, 192);
   x.strokeStyle = '#47d7ff55'; x.lineWidth = 2; x.strokeRect(6, 6, 756, 180);
-  const bar = (y, lbl, v, col) => { x.fillStyle = '#8ea3bd'; x.font = '600 22px "Exo 2"'; x.fillText(lbl, 24, y + 18); x.fillStyle = '#ffffff18'; x.fillRect(120, y, 220, 20); x.fillStyle = col; x.fillRect(120, y, 220 * clamp(v, 0, 1), 20) };
+  const bar = (y, lbl, v, col) => { x.fillStyle = '#8ea3bd'; x.font = '600 22px "VA Body"'; x.fillText(lbl, 24, y + 18); x.fillStyle = '#ffffff18'; x.fillRect(120, y, 220, 20); x.fillStyle = col; x.fillRect(120, y, 220 * clamp(v, 0, 1), 20) };
   bar(34, 'SHIELD', P.sh / P.shMax, '#47d7ff'); bar(74, 'HULL', P.hp / P.hpMax, P.hp < P.hpMax * .3 ? '#ff5a4a' : '#6ff0a0'); bar(114, 'BOOST', P.boost, '#ffbf3c');
-  x.fillStyle = '#47d7ff'; x.font = '400 54px Orbitron'; x.textAlign = 'center'; x.fillText(M.round(P.vel.length()), 450, 100); x.font = '600 20px "Exo 2"'; x.fillStyle = '#8ea3bd'; x.fillText('M/S', 450, 128);
+  x.fillStyle = '#47d7ff'; x.font = '400 54px "VA Head"'; x.textAlign = 'center'; x.fillText(M.round(P.vel.length()), 450, 100); x.font = '600 20px "VA Body"'; x.fillStyle = '#8ea3bd'; x.fillText('M/S', 450, 128);
   const t = GAME.tgt; x.textAlign = 'left';
-  if (t) { const nm = t.pos ? t.name : partName(t); x.fillStyle = '#ff7a6a'; x.font = '400 22px Orbitron'; x.fillText('TARGET', 560, 48); x.font = '600 20px "Exo 2"'; x.fillStyle = '#fff'; x.fillText(nm.slice(0, 18), 560, 78); x.fillStyle = '#8ea3bd'; x.fillText(fmtD((t.pos || t.wpos).distanceTo(P.pos)), 560, 104); if (P.lockT >= 1) { x.fillStyle = '#ff3a2a'; x.font = '400 22px Orbitron'; x.fillText('LOCKED', 560, 140) } }
-  else { x.fillStyle = '#4a5a70'; x.font = '600 20px "Exo 2"'; x.fillText('NO TARGET', 560, 90) }
-  x.fillStyle = '#8ea3bd'; x.font = '600 18px "Exo 2"'; x.fillText(`MSL ${P.misN}`, 24, 172);
+  if (t) { const nm = t.pos ? t.name : partName(t); x.fillStyle = '#ff7a6a'; x.font = '400 22px "VA Head"'; x.fillText('TARGET', 560, 48); x.font = '600 20px "VA Body"'; x.fillStyle = '#fff'; x.fillText(nm.slice(0, 18), 560, 78); x.fillStyle = '#8ea3bd'; x.fillText(fmtD((t.pos || t.wpos).distanceTo(P.pos)), 560, 104); if (P.lockT >= 1) { x.fillStyle = '#ff3a2a'; x.font = '400 22px "VA Head"'; x.fillText('LOCKED', 560, 140) } }
+  else { x.fillStyle = '#4a5a70'; x.font = '600 20px "VA Body"'; x.fillText('NO TARGET', 560, 90) }
+  x.fillStyle = '#8ea3bd'; x.font = '600 18px "VA Body"'; x.fillText(`MSL ${P.misN}`, 24, 172);
   cockTex.needsUpdate = true;
 }
 function cockpitOn() { return SAVE.set.view === 1 && GAME.mode !== 'title' && PLAYER && PLAYER.alive && !GAME.dock }

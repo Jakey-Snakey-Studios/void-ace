@@ -33,7 +33,7 @@ function buildCap(o) {
   if (o.team === 1) { const hp = add('hangar', V3(0, -h * .42, L * .1), 900, null, 34); hp.obj = hang } // (Dec 13) knock out the hangar and the warship stops launching fighters
   fsDress(c, o);
   capEngines(c, def.model); capNavLights(c);
-  capBake(c);
+  capBake(c); capBreakPrep(c);
   CAPS.push(c);
   return c;
 }

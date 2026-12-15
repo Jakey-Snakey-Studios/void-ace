@@ -23,14 +23,22 @@ function updMood(dt) {
 }
 
 // ================= random encounters and pirate nests =================
+// (Dec 15, Jacob: "spread out random encounters more") pirate packs, events (distress calls, convoys, derelicts, storms, warships) and station
+// raids each ran on their own clock and could land on top of each other. Now they share one rule: nothing new starts while another one is
+// going on or hostiles are close, and after one starts the next waits at least ENC_GAP seconds. Each clock also runs about half as fast.
+const ENC_GAP = 100;
+function encBusy() { return (GAME.quietT || 0) > 0 || !!GAME.raid || !!EV || hostileNear(3000) }
+function encMark() { GAME.quietT = ENC_GAP }
 function updEncounters(dt) {
+  if (GAME.quietT > 0 && GAME.mode === 'camp' && !GAME.docked) GAME.quietT -= dt;
   if (GAME.mode !== 'camp' || !PLAYER || !PLAYER.alive || GAME.lane || GAME.jump || GAME.dock || GAME.tut) return;
   const S = SYS[CUR.id]; if (S.battle) return;
   const nearSt = CUR.stations.some(s => s.st.pos.distanceTo(PLAYER.pos) < 3200);
   GAME.encT -= dt;
   if (GAME.encT <= 0) {
-    GAME.encT = rnd(55, 95);
-    if (!nearSt && M.random() < S.hostile && SHIPS_LIVE.filter(s => s.team === 1).length < 3) {
+    GAME.encT = rnd(110, 180);
+    if (encBusy()) GAME.encT = rnd(25, 40); // something else is going on: try again a little later
+    else if (!nearSt && M.random() < S.hostile && SHIPS_LIVE.filter(s => s.team === 1).length < 3) { encMark();
       const fw = fwdOf(PLAYER, _v4); const c = PLAYER.pos.clone().addScaledVector(fw, 1700).add(V3(rnd(-500, 500), rnd(-150, 150), rnd(-500, 500)));
       spawnPack(c, 2 + (M.random() < S.hostile * .6 ? 1 : 0), S.ghosts ? 'dom' : 'pir', 'enc'); say('hostile'); S.ghosts ? banner('Dominion Patrol Inbound', 'They shoot on sight') : banner('Pirates Inbound', 'They want your cargo');
     }
@@ -94,7 +102,7 @@ function stnGunHit(b, step) {
   return false;
 }
 // station raids: every few minutes, pirates come for the nearest station and go after its cannons
-let raidT = 150;
+let raidT = 260;
 function siegeTarget(s) { const g = s.siege.tur.filter(t => t.stnGun && t.alive); if (!g.length) return null; const t = g[s.id % g.length]; return { wpos: t.wpos, r: t.r, get alive() { return t.alive }, gun: t } }
 function updRaids(dt) {
   if (GAME.mode !== 'camp' || !PLAYER || !PLAYER.alive || GAME.tut || GAME.docked || !CUR) return;
@@ -102,7 +110,7 @@ function updRaids(dt) {
   if (R) {
     const n0 = R.ships.length; R.ships = R.ships.filter(s => s.alive); if (R.ships.length !== n0) setObj();
     if (!R.ships.length) {
-      GAME.raid = null; raidT = rnd(170, 290); setObj();
+      GAME.raid = null; raidT = rnd(320, 480); encMark(); setObj();
       if (PLAYER.pos.distanceTo(R.st.st.pos) < 4500) { const pay = 2500 * CR; SAVE.cash += pay; gainXP(120); repAdd({ coal: 3, pir: -3 }); save(); banner('Raid Repelled', `${R.st.st.name} pays you ${fmt(pay)} credits`); say('raid_win', true) }
       else feed(`<b>${R.st.st.name}</b> drove off a pirate raid`);
     }
@@ -111,6 +119,7 @@ function updRaids(dt) {
   if (GAME.lane || GAME.jump || GAME.dock || SYS[CUR.id].battle) return;
   let st = null; for (const o of CUR.stations) if (o.st.pos.distanceTo(PLAYER.pos) < 6000) st = o;
   if (!st || (raidT -= dt) > 0) return;
+  if (encBusy()) { raidT = rnd(25, 40); return } encMark();
   const n = M.min(6, 3 + M.floor(rankOf() / 8) + (M.random() < .4 ? 1 : 0)), a = rnd(0, TAU);
   const pk = spawnPack(st.st.pos.clone().add(V3(M.cos(a) * 2800, rnd(80, 300), M.sin(a) * 2800)), n, 'pir', 'raid', .55);
   for (const s of pk) { s.siege = st; s.provoked = true; s.tgt = siegeTarget(s); s.hp = s.hpMax = s.hpMax * 2.5; s.sh = s.shMax = s.shMax * 2.5 } // armoured raiders: the fight should last long enough to see the station's guns work
@@ -167,7 +176,7 @@ function qDown() {
     if (s === 'lean') { if (!glow) continue; resize.lean = true; bloom.radius = .15; bloom.setSize(W * DPR / 2, H * DPR / 2) }
     else if (s === 'aa') { const rt = composer.renderTarget2; if (!rt.samples) continue; rt.samples = 0; rt.dispose() } // the buffer is rebuilt without samples the next time it is drawn into
     else if (s === 'r9' || s === 'r8') { dprScale = s === 'r9' ? .9 : .8; resize() }
-    else { if (!glow) continue; GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)') }
+    else { if (!glow) continue; GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)'); warmCompile(); for (const c of CAPS) if (c.alive) brkWarmShow(c) } // drawing straight to the screen needs its own shaders: build them all now, in one go
     return true;
   }
   return false;
@@ -314,6 +323,10 @@ Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, ws
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'New look for every menu: flight deck stencil type, painted steel panels and hazard striping',
+  'Smoother capital ship fights: fixed a freeze after a warship dies, and no more shader stalls when ships blow up or break apart',
+  'Pirate bases: their shield generators are marked on screen, and shots aimed at them get through the bubble',
+  'Sell All and Sell Everything sell everything in one go; random encounters are spread further apart',
   'Faster download: the 3D ships and stations take 60% less space, with the same look',
   'Drilling Laser: point at an asteroid within 1 km and a yellow beam cuts it apart by itself (asteroids only). Your engines glow softer, and a ship turned on the hangar pad launches nose first',
   'Evade is two full barrel rolls again, with the camera held level',

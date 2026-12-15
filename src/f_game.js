@@ -27,11 +27,11 @@ function clearShips() { clearPods(); podDrop(); clearMines(); for (const s of [.
 function enterSystem(id, how) {
   if (GAME.mode === 'camp') { SAVE.denSys = SAVE.denSys || {}; if (!SAVE.denSys[id]) { SAVE.denSys[id] = 1; if (id !== 'haven') setTimeout(() => say('sys_' + id, true), 4500) } } // Denise's first look at a new system
   GAME.mineXP = 0; GAME.raid = null; // a fresh system: mining pays a little XP again
-  evClear(); evT = 40;
+  evClear(); evT = 75;
   clearShips();
   buildSystem(id);
   SAVE.sys = id; save();
-  GAME.leash = null; GAME.capPartsFor = null; GAME.battle = null; wsClear(); GAME.swarm = null; GAME.onShieldsDown = GAME.onReactorOpen = GAME.onCapDie = null; /* (Dec 13) the last fleet battle's hooks no longer fire for warships elsewhere */ GAME.encT = rnd(35, 60); GAME.fieldsDone = new Set();
+  GAME.leash = null; GAME.capPartsFor = null; GAME.battle = null; wsClear(); GAME.swarm = null; GAME.onShieldsDown = GAME.onReactorOpen = GAME.onCapDie = null; /* (Dec 13) the last fleet battle's hooks no longer fire for warships elsewhere */ GAME.encT = rnd(70, 110); GAME.quietT = 45; GAME.fieldsDone = new Set();
   const sys = SYS[id];
   $('sysNm').textContent = sys.name;
   if (sys.battle) startBattle(false);
@@ -80,7 +80,7 @@ function startBattle(solo) {
     if (c.team === 1) {
       B.won = true; GAME.frontWon = performance.now(); setObj();
       B.winT = CAP_DIE_T + 3.5; // after the cascade and the blast (Reactor Critical shows first)
-      for (const s of SHIPS_LIVE) if (s.fac === 'dom') { s.tgt = null; s.wp = c.pos.clone().add(V3(0, 0, 8000)); s.cap = 160 }
+      for (const s of SHIPS_LIVE) if (s.fac === 'dom') { s.tgt = null; s.wp = c.pos.clone().add(V3(0, 0, 8000)); s.vcap = 160 }
       setTimeout(() => { for (const s of [...SHIPS_LIVE]) if (s.fac === 'dom') killShip(s, null) }, 7000);
       const pay = B.solo ? 0 : 15000 * CR; if (pay) { SAVE.cash += pay; feed(`<b>+${fmt(pay)} cr</b> Fleet victory`) }
       if (SAVE.mission && SAVE.mission.kind === 'assault') completeMission();

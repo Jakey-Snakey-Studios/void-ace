@@ -18,7 +18,7 @@ const PERKS = [
   { k: 'arm', n: 'Armour Plating', d: '+6% hull per level', max: 5 },
   { k: 'mis', n: 'Missile Expert', d: '+1 missile per level', max: 2 },
   { k: 'brn', n: 'Afterburner', d: 'Boost lasts 15% longer per level', max: 3 },
-  { k: 'bar', n: 'Barter', d: 'Stations pay 6% more of an item\'s value, and keep more credits for you', max: 4 },
+  { k: 'bar', n: 'Barter', d: 'Stations pay 6% more of an item\'s value', max: 4 },
   { k: 'scr', n: 'Scrapper', d: 'Every wreck holds one more item per level', max: 3 },
   { k: 'luk', n: 'Lucky Find', d: 'Rare, epic and legendary loot turns up more often', max: 3 },
   { k: 'bak', n: 'Strong Back', d: '+40 t of cargo space per level', max: 3 },
@@ -214,7 +214,7 @@ function updMission2(dt) {
     const from = V3(m.from.x, m.from.y, m.from.z), to = V3(m.to.x, m.to.y, m.to.z);
     if (!m.spawned && P.pos.distanceTo(from) < 1400) {
       m.spawned = true; m.wave = 0; banner('Convoy Launching', 'Stay close to the freighters');
-      for (let i = 0; i < 2; i++) { const s = spawnShip({ type: 'pancake', tex: 'pancake_orange', fac: 'trd', team: 0, pos: from.clone().add(V3(i * 60 - 30, 0, i * 40)), look: to, skill: .3, name: m.cv || 'Convoy Freighter', mul: 2.2 }); s.tag = 'convoy'; s.noFight = true; s.wp = to.clone(); s.cap = 85; s.home = null }
+      for (let i = 0; i < 2; i++) { const s = spawnShip({ type: 'pancake', tex: 'pancake_orange', fac: 'trd', team: 0, pos: from.clone().add(V3(i * 60 - 30, 0, i * 40)), look: to, skill: .3, name: m.cv || 'Convoy Freighter', mul: 2.2 }); s.tag = 'convoy'; s.noFight = true; s.wp = to.clone(); s.vcap = 85; s.home = null }
       return;
     }
     if (!m.spawned) return;
@@ -223,7 +223,7 @@ function updMission2(dt) {
     for (const s of cv) { s.wp = to; s.tgt = null }
     const prog = 1 - cv[0].pos.distanceTo(to) / from.distanceTo(to);
     if ((m.wave === 0 && prog > .2) || (m.wave === 1 && prog > .6)) { m.wave++; const ahead = cv[0].pos.clone().add(_v1.copy(to).sub(cv[0].pos).normalize().multiplyScalar(1500)); const pk = spawnPack(ahead, 2 + m.wave, m.fac || 'pir', 'mis'); for (const s of pk) s.tgt = pick(cv); say('ambush', true); banner(m.fac === 'dom' ? 'Dominion On The Convoy' : 'Pirates On The Convoy', `Wave ${m.wave} of 2`) }
-    if (cv.some(s => s.pos.distanceTo(to) < 350)) { for (const s of cv) { s.tag = null; s.cap = 70; s.wp = to.clone().add(V3(0, 0, 4000)) } completeMission() }
+    if (cv.some(s => s.pos.distanceTo(to) < 350)) { for (const s of cv) { s.tag = null; s.vcap = 70; s.wp = to.clone().add(V3(0, 0, 4000)) } completeMission() }
   }
   if (m.kind === 'defend') {
     const p = V3(m.pos.x, m.pos.y, m.pos.z);

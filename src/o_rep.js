@@ -46,7 +46,7 @@ function repHTML() {
   const now = (f, v) => f === 'trd' ? `Prices ${repPrice(true) > 1 ? '+' : ''}${M.round((repPrice(true) - 1) * 100)}%` : f === 'coal' ? (v <= -40 ? 'Docking refused' : v >= 25 ? 'Fleet Assault open' : 'Fleet Assault needs Friendly') : f === 'pir' ? (v >= 25 ? 'Pirates hold fire' : 'Pirates attack on sight') : '';
   return `<p class="mut" style="margin:0 0 10px;font-size:13.5px">Every kill, contract and rescue changes how the factions see you. Help the law and pirates hunt you. Raid traders and the Navy turns on you.</p>
   <div class="grid2">${Object.keys(REP_F).map(f => { const v = M.round(repOf(f)), t = repTierAt(v);
-    return `<div class="mis"><h3>${REP_F[f].n} <span style="color:${t[2]};font-family:'Exo 2';font-size:13px">${t[1]}</span></h3>
+    return `<div class="mis"><h3>${REP_F[f].n} <span style="color:${t[2]};font-family:'VA Body';font-size:13px">${t[1]}</span></h3>
     <div class="repbar"><i style="left:${(v + 100) / 2}%;background:${t[2]}"></i></div>
     <p style="margin-top:8px">${REP_F[f].d}</p>${now(f, v) ? `<p style="margin-top:4px;color:#e8f2ff"><b style="color:${t[2]}">Now:</b> ${now(f, v)}</p>` : ''}</div>` }).join('')}</div>`;
 }
@@ -67,7 +67,7 @@ function droneMake(slot, pos, look) {
   const s = spawnShip({ mul: aiMul('coal') * .55, type: 'delta', fac: 'coal', pos, look, skill: .95, bounty: 0, name: 'Nanite Drone' });
   if (!DRONE_MAT) DRONE_MAT = new THREE.MeshStandardMaterial({ color: 0x1c232c, metalness: .9, roughness: .3, emissive: 0x2ad8ff, emissiveIntensity: .45, envMapIntensity: 1.3 });
   s.m.scale.multiplyScalar(.6); s.m.traverse(o => { if (o.isMesh && !o.material.transparent && !o.material.blending) o.material = DRONE_MAT });
-  s.wing = slot + 1; s.drone = true; s.state = 'attack'; s.cap = (s.cap || 150) * 1.15; if (PLAYER) { s.vel.copy(PLAYER.vel); s.spd = M.max(90, PLAYER.spd || 0) }
+  s.wing = slot + 1; s.drone = true; s.state = 'attack'; s.vcap = (s.vcap || 150) * 1.15; if (PLAYER) { s.vel.copy(PLAYER.vel); s.spd = M.max(90, PLAYER.spd || 0) }
   sparks(pos, [.3, .9, 1.4], 18); return s;
 }
 function heroCall() {

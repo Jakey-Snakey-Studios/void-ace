@@ -2,6 +2,19 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.14.0 (Dec 15, 2026; test page)
+
+Jacob's notes after playing 0.13.4 ("amazing"):
+- Capital ship fights run smoothly ("hard freezes and stutters during capital ship fight"). Three causes, all fixed:
+  - A real freeze: once a warship died, its fighters turned to flee with a speed limit stored under the same name the game uses for "part of a warship". With one of them targeted, the game threw an error every frame and skipped the rest of the frame until the target changed.
+  - Every kill's shockwave ring (and every volatile asteroid blast) made a brand-new material and threw it away half a second later, so the graphics chip dropped and rebuilt that shader again and again in a busy fight. They now come from a small reused pool.
+  - A warship breaking in two made cut-away copies of its hull materials, and the ring of its blast, at the moment of the biggest explosion in the game: new shaders built mid-blast. They are now made when the warship appears and drawn once unseen, so the break-up only swaps them in. Checked by counting the shaders built during a whole Fleet Battle, from first shot to break-up: none after the start.
+- Pirate bases ("couldn't get through shields of pirate station"): the shield generators had no markers, so all you saw was a red bubble. Within 2.5 km each generator is now marked like a warship's (name, distance and health; an arrow when off screen), then the core, turrets and hangars once the shield drops. Shots that grazed the bubble on the way to a generator or turret used to splash off (2 shots in 46 reached a turret on the Black Hollow Fortress); a shot aimed at an exposed part now passes the bubble. The core still needs the generators down first.
+- Random encounters are spread out: pirate packs, events (distress calls, convoys, derelicts, storms, warships) and station raids no longer start while another one is going on or hostiles are close, and the next one waits at least 100 seconds after one starts (60 after an event ends). Each timer also runs about half as often.
+- Selling ("all doesn't mean all, and it keeps partially selling on each click"): stations paid out of a 40,000 cr chest that refilled slowly, so Sell All stopped when it ran dry. The chest is gone. Sell All (per item) and Sell Everything sell the lot in one click, at the same 25% of value (more with Barter).
+- The Systems button, tab and hangar sign are gone (they only described the built-in repair, shields and tail gun).
+- A hard makeover for the menus and HUD, called Flight Deck: the carrier's hangar instead of neon glass. Big Shoulders stencil type for the logo, Big Shoulders Display for headings and buttons, Barlow Semi Condensed for text; painted graphite panels with square corners; deck yellow for actions and money, signal red for danger, cyan only for shields and progress; yellow and black hazard striping on panel tops and the main buttons; the hangar's section signs painted deck yellow.
+
 ## 0.13.4 (Dec 15, 2026; public)
 
 - Faster download. The 3D ships, stations, turrets and hangar now ship compressed (Draco), so the models take 12.4 MB instead of 30.4 MB. They look the same: every model was rendered before and after and compared, with no visible difference. Graphics memory on the iPad is unchanged.

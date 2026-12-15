@@ -8,6 +8,7 @@ const EV_NAMES = ['Kestrel-7', 'Lucky Mabel', 'Orrin\'s Hope', 'Copper Wren', 'S
 const DERELICT_MAT = new THREE.MeshStandardMaterial({ color: 0x3a3632, roughness: .85, metalness: .4 });
 function evClear() {
   if (!EV) return;
+  if (GAME.mode === 'camp') GAME.quietT = M.max(GAME.quietT || 0, ENC_GAP * .6); // a breather after every event, however it ended
   for (const s of EV.ships || []) if (s.alive && s.tag !== 'enc') { if (s.team === 1 && s.pos.distanceTo(PLAYER ? PLAYER.pos : s.pos) < 3000) s.tag = 'enc'; else removeShip(s) }
   if (EV.obj) scene.remove(EV.obj); if (EV.storm) scene.remove(EV.storm.g);
   if (EV.cap && EV.cap.alive && !(EV.cap.dying > 0) && !(EV.cap.ws && EV.cap.ws.winT > 0)) wsRemove(EV.cap); // flown away from: it moves on
@@ -52,12 +53,12 @@ function updEvents(dt) {
   const P = PLAYER;
   if (!EV) {
     if (GAME.lane || GAME.jump || P.cruise === 2) return;
-    evT -= dt; if (evT > 0) return; evT = rnd(70, 130);
-    if (CUR.stations.some(s => s.st.pos.distanceTo(P.pos) < 3000) || hostileNear(2500)) { evT = 15; return }
+    evT -= dt; if (evT > 0) return; evT = rnd(150, 240);
+    if (CUR.stations.some(s => s.st.pos.distanceTo(P.pos) < 3000) || encBusy()) { evT = rnd(25, 40); return } encMark();
     const r = M.random(), wk = wsFor(CUR.id); evStart(wk && M.random() < .3 ? 'warship' : r < .3 ? 'distress' : r < .58 ? 'derelict' : r < .8 ? 'convoy' : 'storm'); return;
   }
   EV.t += dt; const d = EV.pos.distanceTo(P.pos);
-  if (EV.kind === 'warship') { if (!WSH.includes(EV.cap)) { EV.cap = null; evClear(); evT = rnd(90, 150) } else if (d > 7500 && !(EV.cap.dying > 0)) { banner('Clear Of The Warship', 'It has lost you'); evClear() } return }
+  if (EV.kind === 'warship') { if (!WSH.includes(EV.cap)) { EV.cap = null; evClear(); evT = rnd(150, 240); encMark() } else if (d > 7500 && !(EV.cap.dying > 0)) { banner('Clear Of The Warship', 'It has lost you'); evClear() } return }
   if ((d > 7000 && EV.t > 20) || (EV.stage === 0 && EV.t > 240) || EV.t > 420) { evClear(); return }
   if (EV.kind === 'distress') {
     if (EV.stage === 0 && !EV.trap && d < 1600) { // the freighter is under attack when you arrive
@@ -75,7 +76,7 @@ function updEvents(dt) {
   } else if (EV.kind === 'convoy') {
     if (EV.stage === 0 && d < 1800) {
       EV.stage = 1; const to = EV.pos.clone().addScaledVector(fwdOf(P, _v1).negate(), -3000);
-      for (let i = 0; i < 2; i++) { const s = spawnShip({ type: i ? 'bob' : 'pancake', tex: i ? 'bob_orange' : 'pancake_orange', fac: 'trd', team: 0, pos: EV.pos.clone().add(V3(i * 70, 0, i * 40)), look: to, skill: .3, name: 'Trader ' + pick(EV_NAMES), mul: 1.8 }); s.noFight = true; s.wp = to.clone(); s.cap = 60; s.tag = 'evf'; EV.ships.push(s) }
+      for (let i = 0; i < 2; i++) { const s = spawnShip({ type: i ? 'bob' : 'pancake', tex: i ? 'bob_orange' : 'pancake_orange', fac: 'trd', team: 0, pos: EV.pos.clone().add(V3(i * 70, 0, i * 40)), look: to, skill: .3, name: 'Trader ' + pick(EV_NAMES), mul: 1.8 }); s.noFight = true; s.wp = to.clone(); s.vcap = 60; s.tag = 'evf'; EV.ships.push(s) }
       const pk = spawnPack(EV.pos.clone().add(V3(-200, 60, 200)), 3 + (M.random() < .5 ? 1 : 0), 'pir', 'evp', .55); for (const s of pk) { s.tgt = pick(EV.ships); EV.ships.push(s) }
     }
     if (EV.stage === 1) { const tr = EV.ships.filter(s => s.tag === 'evf' && s.alive); if (tr.length) EV.pos.copy(tr[0].pos)
@@ -134,7 +135,7 @@ function wsHooks() {
   GAME.onReactorOpen = c => { if (c.ws) banner('Reactor Exposed', 'The hull is breaking. Go for the reactor at the stern') };
   GAME.onCapDie = c => {
     if (!c.ws) return; c.ws.winT = CAP_DIE_T + 3.5;
-    for (const s of SHIPS_LIVE) if (s.wsOf === c) { s.tgt = null; s.wp = c.pos.clone().add(V3(rnd(-1, 1), 0, 1).multiplyScalar(8000)); s.cap = 160 }
+    for (const s of SHIPS_LIVE) if (s.wsOf === c) { s.tgt = null; s.wp = c.pos.clone().add(V3(rnd(-1, 1), 0, 1).multiplyScalar(8000)); s.vcap = 160 }
   };
 }
 function wsRemove(c) { scene.remove(c.g); for (const p of c.parts) if (p.spr) scene.remove(p.spr); const i = CAPS.indexOf(c); if (i >= 0) CAPS.splice(i, 1); const j = WSH.indexOf(c); if (j >= 0) WSH.splice(j, 1); for (const s of [...SHIPS_LIVE]) if (s.wsOf === c) removeShip(s) }

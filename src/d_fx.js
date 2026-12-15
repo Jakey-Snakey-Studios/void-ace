@@ -219,11 +219,15 @@ function updShields(dt) {
 }
 // shockwave rings for kills
 const SW = []; const swGeo = new THREE.RingGeometry(.8, 1, 48);
+// (Dec 15: a new material per ring, disposed half a second later, made the GPU drop and recompile its shader again and again in big fights:
+// a hitch on the iPad every time. Now a fixed pool of rings, each with its own material, compiled once and reused.)
+const SW_POOL = []; for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(swGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.visible = false; m.frustumCulled = false; scene.add(m); SW_POOL.push(m) }
+let swI = 0;
 function shockwave(p, size, c) {
-  const m = new THREE.Mesh(swGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(c[0], c[1], c[2]).multiplyScalar(1.1), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-  m.position.copy(p); m.lookAt(cam.position); m.rotateX(rnd(-.6, .6)); scene.add(m); SW.push({ m, t: 0, size });
+  let m = SW_POOL.find(x => !x.visible); if (!m) { m = SW_POOL[swI = (swI + 1) % SW_POOL.length]; const o = SW.findIndex(w => w.m === m); if (o >= 0) SW.splice(o, 1) }
+  m.material.color.setRGB(c[0], c[1], c[2]).multiplyScalar(1.1); m.material.opacity = .55; m.position.copy(p); m.lookAt(cam.position); m.rotateX(rnd(-.6, .6)); m.scale.setScalar(size * 2); m.visible = true; SW.push({ m, t: 0, size });
 }
-function updShock(dt) { for (let i = SW.length - 1; i >= 0; i--) { const w = SW[i]; w.t += dt / .55; const k = 1 - (1 - w.t) ** 3; w.m.scale.setScalar(w.size * (2 + k * 18)); w.m.material.opacity = .55 * M.max(0, 1 - w.t) ** 2; if (w.t >= 1) { scene.remove(w.m); w.m.material.dispose(); SW.splice(i, 1) } } }
+function updShock(dt) { for (let i = SW.length - 1; i >= 0; i--) { const w = SW[i]; w.t += dt / .55; const k = 1 - (1 - w.t) ** 3; w.m.scale.setScalar(w.size * (2 + k * 18)); w.m.material.opacity = .55 * M.max(0, 1 - w.t) ** 2; if (w.t >= 1) { w.m.visible = false; SW.splice(i, 1) } } }
 // volatile asteroid blast: a white-hot core that blooms, then a shock shell racing out to the blast edge.
 // volTime() is shared with the hit logic, so ships and rocks get hit a beat after the ring reaches them.
 const VOL_T = .5, VOL_K = 2.2;                                  // seconds for the ring to reach the edge; ease-out power
@@ -238,12 +242,19 @@ function vShellMat(c, edge) {
     vertexShader: `varying vec3 vN,vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
     fragmentShader: `uniform float a;uniform vec3 c;varying vec3 vN,vV;void main(){float f=max(1.-abs(dot(vN,vV)),0.);float rim=pow(f,${edge.toFixed(1)})*1.7+pow(f,2.)*.1;gl_FragColor=vec4(c*rim*a,rim*a);}` });
 }
+const VOL_POOL = []; // reused, never disposed: no shader recompiles mid-fight
 function volShock(p, R) {
-  const shell = new THREE.Mesh(vShellGeo, vShellMat([1.7, .85, .35], 6)); shell.position.copy(p); shell.scale.setScalar(1); shell.frustumCulled = false; scene.add(shell);
-  const heat = new THREE.Mesh(vShellGeo, vShellMat([1.4, .35, .1], 2.5)); heat.position.copy(p); heat.frustumCulled = false; scene.add(heat); // slower hot wave behind the shock
-  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: vGlowTex, color: new THREE.Color(6, 3.6, 2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
-  core.position.copy(p); core.scale.setScalar(1); scene.add(core);
-  VSW.push({ shell, heat, core, t: 0, R });
+  let w = VOL_POOL.find(x => !x.on);
+  if (!w) {
+    if (VOL_POOL.length >= 4) { w = VSW.shift(); } else {
+      const shell = new THREE.Mesh(vShellGeo, vShellMat([1.7, .85, .35], 6)); shell.frustumCulled = false; scene.add(shell);
+      const heat = new THREE.Mesh(vShellGeo, vShellMat([1.4, .35, .1], 2.5)); heat.frustumCulled = false; scene.add(heat); // slower hot wave behind the shock
+      const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: vGlowTex, color: new THREE.Color(6, 3.6, 2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); scene.add(core);
+      w = { shell, heat, core }; VOL_POOL.push(w);
+    }
+  }
+  w.on = true; w.t = 0; w.R = R; for (const o of [w.shell, w.heat, w.core]) { o.position.copy(p); o.scale.setScalar(1); o.visible = true }
+  VSW.push(w);
 }
 function updVol(dt) {
   for (let i = VSW.length - 1; i >= 0; i--) {
@@ -256,7 +267,7 @@ function updVol(dt) {
     w.core.scale.setScalar(w.R * .5 * (.35 + .65 * grow) * (1 + ct * .8));
     w.core.material.opacity = ct < .05 ? 1 : M.exp(-(ct - .05) * 7);
     w.core.material.color.setRGB(6, 3.6 - M.min(2.4, ct * 6), 2 - M.min(1.8, ct * 5));
-    if (u > 1.15 && hu > 1 && ct > .9) { scene.remove(w.shell, w.heat, w.core); w.shell.material.dispose(); w.heat.material.dispose(); w.core.material.dispose(); VSW.splice(i, 1) }
+    if (u > 1.15 && hu > 1 && ct > .9) { w.shell.visible = w.heat.visible = w.core.visible = false; w.on = false; VSW.splice(i, 1) }
   }
 }
 // damaged ships trail smoke and fire

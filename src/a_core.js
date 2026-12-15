@@ -55,8 +55,8 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
     clearTimeout(lostT); if (document.hidden || !window.GFX_LOST) return; try { save() } catch (e) { }
     if (mayReload()) { location.reload(); return }
     if ($('gfxLost')) return; const d = document.createElement('div'); d.id = 'gfxLost'; // twice in a minute: stop reloading and say so
-    d.style.cssText = "position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#05070cf2;color:#e8ecf2;font:500 17px 'Exo 2',system-ui;text-align:center;padding:24px;cursor:pointer";
-    d.innerHTML = "<div><div style=\"font:700 22px Orbitron,system-ui;margin-bottom:10px;letter-spacing:.04em\">Graphics Reset</div>This device took the graphics away twice in a minute. Your progress is saved.<br>Close other apps, then tap here to reload.</div>";
+    d.style.cssText = "position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#05070cf2;color:#e8ecf2;font:500 17px 'VA Body',system-ui;text-align:center;padding:24px;cursor:pointer";
+    d.innerHTML = "<div><div style=\"font:700 22px 'VA Head',system-ui;margin-bottom:10px;letter-spacing:.04em\">Graphics Reset</div>This device took the graphics away twice in a minute. Your progress is saved.<br>Close other apps, then tap here to reload.</div>";
     d.onclick = () => location.reload(); document.body.appendChild(d);
   };
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); window.GFX_LOST = true; clearTimeout(lostT); lostT = setTimeout(recover, 2500) });

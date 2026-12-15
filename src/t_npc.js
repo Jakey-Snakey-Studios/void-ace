@@ -60,7 +60,7 @@ function updTraffic(dt) {
     if (P && pd < PROMOTE_R && real < FT_REAL_MAX && GAME.mode === 'camp' && !GAME.jump && !GAME.ftHold) { // close in: a real ship takes its place
       const s = spawnShip({ type: f.type, tex: f.tex, fac: f.fac, pos: f.pos, skill: f.fac === 'trd' ? .3 : .55, name: f.name });
       s.q.copy(f.q); s.vel.copy(FWD).applyQuaternion(s.q).multiplyScalar(f.spd); s.spd = f.spd; s.amb = f;
-      if (f.fac === 'trd') { s.route = { pts: f.route, i: f.i % f.route.length }; s.wp = f.route[s.route.i]; s.cap = 70 } else { s.route = { pts: f.route, i: f.i % f.route.length }; s.wp = f.route[s.route.i] }
+      if (f.fac === 'trd') { s.route = { pts: f.route, i: f.i % f.route.length }; s.wp = f.route[s.route.i]; s.vcap = 70 } else { s.route = { pts: f.route, i: f.i % f.route.length }; s.wp = f.route[s.route.i] }
       f.real = s; real++; continue;
     }
     if (pd > FT_DRAW_R) continue;

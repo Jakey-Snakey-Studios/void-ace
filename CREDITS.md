@@ -21,7 +21,7 @@ Denise's lines are original writing for this game, voiced with Kokoro v1.0 (hexg
 - Hangar ambience mixed from recorded effects in the Sonniss GDC bundles.
 
 ## Code And Fonts
-three.js (MIT, lib/THREE-LICENSE.txt). Russo One and Barlow (SIL Open Font License 1.1).
+three.js (MIT, lib/THREE-LICENSE.txt). Fonts (SIL Open Font License 1.1, bundled from Fontsource): Big Shoulders Display and Big Shoulders Stencil Display by Patric King, Barlow Semi Condensed by Jeremy Tribby.
 
 ## Hangar
 - Sci-Fi Modular MegaKit by Quaternius (quaternius.com), CC0

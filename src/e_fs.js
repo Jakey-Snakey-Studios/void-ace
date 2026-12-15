@@ -367,6 +367,10 @@ const fsShellMat = new THREE.ShaderMaterial({
   fragmentShader: `uniform float uA; uniform vec3 uC; varying vec3 vN, vV; varying vec2 vUv; void main(){ float f = max(1. - abs(dot(normalize(vN), normalize(vV))), 0.); float a = pow(f, 3.) * uA; gl_FragColor = vec4(uC * 2. * a, a); }`,
   transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
 });
+// the warship blast's flat ring: one shader, compiled when a warship is built (each break-up uses a copy, which shares it)
+const CAP_RING_GEO = new THREE.CircleGeometry(1, 128), CAP_RING_MAT = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
+  vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: 'uniform float uA; varying vec2 vU; void main(){ float r = length(vU - .5) * 2.; float edge = smoothstep(.8, .985, r) * (1. - smoothstep(.985, 1., r)); float inner = .12 * r * r * r; vec3 c = mix(vec3(1.4, .8, .45), vec3(1.6, 1.7, 2.2), edge); gl_FragColor = vec4(c * (edge * 1.6 + inner) * uA, 1.); }' });
 const DEB_N = 140, DEBS = [];
 /* (Jacob, Dec 13: "I noticed rocks coming off the damaged ship, can we make that ship debris instead") the chunks were squashed
    12-sided stones. Now they're wreckage in three shapes: a torn, bent hull plate, an I-beam girder and a wedge of armour, in hull
@@ -394,6 +398,26 @@ const DEB_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: .5,
 const DEB_TINT = [[.42, .1, .08], [.3, .31, .33], [.07, .065, .06], [.5, .14, .1]]; // hull red, gunmetal, scorched black, bright red plating
 const DEBK = DEB_GEO.map(g => { const m = new THREE.InstancedMesh(g, DEB_MAT, DEB_N); m.count = 0; m.frustumCulled = false; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(DEB_N * 3), 3); scene.add(m); return m });
 const DEBF = DEBK[0]; // (older code clears this one)
+// (Dec 15, Jacob: "hard freezes and stutters during capital ship fight") the two halves need cut-away (clipped, two-sided) copies of the
+// hull's materials. Made at the moment of the break, every one was a brand-new shader for the GPU to compile in the middle of the biggest
+// explosion in the game. Now they are made when the warship is built and drawn once, unseen, so the break-up only swaps materials.
+const brkMat = (bk, m) => { let x = bk.map.get(m); if (!x) { x = m.clone(); x.clippingPlanes = [bk.plane]; x.side = THREE.DoubleSide; bk.map.set(m, x) } return x };
+function brkWarmShow(c) { // drawn (as nothing) until every shader has been built at least twice, so they exist before they are needed
+  const warm = c.brkWarm; if (!warm || warm.parent) return; let drawn = 0; for (const w of warm.children) w.onAfterRender = () => { drawn++ };
+  scene.add(warm); const tick = () => { if (drawn >= warm.children.length * 2 || !c.alive) scene.remove(warm); else requestAnimationFrame(tick) }; requestAnimationFrame(tick);
+}
+function capBreakPrep(c) {
+  if (c.brk) return c.brk;
+  c.brk = [{ plane: new THREE.Plane(), map: new Map() }, { plane: new THREE.Plane(), map: new Map() }];
+  const src = []; if (c.hullBake) { src.push(c.hullBake); if (c.far) src.push(...c.far.children) } else c.g.traverse(o => { if (o.isMesh && !o.userData.capFx) src.push(o) });
+  const warm = new THREE.Group(), seen = new Set();
+  for (const o of src) { const key = o.material.uuid + '|' + Object.keys(o.geometry.attributes).sort().join(); if (seen.has(key)) continue; seen.add(key)
+    const g = new THREE.BufferGeometry(); for (const k in o.geometry.attributes) g.setAttribute(k, o.geometry.attributes[k]); if (o.geometry.index) g.setIndex(o.geometry.index); g.setDrawRange(0, 0); // the real mesh's data, drawing nothing
+    for (const bk of c.brk) { const w = new THREE.Mesh(g, brkMat(bk, o.material)); w.frustumCulled = false; warm.add(w) } }
+  { const g = new THREE.BufferGeometry(); g.setAttribute('position', CAP_RING_GEO.attributes.position); g.setAttribute('normal', CAP_RING_GEO.attributes.normal); g.setAttribute('uv', CAP_RING_GEO.attributes.uv); g.setIndex(CAP_RING_GEO.index); g.setDrawRange(0, 0); const w = new THREE.Mesh(g, CAP_RING_MAT); w.frustumCulled = false; warm.add(w) }
+  c.brkWarm = warm; brkWarmShow(c);
+  return c.brk;
+}
 function capBreak(c) {
   if (c.team === 1) GAME.slowT = 1.4; // a moment of slow motion as the warship goes
   const p = c.pos.clone(), fw = V3(0, 0, 1).applyQuaternion(c.q), up = V3(0, 1, 0).applyQuaternion(c.q), cut = rnd(-.15, .2) * c.L;
@@ -408,8 +432,8 @@ function capBreak(c) {
     // pre-broken swap: each half is the baked hull plus the baked fittings (a few draws), not a copy of every part
     let g; if (c.hullBake) { g = new THREE.Group(); g.add(new THREE.Mesh(c.hullBake.geometry, c.hullBake.material)); if (c.far) for (const m of c.far.children) g.add(new THREE.Mesh(m.geometry, m.material)) } else g = c.g.clone(true);
     g.position.copy(p); g.quaternion.copy(c.q); scene.add(g);
-    const plane = new THREE.Plane();
-    g.traverse(o => { if (o.userData.capFx) { o.visible = false; return } if (o.isMesh) { o.material = o.material.clone(); o.material.clippingPlanes = [plane]; o.material.side = THREE.DoubleSide } if (o.isSprite) o.visible = false });
+    const bk = capBreakPrep(c)[s > 0 ? 0 : 1], plane = bk.plane;
+    g.traverse(o => { if (o.userData.capFx) { o.visible = false; return } if (o.isMesh) o.material = brkMat(bk, o.material); if (o.isSprite) o.visible = false });
     halves.push({ g, s, plane, v: fw.clone().multiplyScalar(s * rnd(14, 24)).addScaledVector(up, rnd(-6, 6)), w: V3(rnd(-.08, .08), rnd(-.05, .05), rnd(-.12, .12)), cut });
   }
   // debris: hundreds of tonnes of hull plating thrown out in every direction
@@ -423,14 +447,12 @@ function capBreak(c) {
   if (c.team === 1 && GAME.mode !== 'title') for (let i = 0; i < 5; i++) { const o = dropPod(_v1.copy(p).add(V3(rnd(-1, 1) * c.w, rnd(-1, 1) * c.h, rnd(-1, 1) * c.L * .4)), 'box', { name: 'Warship Salvage', items: rollBox('cap', 6 + M.floor(M.random() * 5)) }); o.life = 240; o.v.multiplyScalar(.3) }
   WRECKS.push({ halves, shell, p, t: 0, hitSet: new Set(), L: c.L, team: c.team, fw, R: capBlastR(c) });
   // the reactor blast: every fighter inside it is destroyed outright (either side); you take a beating scaled by how close you were
-  for (const s of [...SHIPS_LIVE]) { if (!s.alive || s.cap) continue; const d = s.pos.distanceTo(p); if (d > capBlastR(c)) continue; if (s.player) { damageShip(s, (s.shMax + s.hpMax) * (1.15 - .75 * d / capBlastR(c)), null, s.pos); addTrauma(1) } else killShip(s, null) }
+  for (const s of [...SHIPS_LIVE]) { if (!s.alive || s.vcap) continue; const d = s.pos.distanceTo(p); if (d > capBlastR(c)) continue; if (s.player) { damageShip(s, (s.shMax + s.hpMax) * (1.15 - .75 * d / capBlastR(c)), null, s.pos); addTrauma(1) } else killShip(s, null) }
   // the epic part: one huge rolling fireball from a handful of giant puffs (not hundreds of little ones), a white-hot core, and a flat ring
   const BR = capBlastR(c);
   for (let i = 0; i < 12; i++) { _ws.set(rnd(-1, 1), rnd(-.6, .6), rnd(-1, 1)).normalize(); _v1.copy(p).addScaledVector(_ws, BR * rnd(.05, .25)); emit(_v1, _ws.multiplyScalar(BR * rnd(.06, .14)), rnd(2.8, 3.8), BR * rnd(.6, .8), BR * rnd(1.5, 1.9), [1.5, .85, .4], 1, .45, FIRE()) }
   for (let i = 0; i < 3; i++) emit(p, null, 1.2 + i * .5, BR * (.8 + i * .3), BR * (1.8 + i * .6), [2.6, 2.2, 1.7], .9 - i * .2);
-  { const rg = new THREE.Mesh(new THREE.CircleGeometry(1, 128), new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
-      vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'uniform float uA; varying vec2 vU; void main(){ float r = length(vU - .5) * 2.; float edge = smoothstep(.8, .985, r) * (1. - smoothstep(.985, 1., r)); float inner = .12 * r * r * r; vec3 c = mix(vec3(1.4, .8, .45), vec3(1.6, 1.7, 2.2), edge); gl_FragColor = vec4(c * (edge * 1.6 + inner) * uA, 1.); }' }));
+  { const rg = new THREE.Mesh(CAP_RING_GEO, CAP_RING_MAT.clone()); // a copy shares the compiled shader
     rg.position.copy(p); rg.quaternion.setFromUnitVectors(V3(0, 0, 1), up.clone().applyAxisAngle(fw, rnd(-.25, .25))); rg.frustumCulled = false; scene.add(rg); WRECKS[WRECKS.length - 1].ring = rg }
   setTimeout(() => sfx('breakup', .8, .8, p), 900);
 }
@@ -446,7 +468,7 @@ function updWrecks(dt) {
     }
     // the reactor fireball (big warships only): a white-hot core that swells for about 2.5 s, rolling fire around it, then a towering smoke cloud
     // the shockwave ring racing out flat in the ship's plane
-    if (W.ring) { const t = W.t; W.ring.scale.setScalar(W.R * 3.4 * (1 - M.exp(-t * .8)) + 1); W.ring.material.uniforms.uA.value = M.max(0, 1 - t / 4.5) * M.min(1, t * 6); if (t > 4.5) { scene.remove(W.ring); W.ring = null } }
+    if (W.ring) { const t = W.t; W.ring.scale.setScalar(W.R * 3.4 * (1 - M.exp(-t * .8)) + 1); W.ring.material.uniforms.uA.value = M.max(0, 1 - t / 4.5) * M.min(1, t * 6); if (t > 4.5) { scene.remove(W.ring); W.ring.material.dispose(); W.ring = null } }
     // a few extra giant fire puffs in the first second keep the fireball rolling
     if (W.R && W.t < 1 && M.random() < .35) { _ws.set(rnd(-1, 1), rnd(-.6, .6), rnd(-1, 1)).normalize(); _v1.copy(W.p).addScaledVector(_ws, W.R * rnd(.1, .3)); emit(_v1, _ws.multiplyScalar(W.R * .08), rnd(2.4, 3.2), W.R * .7, W.R * 1.6, [1.3, .75, .35], 1, .5, FIRE()) }
     for (const h of W.halves) {

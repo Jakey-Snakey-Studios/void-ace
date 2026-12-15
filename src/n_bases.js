@@ -116,7 +116,11 @@ function baseBolt(b, step) { // bolts against base parts
   for (const B of CUR.bases) {
     if (!B.alive || M.abs(B.b.pos.x - b.p.x) > B.R * 3 || M.abs(B.b.pos.z - b.p.z) > B.R * 3) continue;
     for (const pt of B.parts) { if (!pt.alive) continue; const t = segSphere(b.p, b.d, step, pt.pos, pt.r); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); baseHit(pt, b.dmg, b.owner, _v2); return true } }
-    if (genAlive(B)) { const t = segSphere(b.p, b.d, step, B.b.pos, B.R * 1.55); if (t >= 0 && b.p.distanceTo(B.b.pos) > B.R * 1.5) { _v2.copy(b.p).addScaledVector(b.d, t); sparks(_v2, [1, .45, .3], 5); return true } }
+    // (Dec 15, Jacob: "couldn't get through shields of pirate station") the generators and turrets sit right at the bubble's edge, so shots
+    // that grazed it on the way in splashed off (on the Black Hollow Fortress only 2 shots in 46 reached a turret). As on the warships,
+    // a shot whose line runs into an open part now passes the bubble; only the core stays sealed until the generators are down.
+    if (b.baseAim === undefined) b.baseAim = B.parts.some(pt => pt.alive && pt.kind !== 'core' && segSphere(b.p, b.d, 1200, pt.pos, pt.r * 1.25) >= 0);
+    if (genAlive(B) && !b.baseAim) { const t = segSphere(b.p, b.d, step, B.b.pos, B.R * 1.55); if (t >= 0 && b.p.distanceTo(B.b.pos) > B.R * 1.5) { _v2.copy(b.p).addScaledVector(b.d, t); sparks(_v2, [1, .45, .3], 5); return true } }
   }
   return false;
 }

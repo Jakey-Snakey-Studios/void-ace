@@ -178,7 +178,7 @@ function spawnShip(o) {
     m, pos: m.position, q: m.quaternion, vel: V3(), spd: 0, thr: .7, w, h, l, r: M.max(w, l) * .42 + 1,
     sh: def.sh * dm, shMax: def.sh * dm, hp: def.hp * dm, hpMax: def.hp * dm, shT: 0, boost: 1, boosting: false, cool: 0, gunSide: 0,
     misN: def.mis, misT: 0, evadeT: 0, evadeCd: 0, rollV: 0, alive: true, ai: o.ai !== false, player: !!o.player, hitT: 0, lastHitBy: null,
-    state: 'patrol', tgt: null, tgtT: 0, wp: o.wp || null, home: o.home || null, breakT: 0, breakDir: V3(), aimErr: V3(), reTgt: 0, skill: o.skill ?? .5, cap: o.cap || null, bounty: o.bounty || 0, tag: o.tag || null, escort: o.escort || null, lockT: 0,
+    state: 'patrol', tgt: null, tgtT: 0, wp: o.wp || null, home: o.home || null, breakT: 0, breakDir: V3(), aimErr: V3(), reTgt: 0, skill: o.skill ?? .5, vcap: o.vcap || null, bounty: o.bounty || 0, tag: o.tag || null, escort: o.escort || null, lockT: 0,
     eng: [], guns: [], pr: V3(), pitchV: 0, yawV: 0,
   };
   // engine and gun points (local, model faces +Z)
@@ -217,7 +217,7 @@ function fly(s, pitch, yaw, roll, thr, boost, dt, levelUp) {
   _e1.set(-s.pitchV * dt, -s.yawV * dt, s.rollV * dt, 'XYZ'); _q1.setFromEuler(_e1); s.q.multiply(_q1).normalize();
   // speed
   let top = d.spd * PACE.spd * (1 + (s.player ? SAVE.upg.eng * .05 + modPct('eng') : 0));
-  if (s.cap) top = s.cap;
+  if (s.vcap) top = s.vcap;
   let want = top * thr;
   s.boosting = false;
   // run the tank dry and the booster locks until it has refilled a third AND you've let go: no stuttering on/off while the button is held
