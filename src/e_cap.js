@@ -202,13 +202,15 @@ function capChunks(c, at, n, s0, s1, out) {
     DEBS.push({ p: at.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(s1)), v, q: new THREE.Quaternion().random(), w: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(rnd(.5, 2.5)), s: rnd(s0, s1), burn: M.random() < .5 ? rnd(3, 9) : 0, t: 0 }) }
 }
 function capWorld(c, off, out) { return out.copy(off).applyQuaternion(c.q).add(c.pos) }
-function capShieldsUp(c) { return c.parts.some(p => p.kind === 'shield' && p.alive) }
+function capGensUp(c) { return c.parts.some(p => p.kind === 'shield' && p.alive) }
+function capShieldsUp(c) { return !(c.ovT > 0) && capGensUp(c) } // an overload (e_fs.js) drops the shields for a while with generators still standing
 // turret suppression: your hits near a turret or flak gun rattle its crew for 2.5 s (fires half as often, much wilder)
 function capSuppress(c, at) { for (const p of c.parts) if (p.alive && (p.kind === 'turret' || p.kind === 'flak') && p.wpos.distanceToSquared(at) < 110 * 110) p.sup = 2.5 }
 function hitPart(pt, dmg, by, at) {
   if (!pt.alive) return;
   const c = pt.cap;
-  if (pt.kind !== 'shield' && capShieldsUp(c)) { shellHit(c, at, by); return }
+  if (pt.kind !== 'shield' && capShieldsUp(c)) { shellHit(c, at, by, dmg * .5); return }
+  if (pt.kind === 'shield' && by && by.player && by.pos.distanceToSquared(at) < OV_CLOSE * OV_CLOSE) dmg *= 1.5; // strafing runs: generators take 50% more from close in
   // (Jacob, Dec 13: "should weak points be weaker and the hull the bullet sponge?") the reactor stays sealed until the hull is broken to half
   if (pt.kind === 'reactor' && c.hullMax && c.hull > c.hullMax * .5) { sparks(at, [1, .8, .5], 4); if (by && by.player && performance.now() - (c.sealMsg || 0) > 6000) { c.sealMsg = performance.now(); feed('<b>Reactor sealed</b>: break the hull below half to open it') } return }
   if (by && by.player) capSuppress(c, at);
@@ -221,7 +223,8 @@ function hitPart(pt, dmg, by, at) {
     if (pt.obj) { pt.obj.visible = false } capFarPartGone(c, pt); capChunks(c, _v1, pt.kind === 'reactor' ? 10 : 6, 3, pt.kind === 'shield' ? 12 : 8, pt.mount ? V3(0, 1, 0).applyQuaternion(pt.mount.quaternion).applyQuaternion(c.q) : null);
     if (by && by.player) onPartKill(pt);
     if (pt.team === 1 && GAME.mode !== 'title') capLoot(pt);
-    if (pt.kind === 'shield' && !capShieldsUp(c)) { shellDown(c); GAME.onShieldsDown && GAME.onShieldsDown(c) }
+    if (pt.kind === 'shield' && !capGensUp(c)) { if (!(c.ovT > 0)) shellDown(c); c.ovT = 0; c.heat = 0; GAME.onShieldsDown && GAME.onShieldsDown(c) }
+    else if (pt.kind === 'shield' && (c.genDead = c.parts.filter(p => p.kind === 'shield' && !p.alive).length) && c.team === 1 && PLAYER && PLAYER.alive) feed(`<b>Shield generator</b> down: the shields overload ${M.round((ovGain(c) - 1) * 100)}% faster and stay down longer`)
     if (pt.kind === 'beam' || pt.kind === 'flak') { feed(`<b>${partName(pt)}</b> destroyed`); if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr); for (let i = 0; i < 3; i++) c.fires.push({ off: pt.off.clone(), t: rnd(20, 40) }) }
     if (pt.kind === 'reactor') capDie(c, by);
   }
@@ -304,12 +307,12 @@ function capHit(b, step) {
       if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); hitPart(pt, b.dmg * 2, b.owner, _v2); return true } // weak points: guns and subsystems take double damage, the hull is the sponge
     }
     if (up && c.shell) { // the shield shell sits a little outside the hull: bolts splash off it
-      const t = segEllip(b.p, b.d, step, c); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (!nearGen(c, _v2) && !aimsAtPart(c, b, true)) { shellHit(c, _v2, b.owner); return true } } // the shield is open right around each generator, so you can reach them
+      const t = segEllip(b.p, b.d, step, c); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (!nearGen(c, _v2) && !aimsAtPart(c, b, true)) { shellHit(c, _v2, b.owner, b.dmg); return true } } // the shield is open right around each generator, so you can reach them
     }
     if (aimsAtPart(c, b, up)) return false; // on its way to a weak point: let it fly on
     {
       const t = capSegHull(c, b.p, b.d, step); // the hull as measured from the model (was five spheres)
-      if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (up) { shellHit(c, _v2, b.owner); return true } if (pl) microBoom(_v2); else sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
+      if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (up) { shellHit(c, _v2, b.owner, b.dmg); return true } if (pl) microBoom(_v2); else sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
     }
   }
   return false;

@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.13.4 public; 0.14.2 on the test page (Dec 16)
+Current version: 0.13.4 public; 0.14.3 on the test page (Dec 16)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -20,7 +20,7 @@ Jacob's notes, Dec 16:
 - [x] 0.14.1 (test page): Drilling Laser beam wavy like the capital ship beams, still instant
 - [x] 0.14.2 (test page): radar jam replaced with periodic radar static; the radar still works in storms
 - [x] 0.14.2 (test page): +200 m range on all weapons (guns 600 m, missile lock 1.2 km, Drilling Laser 1.2 km)
-- [ ] Shield generators are hard to kill: other ways to disable a warship that keep you moving and land hits faster. Options sent to Jacob Dec 16; build the one he picks
+- [x] 0.14.3 (test page): shield generators hard to kill. Jacob picked shield overload with a bit of strafing runs: fire fills a meter, a full meter drops the shields for 12 s, close hits count double. Warships and pirate bases. Tune the fill rate after his iPad run
 - [ ] On a computer, the automatic quality steps can still switch the glow off mid-fight, which rebuilds every shader once (the iPad never takes that step). Now done in one go with the warships warmed again; a softer step order is possible if it still shows
 - [ ] Flight Deck look, second pass if Jacob likes the direction: the cockpit screens and radar drawn on canvas still use the old colours and type
 - [ ] tools/mem_budget.py stops on the tex/v123 folder (housekeeping item below fixes it)

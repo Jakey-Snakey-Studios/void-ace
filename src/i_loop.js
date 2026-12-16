@@ -323,6 +323,7 @@ Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, ws
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Shield overload: keep shooting a warship or pirate base shield to fill the meter and knock it down for 12 seconds. Close passes fill it twice as fast',
   'Every weapon reaches 200 m further: guns 600 m, missile lock 1.2 km, Drilling Laser 1.2 km',
   'Storms no longer black out your radar: it keeps working, with bursts of static every few seconds',
   'Drilling Laser: cuts asteroids faster, fires from the nose of your ship, and the beam ripples and snakes like a warship beam',

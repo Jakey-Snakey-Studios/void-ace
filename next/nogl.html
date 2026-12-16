@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script><script>/* no-3D test page (tools/mknogl.py) */(function(){var q=new URLSearchParams(location.search);try{window.AudioContext=undefined;window.webkitAudioContext=undefined;HTMLMediaElement.prototype.play=function(){return Promise.resolve()}}catch(e){}if(q.get('touch')==='1')window.ontouchstart=null;if(q.get('seed')==='rich'){var R="{\"v\": 1, \"rep\": {\"coal\": 42, \"trd\": 30, \"pir\": -60, \"dom\": -80}, \"name\": \"Ace\", \"cash\": 2500000, \"ship\": \"lancer\", \"owned\": [\"striker\", \"lancer\", \"challenger\", \"omen\", \"northstar\"], \"upg\": {\"gun\": 3, \"shd\": 5, \"hull\": 2, \"eng\": 1, \"mis\": 2, \"cargo\": 1}, \"nano\": 3, \"bat\": 2, \"sys\": \"haven\", \"st\": \"haven_st\", \"mission\": null, \"done\": 14, \"kills\": 120, \"xp\": 9000, \"story\": 9, \"storyV2\": 1, \"started\": 1, \"crV2\": 1, \"supV2\": 1, \"xpV2\": 1, \"set\": {\"diff\": 1, \"music\": 0.7, \"sfx\": 0.9, \"invert\": 0, \"shake\": 1, \"glow\": 1, \"aim\": 1, \"sens\": 1, \"auto\": 1, \"view\": 0, \"copilot\": 1, \"chat\": 1, \"assist\": 1}}",g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return k==='novalanes1'?R:g.call(this,k)}}window.addEventListener('error',function(e){var d=document.getElementById('noglErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'noglErr'}));d.style.cssText='position:fixed;left:0;bottom:0;z-index:99999;background:#400;color:#fff;font:12px monospace;padding:2px 6px;max-width:100vw';d.textContent='Script error: '+e.message+' @'+e.lineno});})()</script>
-<meta name="build" content="1797380376">
+<meta name="build" content="1797382626">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -95,7 +95,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797380377","three/addons/":"./lib/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797382627","three/addons/":"./lib/jsm/"}}</script>
 <style>
 :root{--vw:1vw;--vh:1vh}/* one hundredth of the app's width and height: the screen's own, except when a device is held upright and the app is turned a quarter (set in resize) */
 /* Void Ace type (Dec 15 makeover): Big Shoulders Display and Stencil (Patric King, OFL) for headings and the logo, Barlow Semi Condensed (Jeremy Tribby, OFL) for text.
@@ -2924,13 +2924,15 @@ function capChunks(c, at, n, s0, s1, out) {
     DEBS.push({ p: at.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(s1)), v, q: new THREE.Quaternion().random(), w: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(rnd(.5, 2.5)), s: rnd(s0, s1), burn: M.random() < .5 ? rnd(3, 9) : 0, t: 0 }) }
 }
 function capWorld(c, off, out) { return out.copy(off).applyQuaternion(c.q).add(c.pos) }
-function capShieldsUp(c) { return c.parts.some(p => p.kind === 'shield' && p.alive) }
+function capGensUp(c) { return c.parts.some(p => p.kind === 'shield' && p.alive) }
+function capShieldsUp(c) { return !(c.ovT > 0) && capGensUp(c) } // an overload (e_fs.js) drops the shields for a while with generators still standing
 // turret suppression: your hits near a turret or flak gun rattle its crew for 2.5 s (fires half as often, much wilder)
 function capSuppress(c, at) { for (const p of c.parts) if (p.alive && (p.kind === 'turret' || p.kind === 'flak') && p.wpos.distanceToSquared(at) < 110 * 110) p.sup = 2.5 }
 function hitPart(pt, dmg, by, at) {
   if (!pt.alive) return;
   const c = pt.cap;
-  if (pt.kind !== 'shield' && capShieldsUp(c)) { shellHit(c, at, by); return }
+  if (pt.kind !== 'shield' && capShieldsUp(c)) { shellHit(c, at, by, dmg * .5); return }
+  if (pt.kind === 'shield' && by && by.player && by.pos.distanceToSquared(at) < OV_CLOSE * OV_CLOSE) dmg *= 1.5; // strafing runs: generators take 50% more from close in
   // (Jacob, Dec 13: "should weak points be weaker and the hull the bullet sponge?") the reactor stays sealed until the hull is broken to half
   if (pt.kind === 'reactor' && c.hullMax && c.hull > c.hullMax * .5) { sparks(at, [1, .8, .5], 4); if (by && by.player && performance.now() - (c.sealMsg || 0) > 6000) { c.sealMsg = performance.now(); feed('<b>Reactor sealed</b>: break the hull below half to open it') } return }
   if (by && by.player) capSuppress(c, at);
@@ -2943,7 +2945,8 @@ function hitPart(pt, dmg, by, at) {
     if (pt.obj) { pt.obj.visible = false } capFarPartGone(c, pt); capChunks(c, _v1, pt.kind === 'reactor' ? 10 : 6, 3, pt.kind === 'shield' ? 12 : 8, pt.mount ? V3(0, 1, 0).applyQuaternion(pt.mount.quaternion).applyQuaternion(c.q) : null);
     if (by && by.player) onPartKill(pt);
     if (pt.team === 1 && GAME.mode !== 'title') capLoot(pt);
-    if (pt.kind === 'shield' && !capShieldsUp(c)) { shellDown(c); GAME.onShieldsDown && GAME.onShieldsDown(c) }
+    if (pt.kind === 'shield' && !capGensUp(c)) { if (!(c.ovT > 0)) shellDown(c); c.ovT = 0; c.heat = 0; GAME.onShieldsDown && GAME.onShieldsDown(c) }
+    else if (pt.kind === 'shield' && (c.genDead = c.parts.filter(p => p.kind === 'shield' && !p.alive).length) && c.team === 1 && PLAYER && PLAYER.alive) feed(`<b>Shield generator</b> down: the shields overload ${M.round((ovGain(c) - 1) * 100)}% faster and stay down longer`)
     if (pt.kind === 'beam' || pt.kind === 'flak') { feed(`<b>${partName(pt)}</b> destroyed`); if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr); for (let i = 0; i < 3; i++) c.fires.push({ off: pt.off.clone(), t: rnd(20, 40) }) }
     if (pt.kind === 'reactor') capDie(c, by);
   }
@@ -3026,12 +3029,12 @@ function capHit(b, step) {
       if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); hitPart(pt, b.dmg * 2, b.owner, _v2); return true } // weak points: guns and subsystems take double damage, the hull is the sponge
     }
     if (up && c.shell) { // the shield shell sits a little outside the hull: bolts splash off it
-      const t = segEllip(b.p, b.d, step, c); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (!nearGen(c, _v2) && !aimsAtPart(c, b, true)) { shellHit(c, _v2, b.owner); return true } } // the shield is open right around each generator, so you can reach them
+      const t = segEllip(b.p, b.d, step, c); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (!nearGen(c, _v2) && !aimsAtPart(c, b, true)) { shellHit(c, _v2, b.owner, b.dmg); return true } } // the shield is open right around each generator, so you can reach them
     }
     if (aimsAtPart(c, b, up)) return false; // on its way to a weak point: let it fly on
     {
       const t = capSegHull(c, b.p, b.d, step); // the hull as measured from the model (was five spheres)
-      if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (up) { shellHit(c, _v2, b.owner); return true } if (pl) microBoom(_v2); else sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
+      if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (up) { shellHit(c, _v2, b.owner, b.dmg); return true } if (pl) microBoom(_v2); else sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
     }
   }
   return false;
@@ -3339,6 +3342,7 @@ function makeShell(c) {
   c.g.add(m); c.shell = m; c.shellHit = 0; c.hitI = 0; c.shellK = 1;
 }
 function updShell(c, dt) {
+  if (ovTick(c, dt)) capShieldBack(c);
   if (!c.shell) return; const u = c.shell.material.uniforms; u.uT.value += dt;
   if (!c.shellOn) { c.shellK = M.max(0, c.shellK - dt * 1.2); u.uA.value = c.shellK * 1.5; if (c.shellK <= 0) c.shell.visible = false } else u.uA.value = .14 + .05 * M.sin(u.uT.value * 2);
   let w = 0; for (const h of u.uH.value) { h.w = M.max(0, h.w - dt * 1.6); w += h.w } u.uW.value = w;
@@ -3346,8 +3350,41 @@ function updShell(c, dt) {
      inside it (close passes) the back faces. Drawing both doubled the cost of a screen-filling additive shader */
   c.shell.material.side = c.shell.worldToLocal(_ga.copy(cam.position)).lengthSq() < 1 ? THREE.BackSide : THREE.FrontSide;
 }
-function shellHit(c, at, by) {
+// ----- shield overload (Jacob, Dec 16: "Shield generators are hard to kill, can you suggest other ways to disable the ship that is fun and keeps the
+// player moving but lands hits faster?" He picked: overload the shield, with a bit of strafing runs) -----
+// Every hit on the bubble builds heat; fill it and the shield collapses for a while: everything on the hull is open and the hull takes full damage.
+// Each generator destroyed makes it fill 50% faster and stay down 3 s longer; all of them gone drops it for good. Hits from within 350 m count
+// double (and generators take 50% more from there), so close passes beat sitting back. Heat bleeds off when you stop shooting.
+// Warships and pirate bases both use this (o.ovMax is the heat that overloads it).
+const OV_CLOSE = 350, OV_T = 12;
+function ovGain(o) { return 1 + .5 * (o.genDead || 0) }
+function ovHeat(o, dmg, by, at) { // true when this hit overloads it
+  if (!(dmg > 0) || !by || o.ovT > 0 || !(by.player || by.team === 0)) return false;
+  const close = !!by.pos && by.pos.distanceToSquared(at) < OV_CLOSE * OV_CLOSE; if (by.player && close) o.closeT = 1.2;
+  o.heat = (o.heat || 0) + dmg * (by.player ? 1 : .3) * (close ? 2 : 1) * ovGain(o) / o.ovMax; o.heatT = 2;
+  if (o.heat >= 1) { o.heat = 0; o.ovT = o.ovTMax = OV_T + 3 * (o.genDead || 0); return true } return false;
+}
+function ovTick(o, dt) { // true on the frame the shield comes back up
+  o.closeT = M.max(0, (o.closeT || 0) - dt);
+  if (o.ovT > 0) { o.ovT -= dt; if (o.ovT <= 0) { o.ovT = 0; return true } return false }
+  if (o.heatT > 0) o.heatT -= dt; else if (o.heat > 0) o.heat = M.max(0, o.heat - dt * .1);
+  return false;
+}
+function capOverload(c) {
+  shellDown(c); sfx('shield', .8, .6, c.pos); addTrauma(c.pos.distanceTo(cam.position) < 2500 ? .2 : 0);
+  if (c.team === 1 && PLAYER && PLAYER.alive) { banner('Shields Overloaded', `Down for ${M.round(c.ovT)} s: hit the hull, the guns, anything`); say('shields_down', true) }
+  if (GAME.battle) setObj();
+}
+function capShieldBack(c) {
+  if (!capGensUp(c)) return; c.shellOn = true; c.shellK = 1; if (c.shell) c.shell.visible = true; c.heat = 0;
+  if (c.team === 1 && PLAYER && PLAYER.alive) { banner('Shields Back Up', 'Overload them again, or take out the generators'); sfx('shield', .6, 1.1, c.pos) }
+  if (GAME.battle) setObj();
+}
+function shellHit(c, at, by, dmg) {
   sparks(at, [.4, .85, 1.3], 7);
+  if (!c.ovMax) { c.ovMax = M.max(450, (c.hullMax || 8000) * .065); c.genDead = 0 }
+  c.genDead = c.parts.filter(p => p.kind === 'shield' && !p.alive).length;
+  if (ovHeat(c, dmg, by, at)) { capOverload(c); return }
   if (c.shell) { const h = c.shell.material.uniforms.uH.value[c.hitI = (c.hitI + 1) % 6]; c.shell.worldToLocal(_ga.copy(at)); h.set(..._ga.normalize().toArray(), 1) }
   if (by && by.player) { HUDS.shielded = 1.2; sfx('shield', .25, 1.4, at, .12); say('cap_shielded') }
 }
@@ -3379,7 +3416,7 @@ function partVisible(c, p, from) {
   return p.vis;
 }
 // can this part be shot right now? while the shields are up only the generators can
-function partOpen(c, p) { return p.alive && (capShieldsUp(c) ? p.kind === 'shield' : p.kind !== 'shield') }
+function partOpen(c, p) { return p.alive && (capShieldsUp(c) ? p.kind === 'shield' : p.kind !== 'shield' || c.ovT > 0) } // overloaded: the generators stay open too
 function partName(p) { return p.kind === 'beam' ? (p.big ? 'Main Beam Cannon' : 'Anti-Fighter Beam') : PART_NAME[p.kind] || 'Subsystem' }
 
 // ----- hull damage -----
@@ -4514,9 +4551,14 @@ function buildBase(b) {
   return B;
 }
 const genAlive = B => B.parts.some(p => p.kind === 'gen' && p.alive);
+const baseSealed = B => !(B.ovT > 0) && genAlive(B); // the core is sealed while the shield is up; an overload (e_fs.js) opens it for a while
+function baseHeat(B, dmg, by, at) {
+  if (!by || !by.player) return; if (!B.ovMax) B.ovMax = B.b.big ? 900 : 650; B.genDead = B.parts.filter(p => p.kind === 'gen' && !p.alive).length;
+  if (ovHeat(B, dmg, by, at)) { B.shield.visible = false; banner('Base Shields Overloaded', `Down for ${M.round(B.ovT)} s: hit the core`); sfx('shield', .8, .6, B.b.pos); addTrauma(.2) }
+}
 function baseHit(pt, dmg, by, at) {
   const B = pt.base; if (!pt.alive || !B.alive) return;
-  if (pt.kind === 'core' && genAlive(B)) { sparks(at, [1, .4, .3], 8); if (by && by.player) { HUDS.shielded = .8; say('cap_shielded') } return }
+  if (pt.kind === 'core' && baseSealed(B)) { baseHeat(B, dmg * .5, by, at); sparks(at, [1, .4, .3], 8); if (by && by.player) { HUDS.shielded = .8; say('cap_shielded') } return }
   if (!(by && by.player) && by) return;
   pt.hp -= dmg; sparks(at, [1, .7, .4], 6); if (by && by.player) { B.aware = true; HUDS.hitMark = .15 }
   if (pt.hp > 0) return;
@@ -4550,6 +4592,7 @@ function updBases(dt) {
       continue;
     }
     if (!B.alive) continue;
+    if (ovTick(B, dt) && genAlive(B)) { B.shield.visible = true; B.heat = 0; if (B.b.pos.distanceTo(PLAYER ? PLAYER.pos : B.b.pos) < 4000) banner('Base Shields Back Up', 'Overload them again, or take out the generators') }
     B.ring.rotation.z += dt * .1; B.shield.material.uniforms.t.value += dt; B.lamp.visible = (performance.now() / 600 | 0) % 2 === 0; if (B.b.pos.distanceToSquared(cam.position) < 4000 * 4000) for (const p of B.parts) if (p.kind === 'gen' && p.alive && p.obj && p.obj.userData.gen) animGen(p.obj.userData.gen, dt);
     if (!P || !P.alive) continue;
     const d = P.pos.distanceTo(B.b.pos);
@@ -4581,11 +4624,11 @@ function baseBolt(b, step) { // bolts against base parts
     // that grazed it on the way in splashed off (on the Black Hollow Fortress only 2 shots in 46 reached a turret). As on the warships,
     // a shot whose line runs into an open part now passes the bubble; only the core stays sealed until the generators are down.
     if (b.baseAim === undefined) b.baseAim = B.parts.some(pt => pt.alive && pt.kind !== 'core' && segSphere(b.p, b.d, 1200, pt.pos, pt.r * 1.25) >= 0);
-    if (genAlive(B) && !b.baseAim) { const t = segSphere(b.p, b.d, step, B.b.pos, B.R * 1.55); if (t >= 0 && b.p.distanceTo(B.b.pos) > B.R * 1.5) { _v2.copy(b.p).addScaledVector(b.d, t); sparks(_v2, [1, .45, .3], 5); return true } }
+    if (baseSealed(B) && !b.baseAim) { const t = segSphere(b.p, b.d, step, B.b.pos, B.R * 1.55); if (t >= 0 && b.p.distanceTo(B.b.pos) > B.R * 1.5) { _v2.copy(b.p).addScaledVector(b.d, t); sparks(_v2, [1, .45, .3], 5); baseHeat(B, b.dmg, b.owner, _v2); return true } }
   }
   return false;
 }
-function baseTargets(out) { if (CUR && CUR.bases) for (const B of CUR.bases) if (B.alive && B.aware) for (const p of B.parts) if (p.alive && !(p.kind === 'core' && genAlive(B))) out.push(p) }
+function baseTargets(out) { if (CUR && CUR.bases) for (const B of CUR.bases) if (B.alive && B.aware) for (const p of B.parts) if (p.alive && !(p.kind === 'core' && baseSealed(B))) out.push(p) }
 
 
 // ================= D.E.N.I.S.E. ("Denise"), the co-pilot and costar =================
@@ -5115,7 +5158,7 @@ function battleIntro() {
     { d: 2.0, f: k => ({ p: F.clone().addScaledVector(dir, -FL * (2.4 - .5 * ease(k))).addScaledVector(side, -FL * .7).addScaledVector(up, FL * .25), l: F, fov: 38 }) },
     { d: 2.0, lock: 1, f: k => { if (!fb) { const f = fw(); fb = P.pos.clone().addScaledVector(f, P.spd * 1.1 + 40).addScaledVector(V3(0, 1, 0).cross(f).normalize(), P.l * 1.6).add(V3(0, -P.h * .6, 0)) } return { p: fb, l: P.pos.clone().addScaledVector(fw(), P.l * .5), fov: 40 } } },
     { d: 1.6, lock: 1, f: k => { const e = ease(k), from = P.pos.clone().addScaledVector(fw(), -P.l * 3.5).add(V3(P.w * 1.2, -P.h * 1.2, 0)); return { p: from.lerp(chaseSpot(P), e), l: P.pos.clone().addScaledVector(fw(), 200 * e + 40), fov: 52 + 6 * e } } },
-  ], 'Fleet Assault', 'Take down the Tyrant\'s shield generators', () => say('hostile', true));
+  ], 'Fleet Assault', 'Overload the Tyrant\'s shields, or take down its generators', () => say('hostile', true));
 }
 // First flight: Haven Station under attack, then pick you up on the pad as the raiders close in
 function raidIntro(st, raid) {
@@ -5163,7 +5206,7 @@ function setObj() {
   const t = $('objT'), s = $('objS'), B = GAME.battle;
   if (GAME.mode === 'battle' || (B && !B.quiet && CUR && CUR.id === 'front')) {
     if (B.won) { t.textContent = 'Victory'; s.textContent = B.quiet ? 'The Dominion line is broken' : `The ${B.foeShort} is destroyed` }
-    else if (B.phase === 0) { const n = B.foe.parts.filter(p => p.kind === 'shield' && p.alive).length; t.textContent = 'Fleet Assault'; s.textContent = `Destroy the shield generators (${n} left)` }
+    else if (B.phase === 0) { const n = B.foe.parts.filter(p => p.kind === 'shield' && p.alive).length; t.textContent = 'Fleet Assault'; s.textContent = B.foe.ovT > 0 ? 'Shields overloaded: hit the hull, the guns, the reactor' : `Overload the shields with fire, or destroy the generators (${n} left)` }
     else if (B.foe && !B.foe.rOpen) { t.textContent = 'Fleet Assault'; s.textContent = `Break the hull to open the reactor (hull ${M.round(B.foe.hull / B.foe.hullMax * 100)}%)` }
     else { t.textContent = 'Fleet Assault'; s.textContent = 'Destroy the reactor at the stern' }
     return;
@@ -5556,7 +5599,7 @@ function hintFor(P) {
   if (GAME.ctx === 'dock') return [DEV === 'touch' ? '' : chip('ctx', 'Dock', 1), 0];
   if (GAME.ctx === 'sell') return [DEV === 'touch' ? '' : chip('ctx', 'Sell Junk', 1) + `<span class="tx">${GAME.ctxV.name}</span>`, 0];
   if (GAME.ap) return [`<span class="tx">Autopilot: ${GAME.apLabel || ''}</span>${P.cruise === 0 && !hostileNear(1500) ? chip('cruise', 'Cruise') : ''}<span class="tx">Steer to take over</span>`, 0];
-  if (HUDS.shielded > 0) return ['<span class="tx">Shields up. Take out the shield generators first.</span>', 0];
+  if (HUDS.shielded > 0) return ['<span class="tx">Shields up. Keep firing to overload them, or take out the generators.</span>', 0];
   if (P.lockT >= 1 && P.misN > 0) return [chip('mis', 'Fire Missile', 1), 0];
   if (P.cruise === 1) return [`<span class="tx">Cruise engine charging…</span>${chip('cruise', 'Cancel')}`, 0];
   if (P.cruise === 2) return [`<span class="tx">Cruising</span>${chip('cruise', 'Stop')}`, 0];
@@ -5730,7 +5773,7 @@ function drawOverlay() {
   // while the shield is up (an edge arrow when off screen), then the core, turrets and hangars once it is down. Same look as the warships.
   if (CUR && CUR.bases) for (const B of CUR.bases) {
     if (!B.alive || B.b.pos.distanceTo(P.pos) > 2500) continue;
-    const up = genAlive(B);
+    const up = baseSealed(B);
     for (const p of B.parts) {
       if (!p.alive || (up && p.kind !== 'gen')) continue;
       const [x, y, on, bh] = proj(p.pos); const d = p.pos.distanceTo(P.pos), key = 'b' + p.kind;
@@ -5775,6 +5818,11 @@ function drawOverlay() {
     } else edgeArrow(x, y, bh, col, fmtD(d));
   }
   oc.restore();
+  // shield overload meter (Dec 16): the nearest shielded warship or pirate base within about 2.5 km. Deck yellow while you build heat,
+  // cyan counting down while its shields are down
+  { let o = null, od = 2500; for (const c of CAPS) if (c.alive && !c.dying && c.team === 1 && capGensUp(c)) { const d = c.pos.distanceTo(P.pos) - c.L * .5; if (d < od) { od = d; o = c } }
+    if (CUR && CUR.bases) for (const B of CUR.bases) if (B.alive && B.aware && genAlive(B)) { const d = B.b.pos.distanceTo(P.pos); if (d < od) { od = d; o = B } }
+    if (o && !P.cruise && !GAME.lane) ovMeter(o) }
   // crosshair: where your guns point
   const fp = _v1.copy(fwdOf(P, _v4)).multiplyScalar(500).add(P.pos), [nx, ny] = proj(fp), ma = mAim();
   const cx = ma ? IN.px : nx, cy = ma ? IN.py : ny;
@@ -5799,6 +5847,12 @@ function drawOverlay() {
   // mouse flight cursor
   if (DEV === 'mouse' && mouseOn && !GAME.ap) { oc.strokeStyle = '#ffffff99'; oc.lineWidth = 1.4; oc.globalAlpha = .25; oc.beginPath(); oc.arc(W / 2, H / 2, MR() * .04, 0, TAU); oc.stroke(); oc.beginPath(); oc.arc(W / 2, H / 2, MR(), 0, TAU); oc.globalAlpha = .07; oc.stroke() }
   oc.globalAlpha = 1;
+}
+
+function ovMeter(o) {
+  const down = o.ovT > 0, k = down ? o.ovT / (o.ovTMax || OV_T) : (o.heat || 0), w = 150 * UIZ, h = 6 * UIZ, x = W / 2 - w / 2, y = H * .5 - M.min(H * .2, 140), col = down ? '#6fd3e6' : '#f5b301'; // above the reticle: below it sits on your own ship in the chase view
+  oc.save(); oc.globalAlpha = down || k > 0 ? .95 : .55; oc.fillStyle = '#000a'; oc.fillRect(x - 2, y - 2, w + 4, h + 4); oc.fillStyle = col; oc.fillRect(x, y, w * k, h);
+  oc.font = ofn(13); oc.textAlign = 'center'; oc.lineWidth = 3 * UIZ; oc.strokeStyle = '#000c'; oc.lineJoin = 'round'; const tx = down ? `Shields Down \u00b7 ${M.ceil(o.ovT)} s` : `Shield Overload ${M.floor(k * 100)}%${o.closeT > 0 ? ' \u00b7 Close Range \u00d72' : ''}`; oc.strokeText(tx, W / 2, y - 6 * UIZ); oc.fillText(tx, W / 2, y - 6 * UIZ); oc.restore();
 }
 
 // ================= radar =================
@@ -8129,6 +8183,7 @@ Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, ws
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Shield overload: keep shooting a warship or pirate base shield to fill the meter and knock it down for 12 seconds. Close passes fill it twice as fast',
   'Every weapon reaches 200 m further: guns 600 m, missile lock 1.2 km, Drilling Laser 1.2 km',
   'Storms no longer black out your radar: it keeps working, with bursts of static every few seconds',
   'Drilling Laser: cuts asteroids faster, fires from the nose of your ship, and the beam ripples and snakes like a warship beam',

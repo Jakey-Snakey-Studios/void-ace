@@ -359,7 +359,7 @@ function hintFor(P) {
   if (GAME.ctx === 'dock') return [DEV === 'touch' ? '' : chip('ctx', 'Dock', 1), 0];
   if (GAME.ctx === 'sell') return [DEV === 'touch' ? '' : chip('ctx', 'Sell Junk', 1) + `<span class="tx">${GAME.ctxV.name}</span>`, 0];
   if (GAME.ap) return [`<span class="tx">Autopilot: ${GAME.apLabel || ''}</span>${P.cruise === 0 && !hostileNear(1500) ? chip('cruise', 'Cruise') : ''}<span class="tx">Steer to take over</span>`, 0];
-  if (HUDS.shielded > 0) return ['<span class="tx">Shields up. Take out the shield generators first.</span>', 0];
+  if (HUDS.shielded > 0) return ['<span class="tx">Shields up. Keep firing to overload them, or take out the generators.</span>', 0];
   if (P.lockT >= 1 && P.misN > 0) return [chip('mis', 'Fire Missile', 1), 0];
   if (P.cruise === 1) return [`<span class="tx">Cruise engine charging…</span>${chip('cruise', 'Cancel')}`, 0];
   if (P.cruise === 2) return [`<span class="tx">Cruising</span>${chip('cruise', 'Stop')}`, 0];
@@ -533,7 +533,7 @@ function drawOverlay() {
   // while the shield is up (an edge arrow when off screen), then the core, turrets and hangars once it is down. Same look as the warships.
   if (CUR && CUR.bases) for (const B of CUR.bases) {
     if (!B.alive || B.b.pos.distanceTo(P.pos) > 2500) continue;
-    const up = genAlive(B);
+    const up = baseSealed(B);
     for (const p of B.parts) {
       if (!p.alive || (up && p.kind !== 'gen')) continue;
       const [x, y, on, bh] = proj(p.pos); const d = p.pos.distanceTo(P.pos), key = 'b' + p.kind;
@@ -578,6 +578,11 @@ function drawOverlay() {
     } else edgeArrow(x, y, bh, col, fmtD(d));
   }
   oc.restore();
+  // shield overload meter (Dec 16): the nearest shielded warship or pirate base within about 2.5 km. Deck yellow while you build heat,
+  // cyan counting down while its shields are down
+  { let o = null, od = 2500; for (const c of CAPS) if (c.alive && !c.dying && c.team === 1 && capGensUp(c)) { const d = c.pos.distanceTo(P.pos) - c.L * .5; if (d < od) { od = d; o = c } }
+    if (CUR && CUR.bases) for (const B of CUR.bases) if (B.alive && B.aware && genAlive(B)) { const d = B.b.pos.distanceTo(P.pos); if (d < od) { od = d; o = B } }
+    if (o && !P.cruise && !GAME.lane) ovMeter(o) }
   // crosshair: where your guns point
   const fp = _v1.copy(fwdOf(P, _v4)).multiplyScalar(500).add(P.pos), [nx, ny] = proj(fp), ma = mAim();
   const cx = ma ? IN.px : nx, cy = ma ? IN.py : ny;
@@ -602,6 +607,12 @@ function drawOverlay() {
   // mouse flight cursor
   if (DEV === 'mouse' && mouseOn && !GAME.ap) { oc.strokeStyle = '#ffffff99'; oc.lineWidth = 1.4; oc.globalAlpha = .25; oc.beginPath(); oc.arc(W / 2, H / 2, MR() * .04, 0, TAU); oc.stroke(); oc.beginPath(); oc.arc(W / 2, H / 2, MR(), 0, TAU); oc.globalAlpha = .07; oc.stroke() }
   oc.globalAlpha = 1;
+}
+
+function ovMeter(o) {
+  const down = o.ovT > 0, k = down ? o.ovT / (o.ovTMax || OV_T) : (o.heat || 0), w = 150 * UIZ, h = 6 * UIZ, x = W / 2 - w / 2, y = H * .5 - M.min(H * .2, 140), col = down ? '#6fd3e6' : '#f5b301'; // above the reticle: below it sits on your own ship in the chase view
+  oc.save(); oc.globalAlpha = down || k > 0 ? .95 : .55; oc.fillStyle = '#000a'; oc.fillRect(x - 2, y - 2, w + 4, h + 4); oc.fillStyle = col; oc.fillRect(x, y, w * k, h);
+  oc.font = ofn(13); oc.textAlign = 'center'; oc.lineWidth = 3 * UIZ; oc.strokeStyle = '#000c'; oc.lineJoin = 'round'; const tx = down ? `Shields Down \u00b7 ${M.ceil(o.ovT)} s` : `Shield Overload ${M.floor(k * 100)}%${o.closeT > 0 ? ' \u00b7 Close Range \u00d72' : ''}`; oc.strokeText(tx, W / 2, y - 6 * UIZ); oc.fillText(tx, W / 2, y - 6 * UIZ); oc.restore();
 }
 
 // ================= radar =================

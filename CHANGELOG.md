@@ -2,6 +2,16 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.14.3 (Dec 16, 2026; test page)
+
+Shield overload ("Shield generators are hard to kill, can you suggest other ways to disable the ship that is fun and keeps the player moving but lands hits faster?"; Jacob picked overloading the shield, with a bit of strafing runs):
+- Every shot that hits a warship's shield bubble builds heat, shown on a Shield Overload meter under your reticle whenever a shielded warship or pirate base is within about 2.5 km. Fill it and the shields collapse for 12 seconds: the hull takes full damage (not 20%), and every gun, hangar and generator on it can be hit. The meter turns cyan and counts down, then the shields come back up and you can overload them again.
+- Close passes pay: hits from within 350 m build heat twice as fast ("Close Range x2" on the meter), and generators take 50% more damage from there.
+- Generators still matter: each one destroyed makes the shields overload 50% faster and stay down 3 seconds longer, and destroying them all drops the shields for good, as before.
+- Heat bleeds away slowly if you stop shooting for 2 seconds. In a Hornet it takes about 10 seconds of steady fire from range, or about 5 from close in, to overload the Tyrant.
+- Pirate bases work the same way: shots on the red bubble (or on the sealed core) build heat, and an overload opens the core for 12 seconds.
+- The Fleet Battle objective and hints now say "Overload the shields with fire, or destroy the generators".
+
 ## 0.14.2 (Dec 16, 2026; test page)
 
 - Radar static instead of a radar jam ("Remove the radar jam and replace it with periodic radar static that lasts a few seconds. Still provide radar"): inside an ion storm or a Tarn storm cell the radar keeps showing every contact. Every 6 to 10 seconds a burst of static and rolling bands washes over it for 2 to 3 seconds, with the contacts flickering faintly underneath, and a few specks of snow stay on it the rest of the time. The storm banners say "radar static" now.

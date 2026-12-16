@@ -186,6 +186,7 @@ function makeShell(c) {
   c.g.add(m); c.shell = m; c.shellHit = 0; c.hitI = 0; c.shellK = 1;
 }
 function updShell(c, dt) {
+  if (ovTick(c, dt)) capShieldBack(c);
   if (!c.shell) return; const u = c.shell.material.uniforms; u.uT.value += dt;
   if (!c.shellOn) { c.shellK = M.max(0, c.shellK - dt * 1.2); u.uA.value = c.shellK * 1.5; if (c.shellK <= 0) c.shell.visible = false } else u.uA.value = .14 + .05 * M.sin(u.uT.value * 2);
   let w = 0; for (const h of u.uH.value) { h.w = M.max(0, h.w - dt * 1.6); w += h.w } u.uW.value = w;
@@ -193,8 +194,41 @@ function updShell(c, dt) {
      inside it (close passes) the back faces. Drawing both doubled the cost of a screen-filling additive shader */
   c.shell.material.side = c.shell.worldToLocal(_ga.copy(cam.position)).lengthSq() < 1 ? THREE.BackSide : THREE.FrontSide;
 }
-function shellHit(c, at, by) {
+// ----- shield overload (Jacob, Dec 16: "Shield generators are hard to kill, can you suggest other ways to disable the ship that is fun and keeps the
+// player moving but lands hits faster?" He picked: overload the shield, with a bit of strafing runs) -----
+// Every hit on the bubble builds heat; fill it and the shield collapses for a while: everything on the hull is open and the hull takes full damage.
+// Each generator destroyed makes it fill 50% faster and stay down 3 s longer; all of them gone drops it for good. Hits from within 350 m count
+// double (and generators take 50% more from there), so close passes beat sitting back. Heat bleeds off when you stop shooting.
+// Warships and pirate bases both use this (o.ovMax is the heat that overloads it).
+const OV_CLOSE = 350, OV_T = 12;
+function ovGain(o) { return 1 + .5 * (o.genDead || 0) }
+function ovHeat(o, dmg, by, at) { // true when this hit overloads it
+  if (!(dmg > 0) || !by || o.ovT > 0 || !(by.player || by.team === 0)) return false;
+  const close = !!by.pos && by.pos.distanceToSquared(at) < OV_CLOSE * OV_CLOSE; if (by.player && close) o.closeT = 1.2;
+  o.heat = (o.heat || 0) + dmg * (by.player ? 1 : .3) * (close ? 2 : 1) * ovGain(o) / o.ovMax; o.heatT = 2;
+  if (o.heat >= 1) { o.heat = 0; o.ovT = o.ovTMax = OV_T + 3 * (o.genDead || 0); return true } return false;
+}
+function ovTick(o, dt) { // true on the frame the shield comes back up
+  o.closeT = M.max(0, (o.closeT || 0) - dt);
+  if (o.ovT > 0) { o.ovT -= dt; if (o.ovT <= 0) { o.ovT = 0; return true } return false }
+  if (o.heatT > 0) o.heatT -= dt; else if (o.heat > 0) o.heat = M.max(0, o.heat - dt * .1);
+  return false;
+}
+function capOverload(c) {
+  shellDown(c); sfx('shield', .8, .6, c.pos); addTrauma(c.pos.distanceTo(cam.position) < 2500 ? .2 : 0);
+  if (c.team === 1 && PLAYER && PLAYER.alive) { banner('Shields Overloaded', `Down for ${M.round(c.ovT)} s: hit the hull, the guns, anything`); say('shields_down', true) }
+  if (GAME.battle) setObj();
+}
+function capShieldBack(c) {
+  if (!capGensUp(c)) return; c.shellOn = true; c.shellK = 1; if (c.shell) c.shell.visible = true; c.heat = 0;
+  if (c.team === 1 && PLAYER && PLAYER.alive) { banner('Shields Back Up', 'Overload them again, or take out the generators'); sfx('shield', .6, 1.1, c.pos) }
+  if (GAME.battle) setObj();
+}
+function shellHit(c, at, by, dmg) {
   sparks(at, [.4, .85, 1.3], 7);
+  if (!c.ovMax) { c.ovMax = M.max(450, (c.hullMax || 8000) * .065); c.genDead = 0 }
+  c.genDead = c.parts.filter(p => p.kind === 'shield' && !p.alive).length;
+  if (ovHeat(c, dmg, by, at)) { capOverload(c); return }
   if (c.shell) { const h = c.shell.material.uniforms.uH.value[c.hitI = (c.hitI + 1) % 6]; c.shell.worldToLocal(_ga.copy(at)); h.set(..._ga.normalize().toArray(), 1) }
   if (by && by.player) { HUDS.shielded = 1.2; sfx('shield', .25, 1.4, at, .12); say('cap_shielded') }
 }
@@ -226,7 +260,7 @@ function partVisible(c, p, from) {
   return p.vis;
 }
 // can this part be shot right now? while the shields are up only the generators can
-function partOpen(c, p) { return p.alive && (capShieldsUp(c) ? p.kind === 'shield' : p.kind !== 'shield') }
+function partOpen(c, p) { return p.alive && (capShieldsUp(c) ? p.kind === 'shield' : p.kind !== 'shield' || c.ovT > 0) } // overloaded: the generators stay open too
 function partName(p) { return p.kind === 'beam' ? (p.big ? 'Main Beam Cannon' : 'Anti-Fighter Beam') : PART_NAME[p.kind] || 'Subsystem' }
 
 // ----- hull damage -----

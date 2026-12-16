@@ -391,7 +391,7 @@ function battleIntro() {
     { d: 2.0, f: k => ({ p: F.clone().addScaledVector(dir, -FL * (2.4 - .5 * ease(k))).addScaledVector(side, -FL * .7).addScaledVector(up, FL * .25), l: F, fov: 38 }) },
     { d: 2.0, lock: 1, f: k => { if (!fb) { const f = fw(); fb = P.pos.clone().addScaledVector(f, P.spd * 1.1 + 40).addScaledVector(V3(0, 1, 0).cross(f).normalize(), P.l * 1.6).add(V3(0, -P.h * .6, 0)) } return { p: fb, l: P.pos.clone().addScaledVector(fw(), P.l * .5), fov: 40 } } },
     { d: 1.6, lock: 1, f: k => { const e = ease(k), from = P.pos.clone().addScaledVector(fw(), -P.l * 3.5).add(V3(P.w * 1.2, -P.h * 1.2, 0)); return { p: from.lerp(chaseSpot(P), e), l: P.pos.clone().addScaledVector(fw(), 200 * e + 40), fov: 52 + 6 * e } } },
-  ], 'Fleet Assault', 'Take down the Tyrant\'s shield generators', () => say('hostile', true));
+  ], 'Fleet Assault', 'Overload the Tyrant\'s shields, or take down its generators', () => say('hostile', true));
 }
 // First flight: Haven Station under attack, then pick you up on the pad as the raiders close in
 function raidIntro(st, raid) {
@@ -439,7 +439,7 @@ function setObj() {
   const t = $('objT'), s = $('objS'), B = GAME.battle;
   if (GAME.mode === 'battle' || (B && !B.quiet && CUR && CUR.id === 'front')) {
     if (B.won) { t.textContent = 'Victory'; s.textContent = B.quiet ? 'The Dominion line is broken' : `The ${B.foeShort} is destroyed` }
-    else if (B.phase === 0) { const n = B.foe.parts.filter(p => p.kind === 'shield' && p.alive).length; t.textContent = 'Fleet Assault'; s.textContent = `Destroy the shield generators (${n} left)` }
+    else if (B.phase === 0) { const n = B.foe.parts.filter(p => p.kind === 'shield' && p.alive).length; t.textContent = 'Fleet Assault'; s.textContent = B.foe.ovT > 0 ? 'Shields overloaded: hit the hull, the guns, the reactor' : `Overload the shields with fire, or destroy the generators (${n} left)` }
     else if (B.foe && !B.foe.rOpen) { t.textContent = 'Fleet Assault'; s.textContent = `Break the hull to open the reactor (hull ${M.round(B.foe.hull / B.foe.hullMax * 100)}%)` }
     else { t.textContent = 'Fleet Assault'; s.textContent = 'Destroy the reactor at the stern' }
     return;

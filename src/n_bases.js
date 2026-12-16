@@ -53,9 +53,14 @@ function buildBase(b) {
   return B;
 }
 const genAlive = B => B.parts.some(p => p.kind === 'gen' && p.alive);
+const baseSealed = B => !(B.ovT > 0) && genAlive(B); // the core is sealed while the shield is up; an overload (e_fs.js) opens it for a while
+function baseHeat(B, dmg, by, at) {
+  if (!by || !by.player) return; if (!B.ovMax) B.ovMax = B.b.big ? 900 : 650; B.genDead = B.parts.filter(p => p.kind === 'gen' && !p.alive).length;
+  if (ovHeat(B, dmg, by, at)) { B.shield.visible = false; banner('Base Shields Overloaded', `Down for ${M.round(B.ovT)} s: hit the core`); sfx('shield', .8, .6, B.b.pos); addTrauma(.2) }
+}
 function baseHit(pt, dmg, by, at) {
   const B = pt.base; if (!pt.alive || !B.alive) return;
-  if (pt.kind === 'core' && genAlive(B)) { sparks(at, [1, .4, .3], 8); if (by && by.player) { HUDS.shielded = .8; say('cap_shielded') } return }
+  if (pt.kind === 'core' && baseSealed(B)) { baseHeat(B, dmg * .5, by, at); sparks(at, [1, .4, .3], 8); if (by && by.player) { HUDS.shielded = .8; say('cap_shielded') } return }
   if (!(by && by.player) && by) return;
   pt.hp -= dmg; sparks(at, [1, .7, .4], 6); if (by && by.player) { B.aware = true; HUDS.hitMark = .15 }
   if (pt.hp > 0) return;
@@ -89,6 +94,7 @@ function updBases(dt) {
       continue;
     }
     if (!B.alive) continue;
+    if (ovTick(B, dt) && genAlive(B)) { B.shield.visible = true; B.heat = 0; if (B.b.pos.distanceTo(PLAYER ? PLAYER.pos : B.b.pos) < 4000) banner('Base Shields Back Up', 'Overload them again, or take out the generators') }
     B.ring.rotation.z += dt * .1; B.shield.material.uniforms.t.value += dt; B.lamp.visible = (performance.now() / 600 | 0) % 2 === 0; if (B.b.pos.distanceToSquared(cam.position) < 4000 * 4000) for (const p of B.parts) if (p.kind === 'gen' && p.alive && p.obj && p.obj.userData.gen) animGen(p.obj.userData.gen, dt);
     if (!P || !P.alive) continue;
     const d = P.pos.distanceTo(B.b.pos);
@@ -120,8 +126,8 @@ function baseBolt(b, step) { // bolts against base parts
     // that grazed it on the way in splashed off (on the Black Hollow Fortress only 2 shots in 46 reached a turret). As on the warships,
     // a shot whose line runs into an open part now passes the bubble; only the core stays sealed until the generators are down.
     if (b.baseAim === undefined) b.baseAim = B.parts.some(pt => pt.alive && pt.kind !== 'core' && segSphere(b.p, b.d, 1200, pt.pos, pt.r * 1.25) >= 0);
-    if (genAlive(B) && !b.baseAim) { const t = segSphere(b.p, b.d, step, B.b.pos, B.R * 1.55); if (t >= 0 && b.p.distanceTo(B.b.pos) > B.R * 1.5) { _v2.copy(b.p).addScaledVector(b.d, t); sparks(_v2, [1, .45, .3], 5); return true } }
+    if (baseSealed(B) && !b.baseAim) { const t = segSphere(b.p, b.d, step, B.b.pos, B.R * 1.55); if (t >= 0 && b.p.distanceTo(B.b.pos) > B.R * 1.5) { _v2.copy(b.p).addScaledVector(b.d, t); sparks(_v2, [1, .45, .3], 5); baseHeat(B, b.dmg, b.owner, _v2); return true } }
   }
   return false;
 }
-function baseTargets(out) { if (CUR && CUR.bases) for (const B of CUR.bases) if (B.alive && B.aware) for (const p of B.parts) if (p.alive && !(p.kind === 'core' && genAlive(B))) out.push(p) }
+function baseTargets(out) { if (CUR && CUR.bases) for (const B of CUR.bases) if (B.alive && B.aware) for (const p of B.parts) if (p.alive && !(p.kind === 'core' && baseSealed(B))) out.push(p) }
