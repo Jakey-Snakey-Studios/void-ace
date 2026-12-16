@@ -318,11 +318,12 @@ window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgt
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, cargoUsed, cargoCap, dropPod, COM, CM, updCruiseFx }); // Dec 12 test hooks: far traffic, junk dealers, radio
 Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO }); // Dec 13 test hooks: ship lineup for the shading pass
-Object.assign(window.__nl, { DRILL: () => DRILL, drillTick }); // Dec 13 test hook: the drilling laser
+Object.assign(window.__nl, { DRILL: () => DRILL, drillTick, OBST }); // Dec 13 test hook: the drilling laser
 Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, wsFor, SV: () => SAVE, STORY }); // Dec 13 test hooks: warship encounters, wingmen
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Drilling Laser: cuts asteroids faster, fires from the nose of your ship, and the beam ripples and snakes like a warship beam',
   'New look for every menu: flight deck stencil type, painted steel panels and hazard striping',
   'Smoother capital ship fights: fixed a freeze after a warship dies, and no more shader stalls when ships blow up or break apart',
   'Pirate bases: their shield generators are marked on screen, and shots aimed at them get through the bubble',

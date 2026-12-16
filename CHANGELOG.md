@@ -2,6 +2,13 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.14.1 (Dec 16, 2026; test page)
+
+Jacob's notes on the Drilling Laser:
+- It cuts asteroids 50% faster ("needs to blow up asteroids a little quicker"): 120 damage a second instead of 80, and still doubled or more with the Mining Laser fitted.
+- It comes out of your ship ("it's not attached to the ship when it fires"): the beam used to start between the guns as a wide open tube, which from the chase camera looked like it began in space ahead of the nose. It now starts at the tip of the nose with a yellow muzzle flare on it, and narrows into the beam.
+- It looks like the capital ships' beams, but snakes ("can we make the beam wavy like the capital ship beams? But instant fire"): it is drawn by the same rippling energy strip as the warship beams, in hot yellow, and the strip waves from side to side along its length. It still fires the moment a rock is under the reticle, with no charge-up.
+
 ## 0.14.0 (Dec 15, 2026; test page)
 
 Jacob's notes after playing 0.13.4 ("amazing"):

@@ -702,15 +702,15 @@ function toggleView() { SAVE.set.view = SAVE.set.view === 1 ? 0 : 1; save(); sfx
 // make it have a range of 1000 meters, works only on asteroids.") Point the nose at an asteroid or chunk within 1 km and a yellow beam
 // locks on by itself and cuts it apart. It never touches ships, and it holds off while your guns are firing or an enemy is under the reticle.
 // The Mining Laser utility makes it cut faster, the same way it made the guns hit rocks harder.
-const DRILL_RANGE = 1000, DRILL_DPS = 80, DRILL_TICK = .12;
+// (Jacob, Dec 16: "needs to blow up asteroids a little quicker, it's not attached to the ship when it fires, make the beam wavy like the capital ship beams, but instant fire")
+// cuts 50% faster (80 -> 120 a second); the beam now comes out of the nose with a flare on it, and it is drawn by the capital beams' rippling strip, snaking side to side
+const DRILL_RANGE = 1000, DRILL_DPS = 120, DRILL_TICK = .12;
 let DRILL = null;
 function drillFx() {
   if (DRILL) return DRILL;
-  const geo = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true); geo.rotateX(M.PI / 2); geo.translate(0, 0, .5); // base at the origin, runs along +z
-  const mat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-  const g = new THREE.Group(), core = new THREE.Mesh(geo, mat(0xffd02a, .8)), glow = new THREE.Mesh(geo, mat(0xffaa00, .22));
-  g.add(glow, core); g.visible = false; core.frustumCulled = glow.frustumCulled = false; scene.add(g);
-  return DRILL = { g, core, glow, tk: 0, snd: null, rk: null };
+  const fl = new THREE.Sprite(chargeMat.clone()); fl.material.color.setRGB(1, .62, .12); fl.visible = false; fl.renderOrder = 3; scene.add(fl);
+  const g = DRILLFX.g, core = DRILLFX.core, glow = DRILLFX.glow; core.material.uniforms.uC.value.setRGB(1, .72, .16);
+  return DRILL = { g, core, glow, fl, tk: 0, snd: null, rk: null };
 }
 function drillSound(on) {
   if (!AC || !BUF.tractor || AC.state !== 'running') return; const D = DRILL;
@@ -729,15 +729,16 @@ function drillTick(P, dt, busy) {
       const t = along - R; if (t < bt) { bt = t; best = o }
     }
   }
-  const on = !!best; D.g.visible = on; drillSound(on);
+  const on = !!best; D.g.visible = D.fl.visible = on; drillSound(on);
   if (!on) { D.tk = 0; D.rk = null; return }
-  // from between the guns to the near face of the rock
-  const g0 = P.guns[0], g1 = P.guns[1] || g0, from = _v2.copy(g0).add(g1).multiplyScalar(.5).applyQuaternion(P.q).add(P.pos);
-  if (cockpitOn()) from.addScaledVector(fwdOf(P, _v3), 22);
+  // from the tip of the nose (it runs after the ship has moved this frame, so it stays on the ship) to the near face of the rock
+  const cock = cockpitOn(), from = _v2.set(0, -P.h * .04, P.l * .47).applyQuaternion(P.q).add(P.pos);
+  if (cock) from.addScaledVector(fwdOf(P, _v3), 22);
   const to = _v3.copy(from).sub(best.pos).normalize().multiplyScalar(best.r * .82).add(best.pos), len = from.distanceTo(to);
   D.g.position.copy(from); D.g.lookAt(to);
-  const fl = .85 + M.random() * .3, w = M.min(2.2, .5 + len / 900);
-  D.core.scale.set(.16 * w * fl, .16 * w * fl, len); D.glow.scale.set(.7 * w * fl, .7 * w * fl, len);
+  const fl = .85 + M.random() * .3;
+  D.core.scale.z = len; D.glow.scale.x = (cock ? .9 : 1.5) * fl; D.core.material.uniforms.uA.value = .7 + .2 * fl; // the strip's half-width in metres; it never thins below about 3 px far off
+  D.fl.position.copy(from); D.fl.scale.setScalar((cock ? 2.5 : 4) * fl);
   // hot yellow sparks and grit where it bites
   if (M.random() < dt * 40) { _v1.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(10, 30)).addScaledVector(_v2.copy(from).sub(to).normalize(), 12); emit(to, _v1, rnd(.2, .4), rnd(1, 2), .3, [1.5, 1.15, .35], 1, .5) }
   if (D.rk !== best) { D.rk = best; D.tk = 0 }
@@ -747,4 +748,4 @@ function drillTick(P, dt, busy) {
     rockHit(best, DRILL_DPS * DRILL_TICK * mine * (1 + SAVE.upg.gun * .1), P, to.clone());
   }
 }
-function drillOff() { if (DRILL) { DRILL.g.visible = false; DRILL.rk = null; drillSound(false) } }
+function drillOff() { if (DRILL) { DRILL.g.visible = DRILL.fl.visible = false; DRILL.rk = null; drillSound(false) } }

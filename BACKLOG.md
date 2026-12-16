@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.13.4 public; 0.14.0 on the test page (Dec 15)
+Current version: 0.13.4 public; 0.14.1 on the test page (Dec 16)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -13,6 +13,12 @@ Jacob's notes, Dec 15, after playing 0.13.4 ("amazing"):
 - [x] 0.14.0 (test page): spread out random encounters (one shared quiet period across packs, events and raids; slower timers)
 - [x] 0.14.0 (test page): Systems button not needed (removed)
 - [x] 0.14.0 (test page): hard makeover of the menus and UI (Flight Deck look). Jacob to judge on the iPad mini
+
+Jacob's notes, Dec 16:
+- [x] 0.14.1 (test page): Drilling Laser cuts 50% faster
+- [x] 0.14.1 (test page): Drilling Laser beam starts at the nose (with a muzzle flare), not in space ahead of the ship
+- [x] 0.14.1 (test page): Drilling Laser beam wavy like the capital ship beams, still instant
+- [ ] Shield generators are hard to kill: other ways to disable a warship that keep you moving and land hits faster. Options sent to Jacob Dec 16; build the one he picks
 - [ ] On a computer, the automatic quality steps can still switch the glow off mid-fight, which rebuilds every shader once (the iPad never takes that step). Now done in one go with the warships warmed again; a softer step order is possible if it still shows
 - [ ] Flight Deck look, second pass if Jacob likes the direction: the cockpit screens and radar drawn on canvas still use the old colours and type
 - [ ] tools/mem_budget.py stops on the tex/v123 folder (housekeeping item below fixes it)

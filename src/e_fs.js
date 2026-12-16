@@ -10,7 +10,7 @@ const BEAM_VS = `varying vec3 vN, vV; varying vec2 vUv;
 // Beams as glowing strips (XCOM trick, Dec 12): every beam on screen is one camera-facing strip in a single instanced draw.
 // The strip paints the same white-hot core inside a coloured glow that the two see-through cylinders used to (2 draws per beam).
 // BEAMFX keeps its old shape (g, core, glow with scale and uniforms) so the beam code drives it exactly as before.
-const BEAM_N = 10, BEAMFX = [];
+const BEAM_N = 11, BEAMFX = []; // 10 cannon beams and the Drilling Laser
 const beamStrip = (() => {
   const q = new THREE.InstancedBufferGeometry(), P = [], I = [];
   for (let j = 0; j <= 24; j++) { const v = j / 24; P.push(-1, v, 0, 1, v, 0); if (j) { const k = j * 2; I.push(k - 2, k - 1, k, k - 1, k + 1, k) } }
@@ -21,32 +21,38 @@ const beamStrip = (() => {
   // far away a beam is thinner than a pixel and breaks up: it now keeps at least about 3 px of glow, dimmed so it carries the same light.
   // Up close it fades out within about 250 m of the camera, so a beam passing your cockpit no longer whites out the screen
   const mat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uPx: { value: .001 } },
-    vertexShader: `attribute vec4 iA, iB, iC; uniform float uPx; varying vec2 vQ; varying vec4 vC; varying float vL, vK;
+    vertexShader: `attribute vec4 iA, iB, iC; uniform float uPx, uT; varying vec2 vQ; varying vec4 vC; varying float vL, vK, vD;
       void main(){ vec3 P = iA.xyz + iB.xyz * iB.w * position.y; vec3 s = cross(iB.xyz, cameraPosition - P); float sl = length(s); s = sl > 1e-4 ? s / sl : vec3(0., 1., 0.);
-        float d = length(cameraPosition - P), w = max(iA.w, d * uPx * 3.); vK = iA.w / w * smoothstep(30., 260., d);
-        vQ = position.xy; vC = iC; vL = iB.w; gl_Position = projectionMatrix * viewMatrix * vec4(P + s * position.x * w, 1.); }`,
-    fragmentShader: `uniform float uT; varying vec2 vQ; varying vec4 vC; varying float vL, vK;
+        float d = length(cameraPosition - P), w = max(iA.w, d * uPx * 3.); vK = iA.w / w;
+        // a negative alpha marks the player's Drilling Laser: it starts right at your ship, so it skips the near fade, and it snakes from side to side
+        if (iC.w < 0.) { float v = position.y, sw = sin(v * iB.w * .045 - uT * 26.) * .7 + sin(v * iB.w * .011 + uT * 9.) * .5; P += s * sw * iA.w * 1.1 * smoothstep(0., .12, v) * smoothstep(1., .85, v); }
+        else vK *= smoothstep(30., 260., d);
+        vD = step(iC.w, 0.); vQ = position.xy; vC = vec4(iC.rgb, abs(iC.w)); vL = iB.w; gl_Position = projectionMatrix * viewMatrix * vec4(P + s * position.x * w, 1.); }`,
+    fragmentShader: `uniform float uT; varying vec2 vQ; varying vec4 vC; varying float vL, vK, vD;
       void main(){ float x = abs(vQ.x), v = vQ.y; float ends = smoothstep(0., .015, v) * smoothstep(1., .9, v);
         float ripple = .75 + .25 * sin(v * vL * .05 - uT * 38.) * sin(v * vL * .013 + uT * 11.);
         float fg = sqrt(max(0., 1. - x * x)), ag = pow(fg, 1.6) * ends * ripple * .8 * vC.a; vec3 c = vC.rgb * 1.6 * ag * ag;
-        float xc = x * 3.4; if (xc < 1.) { float ac = smoothstep(.15, .95, sqrt(1. - xc * xc)) * ends * vC.a; c += mix(vC.rgb, vec3(2.6), .5) * ac * ac; }
+        float xc = x * 3.4; if (xc < 1.) { float ac = smoothstep(.15, .95, sqrt(1. - xc * xc)) * ends * vC.a; c += mix(vC.rgb, vec3(2.6), .5 - .3 * vD) * ac * ac; }
         gl_FragColor = vec4(c * 1.5 * vK, 1.); }`, // a little less white-hot (core .7 -> .5 white, gain 2 -> 1.5)
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
   const m = new THREE.Mesh(q, mat); m.frustumCulled = false; m.renderOrder = 2; scene.add(m);
   return { m, q, iA, iB, iC, mat };
 })();
 const beamU = () => ({ uC: { value: new THREE.Color() }, uA: { value: 0 }, uT: { value: 0 }, uL: { value: 1 } });
-for (let i = 0; i < BEAM_N; i++) {
+for (let i = 0; i < BEAM_N - 1; i++) {
   const g = new THREE.Object3D(); g.visible = false; // not in the scene: only its position and facing are read
   const core = { scale: V3(1, 1, 1), material: { uniforms: beamU() } }, glow = { scale: V3(1, 1, 1), material: { uniforms: beamU() } };
   BEAMFX.push({ g, core, glow, busy: false });
 }
+// one more strip, kept apart from the cannons' pool, for the player's Drilling Laser (g_play.js)
+const DRILLFX = { g: new THREE.Object3D(), core: { scale: V3(1, 1, 1), material: { uniforms: beamU() } }, glow: { scale: V3(1, 1, 1) } }; DRILLFX.g.visible = false;
 const _bsD = V3();
 function updBeamStrips() { // copy the live beams into the strip buffers, once per frame before drawing
   const S = beamStrip; let n = 0;
-  for (const b of BEAMFX) { if (!b.busy || !b.g.visible) continue; const u = b.core.material.uniforms; if (u.uA.value <= 0) continue;
-    _bsD.set(0, 0, 1).applyQuaternion(b.g.quaternion); const p = b.g.position;
-    S.iA.setXYZW(n, p.x, p.y, p.z, b.glow.scale.x); S.iB.setXYZW(n, _bsD.x, _bsD.y, _bsD.z, b.core.scale.z); S.iC.setXYZW(n, u.uC.value.r, u.uC.value.g, u.uC.value.b, u.uA.value); n++ }
+  const put = (b, a) => { _bsD.set(0, 0, 1).applyQuaternion(b.g.quaternion); const p = b.g.position, u = b.core.material.uniforms;
+    S.iA.setXYZW(n, p.x, p.y, p.z, b.glow.scale.x); S.iB.setXYZW(n, _bsD.x, _bsD.y, _bsD.z, b.core.scale.z); S.iC.setXYZW(n, u.uC.value.r, u.uC.value.g, u.uC.value.b, a); n++ };
+  for (const b of BEAMFX) { if (!b.busy || !b.g.visible) continue; const a = b.core.material.uniforms.uA.value; if (a > 0) put(b, a) }
+  if (DRILLFX.g.visible) put(DRILLFX, -DRILLFX.core.material.uniforms.uA.value); // the Drilling Laser rides in the same draw
   S.q.instanceCount = n; S.m.visible = n > 0; S.mat.uniforms.uT.value = performance.now() / 1000; S.mat.uniforms.uPx.value = 2 * M.tan(cam.fov * M.PI / 360) / M.max(1, innerHeight);
   if (n) { S.iA.needsUpdate = S.iB.needsUpdate = S.iC.needsUpdate = true }
 }

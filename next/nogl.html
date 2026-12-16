@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script><script>/* no-3D test page (tools/mknogl.py) */(function(){var q=new URLSearchParams(location.search);try{window.AudioContext=undefined;window.webkitAudioContext=undefined;HTMLMediaElement.prototype.play=function(){return Promise.resolve()}}catch(e){}if(q.get('touch')==='1')window.ontouchstart=null;if(q.get('seed')==='rich'){var R="{\"v\": 1, \"rep\": {\"coal\": 42, \"trd\": 30, \"pir\": -60, \"dom\": -80}, \"name\": \"Ace\", \"cash\": 2500000, \"ship\": \"lancer\", \"owned\": [\"striker\", \"lancer\", \"challenger\", \"omen\", \"northstar\"], \"upg\": {\"gun\": 3, \"shd\": 5, \"hull\": 2, \"eng\": 1, \"mis\": 2, \"cargo\": 1}, \"nano\": 3, \"bat\": 2, \"sys\": \"haven\", \"st\": \"haven_st\", \"mission\": null, \"done\": 14, \"kills\": 120, \"xp\": 9000, \"story\": 9, \"storyV2\": 1, \"started\": 1, \"crV2\": 1, \"supV2\": 1, \"xpV2\": 1, \"set\": {\"diff\": 1, \"music\": 0.7, \"sfx\": 0.9, \"invert\": 0, \"shake\": 1, \"glow\": 1, \"aim\": 1, \"sens\": 1, \"auto\": 1, \"view\": 0, \"copilot\": 1, \"chat\": 1, \"assist\": 1}}",g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return k==='novalanes1'?R:g.call(this,k)}}window.addEventListener('error',function(e){var d=document.getElementById('noglErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'noglErr'}));d.style.cssText='position:fixed;left:0;bottom:0;z-index:99999;background:#400;color:#fff;font:12px monospace;padding:2px 6px;max-width:100vw';d.textContent='Script error: '+e.message+' @'+e.lineno});})()</script>
-<meta name="build" content="1797378884">
+<meta name="build" content="1797379746">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -95,7 +95,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797378885","three/addons/":"./lib/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797379746","three/addons/":"./lib/jsm/"}}</script>
 <style>
 :root{--vw:1vw;--vh:1vh}/* one hundredth of the app's width and height: the screen's own, except when a device is held upright and the app is turned a quarter (set in resize) */
 /* Void Ace type (Dec 15 makeover): Big Shoulders Display and Stencil (Patric King, OFL) for headings and the logo, Barlow Semi Condensed (Jeremy Tribby, OFL) for text.
@@ -3162,7 +3162,7 @@ const BEAM_VS = `varying vec3 vN, vV; varying vec2 vUv;
 // Beams as glowing strips (XCOM trick, Dec 12): every beam on screen is one camera-facing strip in a single instanced draw.
 // The strip paints the same white-hot core inside a coloured glow that the two see-through cylinders used to (2 draws per beam).
 // BEAMFX keeps its old shape (g, core, glow with scale and uniforms) so the beam code drives it exactly as before.
-const BEAM_N = 10, BEAMFX = [];
+const BEAM_N = 11, BEAMFX = []; // 10 cannon beams and the Drilling Laser
 const beamStrip = (() => {
   const q = new THREE.InstancedBufferGeometry(), P = [], I = [];
   for (let j = 0; j <= 24; j++) { const v = j / 24; P.push(-1, v, 0, 1, v, 0); if (j) { const k = j * 2; I.push(k - 2, k - 1, k, k - 1, k + 1, k) } }
@@ -3173,32 +3173,38 @@ const beamStrip = (() => {
   // far away a beam is thinner than a pixel and breaks up: it now keeps at least about 3 px of glow, dimmed so it carries the same light.
   // Up close it fades out within about 250 m of the camera, so a beam passing your cockpit no longer whites out the screen
   const mat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uPx: { value: .001 } },
-    vertexShader: `attribute vec4 iA, iB, iC; uniform float uPx; varying vec2 vQ; varying vec4 vC; varying float vL, vK;
+    vertexShader: `attribute vec4 iA, iB, iC; uniform float uPx, uT; varying vec2 vQ; varying vec4 vC; varying float vL, vK, vD;
       void main(){ vec3 P = iA.xyz + iB.xyz * iB.w * position.y; vec3 s = cross(iB.xyz, cameraPosition - P); float sl = length(s); s = sl > 1e-4 ? s / sl : vec3(0., 1., 0.);
-        float d = length(cameraPosition - P), w = max(iA.w, d * uPx * 3.); vK = iA.w / w * smoothstep(30., 260., d);
-        vQ = position.xy; vC = iC; vL = iB.w; gl_Position = projectionMatrix * viewMatrix * vec4(P + s * position.x * w, 1.); }`,
-    fragmentShader: `uniform float uT; varying vec2 vQ; varying vec4 vC; varying float vL, vK;
+        float d = length(cameraPosition - P), w = max(iA.w, d * uPx * 3.); vK = iA.w / w;
+        // a negative alpha marks the player's Drilling Laser: it starts right at your ship, so it skips the near fade, and it snakes from side to side
+        if (iC.w < 0.) { float v = position.y, sw = sin(v * iB.w * .045 - uT * 26.) * .7 + sin(v * iB.w * .011 + uT * 9.) * .5; P += s * sw * iA.w * 1.1 * smoothstep(0., .12, v) * smoothstep(1., .85, v); }
+        else vK *= smoothstep(30., 260., d);
+        vD = step(iC.w, 0.); vQ = position.xy; vC = vec4(iC.rgb, abs(iC.w)); vL = iB.w; gl_Position = projectionMatrix * viewMatrix * vec4(P + s * position.x * w, 1.); }`,
+    fragmentShader: `uniform float uT; varying vec2 vQ; varying vec4 vC; varying float vL, vK, vD;
       void main(){ float x = abs(vQ.x), v = vQ.y; float ends = smoothstep(0., .015, v) * smoothstep(1., .9, v);
         float ripple = .75 + .25 * sin(v * vL * .05 - uT * 38.) * sin(v * vL * .013 + uT * 11.);
         float fg = sqrt(max(0., 1. - x * x)), ag = pow(fg, 1.6) * ends * ripple * .8 * vC.a; vec3 c = vC.rgb * 1.6 * ag * ag;
-        float xc = x * 3.4; if (xc < 1.) { float ac = smoothstep(.15, .95, sqrt(1. - xc * xc)) * ends * vC.a; c += mix(vC.rgb, vec3(2.6), .5) * ac * ac; }
+        float xc = x * 3.4; if (xc < 1.) { float ac = smoothstep(.15, .95, sqrt(1. - xc * xc)) * ends * vC.a; c += mix(vC.rgb, vec3(2.6), .5 - .3 * vD) * ac * ac; }
         gl_FragColor = vec4(c * 1.5 * vK, 1.); }`, // a little less white-hot (core .7 -> .5 white, gain 2 -> 1.5)
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
   const m = new THREE.Mesh(q, mat); m.frustumCulled = false; m.renderOrder = 2; scene.add(m);
   return { m, q, iA, iB, iC, mat };
 })();
 const beamU = () => ({ uC: { value: new THREE.Color() }, uA: { value: 0 }, uT: { value: 0 }, uL: { value: 1 } });
-for (let i = 0; i < BEAM_N; i++) {
+for (let i = 0; i < BEAM_N - 1; i++) {
   const g = new THREE.Object3D(); g.visible = false; // not in the scene: only its position and facing are read
   const core = { scale: V3(1, 1, 1), material: { uniforms: beamU() } }, glow = { scale: V3(1, 1, 1), material: { uniforms: beamU() } };
   BEAMFX.push({ g, core, glow, busy: false });
 }
+// one more strip, kept apart from the cannons' pool, for the player's Drilling Laser (g_play.js)
+const DRILLFX = { g: new THREE.Object3D(), core: { scale: V3(1, 1, 1), material: { uniforms: beamU() } }, glow: { scale: V3(1, 1, 1) } }; DRILLFX.g.visible = false;
 const _bsD = V3();
 function updBeamStrips() { // copy the live beams into the strip buffers, once per frame before drawing
   const S = beamStrip; let n = 0;
-  for (const b of BEAMFX) { if (!b.busy || !b.g.visible) continue; const u = b.core.material.uniforms; if (u.uA.value <= 0) continue;
-    _bsD.set(0, 0, 1).applyQuaternion(b.g.quaternion); const p = b.g.position;
-    S.iA.setXYZW(n, p.x, p.y, p.z, b.glow.scale.x); S.iB.setXYZW(n, _bsD.x, _bsD.y, _bsD.z, b.core.scale.z); S.iC.setXYZW(n, u.uC.value.r, u.uC.value.g, u.uC.value.b, u.uA.value); n++ }
+  const put = (b, a) => { _bsD.set(0, 0, 1).applyQuaternion(b.g.quaternion); const p = b.g.position, u = b.core.material.uniforms;
+    S.iA.setXYZW(n, p.x, p.y, p.z, b.glow.scale.x); S.iB.setXYZW(n, _bsD.x, _bsD.y, _bsD.z, b.core.scale.z); S.iC.setXYZW(n, u.uC.value.r, u.uC.value.g, u.uC.value.b, a); n++ };
+  for (const b of BEAMFX) { if (!b.busy || !b.g.visible) continue; const a = b.core.material.uniforms.uA.value; if (a > 0) put(b, a) }
+  if (DRILLFX.g.visible) put(DRILLFX, -DRILLFX.core.material.uniforms.uA.value); // the Drilling Laser rides in the same draw
   S.q.instanceCount = n; S.m.visible = n > 0; S.mat.uniforms.uT.value = performance.now() / 1000; S.mat.uniforms.uPx.value = 2 * M.tan(cam.fov * M.PI / 360) / M.max(1, innerHeight);
   if (n) { S.iA.needsUpdate = S.iB.needsUpdate = S.iC.needsUpdate = true }
 }
@@ -5892,15 +5898,15 @@ function toggleView() { SAVE.set.view = SAVE.set.view === 1 ? 0 : 1; save(); sfx
 // make it have a range of 1000 meters, works only on asteroids.") Point the nose at an asteroid or chunk within 1 km and a yellow beam
 // locks on by itself and cuts it apart. It never touches ships, and it holds off while your guns are firing or an enemy is under the reticle.
 // The Mining Laser utility makes it cut faster, the same way it made the guns hit rocks harder.
-const DRILL_RANGE = 1000, DRILL_DPS = 80, DRILL_TICK = .12;
+// (Jacob, Dec 16: "needs to blow up asteroids a little quicker, it's not attached to the ship when it fires, make the beam wavy like the capital ship beams, but instant fire")
+// cuts 50% faster (80 -> 120 a second); the beam now comes out of the nose with a flare on it, and it is drawn by the capital beams' rippling strip, snaking side to side
+const DRILL_RANGE = 1000, DRILL_DPS = 120, DRILL_TICK = .12;
 let DRILL = null;
 function drillFx() {
   if (DRILL) return DRILL;
-  const geo = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true); geo.rotateX(M.PI / 2); geo.translate(0, 0, .5); // base at the origin, runs along +z
-  const mat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-  const g = new THREE.Group(), core = new THREE.Mesh(geo, mat(0xffd02a, .8)), glow = new THREE.Mesh(geo, mat(0xffaa00, .22));
-  g.add(glow, core); g.visible = false; core.frustumCulled = glow.frustumCulled = false; scene.add(g);
-  return DRILL = { g, core, glow, tk: 0, snd: null, rk: null };
+  const fl = new THREE.Sprite(chargeMat.clone()); fl.material.color.setRGB(1, .62, .12); fl.visible = false; fl.renderOrder = 3; scene.add(fl);
+  const g = DRILLFX.g, core = DRILLFX.core, glow = DRILLFX.glow; core.material.uniforms.uC.value.setRGB(1, .72, .16);
+  return DRILL = { g, core, glow, fl, tk: 0, snd: null, rk: null };
 }
 function drillSound(on) {
   if (!AC || !BUF.tractor || AC.state !== 'running') return; const D = DRILL;
@@ -5919,15 +5925,16 @@ function drillTick(P, dt, busy) {
       const t = along - R; if (t < bt) { bt = t; best = o }
     }
   }
-  const on = !!best; D.g.visible = on; drillSound(on);
+  const on = !!best; D.g.visible = D.fl.visible = on; drillSound(on);
   if (!on) { D.tk = 0; D.rk = null; return }
-  // from between the guns to the near face of the rock
-  const g0 = P.guns[0], g1 = P.guns[1] || g0, from = _v2.copy(g0).add(g1).multiplyScalar(.5).applyQuaternion(P.q).add(P.pos);
-  if (cockpitOn()) from.addScaledVector(fwdOf(P, _v3), 22);
+  // from the tip of the nose (it runs after the ship has moved this frame, so it stays on the ship) to the near face of the rock
+  const cock = cockpitOn(), from = _v2.set(0, -P.h * .04, P.l * .47).applyQuaternion(P.q).add(P.pos);
+  if (cock) from.addScaledVector(fwdOf(P, _v3), 22);
   const to = _v3.copy(from).sub(best.pos).normalize().multiplyScalar(best.r * .82).add(best.pos), len = from.distanceTo(to);
   D.g.position.copy(from); D.g.lookAt(to);
-  const fl = .85 + M.random() * .3, w = M.min(2.2, .5 + len / 900);
-  D.core.scale.set(.16 * w * fl, .16 * w * fl, len); D.glow.scale.set(.7 * w * fl, .7 * w * fl, len);
+  const fl = .85 + M.random() * .3;
+  D.core.scale.z = len; D.glow.scale.x = (cock ? .9 : 1.5) * fl; D.core.material.uniforms.uA.value = .7 + .2 * fl; // the strip's half-width in metres; it never thins below about 3 px far off
+  D.fl.position.copy(from); D.fl.scale.setScalar((cock ? 2.5 : 4) * fl);
   // hot yellow sparks and grit where it bites
   if (M.random() < dt * 40) { _v1.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(10, 30)).addScaledVector(_v2.copy(from).sub(to).normalize(), 12); emit(to, _v1, rnd(.2, .4), rnd(1, 2), .3, [1.5, 1.15, .35], 1, .5) }
   if (D.rk !== best) { D.rk = best; D.tk = 0 }
@@ -5937,7 +5944,7 @@ function drillTick(P, dt, busy) {
     rockHit(best, DRILL_DPS * DRILL_TICK * mine * (1 + SAVE.upg.gun * .1), P, to.clone());
   }
 }
-function drillOff() { if (DRILL) { DRILL.g.visible = false; DRILL.rk = null; drillSound(false) } }
+function drillOff() { if (DRILL) { DRILL.g.visible = DRILL.fl.visible = false; DRILL.rk = null; drillSound(false) } }
 
 // (Dec 15, Jacob: "Selling things didn't work properly, all doesn't mean all, and it keeps partially selling on each click") stations used to
 // pay out of a 40,000 cr chest that refilled 1,500 cr a minute, so Sell All stopped when it ran dry. The chest is gone: a station buys everything.
@@ -8105,11 +8112,12 @@ window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgt
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, cargoUsed, cargoCap, dropPod, COM, CM, updCruiseFx }); // Dec 12 test hooks: far traffic, junk dealers, radio
 Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO }); // Dec 13 test hooks: ship lineup for the shading pass
-Object.assign(window.__nl, { DRILL: () => DRILL, drillTick }); // Dec 13 test hook: the drilling laser
+Object.assign(window.__nl, { DRILL: () => DRILL, drillTick, OBST }); // Dec 13 test hook: the drilling laser
 Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, wsFor, SV: () => SAVE, STORY }); // Dec 13 test hooks: warship encounters, wingmen
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Drilling Laser: cuts asteroids faster, fires from the nose of your ship, and the beam ripples and snakes like a warship beam',
   'New look for every menu: flight deck stencil type, painted steel panels and hazard striping',
   'Smoother capital ship fights: fixed a freeze after a warship dies, and no more shader stalls when ships blow up or break apart',
   'Pirate bases: their shield generators are marked on screen, and shots aimed at them get through the bubble',
