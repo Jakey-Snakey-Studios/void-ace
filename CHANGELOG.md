@@ -2,6 +2,11 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.13.5 (Dec 16, 2026; public and test page)
+- Fills the whole iPhone screen when played from the Home Screen. Newer iOS left a black strip along the bottom that could hide bottom buttons; the game now stretches to the full screen height (the fix Storm Talon got on Dec 13, now in every studio game).
+- After turning the phone, full-screen layers no longer keep the height from the other way round (which pushed menus and the turn card's message off the screen).
+- The Turn Your Phone card clears promptly after you turn the phone, and looks again once the turn settles, so it can't hang around when iOS reports the old screen size for a moment.
+
 ## 0.14.3 (Dec 16, 2026; test page)
 
 Shield overload ("Shield generators are hard to kill, can you suggest other ways to disable the ship that is fun and keeps the player moving but lands hits faster?"; Jacob picked overloading the shield, with a bit of strafing runs):
