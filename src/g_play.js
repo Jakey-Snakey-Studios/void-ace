@@ -124,8 +124,8 @@ function updPlayer(dt) {
   drillTick(P, dt, IN.fire || !!PIP.t || !!P.cruise || !!GAME.lane || !!GAME.ap || !!GAME.dock || !!FEAT.cold);
   // missiles: lock on by keeping the target near the crosshair
   const t = GAME.tgt; let lockable = false;
-  if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 1000 + (t.r || 0) && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36) && (!t.cap || partVisible(t.cap, t, P.pos))) lockable = true } // no lock through the hull
-  // missile lock reach 1 km plus the target's size (Jacob, Dec 13: "Missiles lock from too far away"; was 2.1 km). Still 2.5x gun range
+  if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 1200 + (t.r || 0) && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36) && (!t.cap || partVisible(t.cap, t, P.pos))) lockable = true } // no lock through the hull
+  // missile lock reach 1.2 km plus the target's size (1 km until Dec 16's +200 m) (Jacob, Dec 13: "Missiles lock from too far away"; was 2.1 km). Still 2.5x gun range
   if (lockable) { const was = P.lockT; P.lockT = M.min(1.5, P.lockT + dt * 2.4); P.lockGr = .6; if (was < 1 && P.lockT >= 1) { say('lock'); sfx('click', .5) } } else if ((P.lockGr = (P.lockGr || 0) - dt) <= 0 || !t) P.lockT = 0;
   if (PRESS.has('mis')) {
     if (P.misN > 0) { P.misN--; fireMissile(P, P.lockT >= 1 ? t : null); P.lockT = 0; if (!P.misN) setTimeout(() => say('mis_out'), 1500) } else sfx('click', .4);
@@ -614,10 +614,11 @@ function drawRadar() {
   rx.fillStyle = 'rgba(6,12,24,.72)'; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.fill();
   rx.strokeStyle = 'rgba(127,216,255,.35)'; rx.lineWidth = 1; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.stroke(); rx.beginPath(); rx.arc(R, R, R * .5, 0, TAU); rx.stroke();
   rx.beginPath(); rx.moveTo(R, R - 8); rx.lineTo(R + 5, R + 5); rx.lineTo(R - 5, R + 5); rx.closePath(); rx.fillStyle = '#bff0ff'; rx.fill();
-  if (GAME.jam) { // ion storm: radar shows static
-    for (let i = 0; i < 60; i++) { rx.fillStyle = `rgba(160,180,255,${M.random() * .5})`; const a = M.random() * TAU, r = M.sqrt(M.random()) * (R - 4); rx.fillRect(R + M.cos(a) * r, R + M.sin(a) * r, 2, 2) }
-    rx.fillStyle = '#9fb4ff'; rx.font = '600 11px "VA Body"'; rx.textAlign = 'center'; rx.fillText('NO SIGNAL', R, R + 22); return;
-  }
+  // (Jacob, Dec 16: "Remove the radar jam and replace it with periodic radar static that lasts a few seconds. Still provide radar, this is more of a graphics effect.")
+  // in an ion storm or a Tarn storm cell the radar keeps working; every 6-10 s a burst of static washes over it for 2-3 s, contacts flickering faintly underneath
+  const now = performance.now() / 1000; let burst = 0;
+  if (GAME.jam) { if (!RSTAT.next) RSTAT.next = now + rnd(1, 3); if (now >= RSTAT.next) { RSTAT.end = now + rnd(2, 3); RSTAT.next = RSTAT.end + rnd(6, 10) } if (now < RSTAT.end) burst = M.min(1, (RSTAT.end - now) * 3, (now - RSTAT.end + 3) * 4) }
+  else RSTAT.next = RSTAT.end = 0;
   _q2.copy(P.q).invert();
   const dot = (p, col, sz) => {
     _v1.copy(p).sub(P.pos).applyQuaternion(_q2); const d = _v1.length(); let k = d / RANGE; if (k > 1) { _v1.multiplyScalar(1 / k); k = 1 }
@@ -630,6 +631,16 @@ function drawRadar() {
   for (const c of CAPS) if (c.alive) dot(c.pos, c.team === 1 ? '#ff5a4a' : '#5fe0ff', 6);
   for (const s of SHIPS_LIVE) if (!s.player) dot(s.pos, s.team === 1 ? '#ff5a4a' : s.team === 2 ? '#d8dee6' : '#5fe0ff', s === GAME.tgt ? 3.6 : 2.4);
   for (const k of MISSILES) if (k.tgt === P) dot(k.m.position, '#ffffff', 2);
+  if (GAME.jam) radarStatic(R, burst);
+}
+const RSTAT = { next: 0, end: 0 };
+function radarStatic(R, k) { // a few specks all the time inside the storm; a full wash of snow and rolling bands during a burst
+  rx.save(); rx.beginPath(); rx.arc(R, R, R - 2, 0, TAU); rx.clip();
+  if (k > 0) { rx.fillStyle = `rgba(6,12,24,${.55 * k})`; rx.fillRect(0, 0, R * 2, R * 2) } // dims the contacts so they flicker through
+  const n = 14 + k * 260;
+  for (let i = 0; i < n; i++) { rx.fillStyle = `rgba(${170 + M.random() * 80 | 0},${190 + M.random() * 60 | 0},255,${M.random() * (.25 + .5 * k)})`; rx.fillRect(M.random() * R * 2, M.random() * R * 2, 1 + M.random() * 2, 1 + M.random() * 1.5) }
+  if (k > 0) { const t = performance.now() / 1000; for (let j = 0; j < 3; j++) { const y = ((t * (40 + j * 23) + j * 37) % (R * 2.4)) - R * .2; rx.fillStyle = `rgba(190,210,255,${.18 * k})`; rx.fillRect(0, y, R * 2, 2 + j * 2) } }
+  rx.restore();
 }
 
 // ================= cockpit view =================
@@ -704,7 +715,7 @@ function toggleView() { SAVE.set.view = SAVE.set.view === 1 ? 0 : 1; save(); sfx
 // The Mining Laser utility makes it cut faster, the same way it made the guns hit rocks harder.
 // (Jacob, Dec 16: "needs to blow up asteroids a little quicker, it's not attached to the ship when it fires, make the beam wavy like the capital ship beams, but instant fire")
 // cuts 50% faster (80 -> 120 a second); the beam now comes out of the nose with a flare on it, and it is drawn by the capital beams' rippling strip, snaking side to side
-const DRILL_RANGE = 1000, DRILL_DPS = 120, DRILL_TICK = .12;
+const DRILL_RANGE = 1200, DRILL_DPS = 120, DRILL_TICK = .12;
 let DRILL = null;
 function drillFx() {
   if (DRILL) return DRILL;

@@ -2,6 +2,11 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.14.2 (Dec 16, 2026; test page)
+
+- Radar static instead of a radar jam ("Remove the radar jam and replace it with periodic radar static that lasts a few seconds. Still provide radar"): inside an ion storm or a Tarn storm cell the radar keeps showing every contact. Every 6 to 10 seconds a burst of static and rolling bands washes over it for 2 to 3 seconds, with the contacts flickering faintly underneath, and a few specks of snow stay on it the rest of the time. The storm banners say "radar static" now.
+- Every weapon reaches 200 m further ("Add 200m of range on all weapons"): guns 400 to 600 m (for you and the fighters alike; the Auto-Turret and Auto Aim follow), missile lock 1 to 1.2 km, enemy missile launches 900 m to 1.1 km, missiles, swarm rockets and torpedoes fly long enough to cover the extra distance, and the Drilling Laser 1 to 1.2 km.
+
 ## 0.14.1 (Dec 16, 2026; test page)
 
 Jacob's notes on the Drilling Laser:

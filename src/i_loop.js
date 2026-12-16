@@ -323,6 +323,8 @@ Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, ws
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Every weapon reaches 200 m further: guns 600 m, missile lock 1.2 km, Drilling Laser 1.2 km',
+  'Storms no longer black out your radar: it keeps working, with bursts of static every few seconds',
   'Drilling Laser: cuts asteroids faster, fires from the nose of your ship, and the beam ripples and snakes like a warship beam',
   'New look for every menu: flight deck stencil type, painted steel panels and hazard striping',
   'Smoother capital ship fights: fixed a freeze after a warship dies, and no more shader stalls when ships blow up or break apart',
@@ -360,7 +362,7 @@ const CHANGES = [
   'Your wingmen now make attack runs on the enemy warship',
   'Shooting near a turret or flak gun rattles its crew: it fires less often and much wilder',
   'A warning to get clear when a warship\'s reactor goes critical, and a moment of slow motion as it blows',
-  'Auto Aim only locks on inside gun range, about 400 m',
+  'Auto Aim only locks on inside gun range',
   'A gentler first flight: the first raider waits far out while you get used to flying, then two more come once it is down. Haven\'s guns leave the raid to you, and no missiles yet',
   'Guns reach about 400 m now (they reached 1.5 km), so fights happen up close, for you and the enemy alike',
   'Slimmer, softer laser bolts',

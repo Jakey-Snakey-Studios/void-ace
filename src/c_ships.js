@@ -34,7 +34,8 @@ const PLAYER_LASER = [.2, .7, 1];
 const PACE = { spd: .8, trn: .85 }, BOLT_V = 760;
 // (Jacob, Dec 13: "shorten the shooting range, I think it should be within hundreds of feet not kms") fighter guns reach 400 m (about
 // 1,300 ft); they reached about 1.5 km. Station and warship guns, which fire with no owner ship, keep their long reach
-const GUN_RANGE = 400;
+// (Jacob, Dec 16: "Add 200m of range on all weapons") guns 400 -> 600 m for everyone (the Auto-Turret and Auto Aim follow); missiles and the Drilling Laser also reach 200 m further
+const GUN_RANGE = 600;
 
 // ----- model prep -----
 const SHIPMAT = {};
@@ -353,12 +354,12 @@ function fireMissile(s, tgt) {
   if (mt === 'swarm') { // four mini rockets fan out, then chase
     const base = 90 * (1 + SAVE.upg.mis * .2 + modPct('mis')) * wmk('swarm') * .4;
     if (!tgt) tgt = SHIPS_LIVE.filter(e => e.alive && e.team === 1).sort((a, b) => a.pos.distanceToSquared(s.pos) - b.pos.distanceToSquared(s.pos))[0] || null;
-    for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(misGeo, misMat); m.scale.setScalar(.65); m.position.copy(s.pos).addScaledVector(_v1.set(i % 2 ? 1 : -1, i < 2 ? .4 : -.4, 0).applyQuaternion(s.q), s.w * .35); m.quaternion.copy(s.q).multiply(_q1.setFromEuler(_e1.set(rnd(-.35, .35), rnd(-.5, .5), 0))); scene.add(m); MISSILES.push({ m, tgt, owner: s, team: s.team, v: s.spd + 90, life: 5, dmg: base, lost: false, turn: 3.2, puffS: .6 }) }
+    for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(misGeo, misMat); m.scale.setScalar(.65); m.position.copy(s.pos).addScaledVector(_v1.set(i % 2 ? 1 : -1, i < 2 ? .4 : -.4, 0).applyQuaternion(s.q), s.w * .35); m.quaternion.copy(s.q).multiply(_q1.setFromEuler(_e1.set(rnd(-.35, .35), rnd(-.5, .5), 0))); scene.add(m); MISSILES.push({ m, tgt, owner: s, team: s.team, v: s.spd + 90, life: 6, dmg: base, lost: false, turn: 3.2, puffS: .6 }) }
     sfx('missile', .5, 1.3); return;
   }
   const m = new THREE.Mesh(misGeo, misMat); m.position.copy(s.pos).addScaledVector(_v1.copy(UP).applyQuaternion(s.q), -s.h * .4); m.quaternion.copy(s.q); scene.add(m);
-  const k = { m, tgt, owner: s, team: s.team, v: s.spd + 60, life: 7, dmg: s.player ? 90 * (1 + SAVE.upg.mis * .2 + modPct('mis')) * wmk(mt) : 45 * DIFF().dmg, lost: false };
-  if (mt === 'torp') { k.torp = true; k.dmg *= 3; k.vmax = 170; k.v = s.spd + 20; k.life = 10; k.turn = 1.1; m.scale.setScalar(2.2); k.puffS = 2 }
+  const k = { m, tgt, owner: s, team: s.team, v: s.spd + 60, life: 8.5, dmg: s.player ? 90 * (1 + SAVE.upg.mis * .2 + modPct('mis')) * wmk(mt) : 45 * DIFF().dmg, lost: false };
+  if (mt === 'torp') { k.torp = true; k.dmg *= 3; k.vmax = 170; k.v = s.spd + 20; k.life = 11.5; k.turn = 1.1; m.scale.setScalar(2.2); k.puffS = 2 }
   MISSILES.push(k);
   sfx('missile', s.player ? .55 : .5, mt === 'torp' ? .65 : 1, s.player ? null : s.pos);
   if (tgt && tgt.player) { sfx('alarm', .6); HUDS.misWarn = 2; say('missile_in'); flareCheck(k) }
@@ -486,7 +487,7 @@ function aiThink(s, dt) {
     // (Jacob, Dec 13: "I have to rely on it every second because of all the missile locks") one enemy missile chases you at a time, at least
     // 9 s apart across ALL enemies (each fighter had its own 10 s timer, so a big fight meant a launch every second or two), and the chance
     // no longer depends on frame rate (it was per frame, so 120 Hz screens saw twice the missiles)
-    if (t.player && s.misT <= 0 && ST.dot > .95 && dist < 900 && dist > 300 && s.misN > 0 /* (Dec 13) enemy launch reach was 1.4 km */ && performance.now() > (GAME.misNext || 0) && !MISSILES.some(k => k.tgt === t && !k.lost) && M.random() < 1.1 * dt * sk * (GAME.misRate || 1)) { s.misN--; s.misT = 10; GAME.misNext = performance.now() + 14000; fireMissile(s, t) }
+    if (t.player && s.misT <= 0 && ST.dot > .95 && dist < 1100 && dist > 300 && s.misN > 0 /* (Dec 13) enemy launch reach was 1.4 km */ && performance.now() > (GAME.misNext || 0) && !MISSILES.some(k => k.tgt === t && !k.lost) && M.random() < 1.1 * dt * sk * (GAME.misRate || 1)) { s.misN--; s.misT = 10; GAME.misNext = performance.now() + 14000; fireMissile(s, t) }
   } else if (s.wp) {
     steer(s, s.wp, ST); pitch = ST.pitch; yaw = ST.yaw; thr = s.team === 2 ? .6 : .7;
     if (s.wing) { thr = clamp(ST.dist / 260, .45, 1); boost = ST.dist > 700 && s.boost > .3 } // wingmen hold their slot: faster when they fall behind

@@ -152,7 +152,7 @@ function updFeat(dt) {
 //              the fleet's last survey log, eight in all, kept in your save.
 //   Scorch:    Scrapjaw salvage gangs cut up wrecks in the Cinderslag. Come close and they fight for their claim; drive them off and strip it.
 //   Tarn:      fuel skimmers dive into the gas giant, and storm cells hang along their route: lightning, no shield recharge, radar
-//              scrambled, and strikes that leave ion crystals behind.
+//              static, and strikes that leave ion crystals behind.
 //   Lumen:     the Hailstone Ring and the Rime Shoal are ice, glittering in the pale sun.
 //   Meridian:  two Resolute-class cruisers in dry docks off the shipyard, one finished, one half built, welders at work on both.
 Object.assign(FEAT_SYS, { pale: 'salv', scorch: 'salv', tarn: 'storm', lumen: 'ice', meridian: 'slips' });
@@ -291,7 +291,7 @@ function updStorm(dt) {
     if (M.random() < .3) { const o = dropPod(b.clone(), 'com', { k: 'ion', q: 1 }); o.v.multiplyScalar(.2) } // charged by the strike: ion crystals
   }
   if (inside) P.shT = M.max(P.shT, .5); // no shield recharge in the storm
-  if (inside !== F.inside) { F.inside = inside; banner(inside ? 'Storm Lane' : 'Clear Of The Storm', inside ? 'No shield recharge, radar scrambled. Strikes leave ion crystals' : 'Shields recharging'); sfx('click', .45, inside ? .7 : 1.2) }
+  if (inside !== F.inside) { F.inside = inside; banner(inside ? 'Storm Lane' : 'Clear Of The Storm', inside ? 'No shield recharge, radar static. Strikes leave ion crystals' : 'Shields recharging'); sfx('click', .45, inside ? .7 : 1.2) }
   if (inside) { GAME.jam = true; F.jam = true } else if (F.jam) { GAME.jam = false; F.jam = false }
 }
 

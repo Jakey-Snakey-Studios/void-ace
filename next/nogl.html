@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script><script>/* no-3D test page (tools/mknogl.py) */(function(){var q=new URLSearchParams(location.search);try{window.AudioContext=undefined;window.webkitAudioContext=undefined;HTMLMediaElement.prototype.play=function(){return Promise.resolve()}}catch(e){}if(q.get('touch')==='1')window.ontouchstart=null;if(q.get('seed')==='rich'){var R="{\"v\": 1, \"rep\": {\"coal\": 42, \"trd\": 30, \"pir\": -60, \"dom\": -80}, \"name\": \"Ace\", \"cash\": 2500000, \"ship\": \"lancer\", \"owned\": [\"striker\", \"lancer\", \"challenger\", \"omen\", \"northstar\"], \"upg\": {\"gun\": 3, \"shd\": 5, \"hull\": 2, \"eng\": 1, \"mis\": 2, \"cargo\": 1}, \"nano\": 3, \"bat\": 2, \"sys\": \"haven\", \"st\": \"haven_st\", \"mission\": null, \"done\": 14, \"kills\": 120, \"xp\": 9000, \"story\": 9, \"storyV2\": 1, \"started\": 1, \"crV2\": 1, \"supV2\": 1, \"xpV2\": 1, \"set\": {\"diff\": 1, \"music\": 0.7, \"sfx\": 0.9, \"invert\": 0, \"shake\": 1, \"glow\": 1, \"aim\": 1, \"sens\": 1, \"auto\": 1, \"view\": 0, \"copilot\": 1, \"chat\": 1, \"assist\": 1}}",g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return k==='novalanes1'?R:g.call(this,k)}}window.addEventListener('error',function(e){var d=document.getElementById('noglErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'noglErr'}));d.style.cssText='position:fixed;left:0;bottom:0;z-index:99999;background:#400;color:#fff;font:12px monospace;padding:2px 6px;max-width:100vw';d.textContent='Script error: '+e.message+' @'+e.lineno});})()</script>
-<meta name="build" content="1797379746">
+<meta name="build" content="1797380376">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -95,7 +95,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797379746","three/addons/":"./lib/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797380377","three/addons/":"./lib/jsm/"}}</script>
 <style>
 :root{--vw:1vw;--vh:1vh}/* one hundredth of the app's width and height: the screen's own, except when a device is held upright and the app is turned a quarter (set in resize) */
 /* Void Ace type (Dec 15 makeover): Big Shoulders Display and Stencil (Patric King, OFL) for headings and the logo, Barlow Semi Condensed (Jeremy Tribby, OFL) for text.
@@ -1900,7 +1900,8 @@ const PLAYER_LASER = [.2, .7, 1];
 const PACE = { spd: .8, trn: .85 }, BOLT_V = 760;
 // (Jacob, Dec 13: "shorten the shooting range, I think it should be within hundreds of feet not kms") fighter guns reach 400 m (about
 // 1,300 ft); they reached about 1.5 km. Station and warship guns, which fire with no owner ship, keep their long reach
-const GUN_RANGE = 400;
+// (Jacob, Dec 16: "Add 200m of range on all weapons") guns 400 -> 600 m for everyone (the Auto-Turret and Auto Aim follow); missiles and the Drilling Laser also reach 200 m further
+const GUN_RANGE = 600;
 
 // ----- model prep -----
 const SHIPMAT = {};
@@ -2219,12 +2220,12 @@ function fireMissile(s, tgt) {
   if (mt === 'swarm') { // four mini rockets fan out, then chase
     const base = 90 * (1 + SAVE.upg.mis * .2 + modPct('mis')) * wmk('swarm') * .4;
     if (!tgt) tgt = SHIPS_LIVE.filter(e => e.alive && e.team === 1).sort((a, b) => a.pos.distanceToSquared(s.pos) - b.pos.distanceToSquared(s.pos))[0] || null;
-    for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(misGeo, misMat); m.scale.setScalar(.65); m.position.copy(s.pos).addScaledVector(_v1.set(i % 2 ? 1 : -1, i < 2 ? .4 : -.4, 0).applyQuaternion(s.q), s.w * .35); m.quaternion.copy(s.q).multiply(_q1.setFromEuler(_e1.set(rnd(-.35, .35), rnd(-.5, .5), 0))); scene.add(m); MISSILES.push({ m, tgt, owner: s, team: s.team, v: s.spd + 90, life: 5, dmg: base, lost: false, turn: 3.2, puffS: .6 }) }
+    for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(misGeo, misMat); m.scale.setScalar(.65); m.position.copy(s.pos).addScaledVector(_v1.set(i % 2 ? 1 : -1, i < 2 ? .4 : -.4, 0).applyQuaternion(s.q), s.w * .35); m.quaternion.copy(s.q).multiply(_q1.setFromEuler(_e1.set(rnd(-.35, .35), rnd(-.5, .5), 0))); scene.add(m); MISSILES.push({ m, tgt, owner: s, team: s.team, v: s.spd + 90, life: 6, dmg: base, lost: false, turn: 3.2, puffS: .6 }) }
     sfx('missile', .5, 1.3); return;
   }
   const m = new THREE.Mesh(misGeo, misMat); m.position.copy(s.pos).addScaledVector(_v1.copy(UP).applyQuaternion(s.q), -s.h * .4); m.quaternion.copy(s.q); scene.add(m);
-  const k = { m, tgt, owner: s, team: s.team, v: s.spd + 60, life: 7, dmg: s.player ? 90 * (1 + SAVE.upg.mis * .2 + modPct('mis')) * wmk(mt) : 45 * DIFF().dmg, lost: false };
-  if (mt === 'torp') { k.torp = true; k.dmg *= 3; k.vmax = 170; k.v = s.spd + 20; k.life = 10; k.turn = 1.1; m.scale.setScalar(2.2); k.puffS = 2 }
+  const k = { m, tgt, owner: s, team: s.team, v: s.spd + 60, life: 8.5, dmg: s.player ? 90 * (1 + SAVE.upg.mis * .2 + modPct('mis')) * wmk(mt) : 45 * DIFF().dmg, lost: false };
+  if (mt === 'torp') { k.torp = true; k.dmg *= 3; k.vmax = 170; k.v = s.spd + 20; k.life = 11.5; k.turn = 1.1; m.scale.setScalar(2.2); k.puffS = 2 }
   MISSILES.push(k);
   sfx('missile', s.player ? .55 : .5, mt === 'torp' ? .65 : 1, s.player ? null : s.pos);
   if (tgt && tgt.player) { sfx('alarm', .6); HUDS.misWarn = 2; say('missile_in'); flareCheck(k) }
@@ -2352,7 +2353,7 @@ function aiThink(s, dt) {
     // (Jacob, Dec 13: "I have to rely on it every second because of all the missile locks") one enemy missile chases you at a time, at least
     // 9 s apart across ALL enemies (each fighter had its own 10 s timer, so a big fight meant a launch every second or two), and the chance
     // no longer depends on frame rate (it was per frame, so 120 Hz screens saw twice the missiles)
-    if (t.player && s.misT <= 0 && ST.dot > .95 && dist < 900 && dist > 300 && s.misN > 0 /* (Dec 13) enemy launch reach was 1.4 km */ && performance.now() > (GAME.misNext || 0) && !MISSILES.some(k => k.tgt === t && !k.lost) && M.random() < 1.1 * dt * sk * (GAME.misRate || 1)) { s.misN--; s.misT = 10; GAME.misNext = performance.now() + 14000; fireMissile(s, t) }
+    if (t.player && s.misT <= 0 && ST.dot > .95 && dist < 1100 && dist > 300 && s.misN > 0 /* (Dec 13) enemy launch reach was 1.4 km */ && performance.now() > (GAME.misNext || 0) && !MISSILES.some(k => k.tgt === t && !k.lost) && M.random() < 1.1 * dt * sk * (GAME.misRate || 1)) { s.misN--; s.misT = 10; GAME.misNext = performance.now() + 14000; fireMissile(s, t) }
   } else if (s.wp) {
     steer(s, s.wp, ST); pitch = ST.pitch; yaw = ST.yaw; thr = s.team === 2 ? .6 : .7;
     if (s.wing) { thr = clamp(ST.dist / 260, .45, 1); boost = ST.dist > 700 && s.boost > .3 } // wingmen hold their slot: faster when they fall behind
@@ -4295,7 +4296,7 @@ function fitKit(m, def, u, fin) {
 // ================= random events: things happen while you fly =================
 // Every minute or two out in open space something turns up ahead of you:
 //  distress call (a real freighter under attack, or a pirate trap), a derelict to salvage,
-//  a convoy under attack, or an ion storm (scrambles radar and drains shields, but holds rich crystals).
+//  a convoy under attack, or an ion storm (radar static and drains shields, but holds rich crystals).
 let EV = null, evT = 45;
 const EV_NAMES = ['Kestrel-7', 'Lucky Mabel', 'Orrin\'s Hope', 'Copper Wren', 'Saint Agnes', 'Big Tuesday', 'Halcyon Drift', 'Marrow Line'];
 const DERELICT_MAT = new THREE.MeshStandardMaterial({ color: 0x3a3632, roughness: .85, metalness: .4 });
@@ -4317,7 +4318,7 @@ function evStart(kind) {
   if (kind === 'derelict') { EV.label = 'Derelict'; evDerelict(); banner('Derelict Detected', `Drifting wreck · ${fmtD(pos.distanceTo(P.pos))}`); say('ev_derelict', true) }
   if (kind === 'convoy') { EV.label = 'Convoy Under Attack'; banner('Convoy Under Attack', `Traders calling for help · ${fmtD(pos.distanceTo(P.pos))}`); say('ev_convoy', true) }
   if (kind === 'warship') { const k = wsFor(CUR.id) || 'dom'; EV.pos.addScaledVector(fwdOf(P, _v1), 900); EV.cap = spawnWarship(k, EV.pos.clone(), P.pos.clone(), { tag: 'ev' }); EV.label = EV.cap.name; banner('Warship Detected', `${EV.cap.name} · ${fmtD(EV.pos.distanceTo(P.pos))} · fight it or fly clear`); say('hostile', true) }
-  if (kind === 'storm') { EV.label = 'Ion Storm'; EV.pos.addScaledVector(fwdOf(P, _v1), 400); evStorm(); banner('Ion Storm Ahead', 'Radar scrambled inside. Ion crystals inside.'); say('ev_storm', true) }
+  if (kind === 'storm') { EV.label = 'Ion Storm'; EV.pos.addScaledVector(fwdOf(P, _v1), 400); evStorm(); banner('Ion Storm Ahead', 'Radar static inside. Ion crystals inside.'); say('ev_storm', true) }
   sfx('alert', .45, .9);
 }
 function evDerelict() {
@@ -4396,7 +4397,7 @@ function updEvents(dt) {
       S.bolt.material.opacity = 1; S.bolt.visible = true; flash(b.clone().add(EV.pos), [.8, .85, 2.5], 4); sfx('boom', .35 * (1 - M.min(1, d / 3000)) + .1, rnd(.4, .6));
       if (strike) { damageShip(P, 18, null, P.pos); addTrauma(.25) }
     }
-    if (inside) { P.sh = M.max(0, P.sh - dt * 7); if (!EV.inSaid) { EV.inSaid = true; banner('Inside The Storm', 'Shields draining · radar scrambled') } }
+    if (inside) { P.sh = M.max(0, P.sh - dt * 7); if (!EV.inSaid) { EV.inSaid = true; banner('Inside The Storm', 'Shields draining · radar static') } }
     if (EV.t > 160 && !inside) evClear();
   }
 }
@@ -5320,8 +5321,8 @@ function updPlayer(dt) {
   drillTick(P, dt, IN.fire || !!PIP.t || !!P.cruise || !!GAME.lane || !!GAME.ap || !!GAME.dock || !!FEAT.cold);
   // missiles: lock on by keeping the target near the crosshair
   const t = GAME.tgt; let lockable = false;
-  if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 1000 + (t.r || 0) && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36) && (!t.cap || partVisible(t.cap, t, P.pos))) lockable = true } // no lock through the hull
-  // missile lock reach 1 km plus the target's size (Jacob, Dec 13: "Missiles lock from too far away"; was 2.1 km). Still 2.5x gun range
+  if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 1200 + (t.r || 0) && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36) && (!t.cap || partVisible(t.cap, t, P.pos))) lockable = true } // no lock through the hull
+  // missile lock reach 1.2 km plus the target's size (1 km until Dec 16's +200 m) (Jacob, Dec 13: "Missiles lock from too far away"; was 2.1 km). Still 2.5x gun range
   if (lockable) { const was = P.lockT; P.lockT = M.min(1.5, P.lockT + dt * 2.4); P.lockGr = .6; if (was < 1 && P.lockT >= 1) { say('lock'); sfx('click', .5) } } else if ((P.lockGr = (P.lockGr || 0) - dt) <= 0 || !t) P.lockT = 0;
   if (PRESS.has('mis')) {
     if (P.misN > 0) { P.misN--; fireMissile(P, P.lockT >= 1 ? t : null); P.lockT = 0; if (!P.misN) setTimeout(() => say('mis_out'), 1500) } else sfx('click', .4);
@@ -5810,10 +5811,11 @@ function drawRadar() {
   rx.fillStyle = 'rgba(6,12,24,.72)'; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.fill();
   rx.strokeStyle = 'rgba(127,216,255,.35)'; rx.lineWidth = 1; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.stroke(); rx.beginPath(); rx.arc(R, R, R * .5, 0, TAU); rx.stroke();
   rx.beginPath(); rx.moveTo(R, R - 8); rx.lineTo(R + 5, R + 5); rx.lineTo(R - 5, R + 5); rx.closePath(); rx.fillStyle = '#bff0ff'; rx.fill();
-  if (GAME.jam) { // ion storm: radar shows static
-    for (let i = 0; i < 60; i++) { rx.fillStyle = `rgba(160,180,255,${M.random() * .5})`; const a = M.random() * TAU, r = M.sqrt(M.random()) * (R - 4); rx.fillRect(R + M.cos(a) * r, R + M.sin(a) * r, 2, 2) }
-    rx.fillStyle = '#9fb4ff'; rx.font = '600 11px "VA Body"'; rx.textAlign = 'center'; rx.fillText('NO SIGNAL', R, R + 22); return;
-  }
+  // (Jacob, Dec 16: "Remove the radar jam and replace it with periodic radar static that lasts a few seconds. Still provide radar, this is more of a graphics effect.")
+  // in an ion storm or a Tarn storm cell the radar keeps working; every 6-10 s a burst of static washes over it for 2-3 s, contacts flickering faintly underneath
+  const now = performance.now() / 1000; let burst = 0;
+  if (GAME.jam) { if (!RSTAT.next) RSTAT.next = now + rnd(1, 3); if (now >= RSTAT.next) { RSTAT.end = now + rnd(2, 3); RSTAT.next = RSTAT.end + rnd(6, 10) } if (now < RSTAT.end) burst = M.min(1, (RSTAT.end - now) * 3, (now - RSTAT.end + 3) * 4) }
+  else RSTAT.next = RSTAT.end = 0;
   _q2.copy(P.q).invert();
   const dot = (p, col, sz) => {
     _v1.copy(p).sub(P.pos).applyQuaternion(_q2); const d = _v1.length(); let k = d / RANGE; if (k > 1) { _v1.multiplyScalar(1 / k); k = 1 }
@@ -5826,6 +5828,16 @@ function drawRadar() {
   for (const c of CAPS) if (c.alive) dot(c.pos, c.team === 1 ? '#ff5a4a' : '#5fe0ff', 6);
   for (const s of SHIPS_LIVE) if (!s.player) dot(s.pos, s.team === 1 ? '#ff5a4a' : s.team === 2 ? '#d8dee6' : '#5fe0ff', s === GAME.tgt ? 3.6 : 2.4);
   for (const k of MISSILES) if (k.tgt === P) dot(k.m.position, '#ffffff', 2);
+  if (GAME.jam) radarStatic(R, burst);
+}
+const RSTAT = { next: 0, end: 0 };
+function radarStatic(R, k) { // a few specks all the time inside the storm; a full wash of snow and rolling bands during a burst
+  rx.save(); rx.beginPath(); rx.arc(R, R, R - 2, 0, TAU); rx.clip();
+  if (k > 0) { rx.fillStyle = `rgba(6,12,24,${.55 * k})`; rx.fillRect(0, 0, R * 2, R * 2) } // dims the contacts so they flicker through
+  const n = 14 + k * 260;
+  for (let i = 0; i < n; i++) { rx.fillStyle = `rgba(${170 + M.random() * 80 | 0},${190 + M.random() * 60 | 0},255,${M.random() * (.25 + .5 * k)})`; rx.fillRect(M.random() * R * 2, M.random() * R * 2, 1 + M.random() * 2, 1 + M.random() * 1.5) }
+  if (k > 0) { const t = performance.now() / 1000; for (let j = 0; j < 3; j++) { const y = ((t * (40 + j * 23) + j * 37) % (R * 2.4)) - R * .2; rx.fillStyle = `rgba(190,210,255,${.18 * k})`; rx.fillRect(0, y, R * 2, 2 + j * 2) } }
+  rx.restore();
 }
 
 // ================= cockpit view =================
@@ -5900,7 +5912,7 @@ function toggleView() { SAVE.set.view = SAVE.set.view === 1 ? 0 : 1; save(); sfx
 // The Mining Laser utility makes it cut faster, the same way it made the guns hit rocks harder.
 // (Jacob, Dec 16: "needs to blow up asteroids a little quicker, it's not attached to the ship when it fires, make the beam wavy like the capital ship beams, but instant fire")
 // cuts 50% faster (80 -> 120 a second); the beam now comes out of the nose with a flare on it, and it is drawn by the capital beams' rippling strip, snaking side to side
-const DRILL_RANGE = 1000, DRILL_DPS = 120, DRILL_TICK = .12;
+const DRILL_RANGE = 1200, DRILL_DPS = 120, DRILL_TICK = .12;
 let DRILL = null;
 function drillFx() {
   if (DRILL) return DRILL;
@@ -7592,7 +7604,7 @@ function updFeat(dt) {
 //              the fleet's last survey log, eight in all, kept in your save.
 //   Scorch:    Scrapjaw salvage gangs cut up wrecks in the Cinderslag. Come close and they fight for their claim; drive them off and strip it.
 //   Tarn:      fuel skimmers dive into the gas giant, and storm cells hang along their route: lightning, no shield recharge, radar
-//              scrambled, and strikes that leave ion crystals behind.
+//              static, and strikes that leave ion crystals behind.
 //   Lumen:     the Hailstone Ring and the Rime Shoal are ice, glittering in the pale sun.
 //   Meridian:  two Resolute-class cruisers in dry docks off the shipyard, one finished, one half built, welders at work on both.
 Object.assign(FEAT_SYS, { pale: 'salv', scorch: 'salv', tarn: 'storm', lumen: 'ice', meridian: 'slips' });
@@ -7731,7 +7743,7 @@ function updStorm(dt) {
     if (M.random() < .3) { const o = dropPod(b.clone(), 'com', { k: 'ion', q: 1 }); o.v.multiplyScalar(.2) } // charged by the strike: ion crystals
   }
   if (inside) P.shT = M.max(P.shT, .5); // no shield recharge in the storm
-  if (inside !== F.inside) { F.inside = inside; banner(inside ? 'Storm Lane' : 'Clear Of The Storm', inside ? 'No shield recharge, radar scrambled. Strikes leave ion crystals' : 'Shields recharging'); sfx('click', .45, inside ? .7 : 1.2) }
+  if (inside !== F.inside) { F.inside = inside; banner(inside ? 'Storm Lane' : 'Clear Of The Storm', inside ? 'No shield recharge, radar static. Strikes leave ion crystals' : 'Shields recharging'); sfx('click', .45, inside ? .7 : 1.2) }
   if (inside) { GAME.jam = true; F.jam = true } else if (F.jam) { GAME.jam = false; F.jam = false }
 }
 
@@ -8117,6 +8129,8 @@ Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, ws
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Every weapon reaches 200 m further: guns 600 m, missile lock 1.2 km, Drilling Laser 1.2 km',
+  'Storms no longer black out your radar: it keeps working, with bursts of static every few seconds',
   'Drilling Laser: cuts asteroids faster, fires from the nose of your ship, and the beam ripples and snakes like a warship beam',
   'New look for every menu: flight deck stencil type, painted steel panels and hazard striping',
   'Smoother capital ship fights: fixed a freeze after a warship dies, and no more shader stalls when ships blow up or break apart',
@@ -8154,7 +8168,7 @@ const CHANGES = [
   'Your wingmen now make attack runs on the enemy warship',
   'Shooting near a turret or flak gun rattles its crew: it fires less often and much wilder',
   'A warning to get clear when a warship\'s reactor goes critical, and a moment of slow motion as it blows',
-  'Auto Aim only locks on inside gun range, about 400 m',
+  'Auto Aim only locks on inside gun range',
   'A gentler first flight: the first raider waits far out while you get used to flying, then two more come once it is down. Haven\'s guns leave the raid to you, and no missiles yet',
   'Guns reach about 400 m now (they reached 1.5 km), so fights happen up close, for you and the enemy alike',
   'Slimmer, softer laser bolts',

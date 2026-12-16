@@ -2,7 +2,7 @@
 // ================= random events: things happen while you fly =================
 // Every minute or two out in open space something turns up ahead of you:
 //  distress call (a real freighter under attack, or a pirate trap), a derelict to salvage,
-//  a convoy under attack, or an ion storm (scrambles radar and drains shields, but holds rich crystals).
+//  a convoy under attack, or an ion storm (radar static and drains shields, but holds rich crystals).
 let EV = null, evT = 45;
 const EV_NAMES = ['Kestrel-7', 'Lucky Mabel', 'Orrin\'s Hope', 'Copper Wren', 'Saint Agnes', 'Big Tuesday', 'Halcyon Drift', 'Marrow Line'];
 const DERELICT_MAT = new THREE.MeshStandardMaterial({ color: 0x3a3632, roughness: .85, metalness: .4 });
@@ -24,7 +24,7 @@ function evStart(kind) {
   if (kind === 'derelict') { EV.label = 'Derelict'; evDerelict(); banner('Derelict Detected', `Drifting wreck · ${fmtD(pos.distanceTo(P.pos))}`); say('ev_derelict', true) }
   if (kind === 'convoy') { EV.label = 'Convoy Under Attack'; banner('Convoy Under Attack', `Traders calling for help · ${fmtD(pos.distanceTo(P.pos))}`); say('ev_convoy', true) }
   if (kind === 'warship') { const k = wsFor(CUR.id) || 'dom'; EV.pos.addScaledVector(fwdOf(P, _v1), 900); EV.cap = spawnWarship(k, EV.pos.clone(), P.pos.clone(), { tag: 'ev' }); EV.label = EV.cap.name; banner('Warship Detected', `${EV.cap.name} · ${fmtD(EV.pos.distanceTo(P.pos))} · fight it or fly clear`); say('hostile', true) }
-  if (kind === 'storm') { EV.label = 'Ion Storm'; EV.pos.addScaledVector(fwdOf(P, _v1), 400); evStorm(); banner('Ion Storm Ahead', 'Radar scrambled inside. Ion crystals inside.'); say('ev_storm', true) }
+  if (kind === 'storm') { EV.label = 'Ion Storm'; EV.pos.addScaledVector(fwdOf(P, _v1), 400); evStorm(); banner('Ion Storm Ahead', 'Radar static inside. Ion crystals inside.'); say('ev_storm', true) }
   sfx('alert', .45, .9);
 }
 function evDerelict() {
@@ -103,7 +103,7 @@ function updEvents(dt) {
       S.bolt.material.opacity = 1; S.bolt.visible = true; flash(b.clone().add(EV.pos), [.8, .85, 2.5], 4); sfx('boom', .35 * (1 - M.min(1, d / 3000)) + .1, rnd(.4, .6));
       if (strike) { damageShip(P, 18, null, P.pos); addTrauma(.25) }
     }
-    if (inside) { P.sh = M.max(0, P.sh - dt * 7); if (!EV.inSaid) { EV.inSaid = true; banner('Inside The Storm', 'Shields draining · radar scrambled') } }
+    if (inside) { P.sh = M.max(0, P.sh - dt * 7); if (!EV.inSaid) { EV.inSaid = true; banner('Inside The Storm', 'Shields draining · radar static') } }
     if (EV.t > 160 && !inside) evClear();
   }
 }
