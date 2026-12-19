@@ -2,7 +2,7 @@
 
 Newest first. Plain language: what a player would notice.
 
-## 0.19.0 (Dec 19, 2026; test page)
+## 0.19.0 (Dec 19, 2026; public)
 
 Reasons to fly between fights (Batch 3):
 - Every station's job board now posts a Supply Run for what that station needs, in its own words: Lumen's clinics want medicine, Fort Bastion buys weapons for the garrison, Tarn needs engine spares after the storms, Rustmarket melts down scrap. The card says where the goods are cheapest and how many jumps away. Buy them, bring them, dock: it pays well above market.
