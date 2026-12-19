@@ -546,6 +546,34 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:var(--hd);font-weig
 #load h1{font-family:'VA Stencil',var(--hd);background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--ink);filter:none;letter-spacing:.02em;font-size:clamp(48px,calc(calc(9 * var(--vw)) / var(--z,1)),96px)}
 #load .sub{font:600 15px var(--hd);letter-spacing:.1em;color:var(--mut)}
 #ldBar{height:8px;background:#eef0ea14}#ldBar i{background:var(--haz);box-shadow:none}
+
+/* loading screens (Dec 19, Jacob: "there needs to be loading screens"): the destination system, shot in the game itself, behind its name, a line about it and a pilot tip.
+   The art drifts and the bar fills on the compositor, so both keep moving while a system is being built */
+#lds{position:absolute;inset:0;z-index:39;background:#0d1012;opacity:0;pointer-events:none;transition:opacity .32s;overflow:hidden}
+#lds.on{opacity:1;pointer-events:auto}
+#lds .art,#load .art{position:absolute;inset:-2%;background:#0d1012 center/cover no-repeat;opacity:0;transition:opacity .4s;transform:scale(1.02)}
+#lds .art.ok,#load .art.ok{opacity:1}
+#lds.on .art{animation:ldsDrift 7s cubic-bezier(.25,.6,.35,1) both}
+@keyframes ldsDrift{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.1) translate3d(-1.5%,-.8%,0)}}
+#lds .shade{position:absolute;inset:0;background:linear-gradient(90deg,#0d1012f0 0%,#0d1012b8 30%,#0d101200 62%),linear-gradient(0deg,#0d1012f5 0%,#0d101299 22%,#0d101200 45%)}
+#lds .tx{position:absolute;left:calc(max(28px,var(--sl)) + calc(calc(2 * var(--vw)) / var(--z,1)));bottom:calc(max(22px,var(--sb)) + 92px);max-width:min(560px,calc(calc(58 * var(--vw)) / var(--z,1)));display:flex;flex-direction:column;gap:6px}
+#lds .k{font:600 15px var(--hd);letter-spacing:.1em;text-transform:uppercase;color:var(--am)}
+#lds h1{font-family:'VA Stencil',var(--hd);font-weight:400;font-size:clamp(44px,calc(calc(8 * var(--vw)) / var(--z,1)),92px);line-height:.95;letter-spacing:.02em;color:var(--ink);text-shadow:0 4px 30px #000a}
+#lds h1::after{content:'';display:block;width:min(100%,5.2em);height:10px;margin-top:12px;background:var(--haz)}
+#lds .sb{font:500 clamp(17px,calc(calc(2.2 * var(--vw)) / var(--z,1)),22px) var(--hd);letter-spacing:.04em;color:var(--ink)}
+#lds .sb:empty,#lds .tags:empty,#lds p:empty{display:none}
+#lds .tags{display:flex;flex-wrap:wrap;gap:6px}
+#lds .tags span{font:600 12px 'VA Body';letter-spacing:.08em;text-transform:uppercase;padding:4px 9px 3px;background:#15191ccc;border:1px solid #eef0ea26;color:var(--mut)}
+#lds .tags span.w{color:#ffb4a8;border-color:#e0412f66}#lds .tags span.g{color:#a9e8bd;border-color:#7fd49a55}#lds .tags span.a{color:var(--am);border-color:#f5b30166}
+#lds p{margin:2px 0 0;font:400 clamp(14px,calc(calc(1.7 * var(--vw)) / var(--z,1)),17px)/1.45 'VA Body';color:#c9cfd2;max-width:46ch;text-shadow:0 1px 8px #000}
+#lds .ft{position:absolute;left:calc(max(28px,var(--sl)) + calc(calc(2 * var(--vw)) / var(--z,1)));right:calc(max(28px,var(--sr)) + calc(calc(2 * var(--vw)) / var(--z,1)));bottom:max(22px,var(--sb));display:flex;flex-direction:column;gap:10px}
+#lds .tip{display:flex;gap:12px;align-items:baseline;font:400 clamp(13px,calc(calc(1.6 * var(--vw)) / var(--z,1)),16px)/1.4 'VA Body';color:#dfe4e6;max-width:80ch}
+#lds .tip b{flex:none;font:600 13px var(--hd);letter-spacing:.1em;text-transform:uppercase;color:var(--cy)}
+#ldsBar{height:8px;background:#eef0ea14;overflow:hidden}#ldsBar i{display:block;height:100%;background:var(--haz);transform-origin:0 50%;transform:scaleX(0)}
+@media (max-height:430px){#lds .tx{bottom:calc(max(14px,var(--sb)) + 70px);gap:4px}#lds .ft{bottom:max(14px,var(--sb))}#lds h1{font-size:clamp(38px,calc(calc(7 * var(--vw)) / var(--z,1)),64px)}#lds h1::after{height:8px;margin-top:8px}#lds p{max-width:52ch}}
+@media (orientation:portrait) and (max-width:600px){#lds .tx{max-width:none;right:calc(max(20px,var(--sr)))}#lds .tip{flex-direction:column;gap:2px}}
+#load>*:not(.art){position:relative}
+#load .art.ok{opacity:.42}
 /* panels */
 .pnl{background:#0a0c0ec4}
 .card{background:var(--pan);border:1px solid #eef0ea1f;border-radius:2px;box-shadow:0 24px 70px #000c;position:relative}
@@ -708,6 +736,10 @@ input[type=text]{background:var(--plate2);border-color:#eef0ea2e;border-radius:2
 
 <div id="hyperFx"></div>
 <div id="veil"></div>
-<div id="load"><div class="sub">Loading Sector</div><h1>Void Ace</h1><div id="ldBar"><i></i></div><div id="ldT">Warming up the engines…</div></div>
+<div id="lds" aria-live="polite"><div class="art" id="ldsArt"></div><div class="shade"></div>
+  <div class="tx"><div class="k" id="ldsK"></div><h1 id="ldsN"></h1><div class="sb" id="ldsS"></div><div class="tags" id="ldsTags"></div><p id="ldsD"></p></div>
+  <div class="ft"><div class="tip"><b id="ldsTipK">Pilot Tip</b><span id="ldsTip"></span></div><div id="ldsBar"><i></i></div></div>
+</div>
+<div id="load"><div class="art"></div><div class="sub">Loading Sector</div><h1>Void Ace</h1><div id="ldBar"><i></i></div><div id="ldT">Warming up the engines…</div></div>
 </div>
 <script type="module">

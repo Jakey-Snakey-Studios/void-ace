@@ -166,7 +166,7 @@ function hangarClose() { if (!HG) return; GAME.hangar = false; HG.C.clearViewOff
 function hangarLaunch(done) {
   const H0 = HG; if (!H0 || H0.mode === 'out') return; H0.mode = 'out'; H0.mt = 0; H0.offT = 0; cineBars(true); sfx('boost', .7, .7);
   setTimeout(() => sfx('whoosh', .6, .9), 500);
-  setTimeout(() => { $('veil').classList.add('on'); setTimeout(() => { hangarClose(); done(); setTimeout(() => $('veil').classList.remove('on'), 120) }, 300) }, 1500);
+  setTimeout(() => { const st = STN && STN.st; loadScreen({ k: 'Launching From', sys: CUR.id, n: st ? st.name : CUR.sys.name, s: CUR.sys.name + ' System', min: 1.1 }, () => { hangarClose(); done() }) }, 1500); // (Dec 19) a loading screen in place of the black cut
 }
 function cineBars(on) { $('cine').classList.toggle('on', on) }
 

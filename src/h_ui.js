@@ -11,6 +11,90 @@ function dialog(title, html, btns) {
 }
 function veilDo(fn) { $('veil').classList.add('on'); setTimeout(() => { fn(); warmCompile(); setTimeout(() => $('veil').classList.remove('on'), 80) }, 380) }
 
+// ================= loading screens =================
+// Jacob, Dec 19: "there needs to be loading screens". Jumps, docking, launching, starting a mode and respawning used to cut to
+// black while the next system was built. Now they show where you are going: the system as the game draws it (tex/load/<id>.webp,
+// shot in the game from beside its station), its name, what it is, and a pilot tip. The art drifts and the bar fills on the
+// compositor (transform only), so both keep moving while the main thread is busy building the system.
+const LDS_TIPS = [
+  'Lead your shots. Aim where the enemy is going, not where it is.',
+  'Missile lock takes a moment: keep the target in your sights until it says Locked. Missiles lock from 1.2 km.',
+  'Guns reach about 600 m. Close the distance before you open fire.',
+  'A missile on your tail? Evade, then turn hard. Evade recharges in a few seconds.',
+  'Repair sends in nanobots and brings your shields back. It recharges, so use it before things get desperate.',
+  'Boost out of a crowd, then turn back in and pick them off one at a time.',
+  'Tap an enemy to target it. With Auto Aim on, your guns bend onto the enemy nearest your crosshair.',
+  'Warship shields overload: keep firing at the bubble. Passes from inside 350 m fill the meter twice as fast.',
+  'Shield generators matter. Each one you destroy makes a warship\'s shields overload faster and stay down longer.',
+  'Trade lanes carry you between stations at speed. Fly into a lane\'s mouth to join it.',
+  'Station markets pay extra for goods they are short of. Check the Trade tab before you sell.',
+  'Crack asteroids with the Drilling Laser and haul the ore to a station that pays well for it.',
+  'Lawless systems have no patrols. Guard your hold, or travel light.',
+  'Some jump holes are on no chart. Story contracts and explorers find them.',
+  'Docking is refused while hostiles are close. Clear the sky first.',
+  'Ion storms fill your radar with static every few seconds, but the crystals inside are worth a fortune.',
+];
+const LDS_LOCAL = { // what is waiting in a system with a signature of its own (u_feat.js, m_events.js)
+  ashgate: 'Dominion mines ring both jump gates. They arm when you come close; shoot them from range.',
+  corona: 'Solar flares give ten seconds\' warning. Put rock or the station between you and the star.',
+  solace: 'Inside the sanctuary buoys your weapons are locked, and hostile ships break off.',
+  tarn: 'Storm cells drift over the gas giant. Lightning drains shields, and the radar fills with static.',
+  pale: 'A dead survey fleet drifts here. Fly close to a hulk and hold still to salvage it.',
+  scorch: 'Salvage gangs work the wrecks. They do not like company.',
+  lumen: 'Ice fields: slow going, but the ice pays at the right station.',
+  meridian: 'Warships sit on the slips at the Coalition yards. Behave: patrols are everywhere.',
+  hollow: 'The pirate fortress has a shield bubble. Overload it with fire, or take out its generators.',
+  front: 'Overload the enemy warship\'s shields with fire, or destroy the generators, then break the hull to open the reactor.',
+};
+const LDS_IMG = {};
+function ldsPre(id) { // start loading a system's picture ahead of time (a jump starts it 1.4 s before the screen shows)
+  if (!SYS[id]) return null; let im = LDS_IMG[id];
+  if (!im) { im = LDS_IMG[id] = new Image(); im.decoding = 'async'; im.src = 'tex/load/' + id + '.webp' }
+  return im;
+}
+function ldsArt(el, id) {
+  const im = ldsPre(id); el.classList.remove('ok'); if (!im) { el.style.backgroundImage = ''; return }
+  el.style.backgroundImage = 'url("' + im.src + '")';
+  if (im.complete && im.naturalWidth) el.classList.add('ok'); else im.addEventListener('load', () => { if (el.style.backgroundImage.includes(id + '.webp')) el.classList.add('ok') }, { once: true });
+}
+{ const a = $('load') && $('load').querySelector('.art'); if (a) ldsArt(a, 'haven') } // the first load sits over Haven
+let ldsTipN = M.floor(M.random() * LDS_TIPS.length), LDS_ON = false;
+function ldsTags(id) {
+  const S = SYS[id]; if (!S) return '';
+  const t = [], unch = /^(rift|pale)$/.test(id), lawful = !S.ghosts && !/hollow|scorch|harrow|gloam|rift|pale|ashgate/.test(id); // the same test as the traffic in t_npc.js
+  if (S.battle) t.push(['Warzone', 'w']); else if (unch) t.push(['Uncharted', 'w']); else t.push(lawful ? ['Patrolled', 'g'] : ['Lawless', 'w']);
+  t.push([S.stations.length ? S.stations.length + (S.stations.length > 1 ? ' Stations' : ' Station') : 'No Station', '']);
+  if (S.bases && S.bases.length) t.push([S.bases.length > 1 ? 'Pirate Bases' : 'Pirate Base', 'w']);
+  if (S.gates.some(g => g.hole)) t.push(['Jump Holes', 'a']);
+  return t.map(([x, c]) => `<span class="${c}">${x}</span>`).join('');
+}
+// o: { k: kicker line, sys: system id, n: big name (default the system's), s: line under it, desc: false to leave the description out, min: seconds on screen }
+// work() builds the next scene behind the screen; done() runs once the screen has faded.
+function loadScreen(o, work, done) {
+  const L = $('lds'), id = o.sys, S = SYS[id] || {};
+  if (LDS_ON) { try { work && work(); warmCompile() } catch (e) { console.error(e) } done && done(); return } // never stack two
+  LDS_ON = true;
+  ldsArt($('ldsArt'), id);
+  $('ldsK').textContent = o.k || ''; $('ldsN').textContent = o.n || S.name || ''; $('ldsS').textContent = o.s || '';
+  $('ldsTags').innerHTML = o.tags === false ? '' : ldsTags(id); $('ldsD').textContent = o.desc === false ? '' : (S.desc || '');
+  const loc = LDS_LOCAL[id] && (o.local !== false);
+  $('ldsTipK').textContent = loc ? 'Local Intel' : 'Pilot Tip';
+  $('ldsTip').textContent = loc ? LDS_LOCAL[id] : LDS_TIPS[ldsTipN++ % LDS_TIPS.length];
+  const bar = $('ldsBar').firstElementChild, min = (o.min ?? 1.6) * 1000, t0 = performance.now();
+  bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void bar.offsetWidth;
+  bar.style.transition = `transform ${min / 1000 + .4}s cubic-bezier(.3,.7,.4,1)`; bar.style.transform = 'scaleX(.88)';
+  L.classList.add('on');
+  // build once the screen has faded in and been painted
+  setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+    try { work && work(); warmCompile() } catch (e) { console.error(e) }
+    const rest = M.max(0, min - (performance.now() - t0));
+    setTimeout(() => {
+      bar.style.transition = 'transform .25s ease-out'; bar.style.transform = 'scaleX(1)';
+      setTimeout(() => { L.classList.remove('on'); LDS_ON = false; done && done() }, 280);
+    }, rest);
+  })), 340);
+}
+
 // ================= station =================
 let STN = null, stTab = 'mis', MIS_LIST = [];
 function openStation(st, intro) {
@@ -341,7 +425,9 @@ $('tBattle').onclick = () => { unlockAudio(); sfx('click', .5); startMode('battl
 function startMode(mode) {
   show('title', false); show('credits', false); for (const id of ['station', 'map', 'pause', 'dlg', 'hgUI']) show(id, false); hangarClose();
   GAME.paused = false; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.intro = null; GAME.ap = null; GAME.wp = null; tunnel.visible = false;
-  veilDo(() => {
+  const cSys = SAVE.sys && SYS[SAVE.sys] && !SYS[SAVE.sys].battle ? SAVE.sys : stationSys(SAVE.st), cSt = SYS[cSys].stations.find(s => s.id === SAVE.st) || SYS[cSys].stations[0];
+  loadScreen(mode === 'battle' ? { k: 'Fleet Battle', sys: 'front', s: 'Capital Ship Assault', min: 1.8 }
+    : { k: SAVE.started ? 'Continuing Campaign' : 'New Campaign', sys: cSys, s: cSt ? (SAVE.started ? 'Docked At ' : 'Defend ') + cSt.name : '', min: 1.8 }, () => {
     GAME.mode = mode;
     if (mode === 'battle') {
       SAVE_SHIP_BACK = SAVE.ship;

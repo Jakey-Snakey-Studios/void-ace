@@ -156,7 +156,7 @@ function stationName(id) { for (const k in SYS) for (const s of SYS[k].stations)
 function stationSys(id) { for (const k in SYS) for (const s of SYS[k].stations) if (s.id === id) return k; return 'haven' }
 function respawnAtStation() {
   const sid = SAVE.st, sys = stationSys(sid);
-  veilDo(() => { enterSystem(sys); openStation(CUR.stations.find(s => s.st.id === sid) || CUR.stations[0]) });
+  loadScreen({ k: 'Escape Pod Recovered', sys, s: stationName(sid), min: 1.6 }, () => { enterSystem(sys); openStation(CUR.stations.find(s => s.st.id === sid) || CUR.stations[0]) });
 }
 
 // ================= missions =================
@@ -256,24 +256,27 @@ function startJump(to, name) {
   SAVE.found = SAVE.found || {}; SAVE.found[to] = 1; const back = SYS[to].gates.find(g => g.to === CUR.id); if (back && back.hole) SAVE.found[to + '>' + CUR.id] = 1; const fw = SYS[CUR.id].gates.find(g => g.to === to); if (fw && fw.hole) SAVE.found[CUR.id + '>' + to] = 1;
   GAME.jump = { to, t: 0, built: false }; GAME.ap && GAME.ap.sys === CUR.id && (GAME.ap = null);
   sfx('vortex', 1); Music.set('epic'); GAME.mood = 'epic'; buzz(40); say('jump', true);
-  $('hyS').textContent = 'Jumping To'; $('hyB').textContent = SYS[to].name;
+  $('hyS').textContent = 'Jumping To'; $('hyB').textContent = SYS[to].name; ldsPre(to);
 }
 function updJump(dt) {
   const J = GAME.jump; J.t += dt; const P = PLAYER;
   tunnel.visible = true; tunnel.material.uniforms.a.value = M.min(1, J.t / 1.2) * (J.built ? M.max(0, 1 - (J.t - 2.2) / 1.4) : 1);
   tunnel.material.uniforms.t.value += dt * (2 + J.t * 2);
-  if (!J.built) { P.spd += dt * 900; P.vel.copy(fwdOf(P, _v1)).multiplyScalar(P.spd); P.pos.addScaledVector(P.vel, dt); $('hyper').classList.toggle('on', J.t > .6) }
-  if (!J.built && J.t > 1.4) {
-    $('veil').classList.add('on');
-    if (J.t > 1.8) {
-      const from = CUR.id; enterSystem(J.to); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0];
+  if (!J.built && !J.ld) { P.spd += dt * 900; P.vel.copy(fwdOf(P, _v1)).multiplyScalar(P.spd); P.pos.addScaledVector(P.vel, dt); $('hyper').classList.toggle('on', J.t > .6) }
+  if (!J.built && J.t > 1.4 && !J.ld) { // the loading screen covers the build (Dec 19); the tunnel's tail plays out once it lifts
+    J.ld = true; const from = CUR.id, fw = SYS[from].gates.find(g => g.to === J.to), first = !(SAVE.denSys && SAVE.denSys[J.to]);
+    loadScreen({ k: fw && fw.hole ? 'Through The Jump Hole To' : 'Jumping To', sys: J.to, s: first && GAME.mode === 'camp' ? 'First Visit' : '', min: 1.6 }, () => {
+      enterSystem(J.to); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0];
       spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 420); vendorAtGate(g);
-      warmCompile();
-      J.built = true; J.t = 2.2; $('veil').classList.remove('on');
-      if (SYS[J.to].battle && !GAME.battle.quiet) { setTimeout(() => say('hostile', true), 1800) }
+      $('hyper').classList.remove('on');
+    }, () => {
+      if (GAME.jump !== J) return;
+      J.built = true; J.t = 2.2;
+      if (SYS[J.to].battle && GAME.battle && !GAME.battle.quiet) { setTimeout(() => say('hostile', true), 1800) }
       setObj();
-    }
+    });
   }
+  if (J.ld && !J.built) { P.vel.set(0, 0, 0); return } // hold still behind the loading screen
   if (J.built) { P.spd = M.max(P.def.spd, P.spd - dt * 200); P.vel.copy(fwdOf(P, _v1)).multiplyScalar(P.spd); P.pos.addScaledVector(P.vel, dt) }
   if (J.built && J.t > 3.6) { GAME.jump = null; tunnel.visible = false; $('hyper').classList.remove('on'); GAME.moodHold = 6; banner(SYS[CUR.id].name + ' System', SYS[CUR.id].desc.split('.')[0]) }
 }
@@ -321,7 +324,7 @@ function updDock(dt) {
     const lz = P.pos.z - st.st.pos.z, mz = 180; const len = M.max(1, lz - mz);
     st.beam.scale.set(1, len, 1); st.beam.position.set(0, 80, mz + len / 2); st.beam.material.uniforms.uT.value = D.t; st.beam.material.uniforms.uA.value = .38 + .06 * M.sin(D.t * 5);
     if (lz < 150) { if (!D.inT) { D.inT = true; sfx('whoosh', .45, .6) } }
-    if ((lz < ST_MZ + 45 || D.skip) && !D.closing) { D.closing = true; $('veil').classList.add('on'); setTimeout(() => { st.beam.visible = false; GAME.dock = null; openStation(st, true); setTimeout(() => $('veil').classList.remove('on'), 80) }, 450) } // the fade lifts after the hangar's first frame (its pictures go up to the graphics card in that frame)
+    if ((lz < ST_MZ + 45 || D.skip) && !D.closing) { D.closing = true; loadScreen({ k: 'Docking At', sys: CUR.id, n: st.st.name, s: CUR.sys.name + ' System', min: 1.1, local: false }, () => { st.beam.visible = false; GAME.dock = null; openStation(st, true) }) } // the fade lifts after the hangar's first frame (its pictures go up to the graphics card in that frame)
   }
 }
 // docking port lights: chevrons chase inward, runway beacons ripple toward the mouth

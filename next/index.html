@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script>
-<meta name="build" content="1797382626">
+<meta name="build" content="1797647417">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -554,6 +554,34 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:var(--hd);font-weig
 #load h1{font-family:'VA Stencil',var(--hd);background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--ink);filter:none;letter-spacing:.02em;font-size:clamp(48px,calc(calc(9 * var(--vw)) / var(--z,1)),96px)}
 #load .sub{font:600 15px var(--hd);letter-spacing:.1em;color:var(--mut)}
 #ldBar{height:8px;background:#eef0ea14}#ldBar i{background:var(--haz);box-shadow:none}
+
+/* loading screens (Dec 19, Jacob: "there needs to be loading screens"): the destination system, shot in the game itself, behind its name, a line about it and a pilot tip.
+   The art drifts and the bar fills on the compositor, so both keep moving while a system is being built */
+#lds{position:absolute;inset:0;z-index:39;background:#0d1012;opacity:0;pointer-events:none;transition:opacity .32s;overflow:hidden}
+#lds.on{opacity:1;pointer-events:auto}
+#lds .art,#load .art{position:absolute;inset:-2%;background:#0d1012 center/cover no-repeat;opacity:0;transition:opacity .4s;transform:scale(1.02)}
+#lds .art.ok,#load .art.ok{opacity:1}
+#lds.on .art{animation:ldsDrift 7s cubic-bezier(.25,.6,.35,1) both}
+@keyframes ldsDrift{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.1) translate3d(-1.5%,-.8%,0)}}
+#lds .shade{position:absolute;inset:0;background:linear-gradient(90deg,#0d1012f0 0%,#0d1012b8 30%,#0d101200 62%),linear-gradient(0deg,#0d1012f5 0%,#0d101299 22%,#0d101200 45%)}
+#lds .tx{position:absolute;left:calc(max(28px,var(--sl)) + calc(calc(2 * var(--vw)) / var(--z,1)));bottom:calc(max(22px,var(--sb)) + 92px);max-width:min(560px,calc(calc(58 * var(--vw)) / var(--z,1)));display:flex;flex-direction:column;gap:6px}
+#lds .k{font:600 15px var(--hd);letter-spacing:.1em;text-transform:uppercase;color:var(--am)}
+#lds h1{font-family:'VA Stencil',var(--hd);font-weight:400;font-size:clamp(44px,calc(calc(8 * var(--vw)) / var(--z,1)),92px);line-height:.95;letter-spacing:.02em;color:var(--ink);text-shadow:0 4px 30px #000a}
+#lds h1::after{content:'';display:block;width:min(100%,5.2em);height:10px;margin-top:12px;background:var(--haz)}
+#lds .sb{font:500 clamp(17px,calc(calc(2.2 * var(--vw)) / var(--z,1)),22px) var(--hd);letter-spacing:.04em;color:var(--ink)}
+#lds .sb:empty,#lds .tags:empty,#lds p:empty{display:none}
+#lds .tags{display:flex;flex-wrap:wrap;gap:6px}
+#lds .tags span{font:600 12px 'VA Body';letter-spacing:.08em;text-transform:uppercase;padding:4px 9px 3px;background:#15191ccc;border:1px solid #eef0ea26;color:var(--mut)}
+#lds .tags span.w{color:#ffb4a8;border-color:#e0412f66}#lds .tags span.g{color:#a9e8bd;border-color:#7fd49a55}#lds .tags span.a{color:var(--am);border-color:#f5b30166}
+#lds p{margin:2px 0 0;font:400 clamp(14px,calc(calc(1.7 * var(--vw)) / var(--z,1)),17px)/1.45 'VA Body';color:#c9cfd2;max-width:46ch;text-shadow:0 1px 8px #000}
+#lds .ft{position:absolute;left:calc(max(28px,var(--sl)) + calc(calc(2 * var(--vw)) / var(--z,1)));right:calc(max(28px,var(--sr)) + calc(calc(2 * var(--vw)) / var(--z,1)));bottom:max(22px,var(--sb));display:flex;flex-direction:column;gap:10px}
+#lds .tip{display:flex;gap:12px;align-items:baseline;font:400 clamp(13px,calc(calc(1.6 * var(--vw)) / var(--z,1)),16px)/1.4 'VA Body';color:#dfe4e6;max-width:80ch}
+#lds .tip b{flex:none;font:600 13px var(--hd);letter-spacing:.1em;text-transform:uppercase;color:var(--cy)}
+#ldsBar{height:8px;background:#eef0ea14;overflow:hidden}#ldsBar i{display:block;height:100%;background:var(--haz);transform-origin:0 50%;transform:scaleX(0)}
+@media (max-height:430px){#lds .tx{bottom:calc(max(14px,var(--sb)) + 70px);gap:4px}#lds .ft{bottom:max(14px,var(--sb))}#lds h1{font-size:clamp(38px,calc(calc(7 * var(--vw)) / var(--z,1)),64px)}#lds h1::after{height:8px;margin-top:8px}#lds p{max-width:52ch}}
+@media (orientation:portrait) and (max-width:600px){#lds .tx{max-width:none;right:calc(max(20px,var(--sr)))}#lds .tip{flex-direction:column;gap:2px}}
+#load>*:not(.art){position:relative}
+#load .art.ok{opacity:.42}
 /* panels */
 .pnl{background:#0a0c0ec4}
 .card{background:var(--pan);border:1px solid #eef0ea1f;border-radius:2px;box-shadow:0 24px 70px #000c;position:relative}
@@ -716,7 +744,11 @@ input[type=text]{background:var(--plate2);border-color:#eef0ea2e;border-radius:2
 
 <div id="hyperFx"></div>
 <div id="veil"></div>
-<div id="load"><div class="sub">Loading Sector</div><h1>Void Ace</h1><div id="ldBar"><i></i></div><div id="ldT">Warming up the engines…</div></div>
+<div id="lds" aria-live="polite"><div class="art" id="ldsArt"></div><div class="shade"></div>
+  <div class="tx"><div class="k" id="ldsK"></div><h1 id="ldsN"></h1><div class="sb" id="ldsS"></div><div class="tags" id="ldsTags"></div><p id="ldsD"></p></div>
+  <div class="ft"><div class="tip"><b id="ldsTipK">Pilot Tip</b><span id="ldsTip"></span></div><div id="ldsBar"><i></i></div></div>
+</div>
+<div id="load"><div class="art"></div><div class="sub">Loading Sector</div><h1>Void Ace</h1><div id="ldBar"><i></i></div><div id="ldT">Warming up the engines…</div></div>
 </div>
 <script type="module">
 // economy: everything you earn is 10x bigger (it should feel like a fortune), and what you buy is 30x bigger, so gear costs three times more work than before
@@ -4937,7 +4969,7 @@ function stationName(id) { for (const k in SYS) for (const s of SYS[k].stations)
 function stationSys(id) { for (const k in SYS) for (const s of SYS[k].stations) if (s.id === id) return k; return 'haven' }
 function respawnAtStation() {
   const sid = SAVE.st, sys = stationSys(sid);
-  veilDo(() => { enterSystem(sys); openStation(CUR.stations.find(s => s.st.id === sid) || CUR.stations[0]) });
+  loadScreen({ k: 'Escape Pod Recovered', sys, s: stationName(sid), min: 1.6 }, () => { enterSystem(sys); openStation(CUR.stations.find(s => s.st.id === sid) || CUR.stations[0]) });
 }
 
 // ================= missions =================
@@ -5037,24 +5069,27 @@ function startJump(to, name) {
   SAVE.found = SAVE.found || {}; SAVE.found[to] = 1; const back = SYS[to].gates.find(g => g.to === CUR.id); if (back && back.hole) SAVE.found[to + '>' + CUR.id] = 1; const fw = SYS[CUR.id].gates.find(g => g.to === to); if (fw && fw.hole) SAVE.found[CUR.id + '>' + to] = 1;
   GAME.jump = { to, t: 0, built: false }; GAME.ap && GAME.ap.sys === CUR.id && (GAME.ap = null);
   sfx('vortex', 1); Music.set('epic'); GAME.mood = 'epic'; buzz(40); say('jump', true);
-  $('hyS').textContent = 'Jumping To'; $('hyB').textContent = SYS[to].name;
+  $('hyS').textContent = 'Jumping To'; $('hyB').textContent = SYS[to].name; ldsPre(to);
 }
 function updJump(dt) {
   const J = GAME.jump; J.t += dt; const P = PLAYER;
   tunnel.visible = true; tunnel.material.uniforms.a.value = M.min(1, J.t / 1.2) * (J.built ? M.max(0, 1 - (J.t - 2.2) / 1.4) : 1);
   tunnel.material.uniforms.t.value += dt * (2 + J.t * 2);
-  if (!J.built) { P.spd += dt * 900; P.vel.copy(fwdOf(P, _v1)).multiplyScalar(P.spd); P.pos.addScaledVector(P.vel, dt); $('hyper').classList.toggle('on', J.t > .6) }
-  if (!J.built && J.t > 1.4) {
-    $('veil').classList.add('on');
-    if (J.t > 1.8) {
-      const from = CUR.id; enterSystem(J.to); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0];
+  if (!J.built && !J.ld) { P.spd += dt * 900; P.vel.copy(fwdOf(P, _v1)).multiplyScalar(P.spd); P.pos.addScaledVector(P.vel, dt); $('hyper').classList.toggle('on', J.t > .6) }
+  if (!J.built && J.t > 1.4 && !J.ld) { // the loading screen covers the build (Dec 19); the tunnel's tail plays out once it lifts
+    J.ld = true; const from = CUR.id, fw = SYS[from].gates.find(g => g.to === J.to), first = !(SAVE.denSys && SAVE.denSys[J.to]);
+    loadScreen({ k: fw && fw.hole ? 'Through The Jump Hole To' : 'Jumping To', sys: J.to, s: first && GAME.mode === 'camp' ? 'First Visit' : '', min: 1.6 }, () => {
+      enterSystem(J.to); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0];
       spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 420); vendorAtGate(g);
-      warmCompile();
-      J.built = true; J.t = 2.2; $('veil').classList.remove('on');
-      if (SYS[J.to].battle && !GAME.battle.quiet) { setTimeout(() => say('hostile', true), 1800) }
+      $('hyper').classList.remove('on');
+    }, () => {
+      if (GAME.jump !== J) return;
+      J.built = true; J.t = 2.2;
+      if (SYS[J.to].battle && GAME.battle && !GAME.battle.quiet) { setTimeout(() => say('hostile', true), 1800) }
       setObj();
-    }
+    });
   }
+  if (J.ld && !J.built) { P.vel.set(0, 0, 0); return } // hold still behind the loading screen
   if (J.built) { P.spd = M.max(P.def.spd, P.spd - dt * 200); P.vel.copy(fwdOf(P, _v1)).multiplyScalar(P.spd); P.pos.addScaledVector(P.vel, dt) }
   if (J.built && J.t > 3.6) { GAME.jump = null; tunnel.visible = false; $('hyper').classList.remove('on'); GAME.moodHold = 6; banner(SYS[CUR.id].name + ' System', SYS[CUR.id].desc.split('.')[0]) }
 }
@@ -5102,7 +5137,7 @@ function updDock(dt) {
     const lz = P.pos.z - st.st.pos.z, mz = 180; const len = M.max(1, lz - mz);
     st.beam.scale.set(1, len, 1); st.beam.position.set(0, 80, mz + len / 2); st.beam.material.uniforms.uT.value = D.t; st.beam.material.uniforms.uA.value = .38 + .06 * M.sin(D.t * 5);
     if (lz < 150) { if (!D.inT) { D.inT = true; sfx('whoosh', .45, .6) } }
-    if ((lz < ST_MZ + 45 || D.skip) && !D.closing) { D.closing = true; $('veil').classList.add('on'); setTimeout(() => { st.beam.visible = false; GAME.dock = null; openStation(st, true); setTimeout(() => $('veil').classList.remove('on'), 80) }, 450) } // the fade lifts after the hangar's first frame (its pictures go up to the graphics card in that frame)
+    if ((lz < ST_MZ + 45 || D.skip) && !D.closing) { D.closing = true; loadScreen({ k: 'Docking At', sys: CUR.id, n: st.st.name, s: CUR.sys.name + ' System', min: 1.1, local: false }, () => { st.beam.visible = false; GAME.dock = null; openStation(st, true) }) } // the fade lifts after the hangar's first frame (its pictures go up to the graphics card in that frame)
   }
 }
 // docking port lights: chevrons chase inward, runway beacons ripple toward the mouth
@@ -6039,6 +6074,90 @@ function dialog(title, html, btns) {
 }
 function veilDo(fn) { $('veil').classList.add('on'); setTimeout(() => { fn(); warmCompile(); setTimeout(() => $('veil').classList.remove('on'), 80) }, 380) }
 
+// ================= loading screens =================
+// Jacob, Dec 19: "there needs to be loading screens". Jumps, docking, launching, starting a mode and respawning used to cut to
+// black while the next system was built. Now they show where you are going: the system as the game draws it (tex/load/<id>.webp,
+// shot in the game from beside its station), its name, what it is, and a pilot tip. The art drifts and the bar fills on the
+// compositor (transform only), so both keep moving while the main thread is busy building the system.
+const LDS_TIPS = [
+  'Lead your shots. Aim where the enemy is going, not where it is.',
+  'Missile lock takes a moment: keep the target in your sights until it says Locked. Missiles lock from 1.2 km.',
+  'Guns reach about 600 m. Close the distance before you open fire.',
+  'A missile on your tail? Evade, then turn hard. Evade recharges in a few seconds.',
+  'Repair sends in nanobots and brings your shields back. It recharges, so use it before things get desperate.',
+  'Boost out of a crowd, then turn back in and pick them off one at a time.',
+  'Tap an enemy to target it. With Auto Aim on, your guns bend onto the enemy nearest your crosshair.',
+  'Warship shields overload: keep firing at the bubble. Passes from inside 350 m fill the meter twice as fast.',
+  'Shield generators matter. Each one you destroy makes a warship\'s shields overload faster and stay down longer.',
+  'Trade lanes carry you between stations at speed. Fly into a lane\'s mouth to join it.',
+  'Station markets pay extra for goods they are short of. Check the Trade tab before you sell.',
+  'Crack asteroids with the Drilling Laser and haul the ore to a station that pays well for it.',
+  'Lawless systems have no patrols. Guard your hold, or travel light.',
+  'Some jump holes are on no chart. Story contracts and explorers find them.',
+  'Docking is refused while hostiles are close. Clear the sky first.',
+  'Ion storms fill your radar with static every few seconds, but the crystals inside are worth a fortune.',
+];
+const LDS_LOCAL = { // what is waiting in a system with a signature of its own (u_feat.js, m_events.js)
+  ashgate: 'Dominion mines ring both jump gates. They arm when you come close; shoot them from range.',
+  corona: 'Solar flares give ten seconds\' warning. Put rock or the station between you and the star.',
+  solace: 'Inside the sanctuary buoys your weapons are locked, and hostile ships break off.',
+  tarn: 'Storm cells drift over the gas giant. Lightning drains shields, and the radar fills with static.',
+  pale: 'A dead survey fleet drifts here. Fly close to a hulk and hold still to salvage it.',
+  scorch: 'Salvage gangs work the wrecks. They do not like company.',
+  lumen: 'Ice fields: slow going, but the ice pays at the right station.',
+  meridian: 'Warships sit on the slips at the Coalition yards. Behave: patrols are everywhere.',
+  hollow: 'The pirate fortress has a shield bubble. Overload it with fire, or take out its generators.',
+  front: 'Overload the enemy warship\'s shields with fire, or destroy the generators, then break the hull to open the reactor.',
+};
+const LDS_IMG = {};
+function ldsPre(id) { // start loading a system's picture ahead of time (a jump starts it 1.4 s before the screen shows)
+  if (!SYS[id]) return null; let im = LDS_IMG[id];
+  if (!im) { im = LDS_IMG[id] = new Image(); im.decoding = 'async'; im.src = 'tex/load/' + id + '.webp' }
+  return im;
+}
+function ldsArt(el, id) {
+  const im = ldsPre(id); el.classList.remove('ok'); if (!im) { el.style.backgroundImage = ''; return }
+  el.style.backgroundImage = 'url("' + im.src + '")';
+  if (im.complete && im.naturalWidth) el.classList.add('ok'); else im.addEventListener('load', () => { if (el.style.backgroundImage.includes(id + '.webp')) el.classList.add('ok') }, { once: true });
+}
+{ const a = $('load') && $('load').querySelector('.art'); if (a) ldsArt(a, 'haven') } // the first load sits over Haven
+let ldsTipN = M.floor(M.random() * LDS_TIPS.length), LDS_ON = false;
+function ldsTags(id) {
+  const S = SYS[id]; if (!S) return '';
+  const t = [], unch = /^(rift|pale)$/.test(id), lawful = !S.ghosts && !/hollow|scorch|harrow|gloam|rift|pale|ashgate/.test(id); // the same test as the traffic in t_npc.js
+  if (S.battle) t.push(['Warzone', 'w']); else if (unch) t.push(['Uncharted', 'w']); else t.push(lawful ? ['Patrolled', 'g'] : ['Lawless', 'w']);
+  t.push([S.stations.length ? S.stations.length + (S.stations.length > 1 ? ' Stations' : ' Station') : 'No Station', '']);
+  if (S.bases && S.bases.length) t.push([S.bases.length > 1 ? 'Pirate Bases' : 'Pirate Base', 'w']);
+  if (S.gates.some(g => g.hole)) t.push(['Jump Holes', 'a']);
+  return t.map(([x, c]) => `<span class="${c}">${x}</span>`).join('');
+}
+// o: { k: kicker line, sys: system id, n: big name (default the system's), s: line under it, desc: false to leave the description out, min: seconds on screen }
+// work() builds the next scene behind the screen; done() runs once the screen has faded.
+function loadScreen(o, work, done) {
+  const L = $('lds'), id = o.sys, S = SYS[id] || {};
+  if (LDS_ON) { try { work && work(); warmCompile() } catch (e) { console.error(e) } done && done(); return } // never stack two
+  LDS_ON = true;
+  ldsArt($('ldsArt'), id);
+  $('ldsK').textContent = o.k || ''; $('ldsN').textContent = o.n || S.name || ''; $('ldsS').textContent = o.s || '';
+  $('ldsTags').innerHTML = o.tags === false ? '' : ldsTags(id); $('ldsD').textContent = o.desc === false ? '' : (S.desc || '');
+  const loc = LDS_LOCAL[id] && (o.local !== false);
+  $('ldsTipK').textContent = loc ? 'Local Intel' : 'Pilot Tip';
+  $('ldsTip').textContent = loc ? LDS_LOCAL[id] : LDS_TIPS[ldsTipN++ % LDS_TIPS.length];
+  const bar = $('ldsBar').firstElementChild, min = (o.min ?? 1.6) * 1000, t0 = performance.now();
+  bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void bar.offsetWidth;
+  bar.style.transition = `transform ${min / 1000 + .4}s cubic-bezier(.3,.7,.4,1)`; bar.style.transform = 'scaleX(.88)';
+  L.classList.add('on');
+  // build once the screen has faded in and been painted
+  setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+    try { work && work(); warmCompile() } catch (e) { console.error(e) }
+    const rest = M.max(0, min - (performance.now() - t0));
+    setTimeout(() => {
+      bar.style.transition = 'transform .25s ease-out'; bar.style.transform = 'scaleX(1)';
+      setTimeout(() => { L.classList.remove('on'); LDS_ON = false; done && done() }, 280);
+    }, rest);
+  })), 340);
+}
+
 // ================= station =================
 let STN = null, stTab = 'mis', MIS_LIST = [];
 function openStation(st, intro) {
@@ -6369,7 +6488,9 @@ $('tBattle').onclick = () => { unlockAudio(); sfx('click', .5); startMode('battl
 function startMode(mode) {
   show('title', false); show('credits', false); for (const id of ['station', 'map', 'pause', 'dlg', 'hgUI']) show(id, false); hangarClose();
   GAME.paused = false; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.intro = null; GAME.ap = null; GAME.wp = null; tunnel.visible = false;
-  veilDo(() => {
+  const cSys = SAVE.sys && SYS[SAVE.sys] && !SYS[SAVE.sys].battle ? SAVE.sys : stationSys(SAVE.st), cSt = SYS[cSys].stations.find(s => s.id === SAVE.st) || SYS[cSys].stations[0];
+  loadScreen(mode === 'battle' ? { k: 'Fleet Battle', sys: 'front', s: 'Capital Ship Assault', min: 1.8 }
+    : { k: SAVE.started ? 'Continuing Campaign' : 'New Campaign', sys: cSys, s: cSt ? (SAVE.started ? 'Docked At ' : 'Defend ') + cSt.name : '', min: 1.8 }, () => {
     GAME.mode = mode;
     if (mode === 'battle') {
       SAVE_SHIP_BACK = SAVE.ship;
@@ -6592,7 +6713,7 @@ function hangarClose() { if (!HG) return; GAME.hangar = false; HG.C.clearViewOff
 function hangarLaunch(done) {
   const H0 = HG; if (!H0 || H0.mode === 'out') return; H0.mode = 'out'; H0.mt = 0; H0.offT = 0; cineBars(true); sfx('boost', .7, .7);
   setTimeout(() => sfx('whoosh', .6, .9), 500);
-  setTimeout(() => { $('veil').classList.add('on'); setTimeout(() => { hangarClose(); done(); setTimeout(() => $('veil').classList.remove('on'), 120) }, 300) }, 1500);
+  setTimeout(() => { const st = STN && STN.st; loadScreen({ k: 'Launching From', sys: CUR.id, n: st ? st.name : CUR.sys.name, s: CUR.sys.name + ' System', min: 1.1 }, () => { hangarClose(); done() }) }, 1500); // (Dec 19) a loading screen in place of the black cut
 }
 function cineBars(on) { $('cine').classList.toggle('on', on) }
 
@@ -8070,11 +8191,11 @@ function frame(now) {
     PRESS.clear(); return;
   }
   frozenDrawn = false;
-  if (!paused) step(dt); else if (DRILL && DRILL.snd) drillOff(); // no drill hum under the pause menu or the map
+  if (!paused && !LDS_ON) step(dt); else if (DRILL && DRILL.snd) drillOff(); // nothing moves behind a loading screen (h_ui.js): no shots land while you cannot see // no drill hum under the pause menu or the map
   if (GAME.hangar) hangarTick(dt); // the hangar keeps moving while its panels are open
   PRESS.clear();
   // keep it smooth: lower the resolution if frames run slow (before drawing, so a resize never shows a blank frame)
-  if (frameAvg > 26 && !Q_FIXED) { slowT += dt; if (slowT > 2.5) { slowT = 0; qDown() } } else slowT = 0;
+  if (frameAvg > 26 && !Q_FIXED && !LDS_ON) { slowT += dt; if (slowT > 2.5) { slowT = 0; qDown() } } else slowT = 0;
   if (TRIM && !GAME.hangar && (trimT += dt) > 20) { trimT = 0; if (gfxMB() > GFX_BUDGET - 10) texTrim(scene) } // in flight: let go of what this system does not use, but only when the count nears the budget
   if (!paused || !frames || GAME.hangar) draw();
   if (!paused) drawOverlay();
@@ -8197,6 +8318,7 @@ Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, ws
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Loading screens: jumps, docking, launching and starting a mode show where you are going, with the system\'s picture, what it is, and a pilot tip or local intel',
   'Shield overload: keep shooting a warship or pirate base shield to fill the meter and knock it down for 12 seconds. Close passes fill it twice as fast',
   'Every weapon reaches 200 m further: guns 600 m, missile lock 1.2 km, Drilling Laser 1.2 km',
   'Storms no longer black out your radar: it keeps working, with bursts of static every few seconds',

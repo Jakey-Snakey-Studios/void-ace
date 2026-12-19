@@ -196,11 +196,11 @@ function frame(now) {
     PRESS.clear(); return;
   }
   frozenDrawn = false;
-  if (!paused) step(dt); else if (DRILL && DRILL.snd) drillOff(); // no drill hum under the pause menu or the map
+  if (!paused && !LDS_ON) step(dt); else if (DRILL && DRILL.snd) drillOff(); // nothing moves behind a loading screen (h_ui.js): no shots land while you cannot see // no drill hum under the pause menu or the map
   if (GAME.hangar) hangarTick(dt); // the hangar keeps moving while its panels are open
   PRESS.clear();
   // keep it smooth: lower the resolution if frames run slow (before drawing, so a resize never shows a blank frame)
-  if (frameAvg > 26 && !Q_FIXED) { slowT += dt; if (slowT > 2.5) { slowT = 0; qDown() } } else slowT = 0;
+  if (frameAvg > 26 && !Q_FIXED && !LDS_ON) { slowT += dt; if (slowT > 2.5) { slowT = 0; qDown() } } else slowT = 0;
   if (TRIM && !GAME.hangar && (trimT += dt) > 20) { trimT = 0; if (gfxMB() > GFX_BUDGET - 10) texTrim(scene) } // in flight: let go of what this system does not use, but only when the count nears the budget
   if (!paused || !frames || GAME.hangar) draw();
   if (!paused) drawOverlay();
@@ -323,6 +323,7 @@ Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, ws
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Loading screens: jumps, docking, launching and starting a mode show where you are going, with the system\'s picture, what it is, and a pilot tip or local intel',
   'Shield overload: keep shooting a warship or pirate base shield to fill the meter and knock it down for 12 seconds. Close passes fill it twice as fast',
   'Every weapon reaches 200 m further: guns 600 m, missile lock 1.2 km, Drilling Laser 1.2 km',
   'Storms no longer black out your radar: it keeps working, with bursts of static every few seconds',

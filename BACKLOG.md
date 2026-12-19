@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.13.4 public; 0.14.3 on the test page (Dec 16)
+Current version: 0.13.6 public; 0.15.0 on the test page (Dec 19)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -24,6 +24,9 @@ Jacob's notes, Dec 16:
 - [ ] On a computer, the automatic quality steps can still switch the glow off mid-fight, which rebuilds every shader once (the iPad never takes that step). Now done in one go with the warships warmed again; a softer step order is possible if it still shows
 - [ ] Flight Deck look, second pass if Jacob likes the direction: the cockpit screens and radar drawn on canvas still use the old colours and type
 - [ ] tools/mem_budget.py stops on the tex/v123 folder (housekeeping item below fixes it)
+
+Jacob's notes, Dec 19:
+- [x] 0.15.0 (test page): loading screens for jumps, docking, launching, mode start and respawn: each system's own picture (shot in the game, tools/mkloadart.js), name, status tags, description, and a pilot tip or local intel. Jacob to judge on the iPad mini: how long they stay up (jump 1.6 s, dock and launch 1.1 s, mode start 1.8 s)
 
 World expansion (Jacob, Dec 13: "expand the feel of the game now that gameplay and graphics are good"; compared with Galaxy on Fire 2, Void Ace wins on combat, GoF2 on a lived-in world). Audit: 24 systems with their own skies and one-line descriptions, a working trade economy, mining and reputation, but 11 systems have no gameplay of their own and most descriptions promise things you never meet. Plan, a batch at a time, each on the test page first:
 - [x] 0.13.0 (test page): Batch 1, signature systems: Ashgate minefield round the gates, Corona solar flares (take cover behind rock or the station), Solace weapons-cold sanctuary

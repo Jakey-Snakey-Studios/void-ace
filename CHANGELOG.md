@@ -2,6 +2,17 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.15.0 (Dec 19, 2026; test page)
+
+Loading screens ("Here needs to be loading screens"):
+- Jumping, docking, launching, starting the campaign or a Fleet Battle, and respawning no longer cut to black while the next place is built. A loading screen shows where you are going: the system as the game draws it, its name, what it is, and a tip.
+- Each of the 24 systems has its own picture, shot inside the game from beside its station (or its pirate fortress or jump gate) looking at its planet.
+- Under the name: whether the system is Patrolled, Lawless, Uncharted or a Warzone, how many stations it has, and whether there is a pirate base or a jump hole. A system you have never visited says First Visit.
+- The bottom line is a Pilot Tip, or Local Intel in a system with something special waiting (Ashgate's mines, Corona's flares, Solace's sanctuary, Tarn's storms, the Pale's dead fleet, the fortress in Black Hollow, the Fleet Battle).
+- Screens: Jumping To (or Through The Jump Hole To), Docking At, Launching From, Continuing Campaign or New Campaign, Fleet Battle, and Escape Pod Recovered.
+- Nothing moves while a loading screen is up, so no one can shoot you while you can't see. The picture drifts and the bar fills even while the game is busy building the system.
+- The first loading screen, when the game starts, now sits over Haven.
+
 ## 0.13.6 (Dec 18, 2026)
 - On the iPad played from the Home Screen, the game no longer runs past the bottom of the screen. The Home Screen fix from Dec 16 (stretch to the full screen height, made for the iPhone's black strip) now runs on phones only; on the iPad it pushed the bottom controls off the screen and made the HUD jump. Same fix as Crumple Zone 0.9.19, which Jacob confirmed on the iPad.
 
