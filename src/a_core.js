@@ -261,8 +261,14 @@ function gatherInput(dt) {
 const EVADE_T = 1.3, EVADE_ROLLS = 2;
 // ================= audio =================
 let AC = null, SFXG = null, MUSG = null; const BUF = {};
-const SFX_V = { hull: 'v126/' }; // Jacob's picks, Dec 13: armour block clang for hull hits; shields keep the old sound, now at its natural pitch // 0.12.6: new laser hit sounds in their own folder, so the public build keeps its own until this one ships
-const SFX_LIST = ['bcharge', 'beamfire', 'capboom', 'breakup', 'flak', 'laser', 'elaser', 'cannon', 'missile', 'boom', 'bigboom', 'crash', 'flyby', 'plasmaby', 'boost', 'vortex', 'lane', 'whoosh', 'shield', 'hull', 'alarm', 'click', 'beep', 'alert', 'beam', 'v_hostile', 'v_territory', 'v_target', 'v_denied', 'v_repair', 'v_await', 'caphit', 'kill', 'engloop', 'humloop', 'cruiseon', 'uiswoosh', 'pickup', 'tractor', 'droidui', 'zoom'];
+const SFX_V = { hull: 'v126/', thunder1: 'v130/', thunder2: 'v130/', thunder3: 'v130/', thunder4: 'v130/' }; // Jacob's picks, Dec 13: armour block clang for hull hits; shields keep the old sound, now at its natural pitch // 0.12.6: new laser hit sounds in their own folder, so the public build keeps its own until this one ships
+const SFX_LIST = ['bcharge', 'beamfire', 'capboom', 'breakup', 'flak', 'laser', 'elaser', 'cannon', 'missile', 'boom', 'bigboom', 'crash', 'flyby', 'plasmaby', 'boost', 'vortex', 'lane', 'whoosh', 'shield', 'hull', 'alarm', 'click', 'beep', 'alert', 'beam', 'v_hostile', 'v_territory', 'v_target', 'v_denied', 'v_repair', 'v_await', 'caphit', 'kill', 'engloop', 'humloop', 'cruiseon', 'uiswoosh', 'pickup', 'tractor', 'droidui', 'zoom', 'thunder1', 'thunder2', 'thunder3', 'thunder4'];
+// storm lightning (Dec 19, Jacob: "a repeating sound when I was flying through the nebula"): every strike in an ion storm or a Tarn storm cell
+// played the same explosion sample, pitched down, about once a second, more often with several cells near. Now four recorded thunder
+// strikes (field recordings by Gregor Quendel and InspectorJ, CC BY, see CREDITS), never the same one twice running, and at most one
+// thunderclap every 2.5 s whatever is striking.
+let thunderAt = 0, thunderLast = 0;
+function thunder(vol) { const now = performance.now(); if (now - thunderAt < 2500) return; thunderAt = now; let k = 1 + M.floor(M.random() * (thunderLast ? 3 : 4)); if (thunderLast && k >= thunderLast) k++; thunderLast = k; sfx('thunder' + k, vol, rnd(.85, 1.05)) }
 async function loadSfx(onp) {
   let n = 0; const raw = {};
   await Promise.all(SFX_LIST.map(async k => { try { raw[k] = await (await fetch('sfx/' + (SFX_V[k] || '') + k + '.mp3')).arrayBuffer() } catch (e) { } onp && onp(++n / SFX_LIST.length) }));

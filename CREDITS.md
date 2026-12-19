@@ -10,6 +10,7 @@ Original space combat and space travel game. Gameplay ideas inspired by classic 
 
 ## Sound Effects
 From the Sonniss GDC game audio bundles (royalty-free, commercial use): Rescopic Sound, BluezoneCorp, David Dumais, Chupapsound, CB Sounddesign, 344 Audio, Mechanical Wave, InMotionAudio, Justsoundeffects, Doex Studio. Trimmed and loudness-matched.
+- Storm thunder (`sfx/v130/thunder1-3`): cut from "Free Thunder Ambience" by Gregor Quendel, CC BY 4.0 (opengameart.org/content/thunder-lightning-ambience-field-recording). `thunder4`: "Thunder, Very Close, Rain, 01" by InspectorJ (www.jshaw.co.uk), CC BY 3.0 (opengameart.org/content/thunder-very-close-rain-01). Trimmed, filtered and level-matched.
 
 - Explosion fire and smoke puffs rendered in Blender (Cycles volumes) for this game.
 
@@ -43,6 +44,9 @@ Reduced and re-textured for the game. Licence: https://creativecommons.org/licen
 - Station hull panels and radiator grilles: ambientCG MetalPlates008 and MetalPlates017A (CC0), https://ambientcg.com
 - Station and pirate outpost guns (Gun_8, Gun_9, Long_1): Quaternius Turret Pack, March 2020 (CC0), https://quaternius.com
 - Stations and salvaged pirate modules: Lunar Gateway, NASA 3D Resources (public domain), https://github.com/nasa/NASA-3D-Resources (textures downsized; an agency wordmark painted out)
+
+## Cockpit (Sketchfab, CC Attribution 4.0)
+- "Spacefighter Cockpit (Wasp Interdictor)" by Comrade1280 (https://sketchfab.com/comrade1280), https://sketchfab.com/3d-models/spacefighter-cockpit-wasp-interdictor-db4aa67fe1164ec088083d7dac2d273f. Used as the cockpit view (`models/ck_wasp.glb`): textures resized to 1024 px WebP, meshes Draco-compressed, glass and screen materials replaced (the three screens draw the game's own readouts).
 
 ## Station Guns and Pirate Hub (Sketchfab, CC Attribution 4.0)
 Textures downsized for phones; the point-defence gun repainted in metal plating. Licence: https://creativecommons.org/licenses/by/4.0/

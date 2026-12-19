@@ -655,48 +655,80 @@ function radarStatic(R, k) { // a few specks all the time inside the storm; a fu
 }
 
 // ================= cockpit view =================
-let COCK = null, cockCtx = null, cockTex = null, cockT = 0;
+// (Dec 19, Jacob: "Cockpit needs a hard overhaul. I want more detail and I want it to be as nice as the rest of this game") The cockpit was a
+// handful of boxes drawn in code. It is now "Spacefighter Cockpit (Wasp Interdictor)" by Comrade1280 (Sketchfab, CC BY 4.0, see CREDITS):
+// a modelled and painted fighter tub with canopy frame, side consoles, cabling, throttle, stick and three screens. It loads the first time
+// the cockpit view is used, so it costs nothing to pilots who fly in chase view. The three screens are live (shields and hull, speed and
+// drive state, a radar and the target), the stick follows your steering and the throttle lever your throttle.
+let COCK = null, cockCtx = null, cockTex = null, cockT = 0, cockLoad = null, CKP = null;
+const CK_S = 3.4, CK_EYE = V3(0, 2.7, -1.3); // model scale (its tub is about a metre wide; scaled up so nothing sits inside the camera's near plane) and the pilot's eye in model space
 function buildCockpit() {
-  const g = new THREE.Group();
-  const dark = new THREE.MeshStandardMaterial({ color: 0x232c3a, metalness: .65, roughness: .5, normalMap: TEX.metal_n, normalScale: new THREE.Vector2(.4, .4) });
-  const trim = new THREE.MeshStandardMaterial({ color: 0x4a5870, metalness: .85, roughness: .3 });
-  const glowC = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x47d7ff).multiplyScalar(1.6), toneMapped: false });
-  const glowA = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffbf3c).multiplyScalar(1.4), toneMapped: false });
-  // dashboard
-  const dash = new THREE.Mesh(new THREE.BoxGeometry(3.8, .6, 1.2), dark); dash.position.set(0, -1.12, -1.55); dash.rotation.x = -.32; g.add(dash);
-  const lip = new THREE.Mesh(new THREE.BoxGeometry(3.8, .05, .05), glowC); lip.position.set(0, -.83, -1.0); g.add(lip);
-  // the main screen shows shields, hull, speed and the target
-  const c = document.createElement('canvas'); c.width = 768; c.height = 192; cockCtx = c.getContext('2d');
-  cockTex = new THREE.CanvasTexture(c); cockTex.colorSpace = THREE.SRGBColorSpace;
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .425), new THREE.MeshBasicMaterial({ map: cockTex, toneMapped: false })); scr.position.set(0, -.86, -1.38); scr.rotation.x = -.5; g.add(scr);
-  const bez = new THREE.Mesh(new THREE.BoxGeometry(1.82, .5, .04), trim); bez.position.set(0, -.875, -1.4); bez.rotation.x = -.5; g.add(bez);
-  // side panels with buttons
-  for (const s of [-1, 1]) {
-    const sp = new THREE.Mesh(new THREE.BoxGeometry(.9, .5, .9), dark); sp.position.set(s * 1.55, -.95, -1.15); sp.rotation.set(-.3, -s * .35, 0); g.add(sp);
-    for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.08, .02, .05), i % 3 === 0 ? glowA : glowC); b.position.set(s * (1.38 + (i % 3) * .13), -.69, -1.05 - M.floor(i / 3) * .14); b.rotation.copy(sp.rotation); g.add(b) }
-    // canopy pillars
-    const p = new THREE.Mesh(new THREE.BoxGeometry(.1, 2.9, .14), trim); p.position.set(s * 1.62, .15, -1.95); p.rotation.set(-.22, 0, s * .36); g.add(p);
-    const sill = new THREE.Mesh(new THREE.BoxGeometry(.45, .3, 3.2), dark); sill.position.set(s * 2.05, -.98, -.8); g.add(sill);
-  }
-  // canopy arch and spine
-  const arc = new THREE.Mesh(new THREE.TorusGeometry(2.1, .065, 6, 48, M.PI * .64), trim); arc.position.set(0, -.6, -2.1); arc.rotation.z = M.PI * .18; g.add(arc);
-  const spine = new THREE.Mesh(new THREE.BoxGeometry(.07, .07, 2.3), trim); spine.position.set(0, 1.5, -.95); g.add(spine);
-  // a faint reflection on the glass
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.2), new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: .035, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); glass.position.set(0, .3, -2.12); g.add(glass);
-  g.traverse(o => { if (o.isMesh) { o.renderOrder = 10; o.frustumCulled = false } });
-  g.visible = false; cam.add(g); COCK = g;
+  if (cockLoad) return; cockLoad = loadGlb('ck_wasp').then(sc => {
+    const g = new THREE.Group(), tilt = new THREE.Group(); g.add(tilt); tilt.add(sc);
+    // the model faces +z; the camera looks down its own -z. Turn it round, scale it, and put the pilot's eye on the camera
+    sc.rotation.y = M.PI; sc.scale.setScalar(CK_S); sc.position.set(0, -CK_EYE.y * CK_S, CK_EYE.z * CK_S);
+    tilt.rotation.x = .1; // tipped up a touch so the three screens sit in full view above the bottom controls
+    const parts = {};
+    sc.traverse(o => {
+      if (!o.isMesh) return; o.frustumCulled = false; o.renderOrder = 10;
+      const m = o.material;
+      if (/glass/.test(o.name)) { o.material = new THREE.MeshPhysicalMaterial({ color: 0xbfe6ff, metalness: 0, roughness: .05, transparent: true, opacity: .06, depthWrite: false, envMapIntensity: 1.4, side: THREE.DoubleSide }); o.renderOrder = 11 }
+      else if (m) { m.envMapIntensity = .9; if (m.emissiveMap) m.emissiveIntensity = 1.6 }
+      if (/monitors/.test(o.name)) parts.mon = o;
+      if (/steering/.test(o.name)) parts.stick = o;
+      if (/throttle/.test(o.name)) parts.thr = o;
+    });
+    // pivots at the base of the stick and the throttle lever, so they tilt the way a hand would move them
+    const pivot = (o, base) => { if (!o) return null; o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o); const pv = new THREE.Group(); o.parent.add(pv);
+      const w = V3((bb.min.x + bb.max.x) / 2, bb.min.y, (bb.min.z + bb.max.z) / 2); o.parent.worldToLocal(w); pv.position.copy(w); o.position.sub(w); pv.add(o); return pv };
+    sc.updateMatrixWorld(true); parts.stickP = pivot(parts.stick); parts.thrP = pivot(parts.thr);
+    // live screens: one canvas laid out to the screens' own texture layout (see drawCockScreen)
+    const c = document.createElement('canvas'); c.width = c.height = 512; cockCtx = c.getContext('2d');
+    cockTex = new THREE.CanvasTexture(c); cockTex.colorSpace = THREE.SRGBColorSpace; cockTex.flipY = false; cockTex.anisotropy = 4;
+    if (parts.mon) parts.mon.material = new THREE.MeshBasicMaterial({ map: cockTex, toneMapped: false, color: new THREE.Color(1.25, 1.25, 1.25) });
+    // a dim cabin lamp so the tub reads even with the sun behind you
+    const lamp = new THREE.PointLight(0x9fd0ff, 6, 9, 2); lamp.position.set(0, 1.2, 1.6); g.add(lamp);
+    const glow = new THREE.PointLight(0x6fd3e6, 3, 5, 2); glow.position.set(0, -1.1, -2.6); g.add(glow); // spill from the screens
+    CKP = parts; g.visible = false; cam.add(g); COCK = g; drawCockScreen(); warmCompile();
+  }).catch(e => { console.warn('cockpit', e); cockLoad = null });
 }
+// The screens' texture layout (v runs upward on the model, so each panel is drawn upside down here): left screen u .002-.394,
+// right screen u .41-.80, both v 0-.575; the wide centre screen u .003-.592, v .59-.834.
+function ckPanel(x, u0, u1, v0, v1, fn) { const S = 512, X = u0 * S, Y = v0 * S, W = (u1 - u0) * S, H = (v1 - v0) * S; x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip(); x.translate(X, Y + H); x.scale(1, -1); fn(W, H); x.restore() }
 function drawCockScreen() {
   const x = cockCtx, P = PLAYER; if (!x || !P) return;
-  x.fillStyle = '#04101c'; x.fillRect(0, 0, 768, 192);
-  x.strokeStyle = '#47d7ff55'; x.lineWidth = 2; x.strokeRect(6, 6, 756, 180);
-  const bar = (y, lbl, v, col) => { x.fillStyle = '#8ea3bd'; x.font = '600 22px "VA Body"'; x.fillText(lbl, 24, y + 18); x.fillStyle = '#ffffff18'; x.fillRect(120, y, 220, 20); x.fillStyle = col; x.fillRect(120, y, 220 * clamp(v, 0, 1), 20) };
-  bar(34, 'SHIELD', P.sh / P.shMax, '#47d7ff'); bar(74, 'HULL', P.hp / P.hpMax, P.hp < P.hpMax * .3 ? '#ff5a4a' : '#6ff0a0'); bar(114, 'BOOST', P.boost, '#ffbf3c');
-  x.fillStyle = '#47d7ff'; x.font = '400 54px "VA Head"'; x.textAlign = 'center'; x.fillText(M.round(P.vel.length()), 450, 100); x.font = '600 20px "VA Body"'; x.fillStyle = '#8ea3bd'; x.fillText('M/S', 450, 128);
-  const t = GAME.tgt; x.textAlign = 'left';
-  if (t) { const nm = t.pos ? t.name : partName(t); x.fillStyle = '#ff7a6a'; x.font = '400 22px "VA Head"'; x.fillText('TARGET', 560, 48); x.font = '600 20px "VA Body"'; x.fillStyle = '#fff'; x.fillText(nm.slice(0, 18), 560, 78); x.fillStyle = '#8ea3bd'; x.fillText(fmtD((t.pos || t.wpos).distanceTo(P.pos)), 560, 104); if (P.lockT >= 1) { x.fillStyle = '#ff3a2a'; x.font = '400 22px "VA Head"'; x.fillText('LOCKED', 560, 140) } }
-  else { x.fillStyle = '#4a5a70'; x.font = '600 20px "VA Body"'; x.fillText('NO TARGET', 560, 90) }
-  x.fillStyle = '#8ea3bd'; x.font = '600 18px "VA Body"'; x.fillText(`MSL ${P.misN}`, 24, 172);
+  const CY = '#6fd3e6', AM = '#f5b301', RD = '#ff5a4a', MU = '#7f93a6', BG = '#06101a';
+  x.fillStyle = BG; x.fillRect(0, 0, 512, 512);
+  const frame = (W, H) => { x.fillStyle = BG; x.fillRect(0, 0, W, H); x.strokeStyle = '#6fd3e640'; x.lineWidth = 3; x.strokeRect(5, 5, W - 10, H - 10); for (let y = 0; y < H; y += 4) { x.fillStyle = '#ffffff06'; x.fillRect(0, y, W, 1) } };
+  // left: shields, hull, boost, missiles
+  ckPanel(x, .002, .394, .002, .575, (W, H) => { frame(W, H);
+    x.font = '400 22px "VA Head"'; x.fillStyle = MU; x.textAlign = 'left'; x.fillText('SHIP', 16, 36);
+    const bar = (i, lbl, v, col) => { const bx = 18 + i * 62, top = 58, bh = H - 140; x.fillStyle = '#ffffff12'; x.fillRect(bx, top, 40, bh); const f = clamp(v, 0, 1); x.fillStyle = col; x.fillRect(bx, top + bh * (1 - f), 40, bh * f); for (let k = 1; k < 10; k++) { x.fillStyle = BG; x.fillRect(bx, top + bh * k / 10 - 1, 40, 3) } x.fillStyle = MU; x.font = '600 17px "VA Body"'; x.textAlign = 'center'; x.fillText(lbl, bx + 20, top + bh + 24) };
+    const hp = P.hp / P.hpMax; bar(0, 'SHD', P.sh / P.shMax, CY); bar(1, 'HULL', hp, hp < .3 ? RD : '#7fd49a'); bar(2, 'BST', P.boost, AM);
+    x.textAlign = 'left'; x.font = '400 26px "VA Head"'; x.fillStyle = P.misN ? '#eef0ea' : RD; x.fillText('MSL ' + P.misN, 16, H - 34);
+    if (hp < .3 && (performance.now() / 300 | 0) % 2) { x.fillStyle = RD; x.font = '400 22px "VA Head"'; x.textAlign = 'right'; x.fillText('HULL', W - 14, 36) } });
+  // right: radar and target
+  ckPanel(x, .41, .80, .002, .575, (W, H) => { frame(W, H);
+    const R = W / 2 - 22, cx = W / 2, cy = 26 + R, RANGE = 3000;
+    x.strokeStyle = '#6fd3e655'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.stroke(); x.beginPath(); x.arc(cx, cy, R / 2, 0, TAU); x.stroke();
+    const sw = (performance.now() / 1000 * 1.6) % TAU; x.strokeStyle = '#6fd3e6aa'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + M.cos(sw) * R, cy + M.sin(sw) * R); x.stroke();
+    _q2.copy(P.q).invert();
+    const dot = (p, col, sz) => { _v1.copy(p).sub(P.pos).applyQuaternion(_q2); let k = _v1.length() / RANGE; if (k > 1) { _v1.multiplyScalar(1 / k) } x.fillStyle = col; x.beginPath(); x.arc(cx - _v1.x / RANGE * R, cy - _v1.z / RANGE * R, sz, 0, TAU); x.fill() };
+    for (const st of CUR.stations) dot(st.st.pos, AM, 6);
+    for (const c of CAPS) if (c.alive) dot(c.pos, c.team === 1 ? RD : CY, 8);
+    for (const s of SHIPS_LIVE) if (!s.player) dot(s.pos, s.team === 1 ? RD : s.team === 2 ? '#d8dee6' : CY, s === GAME.tgt ? 6 : 4);
+    if (GAME.jam) for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(200,220,255,${M.random() * .5})`; x.fillRect(cx - R + M.random() * R * 2, cy - R + M.random() * R * 2, 2, 2) }
+    const t = GAME.tgt, ty = cy + R + 34; x.textAlign = 'left';
+    if (t) { const nm = t.pos ? t.name : partName(t); x.font = '400 20px "VA Head"'; x.fillStyle = P.lockT >= 1 ? RD : AM; x.fillText(P.lockT >= 1 ? 'LOCKED' : 'TARGET', 16, ty); x.font = '600 18px "VA Body"'; x.fillStyle = '#eef0ea'; x.fillText(String(nm).slice(0, 15), 16, ty + 26); x.fillStyle = MU; x.fillText(fmtD((t.pos || t.wpos).distanceTo(P.pos)), 16, ty + 50) }
+    else { x.font = '600 18px "VA Body"'; x.fillStyle = MU; x.fillText('NO TARGET', 16, ty + 20) } });
+  // centre: speed and drive
+  ckPanel(x, .003, .592, .59, .834, (W, H) => { frame(W, H);
+    const v = M.round(P.vel.length()); x.textAlign = 'left'; x.font = '400 70px "VA Head"'; x.fillStyle = '#eef0ea'; x.fillText(v, 22, H - 40); const vw = x.measureText(String(v)).width;
+    x.font = '600 20px "VA Body"'; x.fillStyle = MU; x.fillText('M/S', 30 + vw, H - 42);
+    const st = GAME.lane ? ['LANE', CY] : P.cruise === 2 ? ['CRUISE', CY] : P.cruise ? ['SPOOLING', AM] : P.boosting ? ['BOOST', AM] : ['THRUST ' + M.round(P.thr * 100) + '%', MU];
+    x.textAlign = 'right'; x.font = '400 28px "VA Head"'; x.fillStyle = st[1]; x.fillText(st[0], W - 20, 48);
+    x.font = '600 18px "VA Body"'; x.fillStyle = MU; x.fillText(CUR ? CUR.sys.name.toUpperCase() : '', W - 20, H - 42);
+    x.fillStyle = '#ffffff12'; x.fillRect(20, H - 26, W - 40, 8); x.fillStyle = AM; x.fillRect(20, H - 26, (W - 40) * clamp(P.thr, 0, 1), 8) });
   cockTex.needsUpdate = true;
 }
 function cockpitOn() { return SAVE.set.view === 1 && GAME.mode !== 'title' && PLAYER && PLAYER.alive && !GAME.dock }
@@ -715,6 +747,9 @@ function updCockpit(dt) {
   const fovT = fovFit(68 + (P.boosting ? 8 : 0) + (GAME.lane ? 16 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0));
   camFov += (fovT - camFov) * (1 - M.exp(-dt * 2.2)); cam.fov = camFov; cam.updateProjectionMatrix();
   shakeCam(dt);
+  if (CKP) { const k = 1 - M.exp(-dt * 10);
+    if (CKP.stickP) { CKP.stickP.rotation.x += (-(IN.pitch || 0) * .32 - CKP.stickP.rotation.x) * k; CKP.stickP.rotation.z += ((IN.roll || 0) * .3 + (IN.yaw || 0) * .22 - CKP.stickP.rotation.z) * k }
+    if (CKP.thrP) CKP.thrP.rotation.x += (((P.boosting ? 1.15 : P.thr) - .5) * .6 - CKP.thrP.rotation.x) * k }
   cockT -= dt; if (cockT <= 0) { cockT = .12; drawCockScreen() }
 }
 function toggleView() { SAVE.set.view = SAVE.set.view === 1 ? 0 : 1; save(); sfx('click', .5); banner(SAVE.set.view ? 'Cockpit View' : 'Chase View', ''); if (!SAVE.set.view) snapCam() }

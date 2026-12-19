@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script>
-<meta name="build" content="1797647417">
+<meta name="build" content="1797648770">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -204,7 +204,7 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:'VA Head',Impact,"A
 #spd.cruise{color:var(--am)}
 #msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;font:400 clamp(16px,calc(calc(2.6 * var(--vw)) / var(--z,1)),26px) 'VA Head';text-transform:uppercase;letter-spacing:.06em;text-shadow:0 0 14px #000,0 2px 0 #000;opacity:0;transition:opacity .3s;white-space:nowrap}
 #msg.on{opacity:1}#msg small{display:block;font:600 14px 'VA Body';letter-spacing:0;text-transform:none;color:var(--mut)}
-#sub{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 96px);transform:translateX(-50%);width:max-content;max-width:min(calc(calc(40 * var(--vw)) / var(--z,1)),420px);text-align:center;font:600 13px/1.25 'VA Body';color:#eef4ff;background:#0f1316a8;padding:3px 10px 4px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}#sub.on{opacity:1}#sub b.rad{color:#ff6a50}#sub b.wing{color:#6cc4ff}#sub b{font:400 10.5px 'VA Head';letter-spacing:.12em;color:var(--am);margin-right:6px;vertical-align:1px}.short #sub{bottom:calc(max(6px,var(--sb)) + 100px);font-size:11.5px;max-width:calc(calc(38 * var(--vw)) / var(--z,1));padding:2px 8px 3px}
+#sub{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 96px);transform:translateX(-50%);width:max-content;max-width:min(calc(calc(40 * var(--vw)) / var(--z,1)),420px);text-align:center;font:600 13px/1.25 'VA Body';color:#eef4ff;background:#0f1316a8;padding:3px 10px 4px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}#sub.on{opacity:1}#sub b.rad{color:#ff6a50}#sub b.wing{color:#6cc4ff}#sub b{font:400 10.5px 'VA Head';letter-spacing:.12em;color:var(--am);margin-right:6px;vertical-align:1px}.short #sub{bottom:calc(max(6px,var(--sb)) + 100px);font-size:11.5px;max-width:calc(calc(38 * var(--vw)) / var(--z,1));padding:2px 8px 3px}
 #feed{position:absolute;right:calc(max(10px,var(--sr)) + clamp(108px,calc(calc(13.5 * var(--vw)) / var(--z,1)),150px));top:calc(max(8px,var(--st)) + 56px);display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 #feed div{font:400 13px 'VA Head';background:#0f1316b0;padding:3px 10px;animation:fin .25s ease-out;letter-spacing:.03em}
 #feed div b{color:var(--am)}
@@ -1014,8 +1014,14 @@ function gatherInput(dt) {
 const EVADE_T = 1.3, EVADE_ROLLS = 2;
 // ================= audio =================
 let AC = null, SFXG = null, MUSG = null; const BUF = {};
-const SFX_V = { hull: 'v126/' }; // Jacob's picks, Dec 13: armour block clang for hull hits; shields keep the old sound, now at its natural pitch // 0.12.6: new laser hit sounds in their own folder, so the public build keeps its own until this one ships
-const SFX_LIST = ['bcharge', 'beamfire', 'capboom', 'breakup', 'flak', 'laser', 'elaser', 'cannon', 'missile', 'boom', 'bigboom', 'crash', 'flyby', 'plasmaby', 'boost', 'vortex', 'lane', 'whoosh', 'shield', 'hull', 'alarm', 'click', 'beep', 'alert', 'beam', 'v_hostile', 'v_territory', 'v_target', 'v_denied', 'v_repair', 'v_await', 'caphit', 'kill', 'engloop', 'humloop', 'cruiseon', 'uiswoosh', 'pickup', 'tractor', 'droidui', 'zoom'];
+const SFX_V = { hull: 'v126/', thunder1: 'v130/', thunder2: 'v130/', thunder3: 'v130/', thunder4: 'v130/' }; // Jacob's picks, Dec 13: armour block clang for hull hits; shields keep the old sound, now at its natural pitch // 0.12.6: new laser hit sounds in their own folder, so the public build keeps its own until this one ships
+const SFX_LIST = ['bcharge', 'beamfire', 'capboom', 'breakup', 'flak', 'laser', 'elaser', 'cannon', 'missile', 'boom', 'bigboom', 'crash', 'flyby', 'plasmaby', 'boost', 'vortex', 'lane', 'whoosh', 'shield', 'hull', 'alarm', 'click', 'beep', 'alert', 'beam', 'v_hostile', 'v_territory', 'v_target', 'v_denied', 'v_repair', 'v_await', 'caphit', 'kill', 'engloop', 'humloop', 'cruiseon', 'uiswoosh', 'pickup', 'tractor', 'droidui', 'zoom', 'thunder1', 'thunder2', 'thunder3', 'thunder4'];
+// storm lightning (Dec 19, Jacob: "a repeating sound when I was flying through the nebula"): every strike in an ion storm or a Tarn storm cell
+// played the same explosion sample, pitched down, about once a second, more often with several cells near. Now four recorded thunder
+// strikes (field recordings by Gregor Quendel and InspectorJ, CC BY, see CREDITS), never the same one twice running, and at most one
+// thunderclap every 2.5 s whatever is striking.
+let thunderAt = 0, thunderLast = 0;
+function thunder(vol) { const now = performance.now(); if (now - thunderAt < 2500) return; thunderAt = now; let k = 1 + M.floor(M.random() * (thunderLast ? 3 : 4)); if (thunderLast && k >= thunderLast) k++; thunderLast = k; sfx('thunder' + k, vol, rnd(.85, 1.05)) }
 async function loadSfx(onp) {
   let n = 0; const raw = {};
   await Promise.all(SFX_LIST.map(async k => { try { raw[k] = await (await fetch('sfx/' + (SFX_V[k] || '') + k + '.mp3')).arrayBuffer() } catch (e) { } onp && onp(++n / SFX_LIST.length) }));
@@ -4477,7 +4483,7 @@ function updEvents(dt) {
       S.zap = rnd(.5, 1.6); const a = V3(rnd(-1, 1), rnd(-.4, .4), rnd(-1, 1)).multiplyScalar(S.R * .8), b = a.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(300));
       const strike = inside && M.random() < .25; if (strike) b.copy(P.pos).sub(EV.pos);
       S.bolt.geometry.setFromPoints([a, a.clone().lerp(b, .3).add(V3(rnd(-40, 40), rnd(-40, 40), rnd(-40, 40))), a.clone().lerp(b, .65).add(V3(rnd(-40, 40), rnd(-40, 40), rnd(-40, 40))), b]);
-      S.bolt.material.opacity = 1; S.bolt.visible = true; flash(b.clone().add(EV.pos), [.8, .85, 2.5], 4); sfx('boom', .35 * (1 - M.min(1, d / 3000)) + .1, rnd(.4, .6));
+      S.bolt.material.opacity = 1; S.bolt.visible = true; flash(b.clone().add(EV.pos), [.8, .85, 2.5], 4); thunder(.55 * (1 - M.min(1, d / 3000)) + .14);
       if (strike) { damageShip(P, 18, null, P.pos); addTrauma(.25) }
     }
     if (inside) { P.sh = M.max(0, P.sh - dt * 7); if (!EV.inSaid) { EV.inSaid = true; banner('Inside The Storm', 'Shields draining · radar static') } }
@@ -4760,7 +4766,38 @@ function say(k, force) {
     if (MUSG) { const t = AC.currentTime; MUSG.gain.cancelScheduledValues(t); MUSG.gain.setTargetAtTime(SAVE.set.music * .55 * .45, t, .08); MUSG.gain.setTargetAtTime(SAVE.set.music * .55, t + dur, .4) }
   }
   denBusy = now + dur + .3; denCurPri = pri;
-  const el = $('sub'); el.innerHTML = `<b>D.E.N.I.S.E. AI</b>${DEN.t[kk][j]}`; el.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), (dur + .6) * 1000);
+  subShow('<b>D.E.N.I.S.E. AI</b>', DEN.t[kk][j], dur, .6);
+}
+// ----- subtitles (Dec 19, Jacob: "Text from some lines from Denise are longer than the text box") -----
+// The box holds two lines; long lines (her four-sentence introduction, story lines) were cut off. A long line is now shown as a run of
+// captions, each one or two lines, split at sentence ends (then commas, then words) and timed by length against the recording, the way
+// film subtitles do it.
+function subChunks(text, max) {
+  const parts = [], out = []; let sen = []; // sentences, word by word: a word ending . ! or ? closes one, except initials like D.E.N.I.S.E.
+  for (const w of text.split(/\s+/)) { if (!w) continue; sen.push(w); if (/[.!?]["')\]]*$/.test(w) && !/^([A-Z]\.){2,}$/.test(w)) { parts.push(sen.join(' ')); sen = [] } }
+  if (sen.length) parts.push(sen.join(' '));
+  const push = t => { t = t.trim(); if (!t) return;
+    if (t.length <= max) { out.push(t); return }
+    const c = t.lastIndexOf(', ', max); // a long sentence: break at a comma, else between words
+    const at = c > max * .4 ? c + 1 : (t.lastIndexOf(' ', max) > 0 ? t.lastIndexOf(' ', max) : max);
+    push(t.slice(0, at)); push(t.slice(at)) };
+  let cur = '';
+  for (const p of parts) { const t = p.trim(); if (!t) continue; if (cur && (cur + ' ' + t).length <= max) cur += ' ' + t; else { if (cur) push(cur); cur = t } }
+  push(cur); return out.length ? out : [text];
+}
+function subShow(label, text, dur, tail) {
+  const el = $('sub'); clearTimeout(say.t); clearTimeout(subShow.t);
+  // how many characters fit on two lines of the box as it is laid out now (it is narrower on phones)
+  const fs = parseFloat(getComputedStyle(el).fontSize) || 13, w = parseFloat(getComputedStyle(el).maxWidth) || 420;
+  const perLine = M.max(24, M.floor((w - 22) / (fs * .5))), max = M.max(40, perLine * 2 - 22);
+  const ch = subChunks(text, max), tot = ch.reduce((a, c) => a + c.length, 0);
+  let i = 0;
+  const next = () => {
+    el.innerHTML = (i === 0 ? label : label.replace('<b', '<b style="opacity:.55"')) + ch[i]; el.classList.add('on');
+    if (++i < ch.length) subShow.t = setTimeout(next, dur * 1000 * ch[i - 1].length / tot);
+    else say.t = setTimeout(() => el.classList.remove('on'), (dur * ch[i - 1].length / tot + tail) * 1000);
+  };
+  next();
 }
 // ----- radio calls from a dying warship's crew (Dec 13): Kokoro voices through a radio filter, static and squelch; the last call is cut off by the blast -----
 const RAD_T = { r1: ['Bridge', 'Reactor containment is failing! All decks, report!'], r2: ['Engineering', "Engineering is gone! We've lost the whole aft section!"],
@@ -4780,7 +4817,7 @@ function playClip(k, who, text, cls, force) {
     const s = AC.createBufferSource(); s.buffer = buf; const g = AC.createGain(); g.gain.value = 1.1; s.connect(g); g.connect(SFXG); s.start();
     const dur = buf.duration, now = performance.now() / 1000; denBusy = M.max(denBusy, now + dur + .4); denCurPri = 3; radBusy = now + dur + .4;
     if (MUSG) { const t = AC.currentTime; MUSG.gain.cancelScheduledValues(t); MUSG.gain.setTargetAtTime(SAVE.set.music * .55 * .45, t, .08); MUSG.gain.setTargetAtTime(SAVE.set.music * .55, t + dur, .4) }
-    const el = $('sub'); el.innerHTML = `<b${cls ? ` class="${cls}"` : ''}>${who}</b>${text}`; el.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), (dur + .3) * 1000);
+    subShow(`<b${cls ? ` class="${cls}"` : ''}>${who}</b>`, text, dur, .3);
   });
   return true;
 }
@@ -5944,48 +5981,80 @@ function radarStatic(R, k) { // a few specks all the time inside the storm; a fu
 }
 
 // ================= cockpit view =================
-let COCK = null, cockCtx = null, cockTex = null, cockT = 0;
+// (Dec 19, Jacob: "Cockpit needs a hard overhaul. I want more detail and I want it to be as nice as the rest of this game") The cockpit was a
+// handful of boxes drawn in code. It is now "Spacefighter Cockpit (Wasp Interdictor)" by Comrade1280 (Sketchfab, CC BY 4.0, see CREDITS):
+// a modelled and painted fighter tub with canopy frame, side consoles, cabling, throttle, stick and three screens. It loads the first time
+// the cockpit view is used, so it costs nothing to pilots who fly in chase view. The three screens are live (shields and hull, speed and
+// drive state, a radar and the target), the stick follows your steering and the throttle lever your throttle.
+let COCK = null, cockCtx = null, cockTex = null, cockT = 0, cockLoad = null, CKP = null;
+const CK_S = 3.4, CK_EYE = V3(0, 2.7, -1.3); // model scale (its tub is about a metre wide; scaled up so nothing sits inside the camera's near plane) and the pilot's eye in model space
 function buildCockpit() {
-  const g = new THREE.Group();
-  const dark = new THREE.MeshStandardMaterial({ color: 0x232c3a, metalness: .65, roughness: .5, normalMap: TEX.metal_n, normalScale: new THREE.Vector2(.4, .4) });
-  const trim = new THREE.MeshStandardMaterial({ color: 0x4a5870, metalness: .85, roughness: .3 });
-  const glowC = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x47d7ff).multiplyScalar(1.6), toneMapped: false });
-  const glowA = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffbf3c).multiplyScalar(1.4), toneMapped: false });
-  // dashboard
-  const dash = new THREE.Mesh(new THREE.BoxGeometry(3.8, .6, 1.2), dark); dash.position.set(0, -1.12, -1.55); dash.rotation.x = -.32; g.add(dash);
-  const lip = new THREE.Mesh(new THREE.BoxGeometry(3.8, .05, .05), glowC); lip.position.set(0, -.83, -1.0); g.add(lip);
-  // the main screen shows shields, hull, speed and the target
-  const c = document.createElement('canvas'); c.width = 768; c.height = 192; cockCtx = c.getContext('2d');
-  cockTex = new THREE.CanvasTexture(c); cockTex.colorSpace = THREE.SRGBColorSpace;
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .425), new THREE.MeshBasicMaterial({ map: cockTex, toneMapped: false })); scr.position.set(0, -.86, -1.38); scr.rotation.x = -.5; g.add(scr);
-  const bez = new THREE.Mesh(new THREE.BoxGeometry(1.82, .5, .04), trim); bez.position.set(0, -.875, -1.4); bez.rotation.x = -.5; g.add(bez);
-  // side panels with buttons
-  for (const s of [-1, 1]) {
-    const sp = new THREE.Mesh(new THREE.BoxGeometry(.9, .5, .9), dark); sp.position.set(s * 1.55, -.95, -1.15); sp.rotation.set(-.3, -s * .35, 0); g.add(sp);
-    for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.08, .02, .05), i % 3 === 0 ? glowA : glowC); b.position.set(s * (1.38 + (i % 3) * .13), -.69, -1.05 - M.floor(i / 3) * .14); b.rotation.copy(sp.rotation); g.add(b) }
-    // canopy pillars
-    const p = new THREE.Mesh(new THREE.BoxGeometry(.1, 2.9, .14), trim); p.position.set(s * 1.62, .15, -1.95); p.rotation.set(-.22, 0, s * .36); g.add(p);
-    const sill = new THREE.Mesh(new THREE.BoxGeometry(.45, .3, 3.2), dark); sill.position.set(s * 2.05, -.98, -.8); g.add(sill);
-  }
-  // canopy arch and spine
-  const arc = new THREE.Mesh(new THREE.TorusGeometry(2.1, .065, 6, 48, M.PI * .64), trim); arc.position.set(0, -.6, -2.1); arc.rotation.z = M.PI * .18; g.add(arc);
-  const spine = new THREE.Mesh(new THREE.BoxGeometry(.07, .07, 2.3), trim); spine.position.set(0, 1.5, -.95); g.add(spine);
-  // a faint reflection on the glass
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.2), new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: .035, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); glass.position.set(0, .3, -2.12); g.add(glass);
-  g.traverse(o => { if (o.isMesh) { o.renderOrder = 10; o.frustumCulled = false } });
-  g.visible = false; cam.add(g); COCK = g;
+  if (cockLoad) return; cockLoad = loadGlb('ck_wasp').then(sc => {
+    const g = new THREE.Group(), tilt = new THREE.Group(); g.add(tilt); tilt.add(sc);
+    // the model faces +z; the camera looks down its own -z. Turn it round, scale it, and put the pilot's eye on the camera
+    sc.rotation.y = M.PI; sc.scale.setScalar(CK_S); sc.position.set(0, -CK_EYE.y * CK_S, CK_EYE.z * CK_S);
+    tilt.rotation.x = .1; // tipped up a touch so the three screens sit in full view above the bottom controls
+    const parts = {};
+    sc.traverse(o => {
+      if (!o.isMesh) return; o.frustumCulled = false; o.renderOrder = 10;
+      const m = o.material;
+      if (/glass/.test(o.name)) { o.material = new THREE.MeshPhysicalMaterial({ color: 0xbfe6ff, metalness: 0, roughness: .05, transparent: true, opacity: .06, depthWrite: false, envMapIntensity: 1.4, side: THREE.DoubleSide }); o.renderOrder = 11 }
+      else if (m) { m.envMapIntensity = .9; if (m.emissiveMap) m.emissiveIntensity = 1.6 }
+      if (/monitors/.test(o.name)) parts.mon = o;
+      if (/steering/.test(o.name)) parts.stick = o;
+      if (/throttle/.test(o.name)) parts.thr = o;
+    });
+    // pivots at the base of the stick and the throttle lever, so they tilt the way a hand would move them
+    const pivot = (o, base) => { if (!o) return null; o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o); const pv = new THREE.Group(); o.parent.add(pv);
+      const w = V3((bb.min.x + bb.max.x) / 2, bb.min.y, (bb.min.z + bb.max.z) / 2); o.parent.worldToLocal(w); pv.position.copy(w); o.position.sub(w); pv.add(o); return pv };
+    sc.updateMatrixWorld(true); parts.stickP = pivot(parts.stick); parts.thrP = pivot(parts.thr);
+    // live screens: one canvas laid out to the screens' own texture layout (see drawCockScreen)
+    const c = document.createElement('canvas'); c.width = c.height = 512; cockCtx = c.getContext('2d');
+    cockTex = new THREE.CanvasTexture(c); cockTex.colorSpace = THREE.SRGBColorSpace; cockTex.flipY = false; cockTex.anisotropy = 4;
+    if (parts.mon) parts.mon.material = new THREE.MeshBasicMaterial({ map: cockTex, toneMapped: false, color: new THREE.Color(1.25, 1.25, 1.25) });
+    // a dim cabin lamp so the tub reads even with the sun behind you
+    const lamp = new THREE.PointLight(0x9fd0ff, 6, 9, 2); lamp.position.set(0, 1.2, 1.6); g.add(lamp);
+    const glow = new THREE.PointLight(0x6fd3e6, 3, 5, 2); glow.position.set(0, -1.1, -2.6); g.add(glow); // spill from the screens
+    CKP = parts; g.visible = false; cam.add(g); COCK = g; drawCockScreen(); warmCompile();
+  }).catch(e => { console.warn('cockpit', e); cockLoad = null });
 }
+// The screens' texture layout (v runs upward on the model, so each panel is drawn upside down here): left screen u .002-.394,
+// right screen u .41-.80, both v 0-.575; the wide centre screen u .003-.592, v .59-.834.
+function ckPanel(x, u0, u1, v0, v1, fn) { const S = 512, X = u0 * S, Y = v0 * S, W = (u1 - u0) * S, H = (v1 - v0) * S; x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip(); x.translate(X, Y + H); x.scale(1, -1); fn(W, H); x.restore() }
 function drawCockScreen() {
   const x = cockCtx, P = PLAYER; if (!x || !P) return;
-  x.fillStyle = '#04101c'; x.fillRect(0, 0, 768, 192);
-  x.strokeStyle = '#47d7ff55'; x.lineWidth = 2; x.strokeRect(6, 6, 756, 180);
-  const bar = (y, lbl, v, col) => { x.fillStyle = '#8ea3bd'; x.font = '600 22px "VA Body"'; x.fillText(lbl, 24, y + 18); x.fillStyle = '#ffffff18'; x.fillRect(120, y, 220, 20); x.fillStyle = col; x.fillRect(120, y, 220 * clamp(v, 0, 1), 20) };
-  bar(34, 'SHIELD', P.sh / P.shMax, '#47d7ff'); bar(74, 'HULL', P.hp / P.hpMax, P.hp < P.hpMax * .3 ? '#ff5a4a' : '#6ff0a0'); bar(114, 'BOOST', P.boost, '#ffbf3c');
-  x.fillStyle = '#47d7ff'; x.font = '400 54px "VA Head"'; x.textAlign = 'center'; x.fillText(M.round(P.vel.length()), 450, 100); x.font = '600 20px "VA Body"'; x.fillStyle = '#8ea3bd'; x.fillText('M/S', 450, 128);
-  const t = GAME.tgt; x.textAlign = 'left';
-  if (t) { const nm = t.pos ? t.name : partName(t); x.fillStyle = '#ff7a6a'; x.font = '400 22px "VA Head"'; x.fillText('TARGET', 560, 48); x.font = '600 20px "VA Body"'; x.fillStyle = '#fff'; x.fillText(nm.slice(0, 18), 560, 78); x.fillStyle = '#8ea3bd'; x.fillText(fmtD((t.pos || t.wpos).distanceTo(P.pos)), 560, 104); if (P.lockT >= 1) { x.fillStyle = '#ff3a2a'; x.font = '400 22px "VA Head"'; x.fillText('LOCKED', 560, 140) } }
-  else { x.fillStyle = '#4a5a70'; x.font = '600 20px "VA Body"'; x.fillText('NO TARGET', 560, 90) }
-  x.fillStyle = '#8ea3bd'; x.font = '600 18px "VA Body"'; x.fillText(`MSL ${P.misN}`, 24, 172);
+  const CY = '#6fd3e6', AM = '#f5b301', RD = '#ff5a4a', MU = '#7f93a6', BG = '#06101a';
+  x.fillStyle = BG; x.fillRect(0, 0, 512, 512);
+  const frame = (W, H) => { x.fillStyle = BG; x.fillRect(0, 0, W, H); x.strokeStyle = '#6fd3e640'; x.lineWidth = 3; x.strokeRect(5, 5, W - 10, H - 10); for (let y = 0; y < H; y += 4) { x.fillStyle = '#ffffff06'; x.fillRect(0, y, W, 1) } };
+  // left: shields, hull, boost, missiles
+  ckPanel(x, .002, .394, .002, .575, (W, H) => { frame(W, H);
+    x.font = '400 22px "VA Head"'; x.fillStyle = MU; x.textAlign = 'left'; x.fillText('SHIP', 16, 36);
+    const bar = (i, lbl, v, col) => { const bx = 18 + i * 62, top = 58, bh = H - 140; x.fillStyle = '#ffffff12'; x.fillRect(bx, top, 40, bh); const f = clamp(v, 0, 1); x.fillStyle = col; x.fillRect(bx, top + bh * (1 - f), 40, bh * f); for (let k = 1; k < 10; k++) { x.fillStyle = BG; x.fillRect(bx, top + bh * k / 10 - 1, 40, 3) } x.fillStyle = MU; x.font = '600 17px "VA Body"'; x.textAlign = 'center'; x.fillText(lbl, bx + 20, top + bh + 24) };
+    const hp = P.hp / P.hpMax; bar(0, 'SHD', P.sh / P.shMax, CY); bar(1, 'HULL', hp, hp < .3 ? RD : '#7fd49a'); bar(2, 'BST', P.boost, AM);
+    x.textAlign = 'left'; x.font = '400 26px "VA Head"'; x.fillStyle = P.misN ? '#eef0ea' : RD; x.fillText('MSL ' + P.misN, 16, H - 34);
+    if (hp < .3 && (performance.now() / 300 | 0) % 2) { x.fillStyle = RD; x.font = '400 22px "VA Head"'; x.textAlign = 'right'; x.fillText('HULL', W - 14, 36) } });
+  // right: radar and target
+  ckPanel(x, .41, .80, .002, .575, (W, H) => { frame(W, H);
+    const R = W / 2 - 22, cx = W / 2, cy = 26 + R, RANGE = 3000;
+    x.strokeStyle = '#6fd3e655'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.stroke(); x.beginPath(); x.arc(cx, cy, R / 2, 0, TAU); x.stroke();
+    const sw = (performance.now() / 1000 * 1.6) % TAU; x.strokeStyle = '#6fd3e6aa'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + M.cos(sw) * R, cy + M.sin(sw) * R); x.stroke();
+    _q2.copy(P.q).invert();
+    const dot = (p, col, sz) => { _v1.copy(p).sub(P.pos).applyQuaternion(_q2); let k = _v1.length() / RANGE; if (k > 1) { _v1.multiplyScalar(1 / k) } x.fillStyle = col; x.beginPath(); x.arc(cx - _v1.x / RANGE * R, cy - _v1.z / RANGE * R, sz, 0, TAU); x.fill() };
+    for (const st of CUR.stations) dot(st.st.pos, AM, 6);
+    for (const c of CAPS) if (c.alive) dot(c.pos, c.team === 1 ? RD : CY, 8);
+    for (const s of SHIPS_LIVE) if (!s.player) dot(s.pos, s.team === 1 ? RD : s.team === 2 ? '#d8dee6' : CY, s === GAME.tgt ? 6 : 4);
+    if (GAME.jam) for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(200,220,255,${M.random() * .5})`; x.fillRect(cx - R + M.random() * R * 2, cy - R + M.random() * R * 2, 2, 2) }
+    const t = GAME.tgt, ty = cy + R + 34; x.textAlign = 'left';
+    if (t) { const nm = t.pos ? t.name : partName(t); x.font = '400 20px "VA Head"'; x.fillStyle = P.lockT >= 1 ? RD : AM; x.fillText(P.lockT >= 1 ? 'LOCKED' : 'TARGET', 16, ty); x.font = '600 18px "VA Body"'; x.fillStyle = '#eef0ea'; x.fillText(String(nm).slice(0, 15), 16, ty + 26); x.fillStyle = MU; x.fillText(fmtD((t.pos || t.wpos).distanceTo(P.pos)), 16, ty + 50) }
+    else { x.font = '600 18px "VA Body"'; x.fillStyle = MU; x.fillText('NO TARGET', 16, ty + 20) } });
+  // centre: speed and drive
+  ckPanel(x, .003, .592, .59, .834, (W, H) => { frame(W, H);
+    const v = M.round(P.vel.length()); x.textAlign = 'left'; x.font = '400 70px "VA Head"'; x.fillStyle = '#eef0ea'; x.fillText(v, 22, H - 40); const vw = x.measureText(String(v)).width;
+    x.font = '600 20px "VA Body"'; x.fillStyle = MU; x.fillText('M/S', 30 + vw, H - 42);
+    const st = GAME.lane ? ['LANE', CY] : P.cruise === 2 ? ['CRUISE', CY] : P.cruise ? ['SPOOLING', AM] : P.boosting ? ['BOOST', AM] : ['THRUST ' + M.round(P.thr * 100) + '%', MU];
+    x.textAlign = 'right'; x.font = '400 28px "VA Head"'; x.fillStyle = st[1]; x.fillText(st[0], W - 20, 48);
+    x.font = '600 18px "VA Body"'; x.fillStyle = MU; x.fillText(CUR ? CUR.sys.name.toUpperCase() : '', W - 20, H - 42);
+    x.fillStyle = '#ffffff12'; x.fillRect(20, H - 26, W - 40, 8); x.fillStyle = AM; x.fillRect(20, H - 26, (W - 40) * clamp(P.thr, 0, 1), 8) });
   cockTex.needsUpdate = true;
 }
 function cockpitOn() { return SAVE.set.view === 1 && GAME.mode !== 'title' && PLAYER && PLAYER.alive && !GAME.dock }
@@ -6004,6 +6073,9 @@ function updCockpit(dt) {
   const fovT = fovFit(68 + (P.boosting ? 8 : 0) + (GAME.lane ? 16 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0));
   camFov += (fovT - camFov) * (1 - M.exp(-dt * 2.2)); cam.fov = camFov; cam.updateProjectionMatrix();
   shakeCam(dt);
+  if (CKP) { const k = 1 - M.exp(-dt * 10);
+    if (CKP.stickP) { CKP.stickP.rotation.x += (-(IN.pitch || 0) * .32 - CKP.stickP.rotation.x) * k; CKP.stickP.rotation.z += ((IN.roll || 0) * .3 + (IN.yaw || 0) * .22 - CKP.stickP.rotation.z) * k }
+    if (CKP.thrP) CKP.thrP.rotation.x += (((P.boosting ? 1.15 : P.thr) - .5) * .6 - CKP.thrP.rotation.x) * k }
   cockT -= dt; if (cockT <= 0) { cockT = .12; drawCockScreen() }
 }
 function toggleView() { SAVE.set.view = SAVE.set.view === 1 ? 0 : 1; save(); sfx('click', .5); banner(SAVE.set.view ? 'Cockpit View' : 'Chase View', ''); if (!SAVE.set.view) snapCam() }
@@ -6476,7 +6548,7 @@ function howDlg() {
 }
 function creditsDlg() {
   dialog('Credits', `<p style="font-size:14px"><b>Void Ace</b> is an original game. Gameplay ideas inspired by classic space combat and space trading games.</p>
-  <p class="mut" style="font-size:13px"><b>Ships, turrets:</b> Quaternius Ultimate Spaceships and Turret Pack (quaternius.com), CC0.<br><b>Reaper, Northstar, Delta, Lancer, Wraith, Corsair:</b> "Death Row Spaceship" by blacknibogamestudio, "Northstar Fighter Ship" by bcfbox, "MAX Delta DL Spaceship" by miru302, "Cool Spaceship With Logo" by forbesandrew602, "Silver Wing" by VertaScan and "Space Ship" by yanix, from Sketchfab, CC BY 4.0, reduced for the game.<br><b>Hull textures:</b> ambientCG MetalPlates013 and Metal032, CC0.<br><b>Sound effects:</b> from the Sonniss GDC game audio bundles (royalty-free): Rescopic Sound, BluezoneCorp, David Dumais, Chupapsound, CB Sounddesign, 344 Audio, Mechanical Wave, InMotionAudio, Justsoundeffects, Doex Studio.<br><b>Co-pilot voice:</b> original lines, voiced with Piper TTS and the LibriTTS voice model (CC BY 4.0).<br><b>Music:</b> Tanner Helland (github.com/tannerhelland/free-music), CC BY 4.0: Deeper, From Here, Daybreak, Defiance, Syntheticity, Assault on Mist Castle, Cyaron's Gate, Retribution, Destiny, Dark Knight, Now or Never. "Out There" by yd and "Space Music" by mrpoly (OpenGameArt), CC0. Kevin MacLeod (incompetech.com), CC BY 4.0: Cipher, Shiny Tech.<br><b>Code:</b> three.js (MIT). <b>Fonts:</b> Big Shoulders Display and Big Shoulders Stencil (Patric King), Barlow Semi Condensed (Jeremy Tribby), all SIL OFL.</p>`, [['Close', '']]);
+  <p class="mut" style="font-size:13px"><b>Ships, turrets:</b> Quaternius Ultimate Spaceships and Turret Pack (quaternius.com), CC0.<br><b>Cockpit:</b> "Spacefighter Cockpit (Wasp Interdictor)" by Comrade1280, from Sketchfab, CC BY 4.0.<br><b>Reaper, Northstar, Delta, Lancer, Wraith, Corsair:</b> "Death Row Spaceship" by blacknibogamestudio, "Northstar Fighter Ship" by bcfbox, "MAX Delta DL Spaceship" by miru302, "Cool Spaceship With Logo" by forbesandrew602, "Silver Wing" by VertaScan and "Space Ship" by yanix, from Sketchfab, CC BY 4.0, reduced for the game.<br><b>Hull textures:</b> ambientCG MetalPlates013 and Metal032, CC0.<br><b>Sound effects:</b> from the Sonniss GDC game audio bundles (royalty-free): Rescopic Sound, BluezoneCorp, David Dumais, Chupapsound, CB Sounddesign, 344 Audio, Mechanical Wave, InMotionAudio, Justsoundeffects, Doex Studio.; storm thunder from field recordings by Gregor Quendel (CC BY 4.0) and InspectorJ, www.jshaw.co.uk (CC BY 3.0)<br><b>Co-pilot voice:</b> original lines, voiced with Piper TTS and the LibriTTS voice model (CC BY 4.0).<br><b>Music:</b> Tanner Helland (github.com/tannerhelland/free-music), CC BY 4.0: Deeper, From Here, Daybreak, Defiance, Syntheticity, Assault on Mist Castle, Cyaron's Gate, Retribution, Destiny, Dark Knight, Now or Never. "Out There" by yd and "Space Music" by mrpoly (OpenGameArt), CC0. Kevin MacLeod (incompetech.com), CC BY 4.0: Cipher, Shiny Tech.<br><b>Code:</b> three.js (MIT). <b>Fonts:</b> Big Shoulders Display and Big Shoulders Stencil (Patric King), Barlow Semi Condensed (Jeremy Tribby), all SIL OFL.</p>`, [['Close', '']]);
 }
 $('credits').onclick = () => creditsDlg();
 $('tSet').onclick = () => { sfx('click', .5); settingsDlg() };
@@ -7220,7 +7292,7 @@ function commsNext() {
     const left = denCurPri === 9 ? 0 : denBusy - .3 - performance.now() / 1000;
     if (left > .05 && left <= 6) { denCurPri = 9; CM.cur = setTimeout(commsNext, (left + .05) * 1000); return } // priority 9 keeps her from starting another line while the scene waits
     if (left > 6) { try { if (DEN.src) DEN.src.stop() } catch (e) { } DEN.src = null; DEN.tok = (DEN.tok || 0) + 1 }
-    clearTimeout(say.t); $('sub').classList.remove('on');
+    clearTimeout(say.t); clearTimeout(subShow.t); $('sub').classList.remove('on');
   }
   const it = CM.q.shift(), el = $('comms');
   if (!it) { el.classList.remove('on'); return }
@@ -7920,14 +7992,14 @@ function updStorm(dt) {
   let inside = false;
   for (const C of F.cells) {
     C.cloud.rotation.y += dt * .02; C.lit = M.max(0, (C.lit || 0) - dt * 4); C.cloud.material.opacity = .1 + .22 * C.lit; const bm = C.bolt.material; bm.opacity = M.max(0, bm.opacity - dt * 5); C.bolt.visible = bm.opacity > 0;
-    const d = P.pos.distanceTo(C.c); if (d < C.R) inside = true;
+    const d = P.pos.distanceTo(C.c); if (d < C.R + (F.inside ? 250 : 0)) inside = true; // a little give at the edge, so skimming it doesn't flip the banner and click over and over
     if ((C.zap -= dt) > 0 || d > C.R + 4000) continue;
     C.zap = rnd(.6, 2.2);
     const a = V3(rnd(-1, 1), rnd(-.4, .4), rnd(-1, 1)).multiplyScalar(C.R * .75).add(C.c), strike = d < C.R && M.random() < .3;
     const b = strike ? P.pos.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(30)) : a.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(300, 700)));
     const j = a.distanceTo(b) * .08, pts = [a]; for (let k = 1; k < 4; k++) pts.push(a.clone().lerp(b, k / 4).add(V3(rnd(-j, j), rnd(-j, j), rnd(-j, j)))); pts.push(b);
     C.bolt.geometry.setFromPoints(pts); bm.opacity = 1; C.bolt.visible = true; C.lit = 1; flash(b, [.8, .85, 2.5], 5);
-    sfx('boom', .35 * (1 - M.min(1, b.distanceTo(P.pos) / 4000)) + .08, rnd(.35, .5));
+    thunder(.55 * (1 - M.min(1, b.distanceTo(P.pos) / 4000)) + .12);
     for (const s of SHIPS_LIVE) if (s.alive && s.pos.distanceTo(b) < 70) { damageShip(s, s.player ? 40 : 60, null, b.clone()); if (s.player) addTrauma(.3) }
     if (M.random() < .3) { const o = dropPod(b.clone(), 'com', { k: 'ion', q: 1 }); o.v.multiplyScalar(.2) } // charged by the strike: ion crystals
   }
@@ -8318,6 +8390,9 @@ Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, ws
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'New cockpit view: a fully modelled fighter cockpit with live screens (shields and hull, radar and target, speed), and a stick and throttle that move with you',
+  'Long co-pilot lines are split into captions timed to her voice, so nothing is cut off',
+  'Storm lightning plays real thunder, varied and less often, instead of one sound repeating',
   'Loading screens: jumps, docking, launching and starting a mode show where you are going, with the system\'s picture, what it is, and a pilot tip or local intel',
   'Shield overload: keep shooting a warship or pirate base shield to fill the meter and knock it down for 12 seconds. Close passes fill it twice as fast',
   'Every weapon reaches 200 m further: guns 600 m, missile lock 1.2 km, Drilling Laser 1.2 km',

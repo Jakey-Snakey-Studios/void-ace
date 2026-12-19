@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.13.6 public; 0.15.0 on the test page (Dec 19)
+Current version: 0.16.0 public and test page (Dec 19)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -26,6 +26,10 @@ Jacob's notes, Dec 16:
 - [ ] tools/mem_budget.py stops on the tex/v123 folder (housekeeping item below fixes it)
 
 Jacob's notes, Dec 19:
+- [x] 0.16.0: everything from 0.14.0 to 0.15.0 went public (Jacob was on the public 0.13.6: Sell All still stopping partway, the Systems button still there)
+- [x] 0.16.0: cockpit overhaul: modelled cockpit (Comrade1280, CC BY) with live screens, stick and throttle. Jacob to judge on the iPad mini: how much of the view the console takes (eye height and tilt are CK_EYE and the tilt in src/g_play.js)
+- [x] 0.16.0: long D.E.N.I.S.E. lines overflowed the subtitle box: split into timed captions
+- [x] 0.16.0: repeating sound flying through a nebula: storm lightning repeated one explosion sample about once a second; now four recorded thunder strikes, at most one per 2.5 s. If Jacob still hears it, ask which system
 - [x] 0.15.0 (test page): loading screens for jumps, docking, launching, mode start and respawn: each system's own picture (shot in the game, tools/mkloadart.js), name, status tags, description, and a pilot tip or local intel. Jacob to judge on the iPad mini: how long they stay up (jump 1.6 s, dock and launch 1.1 s, mode start 1.8 s)
 
 World expansion (Jacob, Dec 13: "expand the feel of the game now that gameplay and graphics are good"; compared with Galaxy on Fire 2, Void Ace wins on combat, GoF2 on a lived-in world). Audit: 24 systems with their own skies and one-line descriptions, a working trade economy, mining and reputation, but 11 systems have no gameplay of their own and most descriptions promise things you never meet. Plan, a batch at a time, each on the test page first:

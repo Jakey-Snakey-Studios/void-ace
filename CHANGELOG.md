@@ -2,6 +2,21 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.16.0 (Dec 19, 2026; public)
+
+Everything from the test page goes public in this update: the Flight Deck menus, the Sell All fix and the Systems button removal (0.14.0), the Drilling Laser changes (0.14.1), radar static and the longer weapon range (0.14.2), shield overload (0.14.3) and loading screens (0.15.0). The public game was still on 0.13.6, which is why those changes seemed not to have happened. New in this update:
+
+Cockpit overhaul ("Cockpit needs a hard overhaul. I want more detail and I want it to be as nice as the rest of this game"):
+- The cockpit view is a new, fully modelled fighter cockpit: a painted, weathered tub with side consoles, vents, cabling, a canopy frame, throttle, stick and three screens. It replaces the old one made of plain blocks. Model: "Spacefighter Cockpit (Wasp Interdictor)" by Comrade1280 (Sketchfab, CC BY 4.0).
+- The three screens are live. Left: shield, hull and boost bars and your missile count, with the hull flashing when it is low. Right: a sweeping radar with stations, warships and fighters, and your target's name, range and lock. Centre: your speed, the drive state (Thrust, Boost, Spooling, Cruise, Lane), the throttle and the system name.
+- The stick moves with your steering and the throttle lever with your throttle and boost.
+- A dim cabin light and screen glow, so the cockpit still reads with the sun behind you.
+- The cockpit loads the first time you switch to cockpit view, so it costs nothing if you always fly in chase view.
+
+Fixes:
+- D.E.N.I.S.E. lines too long for the subtitle box are now shown as a run of captions, split at the ends of sentences and timed to her voice, so nothing is cut off. The same goes for radio calls.
+- Storms: the lightning in ion storms and Tarn's storm cells played the same explosion sound about once a second, more often with several cells near, so it sounded like one noise repeating. It now plays four real thunder recordings, never the same one twice running, and no more than one every 2.5 seconds. Skimming the edge of a Tarn storm cell no longer flips the Storm Lane banner and click on and off.
+
 ## 0.15.0 (Dec 19, 2026; test page)
 
 Loading screens ("Here needs to be loading screens"):

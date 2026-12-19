@@ -323,6 +323,9 @@ Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, ws
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'New cockpit view: a fully modelled fighter cockpit with live screens (shields and hull, radar and target, speed), and a stick and throttle that move with you',
+  'Long co-pilot lines are split into captions timed to her voice, so nothing is cut off',
+  'Storm lightning plays real thunder, varied and less often, instead of one sound repeating',
   'Loading screens: jumps, docking, launching and starting a mode show where you are going, with the system\'s picture, what it is, and a pilot tip or local intel',
   'Shield overload: keep shooting a warship or pirate base shield to fill the meter and knock it down for 12 seconds. Close passes fill it twice as fast',
   'Every weapon reaches 200 m further: guns 600 m, missile lock 1.2 km, Drilling Laser 1.2 km',

@@ -22,7 +22,7 @@ function commsNext() {
     const left = denCurPri === 9 ? 0 : denBusy - .3 - performance.now() / 1000;
     if (left > .05 && left <= 6) { denCurPri = 9; CM.cur = setTimeout(commsNext, (left + .05) * 1000); return } // priority 9 keeps her from starting another line while the scene waits
     if (left > 6) { try { if (DEN.src) DEN.src.stop() } catch (e) { } DEN.src = null; DEN.tok = (DEN.tok || 0) + 1 }
-    clearTimeout(say.t); $('sub').classList.remove('on');
+    clearTimeout(say.t); clearTimeout(subShow.t); $('sub').classList.remove('on');
   }
   const it = CM.q.shift(), el = $('comms');
   if (!it) { el.classList.remove('on'); return }

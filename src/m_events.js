@@ -100,7 +100,7 @@ function updEvents(dt) {
       S.zap = rnd(.5, 1.6); const a = V3(rnd(-1, 1), rnd(-.4, .4), rnd(-1, 1)).multiplyScalar(S.R * .8), b = a.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(300));
       const strike = inside && M.random() < .25; if (strike) b.copy(P.pos).sub(EV.pos);
       S.bolt.geometry.setFromPoints([a, a.clone().lerp(b, .3).add(V3(rnd(-40, 40), rnd(-40, 40), rnd(-40, 40))), a.clone().lerp(b, .65).add(V3(rnd(-40, 40), rnd(-40, 40), rnd(-40, 40))), b]);
-      S.bolt.material.opacity = 1; S.bolt.visible = true; flash(b.clone().add(EV.pos), [.8, .85, 2.5], 4); sfx('boom', .35 * (1 - M.min(1, d / 3000)) + .1, rnd(.4, .6));
+      S.bolt.material.opacity = 1; S.bolt.visible = true; flash(b.clone().add(EV.pos), [.8, .85, 2.5], 4); thunder(.55 * (1 - M.min(1, d / 3000)) + .14);
       if (strike) { damageShip(P, 18, null, P.pos); addTrauma(.25) }
     }
     if (inside) { P.sh = M.max(0, P.sh - dt * 7); if (!EV.inSaid) { EV.inSaid = true; banner('Inside The Storm', 'Shields draining · radar static') } }

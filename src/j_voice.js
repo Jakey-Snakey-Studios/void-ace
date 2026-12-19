@@ -82,7 +82,38 @@ function say(k, force) {
     if (MUSG) { const t = AC.currentTime; MUSG.gain.cancelScheduledValues(t); MUSG.gain.setTargetAtTime(SAVE.set.music * .55 * .45, t, .08); MUSG.gain.setTargetAtTime(SAVE.set.music * .55, t + dur, .4) }
   }
   denBusy = now + dur + .3; denCurPri = pri;
-  const el = $('sub'); el.innerHTML = `<b>D.E.N.I.S.E. AI</b>${DEN.t[kk][j]}`; el.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), (dur + .6) * 1000);
+  subShow('<b>D.E.N.I.S.E. AI</b>', DEN.t[kk][j], dur, .6);
+}
+// ----- subtitles (Dec 19, Jacob: "Text from some lines from Denise are longer than the text box") -----
+// The box holds two lines; long lines (her four-sentence introduction, story lines) were cut off. A long line is now shown as a run of
+// captions, each one or two lines, split at sentence ends (then commas, then words) and timed by length against the recording, the way
+// film subtitles do it.
+function subChunks(text, max) {
+  const parts = [], out = []; let sen = []; // sentences, word by word: a word ending . ! or ? closes one, except initials like D.E.N.I.S.E.
+  for (const w of text.split(/\s+/)) { if (!w) continue; sen.push(w); if (/[.!?]["')\]]*$/.test(w) && !/^([A-Z]\.){2,}$/.test(w)) { parts.push(sen.join(' ')); sen = [] } }
+  if (sen.length) parts.push(sen.join(' '));
+  const push = t => { t = t.trim(); if (!t) return;
+    if (t.length <= max) { out.push(t); return }
+    const c = t.lastIndexOf(', ', max); // a long sentence: break at a comma, else between words
+    const at = c > max * .4 ? c + 1 : (t.lastIndexOf(' ', max) > 0 ? t.lastIndexOf(' ', max) : max);
+    push(t.slice(0, at)); push(t.slice(at)) };
+  let cur = '';
+  for (const p of parts) { const t = p.trim(); if (!t) continue; if (cur && (cur + ' ' + t).length <= max) cur += ' ' + t; else { if (cur) push(cur); cur = t } }
+  push(cur); return out.length ? out : [text];
+}
+function subShow(label, text, dur, tail) {
+  const el = $('sub'); clearTimeout(say.t); clearTimeout(subShow.t);
+  // how many characters fit on two lines of the box as it is laid out now (it is narrower on phones)
+  const fs = parseFloat(getComputedStyle(el).fontSize) || 13, w = parseFloat(getComputedStyle(el).maxWidth) || 420;
+  const perLine = M.max(24, M.floor((w - 22) / (fs * .5))), max = M.max(40, perLine * 2 - 22);
+  const ch = subChunks(text, max), tot = ch.reduce((a, c) => a + c.length, 0);
+  let i = 0;
+  const next = () => {
+    el.innerHTML = (i === 0 ? label : label.replace('<b', '<b style="opacity:.55"')) + ch[i]; el.classList.add('on');
+    if (++i < ch.length) subShow.t = setTimeout(next, dur * 1000 * ch[i - 1].length / tot);
+    else say.t = setTimeout(() => el.classList.remove('on'), (dur * ch[i - 1].length / tot + tail) * 1000);
+  };
+  next();
 }
 // ----- radio calls from a dying warship's crew (Dec 13): Kokoro voices through a radio filter, static and squelch; the last call is cut off by the blast -----
 const RAD_T = { r1: ['Bridge', 'Reactor containment is failing! All decks, report!'], r2: ['Engineering', "Engineering is gone! We've lost the whole aft section!"],
@@ -102,7 +133,7 @@ function playClip(k, who, text, cls, force) {
     const s = AC.createBufferSource(); s.buffer = buf; const g = AC.createGain(); g.gain.value = 1.1; s.connect(g); g.connect(SFXG); s.start();
     const dur = buf.duration, now = performance.now() / 1000; denBusy = M.max(denBusy, now + dur + .4); denCurPri = 3; radBusy = now + dur + .4;
     if (MUSG) { const t = AC.currentTime; MUSG.gain.cancelScheduledValues(t); MUSG.gain.setTargetAtTime(SAVE.set.music * .55 * .45, t, .08); MUSG.gain.setTargetAtTime(SAVE.set.music * .55, t + dur, .4) }
-    const el = $('sub'); el.innerHTML = `<b${cls ? ` class="${cls}"` : ''}>${who}</b>${text}`; el.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), (dur + .3) * 1000);
+    subShow(`<b${cls ? ` class="${cls}"` : ''}>${who}</b>`, text, dur, .3);
   });
   return true;
 }
