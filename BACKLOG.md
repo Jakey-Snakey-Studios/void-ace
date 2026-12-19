@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.18.1 public and test page (Dec 19)
+Current version: 0.18.1 public; 0.19.0 on the test page (Dec 19)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -45,7 +45,9 @@ World expansion (Jacob, Dec 13: "expand the feel of the game now that gameplay a
 - [x] 0.13.1 (test page): Batch 2, more signatures: The Pale's dead survey fleet (salvage among drifting hulks), Scorch salvage gangs working the wrecks, Tarn gas skimmers and storm lanes, Lumen ice fields, Meridian warships on the slips
 - [ ] Tarn storm lanes, found making the 0.13 clip reel (Dec 16): from inside a cell each strike whites out the whole screen (the cloud flashes brighter) and the bolt itself never shows; it is a 1 px line. From outside, the cells flash but the bolts are hard to see. Wants a thicker, glowing bolt (a strip like the beams) and a softer cloud flash up close. Look on the PC first, then the iPad mini
 - [ ] Later art pass: a modelled dry-dock gantry for Meridian and a purpose-built gas skimmer for Tarn (both use stand-ins from the game's own parts today)
-- [ ] Batch 3, reasons to fly between fights: station job boards that match each system (Lumen wants medicine, Bastion buys weapons), hauling and mining contracts, a few rare-goods runs
+- [x] 0.19.0 (test page): Batch 3, reasons to fly between fights: supply runs on every station board for what that station needs (and where to buy it cheap), hauling jobs that fill the hold, mining contracts for this system's own ore, rare-goods runs at five stations (flight-time clock, half pay if late, cargo hunters on the way)
+- [x] 0.19.0 (test page): Jacob, Dec 19: events too close together or overlapping, a job dropped in mid-warship fight. Nothing new starts while a fight, event, raid or warship (7 km) is on; 90 s of quiet after it ends; job hails wait for the quiet and hold their offer until the shooting stops
+- [ ] Jacob plays 0.19.0 on the iPad: do the supply, haul and rare-run pays feel right next to bounties (numbers only so far; tested at Rank 4 and Rank 50), and is 90 s of quiet after a fight the right gap
 - [ ] Batch 4, factions you can read at a glance: each faction's fighters in their own colours and markings, Red Fang mercenaries in Harrow, Dominion scouts in Vigil
 
 Jacob's Fleet Battle notes, Dec 13 (0.12.5):

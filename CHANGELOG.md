@@ -2,6 +2,23 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.19.0 (Dec 19, 2026; test page)
+
+Reasons to fly between fights (Batch 3):
+- Every station's job board now posts a Supply Run for what that station needs, in its own words: Lumen's clinics want medicine, Fort Bastion buys weapons for the garrison, Tarn needs engine spares after the storms, Rustmarket melts down scrap. The card says where the goods are cheapest and how many jumps away. Buy them, bring them, dock: it pays well above market.
+- Hauling jobs: a load of something the station makes, for a station one to four jumps away that wants it. The freight fills part of your hold until you dock there, and the job is refused if your hold is too full.
+- Mining contracts now ask for an ore that this system's own asteroid fields hold, and name the field.
+- Rare-goods runs at five stations (from Rank 2): Glacier Honey from Lumen, Storm Glass from Tarn, Promenade Silk from Halcyon, Lantern Pearls from Lantern Deep and a prototype drive core from Meridian. Flight time is on the clock (docked time does not count), late delivery pays half, and once per system on the way a pack that heard about the cargo may come looking.
+- A station's supply run and any rare run always show on its board.
+
+Events no longer pile up ("events keep happening too close together or overlap... let events end, add a timer"):
+- One rule for every random encounter, event, station raid, pirate nest and job hail: nothing new starts while a fight or an event is on (fighters or missiles on you, a raid, an event, a warship within 7 km), and after it all ends there are 90 seconds of quiet before the next one. The quiet used to start when an encounter began, so a long fight used it all up.
+- A freighter's job hail only looked for fighters close by, so it could pop up in the middle of a warship fight. Now it waits for the quiet, and if a fight starts while the freighter is still talking, the job offer is held until the shooting stops.
+
+Fixes:
+- Metal hull finishes threw an error since 0.12.8 (a note in the code swallowed a line). They apply again.
+- Mission lines no longer say "Travel to the The Brink system".
+
 ## 0.18.1 (Dec 19, 2026; public)
 
 Warship weak points out in the open ("Make sure the soft points that need to be destroyed are all exposed and not hidden behind something"):

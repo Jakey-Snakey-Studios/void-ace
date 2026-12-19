@@ -26,11 +26,22 @@ function updMood(dt) {
 // (Dec 15, Jacob: "spread out random encounters more") pirate packs, events (distress calls, convoys, derelicts, storms, warships) and station
 // raids each ran on their own clock and could land on top of each other. Now they share one rule: nothing new starts while another one is
 // going on or hostiles are close, and after one starts the next waits at least ENC_GAP seconds. Each clock also runs about half as fast.
-const ENC_GAP = 100;
-function encBusy() { return (GAME.quietT || 0) > 0 || !!GAME.raid || !!EV || hostileNear(3000) }
-function encMark() { GAME.quietT = ENC_GAP }
+// (Dec 19, Jacob: "events keep happening too close together or overlap... let events end, add a timer") The quiet timer used to start when an
+// encounter began, so a long fight used it up and the next one could land the moment the last fighter died. A freighter's job hail only looked for
+// fighters within 2.5 km, so it could pop up mid-fight with a warship. Now encActive() is one test for "something is going on" (an event, a raid,
+// hostiles or missiles on you, a warship within 7 km, the fleet battle), the quiet timer is held full while it is true and only counts down once
+// everything has ended, and job hails wait for it too.
+const ENC_GAP = 90;
+function encActive() {
+  const P = PLAYER; if (!P) return false;
+  if (GAME.raid || EV || hostileNear(3000) || MISSILES.some(k => k.tgt === P)) return true;
+  for (const c of WSH) if (c.pos.distanceTo(P.pos) < 7000) return true; // still fighting, or still going down
+  const B = GAME.battle; return !!(B && !B.won && !B.quiet && P.pos.length() < 5500);
+}
+function encBusy() { return (GAME.quietT || 0) > 0 || encActive() }
+function encMark() { GAME.quietT = M.max(GAME.quietT || 0, ENC_GAP) }
 function updEncounters(dt) {
-  if (GAME.quietT > 0 && GAME.mode === 'camp' && !GAME.docked) GAME.quietT -= dt;
+  if (GAME.mode === 'camp' && !GAME.docked && PLAYER && PLAYER.alive) { if (encActive()) GAME.quietT = M.max(GAME.quietT || 0, ENC_GAP); else if (GAME.quietT > 0) GAME.quietT -= dt }
   if (GAME.mode !== 'camp' || !PLAYER || !PLAYER.alive || GAME.lane || GAME.jump || GAME.dock || GAME.tut) return;
   const S = SYS[CUR.id]; if (S.battle) return;
   const nearSt = CUR.stations.some(s => s.st.pos.distanceTo(PLAYER.pos) < 3200);
@@ -44,7 +55,7 @@ function updEncounters(dt) {
     }
   }
   for (const F of CUR.fields) {
-    const f = F.f; if (!f.pirates || GAME.fieldsDone.has(f.name)) continue;
+    const f = F.f; if (!f.pirates || GAME.fieldsDone.has(f.name) || encBusy()) continue; /* a nest waits until the last fight is over and the quiet has passed */
     if (PLAYER.pos.distanceTo(f.pos) < f.r + 1200) { GAME.fieldsDone.add(f.name); const n = 2 + (M.random() < S.hostile ? 1 : 0); const pk = spawnPack(f.pos.clone().add(V3(rnd(-f.r, f.r) * .4, 0, rnd(-f.r, f.r) * .4)), n, 'pir', 'nest'); for (const s of pk) { s.state = 'patrol'; s.tgt = null; s.wp = f.pos.clone() } }
   }
   // tidy up far-away stragglers
@@ -323,6 +334,11 @@ Object.assign(window.__nl, { mountPart, BREAKS, spawnWarship, WSH, WS_KIND, hero
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Station job boards ask for what each station needs: Lumen wants medicine, Fort Bastion buys weapons, Tarn needs engine spares, and the board says where to buy it cheap',
+  'Hauling jobs fill your hold with someone else\'s freight for a station up to four jumps away',
+  'Rare-goods runs at five stations: Glacier Honey, Storm Glass, Promenade Silk, Lantern Pearls and a prototype drive core, against the clock, with cargo hunters on the way',
+  'Mining contracts ask for an ore found in that system\'s own asteroid fields',
+  'Events no longer pile up: nothing new starts while a fight or event is on, and 90 seconds of quiet follow the end of each one. Job offers wait until the shooting stops',
   'Warship weak points moved into the open: no gun, generator or reactor hides in a trench or behind the engines any more',
   'Warship shields down: every hit anywhere goes to the hull, and the collapse bursts the bubble with a shockwave and a chain of explosions down the hull',
   'Warships mount real railgun cannons, beam emplacements and point-defence guns (the station guns) instead of the old blocky turrets',

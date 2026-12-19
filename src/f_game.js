@@ -176,14 +176,19 @@ function genMissions(stId) {
   list.length = 1; // keep one bounty
   list.push({ id: 'pat' + SAVE.done, kind: 'patrol', sys, pts: [0, 1, 2].map(i => { const a = r(i + 20) * TAU, d = 4000 + r(i + 30) * 6000; return { x: M.cos(a) * d, y: (r(i + 40) - .5) * 600, z: M.sin(a) * d } }), n: 3, reward: CR * (2600), risk: 'Medium', title: 'Patrol Run', desc: `Fly three nav points in the ${SYS[sys].name} system and deal with anything waiting there.` });
   list.push({ id: 'as' + SAVE.done, kind: 'assault', sys: 'front', reward: CR * (15000), risk: 'Extreme', title: `Fleet Assault: ${capShort()}`, desc: `Join the battle in the Frontline system. Destroy the ${capShort()}'s four shield generators, break its hull to half, then destroy its reactor.` });
-  const pool = [...list.slice(1), ...extra].sort((a, b) => r(a.id.length + b.reward) - .5); const out = [list[0], ...pool.slice(0, 4)];
+  // (Batch 3) the station's own supply run and any rare run always show; the rest are drawn from the pool
+  const pins = extra.filter(m => m.pin), pool = [...list.slice(1), ...extra.filter(m => !m.pin)].sort((a, b) => r(a.id.length + b.reward) - .5); const out = [list[0], ...pins, ...pool.slice(0, pins.length > 1 ? 2 : 3)];
   return story ? [story, ...out] : out;
 }
 function missionPos(m) { const q = mpos(m); if (q) return q; if (m.kind === 'patrol') { const p = m.pts[M.min(m.step || 0, 2)]; return V3(p.x, p.y, p.z) } if (m.kind === 'assault') return V3(0, 150, 2400); return V3(m.pos.x, m.pos.y, m.pos.z) }
-function acceptMission(m) { SAVE.mission = Object.assign({}, m, { step: 0, spawned: false });
+function acceptMission(m) {
+  if (m.load && cargoCap() - cargoUsed() < m.load) { banner('Not Enough Room', `This job needs ${fmtT(m.load)} free in your hold. Sell or drop some cargo first`); sfx('alert', .4, .7); return false }
+  SAVE.mission = Object.assign({}, m, { step: 0, spawned: false });
   // the story charts its own jump holes, and its fortress is always standing
   if (m.story !== undefined) { storyFind(m.story); if (m.kind === 'raid' && SAVE.bases) delete SAVE.bases[m.base] }
-  if (m.kind === 'deliver') banner('Package Loaded', 'Deliver it by docking at ' + stationName(m.to)); save(); setObj(); sfx('alert', .5); if (m.story !== undefined) storyScene(m.story, 'start'); else say('mission', true) }
+  if (m.kind === 'deliver') banner('Package Loaded', 'Deliver it by docking at ' + stationName(m.to));
+  if (m.kind === 'haul') banner('Freight Loaded', `${fmtT(m.load)} of ${COM[m.k].n} for ${stationName(m.to)}`);
+  if (m.kind === 'rare') banner('Rare Cargo Aboard', `${m.item} for ${stationName(m.to)}. The clock is running`); save(); setObj(); sfx('alert', .5); if (m.story !== undefined) storyScene(m.story, 'start'); else say('mission', true) }
 // a story chapter's warship (m.ws): it must be sunk before the chapter is done
 const misLeft = () => SHIPS_LIVE.some(s => s.tag === 'mis') || wsLeft('mis');
 function misWarship(m, pos) { if (!m.ws || m.wsUp) return; m.wsUp = 1; const k = m.ws; spawnWarship(k.k, pos, PLAYER.pos.clone(), { tag: 'mis', short: k.short, tough: k.tough }); setTimeout(() => banner('Warship Inbound', `${WS_KIND[k.k].name} ${k.short}`), 2600) }
@@ -192,7 +197,7 @@ function checkMission() {
   if (m.kind === 'bounty' || (m.kind === 'patrol' && m.step >= 2)) { if (!misLeft()) completeMission() }
 }
 function completeMission() {
-  const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' || m.kind === 'pod' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 5 / CR);
+  const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' || m.kind === 'pod' || m.kind === 'supply' || m.kind === 'haul' || m.kind === 'rare' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 5 / CR);
   if (m.story !== undefined) setTimeout(() => storyScene(m.story, 'end'), 1400);
   if (m.story !== undefined && m.story === SAVE.story) { SAVE.story++; storyFind(SAVE.story); const A = ACTS[actOf(m.story)], actEnd = m.story === A[2], last = SAVE.story >= STORY.length;
     setTimeout(() => banner(actEnd ? `${A[0]} Complete` : m.story === 0 ? 'Prologue Complete' : `Chapter ${m.story} Complete`, actEnd || last ? A[3] : `Next: ${STORY[SAVE.story].t}`), 3200) }
@@ -451,7 +456,7 @@ function setObj() {
   if (GAME.raid) { t.textContent = 'Station Under Attack'; s.textContent = `Defend ${GAME.raid.st.st.name}: ${GAME.raid.ships.filter(x => x.alive).length} raiders`; return }
   if (GAME.tut === 1) { t.textContent = 'Station Under Attack'; s.textContent = 'Shoot down the pirate raiders'; return }
   if (GAME.tut === 2) { t.textContent = 'Head Inside'; s.textContent = 'Fly to Haven Station and dock'; return }
-  if (m) { const ms = mineSys(m); t.textContent = m.title; s.textContent = ms !== CUR.id ? `Travel to the ${SYS[ms].name} system` : m.kind === 'patrol' ? `Nav point ${M.min(3, (m.step || 0) + 1)} of 3` : m.kind === 'assault' ? `Destroy the ${m.short || capShort()}` : m.kind === 'escort' ? (m.spawned ? 'Protect the convoy' : 'Meet the convoy') : m.kind === 'defend' ? (m.spawned ? `Hold out: wave ${m.wave || 1} of ${m.waves}` : 'Get to the station') : m.kind === 'ace' ? `Hunt down ${m.name}` : m.kind === 'deliver' ? 'Dock to deliver the package' : m.kind === 'pod' ? podHint() : m.kind === 'mine' ? ((SAVE.cargo[m.k] || 0) >= m.q ? 'Dock to deliver the ore' : `Mine ${COM[m.k].n}: ${SAVE.cargo[m.k] || 0} of ${m.q}`) : 'Destroy the targets'; return }
+  if (m) { const ms = mineSys(m); t.textContent = m.title; s.textContent = ms !== CUR.id ? `Travel to ${/^The /.test(SYS[ms].name) ? "" : "the "}${SYS[ms].name} system` : m.kind === 'patrol' ? `Nav point ${M.min(3, (m.step || 0) + 1)} of 3` : m.kind === 'assault' ? `Destroy the ${m.short || capShort()}` : m.kind === 'escort' ? (m.spawned ? 'Protect the convoy' : 'Meet the convoy') : m.kind === 'defend' ? (m.spawned ? `Hold out: wave ${m.wave || 1} of ${m.waves}` : 'Get to the station') : m.kind === 'ace' ? `Hunt down ${m.name}` : m.kind === 'deliver' ? 'Dock to deliver the package' : m.kind === 'pod' ? podHint() : m.kind === 'mine' ? ((SAVE.cargo[m.k] || 0) >= m.q ? 'Dock to deliver the ore' : `Mine ${COM[m.k].n}: ${SAVE.cargo[m.k] || 0} of ${m.q}`) : m.kind === 'supply' ? ((SAVE.cargo[m.k] || 0) >= m.q ? `Dock at ${stationName(m.st)} to deliver` : `Buy ${COM[m.k].n}${m.buy ? ' at ' + stationName(m.buy) : ''}: ${SAVE.cargo[m.k] || 0} of ${m.q}`) : m.kind === 'haul' ? `Dock at ${stationName(m.to)} to unload` : m.kind === 'rare' ? `Dock at ${stationName(m.to)}${m.left > 0 ? ` · ${M.floor(m.left / 60)}:${String(M.floor(m.left % 60)).padStart(2, '0')} left` : ' · late, half pay'}` : 'Destroy the targets'; return }
   t.textContent = SYS[CUR.id].name + ' System'; s.textContent = 'Free flight. Open the map to set a course.';
 }
 // nav beacon: a glowing ring and light pillar at the current waypoint

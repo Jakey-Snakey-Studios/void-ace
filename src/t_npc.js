@@ -142,7 +142,7 @@ function updChatter(dt) {
     if (!s.amb || !s.alive || s.amb.chat) continue; const d = s.pos.distanceTo(P.pos); if (d > 650) continue;
     s.amb.chat = 1;
     // a big contact that turns into a job: a freighter or patrol hails you, now and then, when you have no job on
-    if (hailT <= 0 && !SAVE.mission && !hostileNear(2500) && (CUR.fields.length || escStation(s))) { hailT = rnd(200, 320); hail(s); return }
+    if (hailT <= 0 && !SAVE.mission && !encBusy() && (CUR.fields.length || escStation(s))) { hailT = rnd(200, 320); hail(s); return } // (Dec 19) never mid-fight or straight after one
     if (chatT <= 0 && M.random() < .55) { chatT = rnd(22, 40); radio(s.name, s.fac === 'trd' ? 'Freighter' : 'Coalition Patrol', s.fac === 'trd' ? '#d0d8e0' : '#47d7ff', pick(CHAT[s.fac])) }
     return;
   }
@@ -173,5 +173,7 @@ function hail(s) {
     const n = 2 + (SAVE.done > 4 ? 1 : 0) + (M.random() < .4 ? 1 : 0), pos = F.pos.clone().add(V3(F.r * .5, 0, -F.r * .3));
     m = { id: 'hail' + Date.now(), kind: 'bounty', sys: CUR.id, pos: { x: pos.x, y: pos.y, z: pos.z }, n, reward: CR * (1600 + n * 800), risk: n <= 2 ? 'Low' : n <= 3 ? 'Medium' : 'High', title: fill(H.title), desc: `${n} ${H.who} fighters near the ${F.name}. Asked for by the ${nm}.` };
   }
-  setTimeout(() => { if (SAVE.mission || !PLAYER || !PLAYER.alive || GAME.mode !== 'camp' || anyPanel()) return; dialog('Incoming Job', `<p style="font-size:15px"><b>${m.title}</b></p><p style="font-size:14px">${m.desc}</p><p class="am" style="font-size:14px">Reward ${fmt(m.reward)} cr · Risk ${m.risk}</p>`, [['Accept Job', 'am', () => { acceptMission(m); setWaypointToMission() }], ['Decline', 'alt', () => radio(s.name, role, col, 'Understood. Fly safe.')]]) }, H.lines.length * 3600 + 600);
+  // the offer comes after the talking. If a fight has started by then (or a menu is open), it holds the offer until things are calm, for up to two minutes
+  let tries = 0; const offer = () => { if (SAVE.mission || !PLAYER || !PLAYER.alive || GAME.mode !== 'camp') return; if (encActive() || anyPanel() || CM.cur) { if (++tries < 40) setTimeout(offer, 3000); return } dialog('Incoming Job', `<p style="font-size:15px"><b>${m.title}</b></p><p style="font-size:14px">${m.desc}</p><p class="am" style="font-size:14px">Reward ${fmt(m.reward)} cr · Risk ${m.risk}</p>`, [['Accept Job', 'am', () => { acceptMission(m); setWaypointToMission() }], ['Decline', 'alt', () => radio(s.name, role, col, 'Understood. Fly safe.')]]) };
+  setTimeout(offer, H.lines.length * 3600 + 600);
 }

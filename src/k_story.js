@@ -80,7 +80,7 @@ grantRewards(true); /* saves already past a reward rank get it on load */
 // metal hull finishes: tint every lit hull material toward the finish and make it read as real metal
 function applyFinish(obj, key) {
   const F = FINISH[key]; if (!F || !obj) return; const tc = new THREE.Color(F.c);
-  obj.traverse(o => { if (!o.isMesh || !o.material || o.userData.turret || (o.userData.kit && !/kit_paint/.test(o.material.name))) return; // upgrade parts: only their painted panels take the finish const mats = Array.isArray(o.material) ? o.material : [o.material];
+  obj.traverse(o => { if (!o.isMesh || !o.material || o.userData.turret || (o.userData.kit && !/kit_paint/.test(o.material.name))) return; /* upgrade parts: only their painted panels take the finish */ const mats = Array.isArray(o.material) ? o.material : [o.material];
     const out = mats.map(m => { if (!m.isMeshStandardMaterial) return m; const n = m.clone(); n.map = null; n.color.copy(tc); if (n.normalScale) n.normalScale.multiplyScalar(.18); n.metalness = F.m; /* the paint map goes; panel lines stay in the normal map */ n.roughness = F.r; n.envMapIntensity = M.max(n.envMapIntensity || 1, 1.3); if (F.e && n.emissive && !n.emissiveMap) n.emissive.setHex(F.e); return n });
     o.material = Array.isArray(o.material) ? out : out[0] });
 }
@@ -157,10 +157,85 @@ function extraMissions(stId, r) {
   // pay grows with the number of jumps, now that the far stations can be six or more gates away
   const jumps = to ? M.max(0, (sysPath(sys, stationSys(to.id)) || [sys]).length - 1) : 0;
   if (to) out.push({ id: 'del' + SAVE.done, kind: 'deliver', to: to.id, reward: CR * (2200 + (jumps ? 1800 + (jumps - 1) * 900 : 0)), risk: jumps > 3 ? 'Medium' : 'Low', title: `Courier: ${to.name}`, desc: `Carry a sealed package to ${to.name}${jumps ? `, ${jumps} jump${jumps > 1 ? 's' : ''} away in ${SYS[stationSys(to.id)].name}` : ''}. No questions asked. Pirates may come asking.` });
-  // mining contract
-  const want = { haven_st: 'nio', freeport: 'gold', veil_obs: 'crys' }[stId] || 'iron', q = 6 + rk;
-  out.push({ id: 'min' + SAVE.done, kind: 'mine', st: stId, k: want, q, reward: M.round(COM[want].p * q * 1.6), risk: 'Low', title: `Mining Contract: ${COM[want].n}`, desc: `Bring ${q} ${COM[want].n} to ${st.name}. Shoot glowing ore-rich asteroids to find it. Pays well above market.` });
+  // mining contract (Batch 3): an ore that this system's own fields hold, the one the station pays most for, so the field is a short flight away
+  const ores = []; for (const f of SYS[sys].fields) for (const k of ORE[f.name] || []) if (COM[k] && COM[k].cat === 'Ore' && !ores.some(o => o[0] === k)) ores.push([k, f]);
+  const pay = (MARKET[stId] || {}).pay || {}; ores.sort((a, b) => (pay[b[0]] || 1) - (pay[a[0]] || 1) || COM[b[0]].p - COM[a[0]].p);
+  const [want, wf] = ores.length ? ores[M.floor(r(50) * M.min(2, ores.length))] : [{ haven_st: 'nio', freeport: 'gold', veil_obs: 'crys' }[stId] || 'iron', null];
+  const q = M.max(4, M.min(30, M.round((5 + rk) * 115 * CR / COM[want].p * (COM[want].w < 1 ? 1.4 : 1))));
+  out.push({ id: 'min' + SAVE.done, kind: 'mine', st: stId, k: want, q, reward: M.round(COM[want].p * q * 1.6 * (pay[want] || 1)), risk: 'Low', title: `Mining Contract: ${COM[want].n}`, desc: `Bring ${q} ${COM[want].n} to ${st.name}. ${wf ? `The ${wf.name} in this system has it: shoot` : 'Shoot'} glowing ore-rich asteroids to find it. Pays well above market.` });
+  out.push(...boardJobs(stId, sys, st, r, rk));
   return out;
+}
+
+// ================= Batch 3 (Dec 19): reasons to fly between fights =================
+// Every station's board now posts what that station needs (Lumen wants medicine, Fort Bastion buys weapons), hauling jobs that fill your hold
+// with someone else's freight, and at a few stations a rare-goods run against the clock. All of them finish when you dock at the buyer.
+const ST_WANT = {
+  haven_st: ['data', 'Haven Command is buying intercepted data. Sealed, unread, no questions.'],
+  freeport: ['arms', 'Freeport\'s militia is short of rifles after the last raid.'],
+  veil_obs: ['crys', 'The observatory\'s sensor arrays run on Void Crystals, and they are running low.'],
+  tarsis_ref: ['food', 'The refinery crews have been on half rations for a week.'],
+  aurora_ex: ['lux', 'Aurora\'s brokers have inner-world buyers waiting on luxury goods.'],
+  meridian_yd: ['nio', 'The dry docks need Niobium for the jump-drive cores on the slipways.'],
+  lumen_port: ['med', 'Lumen\'s clinics are short of medical supplies. Frostbite season.'],
+  fort_bastion: ['arms', 'Fort Bastion buys weapons for the border garrison.'],
+  tarn_skim: ['parts', 'Storm lightning keeps frying the skimmer engines. Tarn needs spares.'],
+  rustmarket: ['scrap', 'Rustmarket\'s smelters will melt down every tonne of scrap you bring.'],
+  solace_st: ['med', 'The sanctuary\'s wards are full and the medicine is running out.'],
+  halcyon_prom: ['lux', 'The Promenade shops want luxury goods for the season.'],
+  sunwell: ['ion', 'Sunwell\'s labs burn through Ion Crystals faster than anyone can mine them.'],
+  farpoint: ['food', 'Farpoint\'s miners are a long way from the nearest farm.'],
+  lowlight: ['data', 'Lowlight\'s brokers buy stolen data and never ask whose it was.'],
+  harrow_deep: ['arms', 'The Harrow gangs pay top price for guns, and they pay on time.'],
+  vigil_post: ['data', 'Vigil Array wants Dominion data for the listening post.'],
+  lantern_deep: ['crys', 'Lantern\'s deep labs grow lattices from Void Crystals.'],
+};
+// rare goods: made at one station, wanted far away, and they spoil (or the buyer walks) if you are slow
+const RARE = {
+  lumen_port: { n: 'Glacier Honey', t: 4, to: ['halcyon_prom', 'aurora_ex', 'sunwell'], d: 'Honey from the ice-farm hives, worth more than gold on the inner worlds.' },
+  tarn_skim: { n: 'Storm Glass', t: 3, to: ['lantern_deep', 'sunwell', 'veil_obs'], d: 'Glass fused by lightning inside the storm lanes. The labs pay a fortune for clean pieces.' },
+  halcyon_prom: { n: 'Promenade Silk', t: 3, to: ['farpoint', 'harrow_deep', 'lowlight'], d: 'Spun silk for the frontier rich. Nobody out there admits to wanting it.' },
+  lantern_deep: { n: 'Lantern Pearls', t: 2, to: ['halcyon_prom', 'aurora_ex', 'haven_st'], d: 'Glowing pearls grown in the deep labs. They fade if they sit in a hold too long.' },
+  meridian_yd: { n: 'Prototype Drive Core', t: 6, to: ['fort_bastion', 'vigil_post', 'haven_st'], d: 'A prototype jump core for the Navy. The shipyard wants it fitted before the Dominion hears of it.' },
+};
+const stDock = id => { const s = SYS[stationSys(id)].stations.find(x => x.id === id); return s.pos.clone().add(V3(0, 0, 420)) };
+const jumpsTo = (a, b) => { const p = sysPath(a, b); return p ? p.length - 1 : -1 };
+const allStations = () => { const o = []; for (const k in SYS) for (const s of SYS[k].stations) o.push(s); return o };
+// the nearest station that sells a good cheap (by jumps from here)
+function sellerOf(k, fromSys) { let best = null, bj = 99; for (const s of allStations()) { if (!(MARKET[s.id] && MARKET[s.id].sell[k])) continue; const j = jumpsTo(fromSys, stationSys(s.id)); if (j >= 0 && j < bj) { bj = j; best = s } } return best }
+function boardJobs(stId, sys, st, r, rk) {
+  const out = [], free = cargoCap() - cargoUsed();
+  // supply run: what this station needs
+  const W = ST_WANT[stId];
+  if (W) { const k = W[0], sl = sellerOf(k, sys), mul = (MARKET[stId].pay[k] || 1.2), q = M.max(4, M.min(M.floor(cargoCap() * .6 / COM[k].w), M.round((1800 + rk * 200) * CR / COM[k].p)));
+    out.push({ id: 'sup' + stId + SAVE.done, kind: 'supply', st: stId, k, q, buy: sl ? sl.id : null, reward: M.round(COM[k].p * q * mul * 1.35 + 800 * CR), risk: 'Low', pin: 1, title: `Supply Run: ${COM[k].n}`,
+      desc: `${W[1]} Bring ${q} ${COM[k].n} to ${st.name}.${sl ? ` Cheapest at ${sl.name}${sl.id === stId ? '' : `, ${jumpsTo(sys, stationSys(sl.id))} jump${jumpsTo(sys, stationSys(sl.id)) === 1 ? '' : 's'} away`}.` : ''} Pays well above market.` }) }
+  // hauling: a load of something this station makes, for a station 1 to 4 jumps away that pays for it
+  const makes = Object.keys((MARKET[stId] || {}).sell || {}).filter(k => COM[k].cat === 'Trade' || COM[k].cat === 'Ore' || COM[k].cat === 'Salvage');
+  const dests = []; for (const s of allStations()) { if (s.id === stId) continue; const j = jumpsTo(sys, stationSys(s.id)); if (j < 1 || j > 4) continue; for (const k of makes) if (MARKET[s.id] && MARKET[s.id].pay[k]) dests.push([s, k, j]) }
+  if (dests.length) { const [d, k, j] = dests[M.floor(r(60) * dests.length)], t = M.max(20, M.min(M.round(cargoCap() * .55), 40 + rk * 12));
+    out.push({ id: 'haul' + stId + SAVE.done, kind: 'haul', to: d.id, k, load: t, reward: M.round(CR * (1400 + t * 22 + j * 1300 + rk * 250)), risk: j > 2 ? 'Medium' : 'Low', title: `Haul: ${COM[k].n} To ${d.name}`,
+      desc: `${t} t of ${COM[k].n} for ${d.name}, ${j} jump${j > 1 ? 's' : ''} away in ${SYS[stationSys(d.id)].name}. It fills ${t} t of your hold until you dock there.${free < t ? ` You have ${M.floor(free)} t free now.` : ''}` }) }
+  // rare goods: only at the stations that make them, from Rank 2
+  const R = RARE[stId];
+  if (R && rk >= 2) { const to = R.to.map(id => [id, jumpsTo(sys, stationSys(id))]).filter(([, j]) => j > 0), pk = to[M.floor(r(70) * to.length)];
+    if (pk) { const [id, j] = pk, secs = 300 + j * 180;
+      out.push({ id: 'rare' + stId + SAVE.done, kind: 'rare', to: id, item: R.n, load: R.t, left: secs, reward: M.round(CR * (4500 + j * 2200 + rk * 600)), risk: j > 3 ? 'High' : 'Medium', rank: 2, pin: 1, title: `Rare Run: ${R.n}`,
+        desc: `${R.d} Get ${R.t} t of it to ${stationName(id)}, ${j} jumps away, within ${M.round(secs / 60)} minutes of flight. Late pays half, and word of the cargo gets around.` }) } }
+  return out;
+}
+// the rare run's clock (flight time only) and the hunters who hear about the cargo
+function updRare(m, dt) {
+  if (GAME.docked || GAME.mode !== 'camp') return;
+  if (m.left > 0) { const s0 = M.ceil(m.left); m.left -= dt; if (M.ceil(m.left) !== s0) setObj();
+    if (m.left <= 0) { m.reward = M.round(m.reward / 2); banner('Running Late', 'The buyer will only pay half now'); sfx('alert', .4, .8); save() } }
+  // once per system on the way (not the buyer's own), a pack that heard about the cargo may come looking: only when nothing else is going on
+  if (!m.hunt) m.hunt = []; const id = CUR.id;
+  if (id === stationSys(m.to) || m.hunt.includes(id) || GAME.lane || GAME.jump || encBusy()) return;
+  m.huntT = (m.huntT || 0) + dt; if (m.huntT < 25) return; m.huntT = 0; m.hunt.push(id);
+  if (M.random() > .45 + SYS[id].hostile * .4) return;
+  const P = PLAYER, c = P.pos.clone().addScaledVector(fwdOf(P, _v4), 1800).add(V3(rnd(-400, 400), rnd(-120, 120), rnd(-400, 400)));
+  spawnPack(c, 2 + (rankOf() > 5 ? 1 : 0), SYS[id].ghosts ? 'dom' : 'pir', 'enc'); encMark(); say('hostile', true); banner('Cargo Hunters', `Someone talked about the ${m.item}`);
 }
 
 // ----- running the new kinds -----
@@ -168,10 +243,12 @@ function mpos(m) {
   if (m.kind === 'escort') { const cv = SHIPS_LIVE.filter(s => s.tag === 'convoy'); if (cv.length) return cv[0].pos.clone(); return V3(m.from.x, m.from.y, m.from.z) }
   if (m.kind === 'deliver') { const s = stationSys(m.to), st = SYS[s].stations.find(x => x.id === m.to); return st.pos.clone().add(V3(0, 0, 420)) }
   if (m.kind === 'pod') { if (m.got) { const st = SYS[m.sys].stations.find(x => x.id === m.to); return st.pos.clone().add(V3(0, 0, 420)) } return V3(m.pos.x, m.pos.y, m.pos.z) }
+  if (m.kind === 'haul' || m.kind === 'rare') return stDock(m.to);
+  if (m.kind === 'supply') { if ((SAVE.cargo[m.k] || 0) >= m.q || !m.buy) return stDock(m.st); return stDock(m.buy) }
   if (m.kind === 'mine') { const have = SAVE.cargo[m.k] || 0; if (have >= m.q) { const st = SYS[stationSys(m.st)].stations.find(x => x.id === m.st); return st.pos.clone().add(V3(0, 0, 420)) } const f = mineField(m.k); return f ? f.f.pos.clone() : V3() }
   return null;
 }
-function mineSys(m) { if (m.kind === 'deliver') return stationSys(m.to); if (m.kind === 'mine') { if ((SAVE.cargo[m.k] || 0) >= m.q) return stationSys(m.st); const f = mineField(m.k); return f ? f.sys : stationSys(m.st) } return m.sys }
+function mineSys(m) { if (m.kind === 'deliver' || m.kind === 'haul' || m.kind === 'rare') return stationSys(m.to); if (m.kind === 'supply') return stationSys((SAVE.cargo[m.k] || 0) >= m.q || !m.buy ? m.st : m.buy); if (m.kind === 'mine') { if ((SAVE.cargo[m.k] || 0) >= m.q) return stationSys(m.st); const f = mineField(m.k); return f ? f.sys : stationSys(m.st) } return m.sys }
 function mineField(k) { for (const s in SYS) for (const f of SYS[s].fields) if ((ORE[f.name] || []).includes(k)) return { sys: s, f }; return null }
 function failMission(why) { const m = SAVE.mission; if (!m) return; SAVE.mission = null; save(); banner('Mission Failed', why); say('death', true); setObj(); for (const s of [...SHIPS_LIVE]) if (s.tag === 'convoy') { s.tag = null } }
 // lost pod jobs (0.12.3): the pod in space while the job is on and you are in its system
@@ -208,7 +285,8 @@ function updMission2(dt) {
   if (MPOD && (!m || m.kind !== 'pod' || m.id !== MPOD.id || m.got || MPOD.sys !== CUR.id)) podDrop();
   if (!m || !P || !P.alive) return;
   if (m.kind === 'pod' && m.sys === CUR.id) { updPod(m, P, dt); return }
-  if (m.kind === 'deliver' || m.kind === 'mine') return; // finished on docking
+  if (m.kind === 'rare') { updRare(m, dt); return }
+  if (m.kind === 'deliver' || m.kind === 'mine' || m.kind === 'supply' || m.kind === 'haul') return; // finished on docking
   if (m.sys !== CUR.id) return;
   if (m.kind === 'escort') {
     const from = V3(m.from.x, m.from.y, m.from.z), to = V3(m.to.x, m.to.y, m.to.z);
@@ -258,5 +336,6 @@ function dockMission(stId) {
   const m = SAVE.mission; if (!m) return;
   if (m.kind === 'deliver' && m.to === stId) { setTimeout(() => completeMission(), 900) }
   if (m.kind === 'pod' && m.got && m.to === stId) { setTimeout(() => completeMission(), 900) }
-  if (m.kind === 'mine' && m.st === stId && (SAVE.cargo[m.k] || 0) >= m.q) { SAVE.cargo[m.k] -= m.q; if (!SAVE.cargo[m.k]) delete SAVE.cargo[m.k]; setTimeout(() => completeMission(), 900) }
+  if ((m.kind === 'haul' || m.kind === 'rare') && m.to === stId) { m.load = 0; setTimeout(() => completeMission(), 900) }
+  if ((m.kind === 'mine' || m.kind === 'supply') && m.st === stId && (SAVE.cargo[m.k] || 0) >= m.q) { SAVE.cargo[m.k] -= m.q; if (!SAVE.cargo[m.k]) delete SAVE.cargo[m.k]; setTimeout(() => completeMission(), 900) }
 }

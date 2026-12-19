@@ -105,7 +105,7 @@ const MOD_TXT = { gun: 'damage', shd: 'shields', hull: 'hull', eng: 'speed', mis
 if (!SAVE.cargo) SAVE.cargo = {}; if (!SAVE.mods) SAVE.mods = {};
 const modPct = k => SAVE.mods[k] ? SAVE.mods[k].pct / 100 : 0;
 for (const k in SAVE.cargo) if (!COM[k]) delete SAVE.cargo[k];
-const cargoUsed = () => M.round(Object.entries(SAVE.cargo).reduce((a, [k, q]) => a + q * (COM[k] ? COM[k].w : 1), 0) * 100) / 100; // tonnes
+const cargoUsed = () => M.round((Object.entries(SAVE.cargo).reduce((a, [k, q]) => a + q * (COM[k] ? COM[k].w : 1), 0) + ((SAVE.mission && SAVE.mission.load) || 0)) * 100) / 100; // tonnes, with a hauling job's freight (Batch 3)
 const cargoCap = () => (SHIP_CARGO[SAVE.ship] || 20) * 8 + 80 * (SAVE.upg.cargo || 0) + 40 * perk('bak'); // tonnes: a big hold, and each Cargo Hold level adds 80 t
 const fmtT = t => (t < 10 ? M.round(t * 100) / 100 : M.round(t * 10) / 10).toLocaleString() + ' t';
 // add as much of an item as fits; returns how many went in
