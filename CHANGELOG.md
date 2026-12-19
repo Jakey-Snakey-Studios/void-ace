@@ -2,6 +2,13 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.18.0 (Dec 19, 2026; public)
+
+Warships ("When the shields drop make the entire ship take damage to the hull. Nice and easy. Make it flashy" and "The turrets are ugly, are you using the weapon assets we have"):
+- While a warship's shields are down, overloaded or with every generator shot off, every hit anywhere on it goes to the hull, guns and generators included. The boss bar says "Shields Down · Every Hit Counts".
+- The shield collapse is a show: the bubble flares and bursts outward, a cyan shockwave sweeps off the ship, a chain of explosions runs the length of the hull with fires left burning, the hull flashes, the screen shakes and the hull loses 5%. Hits on the bare hull flare brighter while it is open.
+- Warship guns are now the Sketchfab weapons from the studio library that the stations already use, replacing the blocky Quaternius turrets: railgun cannons on the decks (they recoil and fire from the real barrel, with a muzzle flash), the railgun emplacement for the beam cannons, and the rotary point-defence gun for the flak.
+
 ## 0.17.0 (Dec 19, 2026; public)
 
 Warship fights reworked as arcade boss fights ("I couldn't kill the pirate capital ship. The hull wouldn't go down ... Take some cues from Japanese arcade shooters with giant bosses like Armored Core"):

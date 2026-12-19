@@ -17,7 +17,13 @@ function buildCap(o) {
   // turrets along the deck
   const tg = MODELS.turret_Laser_Quad;
   const tPos = o.team === 1 ? [[.36, .44, .3], [-.36, .44, .3], [.38, .36, -.12], [-.38, .36, -.12]] : [[.3, .42, .26], [-.3, .42, .26], [.32, .4, -.18], [-.32, .4, -.18]];
-  for (const [x, y, z] of tPos) { const t = tg.clone(); t.scale.setScalar(o.team === 1 ? 12 : 10); hpTint(t, .8); t.userData.turret = 1; add('turret', V3(x * w, y * h, z * L), 380, t, 22) }
+  // (Dec 19, Jacob: "The turrets are ugly, are you using the weapon assets we have") the deck guns are the Sketchfab railgun the stations
+  // mount (animated, it recoils when it fires), not the blocky Quaternius quad; the old one stays as the fallback
+  for (const [x, y, z] of tPos) {
+    let t = MODELS.sf_railgun ? sfModel('sf_railgun', o.team === 1 ? 44 : 36) : null, muz = null;
+    if (t) muz = sfTip(t); else { t = tg.clone(); t.scale.setScalar(o.team === 1 ? 12 : 10); hpTint(t, .8); t.userData.turret = 1 }
+    add('turret', V3(x * w, y * h, z * L), 380, t, 22).muz = muz;
+  }
   if (o.team === 1) {
     // four shield generators (two on the deck, two on the belly), kitbashed from real sci-fi kit pieces
     for (const [x, y, z] of [[-.2, .55, -.08], [.2, .55, -.08], [-.18, -.55, .02], [.18, -.55, .02]]) add('shield', V3(x * w, y * h, z * L), 450, (() => { const g = shieldGenObj(); g.scale.setScalar(1.45); return g })(), 34, V3(0, M.sign(y), 0)) /* 1.45x (was 1x, r 24) to keep their size on the bigger hull */;
@@ -239,7 +245,7 @@ function hitPart(pt, dmg, by, at) {
   // (Jacob, Dec 13: "should weak points be weaker and the hull the bullet sponge?") the reactor stays sealed until the hull is broken to half
   if (pt.kind === 'reactor' && c.hullMax && c.hull > c.hullMax * .5) { sparks(at, [1, .8, .5], 4); if (by && by.player && performance.now() - (c.sealMsg || 0) > 6000) { c.sealMsg = performance.now(); feed('<b>Reactor sealed</b>: break the hull below half to open it') } return }
   if (by && by.player) capSuppress(c, at);
-  hullHit(c, M.min(dmg, pt.hp) * PART_BLEED, by, at, true); pt.hp -= dmg; sparks(at, [1, .7, .3], 6); // (Dec 19) every hit on a gun or generator also wears the hull down, like a boss's parts feeding its life bar
+  hullHit(c, M.min(dmg, pt.hp) * (capShieldsUp(c) ? PART_BLEED : 1), by, at, true); if (!capShieldsUp(c)) c.flash = M.max(c.flash || 0, .45); /* (Dec 19, Jacob: "When the shields drop make the entire ship take damage to the hull") shields down: all of it */ pt.hp -= dmg; sparks(at, [1, .7, .3], 6); // (Dec 19) every hit on a gun or generator also wears the hull down, like a boss's parts feeding its life bar
   if (by && by.player) { HUDS.hitMark = .15; sfx('caphit', .55, 1, at, .08) }
   const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; if (IL.t <= 0) { IL.l.position.copy(at); IL.l.color.set(0xffa050); IL.l.intensity = 1400; IL.l.distance = 220; IL.t = .15 }
   if (pt.hp <= 0) {
@@ -271,6 +277,22 @@ function capFlash(c, dt) {
   const m = c.hullMat || (c.hullMat = (() => { let r = null; (c.hullBake || c.hullObj).traverse(o => { if (o.isMesh && !r) r = o.material }); return r })());
   if (m && m.emissive && (c.flash > 0 || c.flashOn)) { const n = performance.now(); c.flash = M.max(0, (c.flash || 0) - M.min(.05, (n - (c.flashN || n)) / 1000) * 6); c.flashN = n; const k = c.flash * c.flash * .16; /* real time, so the slow motion doesn't hold it */ m.emissive.setRGB(k, k * .92, k * .85); c.flashOn = c.flash > 0 }
   const r = c.reactor; if (r && r.alive && c.rOpen && r.obj && r.obj.children[0]) r.obj.children[0].material.emissiveIntensity = 3 + 2.5 * M.sin(performance.now() / 120);
+}
+// ----- shield collapse (Dec 19, Jacob: "make it flashy") -----
+// When the shields go down (overloaded or every generator shot off) the bubble bursts in a cyan shockwave, a chain of explosions
+// runs the length of the hull, the hull flashes and loses 5%, and from then until they come back every hit anywhere goes to the hull
+function capShieldBurst(c) {
+  if (!c.hullMax || c.hullMax > 1e8 || c.dying > 0) return;
+  const near = PLAYER && PLAYER.alive ? PLAYER.pos.distanceTo(c.pos) : 1e9;
+  shockwave(c.pos.clone(), c.L * .06, [.35, .8, 1.25]); /* the ring grows to 20x this */ flash(c.pos.clone(), [.5, 1, 1.5], c.L * .07); sfx('bigboom', .9, .7, c.pos); addTrauma(near < c.L * 3 ? .45 : .15); c.flash = 1;
+  c.burstT = performance.now(); c.burstQ = [];
+  for (let i = 0; i < 12; i++) { const dir = V3(rnd(-1, 1), rnd(-.7, .9), rnd(-1, 1)).normalize(), p = capHullPoint(c, dir.clone().multiplyScalar(c.L), dir.clone().negate()); if (p) c.burstQ.push({ t: 120 + i * 110 + rnd(-40, 40), off: p }) }
+  c.burstQ.sort((a, b) => a.t - b.t);
+  hullHit(c, c.hullMax * .05, null, c.pos, true);
+}
+function capBurstTick(c) {
+  if (!c.burstQ || !c.burstQ.length) return; const el = performance.now() - c.burstT;
+  while (c.burstQ.length && el >= c.burstQ[0].t) { const q = c.burstQ.shift(), p = capWorld(c, q.off, V3()); boom(p, rnd(2, 3), true); if (cam.position.distanceToSquared(p) > 400 * 400) shockwave(p, rnd(5, 8), [1.4, .8, .35]); c.flash = M.max(c.flash || 0, .5); if (M.random() < .5) sfx('capboom', .5, rnd(1.1, 1.5), p); c.fires.push({ off: q.off.clone(), t: rnd(8, 16) }) }
 }
 const BREAKS = []; // on-screen "Break" calls (drawn in g_play.js)
 const CAP_DIE_T = 18; // seconds of cascading failure before the reactor goes
@@ -359,7 +381,7 @@ function capHit(b, step) {
     if (aimsAtPart(c, b, up)) return false; // on its way to a weak point: let it fly on
     {
       const t = capSegHull(c, b.p, b.d, step); // the hull as measured from the model (was five spheres)
-      if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (up) { shellHit(c, _v2, b.owner, b.dmg); return true } if (pl) microBoom(_v2); else sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
+      if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (up) { shellHit(c, _v2, b.owner, b.dmg); return true } if (pl) { microBoom(_v2); if (M.random() < .35) { emit(_v2, null, .09, 6, 12, [2.4, 1.5, .7], 1); sparks(_v2, [1.2, .7, .3], 8) } c.flash = M.max(c.flash || 0, .35) } else sparks(_v2, b.c, b.big > 2 ? 14 : 5); /* shields down: every hit flares on the plating */ if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
     }
   }
   return false;
@@ -456,11 +478,12 @@ function updCaps(dt) {
       if (c.dying <= 0) { capBreak(c); c.alive = false; scene.remove(c.g); CAPS.splice(ci, 1) }
       continue;
     }
-    updShell(c, dt);
+    updShell(c, dt); capBurstTick(c);
     // turrets
     for (const pt of c.parts) {
       if (!pt.alive) continue; capWorld(c, pt.off, pt.wpos);
       if (pt.kind === 'shield' && pt.obj) animGen(pt.obj, dt);
+      if (pt.obj && pt.obj.userData.mixer && !c.isFar) pt.obj.userData.mixer.update(dt); // railgun recoil
       if (pt.sup > 0) pt.sup -= dt;
       if (pt.kind !== 'turret') continue;
       pt.cd -= dt; if (pt.cd > 0) continue;
@@ -472,7 +495,9 @@ function updCaps(dt) {
       _v2.copy(_v1).sub(pt.wpos).normalize();
       if (pt.obj) { const lp = _v3.copy(_v1); pt.obj.parent.worldToLocal(lp); pt.obj.rotation.y = M.atan2(lp.x, lp.z) + (pt.yawOff || 0) }
       const dmg = c.team === 1 ? 12 * DIFF().dmg : 14;
-      fireBolt(_v3.copy(pt.wpos).addScaledVector(_v2, 16), _v2, 600, c.team, dmg, null, c.team === 1 ? [1, .3, .2] : [.35, 1, .55], 2.2);
+      if (pt.muz) { pt.obj.updateWorldMatrix(true, false); pt.obj.localToWorld(_v3.copy(pt.muz)); _v2.copy(_v1).sub(_v3).normalize(); sfPlay(pt.obj, 'Recoil', true); if (cam.position.distanceToSquared(_v3) < 2500 * 2500) flash(_v3, c.team === 1 ? [1.4, .5, .3] : [.5, 1.2, .7], 9) } // out of the real barrel, with a kick and a muzzle flash
+      else _v3.copy(pt.wpos).addScaledVector(_v2, 16);
+      fireBolt(_v3, _v2, 600, c.team, dmg, null, c.team === 1 ? [1, .3, .2] : [.35, 1, .55], 2.2);
       sfx('cannon', .35, 1.1, pt.wpos, .1);
     }
   }

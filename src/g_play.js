@@ -620,7 +620,7 @@ function bossBar(P) {
   const now = performance.now(), k = M.max(0, c.hull / c.hullMax);
   if (c.trail === undefined || c.trail < k) c.trail = k; if (now - (c.hitT || 0) > 550) c.trail = M.max(k, c.trail - .0045);
   const ob = scrRect($('obj')), sb = $('sub'), sr0 = sb && sb.textContent && sb.offsetParent ? scrRect(sb) : null, sr = sr0 && sr0.top < H * .4 ? sr0 : null; // the captions sit up top on phones, at the bottom on wide screens
-  const w = W < 600 ? W * .86 : W < 900 ? W * .4 : M.min(W * .46, 460 * UIZ), h = 8 * UIZ, x = (W - w) / 2, y = M.max(ob.bottom, sr ? sr.bottom : 0) + 24 * UIZ;
+  const w = W < 600 ? W * .86 : W < 900 ? W * .37 : M.min(W * .46, 460 * UIZ), h = 8 * UIZ, x = (W - w) / 2, y = M.max(ob.bottom, sr ? sr.bottom : 0) + 24 * UIZ;
   const dying = c.dying > 0, open = c.rOpen && !dying;
   oc.save(); oc.textBaseline = 'alphabetic'; oc.lineJoin = 'round'; oc.lineWidth = 3 * UIZ; oc.strokeStyle = '#000c';
   oc.font = ofn(14, 1); oc.textAlign = 'left'; oc.fillStyle = dying ? '#ff8a5a' : '#ffd9a0'; const nm = dying ? `${c.short || c.name} · Reactor Critical` : c.name; oc.strokeText(nm, x, y - 5 * UIZ); oc.fillText(nm, x, y - 5 * UIZ);
@@ -634,7 +634,7 @@ function bossBar(P) {
   const gens = c.parts.filter(p => p.kind === 'shield'), gl = gens.filter(p => p.alive).length, guns = c.parts.filter(p => p.kind === 'turret' || p.kind === 'flak' || p.kind === 'beam'), gu = guns.filter(p => p.alive).length;
   const up = gl && !(c.ovT > 0), heat = up ? c.heat || 0 : 0;
   if (gl && !dying && (c.ovT > 0 || heat > 0)) { const kk = c.ovT > 0 ? c.ovT / (c.ovTMax || OV_T) : heat; oc.fillStyle = c.ovT > 0 ? '#6fd3e6' : '#f5b301'; oc.fillRect(x, y + h + 2 * UIZ, w * kk, 3 * UIZ) } // shield overload: heat building, or the time the shields stay down
-  const st = dying ? `Get ${fmtD(capBlastR(c))} clear` : open ? 'Reactor Exposed · Hit The Stern' : !gens.length ? '' : !gl ? 'Shields Down' : c.ovT > 0 ? `Shields Overloaded · ${M.ceil(c.ovT)} s` : heat > 0 ? `Shield Overload ${M.floor(heat * 100)}%${c.closeT > 0 ? ' · Close Range ×2' : ''}` : `Shields Up · ${gl} Generator${gl > 1 ? 's' : ''}`;
+  const st = dying ? `Get ${fmtD(capBlastR(c))} clear` : open ? 'Reactor Exposed · Hit The Stern' : !gens.length ? '' : !gl ? 'Shields Down · Every Hit Counts' : c.ovT > 0 ? `Shields Down · Every Hit Counts · ${M.ceil(c.ovT)} s` : heat > 0 ? `Shield Overload ${M.floor(heat * 100)}%${c.closeT > 0 ? ' · Close Range ×2' : ''}` : `Shields Up · ${gl} Generator${gl > 1 ? 's' : ''}`;
   oc.font = ofn(11); oc.textAlign = 'left'; oc.fillStyle = open || dying ? '#ff8a6a' : c.ovT > 0 || !gl ? '#8ff0ff' : '#9fd8ff'; oc.strokeText(st, x, y + h + 14 * UIZ); oc.fillText(st, x, y + h + 14 * UIZ);
   if (guns.length && !dying) { oc.textAlign = 'right'; oc.fillStyle = '#ffd9a0'; const g = `Guns ${gu}/${guns.length}`; oc.strokeText(g, x + w, y + h + 14 * UIZ); oc.fillText(g, x + w, y + h + 14 * UIZ) }
   oc.restore(); return c;

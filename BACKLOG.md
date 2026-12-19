@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.17.0 public and test page (Dec 19)
+Current version: 0.18.0 public and test page (Dec 19)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -26,6 +26,8 @@ Jacob's notes, Dec 16:
 - [ ] tools/mem_budget.py stops on the tex/v123 folder (housekeeping item below fixes it)
 
 Jacob's notes, Dec 19:
+- [x] 0.18.0: shields down, the whole ship takes hull damage (parts bleed 100% while the shields are down), with a flashy collapse: bubble bursts outward, shockwave, explosion chain down the hull, 5% hull
+- [x] 0.18.0: warship turrets were the blocky Quaternius ones: now the Sketchfab railgun (deck guns, recoil), railgun emplacement (beams) and PDC (flak) from the station kit
 - [x] 0.17.0: couldn't kill the pirate carrier, the hull wouldn't go down, even after killing a gun: half the shots at the hull slipped through to parts, parts never touched the hull, and the carrier had the Frontline flagship's 12,000 hull. Parts now feed the hull (25% bleed plus a 2-6% break), hulls sized per kind, shots only pass to parts you can see
 - [x] 0.17.0: arcade boss pass (Armored Core cue): boss bar with damage trail and reactor mark, Break calls, hit flash, slow motion and shake on a break, desperation phase once the reactor opens. Jacob to judge on the iPad mini: how long a carrier takes (aim: two to three minutes with wingmen)
 - [x] 0.17.0: warship texture looked bad up close: two sizes of panel seams projected over the Meshy paint (pnl_r)

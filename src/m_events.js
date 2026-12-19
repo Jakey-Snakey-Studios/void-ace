@@ -132,7 +132,7 @@ function spawnWarship(kind, pos, look, o = {}) {
 }
 function wsHooks() {
   if (GAME.battle) return; // the fleet battle has its own
-  GAME.onShieldsDown = c => { if (c.ws) { banner('Shields Down', 'Break its hull to half to open the reactor. Hit the hangar to stop its fighters'); say('shields_down', true) } };
+  GAME.onShieldsDown = c => { if (c.ws) { banner('Shields Down', 'Every hit goes to the hull now. Break it to half to open the reactor'); say('shields_down', true) } };
   GAME.onReactorOpen = c => { if (c.ws) banner('Reactor Exposed', 'Its guns are firing faster. Go for the reactor at the stern') };
   GAME.onCapDie = c => {
     if (!c.ws) return; c.ws.winT = CAP_DIE_T + 3.5;

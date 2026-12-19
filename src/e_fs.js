@@ -85,10 +85,16 @@ function fsDress(c, o) {
   const col = red ? [1, .22, .15] : [.3, .85, 1];
   const mk = (kind, off, hp, r, big) => {
     let obj, tip = null;
-    if (kind === 'beam') { // a twin-barrel laser turret with a glowing emitter at the barrels' tips
+    // (Dec 19) the Sketchfab guns from the station kit: beam cannons are the railgun emplacement (glowing at the barrel tip), flak is the
+    // rotary point-defence gun; the Quaternius turrets stay as the fallback
+    if (kind === 'beam' && MODELS.sf_emplacement) {
+      obj = sfModel('sf_emplacement', big ? 62 : 34); tip = sfHeadTip(obj);
+      const em = new THREE.Mesh(new THREE.SphereGeometry(big ? 4 : 2.4, 12, 8), red ? MAT.glowR : MAT.glowC); em.position.copy(tip); obj.add(em);
+    } else if (kind === 'beam') { // a twin-barrel laser turret with a glowing emitter at the barrels' tips
       obj = MODELS.turret_Laser_Doble.clone(); obj.scale.setScalar(big ? 30 : 15); hpTint(obj, big ? .95 : .85); obj.userData.turret = 1;
       tip = V3(0, 1.55, 2.25); const em = new THREE.Mesh(new THREE.SphereGeometry(.32, 12, 8), red ? MAT.glowR : MAT.glowC); em.position.copy(tip); obj.add(em);
-    } else { obj = MODELS.turret_Laser_Quad.clone(); obj.scale.setScalar(11); hpTint(obj, .7); obj.userData.turret = 1 } // flak: a quad battery
+    } else if ((obj = MODELS.sf_pdc ? sfPdc(24) : null)) { /* flak: the rotary point-defence gun */ }
+    else { obj = MODELS.turret_Laser_Quad.clone(); obj.scale.setScalar(11); hpTint(obj, .7); obj.userData.turret = 1 } // flak: a quad battery
     const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: c.team, alive: true, cd: big ? rnd(10, 16) : rnd(3, 7), name: o.name, big: !!big, state: 'idle', st: 0, col, tip };
     pt.mount = mountPart(c, obj, off); pt.off = pt.mount.position.clone().add(V3(0, r * .4, 0).applyQuaternion(pt.mount.quaternion));
     c.parts.push(pt); return pt;
@@ -188,7 +194,7 @@ function makeShell(c) {
 function updShell(c, dt) {
   if (ovTick(c, dt)) capShieldBack(c);
   if (!c.shell) return; const u = c.shell.material.uniforms; u.uT.value += dt;
-  if (!c.shellOn) { c.shellK = M.max(0, c.shellK - dt * 1.2); u.uA.value = c.shellK * 1.5; if (c.shellK <= 0) c.shell.visible = false } else u.uA.value = .14 + .05 * M.sin(u.uT.value * 2);
+  if (!c.shellOn) { c.shellK = M.max(0, c.shellK - dt * 1.4); u.uA.value = c.shellK * 1.8; if (c.shellS0) c.shell.scale.copy(c.shellS0).multiplyScalar(1 + (1 - c.shellK) ** .5 * .45); if (c.shellK <= 0) c.shell.visible = false } // (Dec 19) the bubble bursts outward as it fades else u.uA.value = .14 + .05 * M.sin(u.uT.value * 2);
   let w = 0; for (const h of u.uH.value) { h.w = M.max(0, h.w - dt * 1.6); w += h.w } u.uW.value = w;
   /* speed near warships (Jacob, Dec 10): draw only the side of the shell you can see. Outside it that's the front faces;
      inside it (close passes) the back faces. Drawing both doubled the cost of a screen-filling additive shader */
@@ -216,11 +222,11 @@ function ovTick(o, dt) { // true on the frame the shield comes back up
 }
 function capOverload(c) {
   shellDown(c); sfx('shield', .8, .6, c.pos); addTrauma(c.pos.distanceTo(cam.position) < 2500 ? .2 : 0);
-  if (c.team === 1 && PLAYER && PLAYER.alive) { banner('Shields Overloaded', `Down for ${M.round(c.ovT)} s: hit the hull, the guns, anything`); say('shields_down', true) }
+  if (c.team === 1 && PLAYER && PLAYER.alive) { banner('Shields Overloaded', `Down for ${M.round(c.ovT)} s: every hit goes to the hull`); say('shields_down', true) }
   if (GAME.battle) setObj();
 }
 function capShieldBack(c) {
-  if (!capGensUp(c)) return; c.shellOn = true; c.shellK = 1; if (c.shell) c.shell.visible = true; c.heat = 0;
+  if (!capGensUp(c)) return; c.shellOn = true; c.shellK = 1; if (c.shell) { c.shell.visible = true; if (c.shellS0) c.shell.scale.copy(c.shellS0) } c.heat = 0;
   if (c.team === 1 && PLAYER && PLAYER.alive) { banner('Shields Back Up', 'Overload them again, or take out the generators'); sfx('shield', .6, 1.1, c.pos) }
   if (GAME.battle) setObj();
 }
@@ -232,7 +238,7 @@ function shellHit(c, at, by, dmg) {
   if (c.shell) { const h = c.shell.material.uniforms.uH.value[c.hitI = (c.hitI + 1) % 6]; c.shell.worldToLocal(_ga.copy(at)); h.set(..._ga.normalize().toArray(), 1) }
   if (by && by.player) { HUDS.shielded = 1.2; sfx('shield', .25, 1.4, at, .12); say('cap_shielded') }
 }
-function shellDown(c) { c.shellOn = false; c.shellK = 1; if (c.shell) for (const h of c.shell.material.uniforms.uH.value) h.set(0, 1, 0, 0); sfx('capboom', .6, 1.6, c.pos) }
+function shellDown(c) { if (c.shell && !c.shellS0) c.shellS0 = c.shell.scale.clone(); c.shellOn = false; c.shellK = 1; if (c.shell) for (const h of c.shell.material.uniforms.uH.value) h.set(0, 1, 0, 0); sfx('capboom', .6, 1.6, c.pos); capShieldBurst(c) }
 const _el1 = V3(), _el2 = V3(), _qel = new THREE.Quaternion();
 function segEllip(p, d, len, c) { // segment vs the shell ellipsoid: work in the shell's unit-sphere space
   const s = c.shell.scale; _qel.copy(c.q).invert();

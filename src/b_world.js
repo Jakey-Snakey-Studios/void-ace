@@ -363,6 +363,12 @@ function sfTip(w) {
   w.traverse(o => { if (!o.isMesh) return; const ps = o.geometry.attributes.position; for (let i = 0; i < ps.count; i += 2) { v.fromBufferAttribute(ps, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.z > best) { best = v.z; tip.copy(v) } } });
   return tip;
 }
+// the railgun emplacement's barrel tip: the highest point of its gun head (in the wrapper's space)
+function sfHeadTip(obj) {
+  obj.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), v = V3(), tip = V3(); let best = -1e9;
+  obj.traverse(o => { if (!o.isMesh || !/Head/.test(o.name + (o.parent && o.parent.name))) return; const ps = o.geometry.attributes.position; for (let i = 0; i < ps.count; i += 3) { v.fromBufferAttribute(ps, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.y > best) { best = v.y; tip.copy(v) } } });
+  if (best < -1e8) tip.set(0, obj.userData.size || 30, 0); return tip;
+}
 // play a clip on a model made by sfModel: loop for idles, once for one-shots (a recoil)
 function sfPlay(w, name, once) {
   const u = w.userData; if (!u.anims || !u.anims.length) return; u.mixer = u.mixer || new THREE.AnimationMixer(u.root);
@@ -475,9 +481,7 @@ function buildStation(st) {
     let obj = sfModel('sf_emplacement', 40), tip;
     if (obj) { // the railgun emplacement: its barrel tip is the highest point of the gun head
       // (its built-in 'Take 001' idle snaps the base round 180 degrees mid-loop, so it stays still)
-      obj.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), v = V3(); let best = -1e9; tip = V3();
-      obj.traverse(o => { if (!o.isMesh || !/Head/.test(o.name + (o.parent && o.parent.name))) return; const ps = o.geometry.attributes.position; for (let i = 0; i < ps.count; i += 3) { v.fromBufferAttribute(ps, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.y > best) { best = v.y; tip.copy(v) } } });
-      if (best < -1e8) tip.set(0, 30, 0);
+      tip = sfHeadTip(obj);
     } else { obj = stTurret('turret_Long_1', S, 26); tip = V3(0, 1.25, 1.7) }
     mg.add(obj); const em = glowSprite(0x7fe0ff, 6); em.position.copy(tip); obj.add(em);
     beams.push({ kind: 'beam', stn: true, big: false, mount: mg, obj, tip, wpos: V3(), r: 30, alive: true, state: 'idle', st: 0, cd: rnd(2, 5), col: [.45, .95, 1.3], team: 0 });

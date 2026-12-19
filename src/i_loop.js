@@ -323,6 +323,8 @@ Object.assign(window.__nl, { BREAKS, spawnWarship, WSH, WS_KIND, heroCall, wingA
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Warship shields down: every hit anywhere goes to the hull, and the collapse bursts the bubble with a shockwave and a chain of explosions down the hull',
+  'Warships mount real railgun cannons, beam emplacements and point-defence guns (the station guns) instead of the old blocky turrets',
   'Warship fights play like arcade boss fights: a boss bar, parts that take chunks off the hull when you break them, a Break call and a moment of slow motion, and a desperation phase once the reactor opens',
   'Fixed: a warship\'s hull barely moved. Shots at the hull no longer slip through to the guns, and pirate carriers are half as tough',
   'Warship hulls show panel seams up close instead of blurry paint',
