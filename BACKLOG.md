@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.16.0 public and test page (Dec 19)
+Current version: 0.17.0 public and test page (Dec 19)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -26,6 +26,10 @@ Jacob's notes, Dec 16:
 - [ ] tools/mem_budget.py stops on the tex/v123 folder (housekeeping item below fixes it)
 
 Jacob's notes, Dec 19:
+- [x] 0.17.0: couldn't kill the pirate carrier, the hull wouldn't go down, even after killing a gun: half the shots at the hull slipped through to parts, parts never touched the hull, and the carrier had the Frontline flagship's 12,000 hull. Parts now feed the hull (25% bleed plus a 2-6% break), hulls sized per kind, shots only pass to parts you can see
+- [x] 0.17.0: arcade boss pass (Armored Core cue): boss bar with damage trail and reactor mark, Break calls, hit flash, slow motion and shake on a break, desperation phase once the reactor opens. Jacob to judge on the iPad mini: how long a carrier takes (aim: two to three minutes with wingmen)
+- [x] 0.17.0: warship texture looked bad up close: two sizes of panel seams projected over the Meshy paint (pnl_r)
+- [ ] Warship boss, next ideas if Jacob wants more: a telegraphed big attack per ship (a sweeping beam or a missile salvo with a warning), and parts that open up in phases (armour plates that slide back over the reactor)
 - [x] 0.16.0: everything from 0.14.0 to 0.15.0 went public (Jacob was on the public 0.13.6: Sell All still stopping partway, the Systems button still there)
 - [x] 0.16.0: cockpit overhaul: modelled cockpit (Comrade1280, CC BY) with live screens, stick and throttle. Jacob to judge on the iPad mini: how much of the view the console takes (eye height and tilt are CK_EYE and the tilt in src/g_play.js)
 - [x] 0.16.0: long D.E.N.I.S.E. lines overflowed the subtitle box: split into timed captions

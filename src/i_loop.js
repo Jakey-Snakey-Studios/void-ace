@@ -319,10 +319,13 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, cargoUsed, cargoCap, dropPod, COM, CM, updCruiseFx }); // Dec 12 test hooks: far traffic, junk dealers, radio
 Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO }); // Dec 13 test hooks: ship lineup for the shading pass
 Object.assign(window.__nl, { DRILL: () => DRILL, drillTick, OBST }); // Dec 13 test hook: the drilling laser
-Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, wsFor, SV: () => SAVE, STORY }); // Dec 13 test hooks: warship encounters, wingmen
+Object.assign(window.__nl, { BREAKS, spawnWarship, WSH, WS_KIND, heroCall, wingAlive, wsFor, SV: () => SAVE, STORY }); // Dec 13 test hooks: warship encounters, wingmen
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Warship fights play like arcade boss fights: a boss bar, parts that take chunks off the hull when you break them, a Break call and a moment of slow motion, and a desperation phase once the reactor opens',
+  'Fixed: a warship\'s hull barely moved. Shots at the hull no longer slip through to the guns, and pirate carriers are half as tough',
+  'Warship hulls show panel seams up close instead of blurry paint',
   'New cockpit view: a fully modelled fighter cockpit with live screens (shields and hull, radar and target, speed), and a stick and throttle that move with you',
   'Long co-pilot lines are split into captions timed to her voice, so nothing is cut off',
   'Storm lightning plays real thunder, varied and less often, instead of one sound repeating',

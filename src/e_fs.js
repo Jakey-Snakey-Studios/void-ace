@@ -264,12 +264,13 @@ function partOpen(c, p) { return p.alive && (capShieldsUp(c) ? p.kind === 'shiel
 function partName(p) { return p.kind === 'beam' ? (p.big ? 'Main Beam Cannon' : 'Anti-Fighter Beam') : PART_NAME[p.kind] || 'Subsystem' }
 
 // ----- hull damage -----
-function hullHit(c, dmg, by, at) {
+const _rOp = V3();
+function hullHit(c, dmg, by, at, raw) { // raw: damage from parts (bleed and breaks) that the shields don't soften
   if (!c.alive || c.dying > 0 || !c.hullMax || c.hullMax > 1e8) return;
-  c.hull -= dmg * (capShieldsUp(c) ? .2 : 1);
+  c.hull -= dmg * (raw || !capShieldsUp(c) ? 1 : .2); c.hitT = performance.now();
   if (by && by.player) { HUDS.hitMark = .12; capSuppress(c, at) }
   { const pc = M.floor(c.hull / c.hullMax * 20); if (pc !== c.objPc) { c.objPc = pc; if (c.team === 1 && GAME.battle) setObj() } } // keep the hull % in the objective current
-  if (!c.rOpen && c.reactor && c.hull <= c.hullMax * .5) { c.rOpen = 1; GAME.onReactorOpen && GAME.onReactorOpen(c) }
+  if (!c.rOpen && c.reactor && c.hull <= c.hullMax * .5) { c.rOpen = 1; c.flash = 1; capWorld(c, c.reactor.off, _rOp); capSection(c, _rOp); GAME.onReactorOpen && GAME.onReactorOpen(c) } // the stern armour blows open over the reactor
   if (M.random() < .08) c.fires.push({ off: V3().copy(at).sub(c.pos).applyQuaternion(_q1.copy(c.q).invert()), t: rnd(6, 14) }); // hits start fires on the hull
   if (c.secQ === undefined) c.secQ = 4; const q4 = M.max(0, M.floor(c.hull / c.hullMax * 4)); if (q4 < c.secQ && c.hull > 0) { c.secQ = q4; capSection(c, at) }
   if (c.hull <= 0) { c.hull = 0; capDie(c, by) }
@@ -367,13 +368,13 @@ function updBeamPart(c, pt, dt) {
       }
     }
     const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; IL.l.position.copy(muz).addScaledVector(dir, M.min(len, 300)); IL.l.color.setRGB(...pt.col); IL.l.intensity = pt.big ? 9000 : 2500; IL.l.distance = pt.big ? 900 : 400; IL.t = .1;
-    if (pt.st <= 0) { pt.state = 'idle'; pt.cd = pt.big ? rnd(8, 13) : rnd(3.5, 6.5) / (c.team === 1 ? DIFF().acc : 1); fx.busy = false; fx.g.visible = false; pt.fx = null }
+    if (pt.st <= 0) { pt.state = 'idle'; pt.cd = (pt.big ? rnd(8, 13) : rnd(3.5, 6.5) / (c.team === 1 ? DIFF().acc : 1)) * (c.rOpen ? .7 : 1); fx.busy = false; fx.g.visible = false; pt.fx = null }
   }
 }
 function updFlakPart(c, pt, dt) {
   pt.cd -= dt; if (pt.cd > 0) return;
   const f = beamFoeFighter(c, pt, 1100); if (!f) { pt.cd = .8; return }
-  const sup = pt.sup > 0; pt.cd = rnd(.7, 1.1) / DIFF().acc * (sup ? 2.2 : 1);
+  const sup = pt.sup > 0; pt.cd = rnd(.7, 1.1) / DIFF().acc * (sup ? 2.2 : 1) * (c.rOpen ? .65 : 1);
   const d = f.pos.distanceTo(pt.wpos), tof = d / 900;
   const p = f.pos.clone().addScaledVector(f.vel, tof).add(_bB.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar((f.player ? 60 : 35) * (sup ? 2.2 : 1)));
   FLAK.push({ p, t: tof, team: c.team }); fireBolt(_bA.copy(pt.wpos), _bD.copy(p).sub(pt.wpos).normalize(), 900, c.team, 0, null, [1, .7, .35], 1.2); { const tb = BOLTS[BOLTS.length - 1]; tb.life = tof; tb.ghost = 1 } // a visible tracer shell; the burst does the damage

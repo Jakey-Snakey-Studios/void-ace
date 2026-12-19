@@ -2,6 +2,19 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.17.0 (Dec 19, 2026; public)
+
+Warship fights reworked as arcade boss fights ("I couldn't kill the pirate capital ship. The hull wouldn't go down ... Take some cues from Japanese arcade shooters with giant bosses like Armored Core"):
+- Why the hull wouldn't go down: about half of the shots aimed at a warship's hull slipped through to the guns and generators near them, and breaking a gun never touched the hull. A pirate carrier also had the same 12,000-point hull as the Frontline flagship, which is meant to be fought with the Resolute's beams helping.
+- Every hit on a gun, generator or the hangar now also wears the hull down, and shooting a part off takes a set bite out of it (3% for a turret, 4% for a generator, 6% for the main beam cannon). Breaking every part takes a carrier to about a quarter of its hull.
+- Your shots only fly past the hull to a part you can actually see from where you are. Everything else hits the plating.
+- Hulls are sized per ship: Pirate Carrier 6,500, Dominion and Ash Fleet warships 8,000, Dominion Dreadnought 10,000 (the Frontline flagship keeps 12,000).
+- Boss bar: the warship you are fighting gets a life bar under the objective with its name, the hull with a white damage trail, the 50% mark where the reactor opens, its shield state and overload meter, and how many guns are still standing.
+- Breaking a part flashes the hull, drops the game into slow motion for a split second, shakes the screen and puts a "Break" call over the wreck with the hull it cost.
+- Desperation phase: once the hull is below half, the stern armour blows open over the reactor, the reactor throbs, and the guns still standing fire about a third faster.
+- Warship hulls look better up close: panel seams at two sizes (about 2 m and 8 m) are cut into the plating over the painted hull, instead of one blurry paint sheet stretched over 600 m.
+- Fixed: killing a flak gun or beam said "undefined destroyed".
+
 ## 0.16.0 (Dec 19, 2026; public)
 
 Everything from the test page goes public in this update: the Flight Deck menus, the Sell All fix and the Systems button removal (0.14.0), the Drilling Laser changes (0.14.1), radar static and the longer weapon range (0.14.2), shield overload (0.14.3) and loading screens (0.15.0). The public game was still on 0.13.6, which is why those changes seemed not to have happened. New in this update:

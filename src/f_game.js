@@ -75,7 +75,7 @@ function startBattle(solo) {
   GAME.leash = { c: V3(0, 0, 0), r: 4800 };
   for (let i = 0; i < 6; i++) spawnFighter(0); for (let i = 0; i < 8; i++) spawnFighter(1);
   GAME.onShieldsDown = c => { if (c.team === 1) { B.phase = 1; banner('Shields Down', 'Break its hull to half to open the reactor. Hit the hangar to stop its fighters'); say('shields_down', true); setObj() } };
-  GAME.onReactorOpen = c => { if (c.team === 1) { banner('Reactor Exposed', 'The hull is breaking. Go for the reactor at the stern'); setObj() } };
+  GAME.onReactorOpen = c => { if (c.team === 1) { banner('Reactor Exposed', 'Its guns are firing faster. Go for the reactor at the stern'); setObj() } };
   GAME.onCapDie = (c, by) => {
     if (c.team === 1) {
       B.won = true; GAME.frontWon = performance.now(); setObj();
@@ -128,7 +128,7 @@ function onKill(s) {
 }
 function onPartKill(pt) {
   if (pt.kind !== 'shield' && pt.kind !== 'reactor') say('sub_kill');
-  const B = GAME.battle; const nm = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reactor', hangar: 'Hangar' }[pt.kind];
+  const B = GAME.battle; const nm = partName(pt); // (Dec 19) flak guns and beams read "undefined destroyed"
   const pts = pt.kind === 'reactor' ? 2000 : pt.kind === 'shield' ? 600 : 300;
   if (B) { B.parts = (B.parts || 0) + 1; B.score += pts; heroPts(pts / 2) } gainXP(pts / 5);
   if (GAME.mode === 'camp') { SAVE.cash += pts * CR; feed(`<b>+${fmt(pts * CR)} cr</b> ${nm} destroyed`) } else feed(`<b>+${pts}</b> ${nm} destroyed`);

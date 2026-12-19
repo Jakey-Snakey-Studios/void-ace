@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script>
-<meta name="build" content="1797648770">
+<meta name="build" content="1797651715">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -2817,10 +2817,35 @@ function buildCap(o) {
 let _capOwn = null;
 const CAP_TINT = {};
 // a hull that keeps its own Meshy paint: lifted a little like the Resolute's so the dark plating reads against space (once per model)
-function capKeepMat(g) { g.traverse(o => { if (!o.isMesh || o.material.userData.kept) return; const m = o.material; m.userData.kept = 1; m.envMapIntensity = 1.4; m.metalness = M.min(m.metalness, .7); m.roughness = M.max(m.roughness, .45); m.side = THREE.FrontSide; m.color.multiplyScalar(1.5) }) }
+// (Dec 19, Jacob: "the ship texture looked really bad up close") a 600 m hull wears one 1024 px paint sheet, a metre or more per pixel,
+// so up close it smeared. Over the paint now go the station panel set's seams (pnl_r: mixed panel sizes, about 2 m each), projected from
+// three sides in metres at two sizes (about 2 m and 8 m panels), cut into the lighting as a bump, each fading out before it gets small
+// enough to shimmer, plus a slow 240 m
+// tone drift from pnl_c. The paint still carries the colour and the big shapes; the panels carry the scale.
+function capDetail(m) {
+  if (!m || m.userData.capDet) return m; m.userData.capDet = 1;
+  m.onBeforeCompile = sh => {
+    sh.uniforms.pnlR = { value: TEX.pnl_r }; sh.uniforms.pnlC = { value: TEX.pnl_c };
+    sh.vertexShader = 'varying vec3 vCP; varying vec3 vCN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCP = position * length(modelMatrix[0].xyz); vCN = normal;');
+    sh.fragmentShader = 'uniform sampler2D pnlR, pnlC; varying vec3 vCP; varying vec3 vCN;\nfloat capTri(sampler2D t, vec3 q, vec3 w) { return texture2D(t, q.zy).r * w.x + texture2D(t, q.xz).r * w.y + texture2D(t, q.xy).r * w.z; }\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+ vec3 cW = pow(abs(normalize(vCN)), vec3(6.)); cW /= cW.x + cW.y + cW.z;
+ vec3 cq = vCP / 22., cq2 = vCP / 85. + .19, cqB = vCP / 240. + .31;
+ float cF = 1. - smoothstep(.006, .02, length(fwidth(cq))), cF2 = 1. - smoothstep(.006, .02, length(fwidth(cq2)));
+ float cR = capTri(pnlR, cq, cW), cR2 = capTri(pnlR, cq2, cW), cS = smoothstep(.42, .62, cR) * cF, cS2 = smoothstep(.42, .62, cR2) * cF2, cT = mix(.5, cR2, cF2), cB = capTri(pnlC, cqB, cW);
+ float cH = -cS * .6 - cS2;
+ diffuseColor.rgb *= (1. - cS * .35) * (1. - cS2 * .5) * mix(.88, 1.1, smoothstep(.2, .35, cT)) * mix(.9, 1.06, cB);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor * mix(.85, 1.2, cT) + (cS + cS2) * .12, .1, 1.);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+ { vec3 sX = dFdx(-vViewPosition), sY = dFdy(-vViewPosition), R1 = cross(sY, normal), R2 = cross(normal, sX); float fd = dot(sX, R1);
+   vec3 gr = sign(fd) * (dFdx(cH) * R1 + dFdy(cH) * R2); normal = normalize(abs(fd) * normal - gr * .7); }`);
+  };
+  const k = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null; m.customProgramCacheKey = () => (k ? k() : '') + '|capdet'; m.needsUpdate = true; return m;
+}
+function capKeepMat(g) { g.traverse(o => { if (!o.isMesh || o.material.userData.kept) return; const m = o.material; m.userData.kept = 1; capDetail(m); if (m.map) m.map.anisotropy = 8; m.envMapIntensity = 1.4; m.metalness = M.min(m.metalness, .7); m.roughness = M.max(m.roughness, .45); m.side = THREE.FrontSide; m.color.multiplyScalar(1.5) }) }
 function capOwnMat(g) {
   if (_capOwn) return _capOwn; let src = null; g.traverse(o => { if (o.isMesh && !src) src = o.material });
-  const m = _capOwn = src.clone(); m.color.setScalar(1.75); m.envMapIntensity = 1.6; m.metalness = M.min(m.metalness, .7); m.side = THREE.FrontSide; return m;
+  const m = _capOwn = capDetail(src.clone()); m.color.setScalar(1.75); m.envMapIntensity = 1.6; m.metalness = M.min(m.metalness, .7); m.side = THREE.FrontSide; return m;
 }
 const CAP_ENG = { Resolute: [[0, -.05, -.49, .065], [.167, -.05, -.49, .06], [-.167, -.05, -.49, .06], [.31, -.185, -.485, .068], [-.31, -.185, -.485, .068], [0, -.28, -.49, .058], [.167, -.28, -.49, .053], [-.167, -.28, -.49, .053]], Requiem: [[.12, -.16, -.5, .08], [-.12, -.16, -.5, .08], [.12, -.42, -.5, .08], [-.12, -.42, -.5, .08]], AshWar: [[.055, .02, -.5, .032], [-.055, .02, -.5, .032]], PirCarrier: [[-.3, .26, -.5, .09], [.29, .18, -.5, .1], [0, -.05, -.47, .07], [.39, -.1, -.49, .07], [-.39, -.1, -.49, .07]], Imperial: [[.36, 0, -.49, .1], [-.36, 0, -.49, .1], [0, .02, -.5, .07]], Insurgent: [[.15, -.08, -.47, .085], [-.15, -.08, -.47, .085], [.41, -.27, -.43, .06], [-.41, -.27, -.43, .06]] };
 const CAPFX_U = { t: { value: 0 } };
@@ -2891,7 +2916,7 @@ function capNavLights(c) {
 function updCapFx(dt) {
   CAPFX_U.t.value += dt; const t = CAPFX_U.t.value; CAP_LIGHT_MAT.uniforms.vh.value = renderer.domElement.height;
   for (const c of CAPS) {
-    capLod(c);
+    capLod(c); capFlash(c, dt);
     const dead = c.dying > 0, k = dead ? M.max(0, c.dying / (c.dyingMax || 7)) : 1, el = dead ? (c.dyingMax || 7) - c.dying : 0;
     // (Jacob, Dec 13: "the engines are still firing during the sequence, they have to die") they cough for about 2.5 s, then go dark for good
     if (c.engFx) for (const e of c.engFx) { // engines sputter and die as the ship breaks up
@@ -2988,21 +3013,40 @@ function hitPart(pt, dmg, by, at) {
   // (Jacob, Dec 13: "should weak points be weaker and the hull the bullet sponge?") the reactor stays sealed until the hull is broken to half
   if (pt.kind === 'reactor' && c.hullMax && c.hull > c.hullMax * .5) { sparks(at, [1, .8, .5], 4); if (by && by.player && performance.now() - (c.sealMsg || 0) > 6000) { c.sealMsg = performance.now(); feed('<b>Reactor sealed</b>: break the hull below half to open it') } return }
   if (by && by.player) capSuppress(c, at);
-  pt.hp -= dmg; sparks(at, [1, .7, .3], 6);
+  hullHit(c, M.min(dmg, pt.hp) * PART_BLEED, by, at, true); pt.hp -= dmg; sparks(at, [1, .7, .3], 6); // (Dec 19) every hit on a gun or generator also wears the hull down, like a boss's parts feeding its life bar
   if (by && by.player) { HUDS.hitMark = .15; sfx('caphit', .55, 1, at, .08) }
   const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; if (IL.t <= 0) { IL.l.position.copy(at); IL.l.color.set(0xffa050); IL.l.intensity = 1400; IL.l.distance = 220; IL.t = .15 }
   if (pt.hp <= 0) {
-    pt.alive = false; capWorld(c, pt.off, _v1);
+    pt.alive = false; capWorld(c, pt.off, _v1); const kAt = _v1.clone(); // the scratch vector is reused by the calls below
     boom(_v1, pt.kind === 'reactor' ? 5 : 2.6, true);
     if (pt.obj) { pt.obj.visible = false } capFarPartGone(c, pt); capChunks(c, _v1, pt.kind === 'reactor' ? 10 : 6, 3, pt.kind === 'shield' ? 12 : 8, pt.mount ? V3(0, 1, 0).applyQuaternion(pt.mount.quaternion).applyQuaternion(c.q) : null);
     if (by && by.player) onPartKill(pt);
+    if (pt.kind !== 'reactor') partBreak(c, pt, kAt, by);
     if (pt.team === 1 && GAME.mode !== 'title') capLoot(pt);
     if (pt.kind === 'shield' && !capGensUp(c)) { if (!(c.ovT > 0)) shellDown(c); c.ovT = 0; c.heat = 0; GAME.onShieldsDown && GAME.onShieldsDown(c) }
     else if (pt.kind === 'shield' && (c.genDead = c.parts.filter(p => p.kind === 'shield' && !p.alive).length) && c.team === 1 && PLAYER && PLAYER.alive) feed(`<b>Shield generator</b> down: the shields overload ${M.round((ovGain(c) - 1) * 100)}% faster and stay down longer`)
-    if (pt.kind === 'beam' || pt.kind === 'flak') { feed(`<b>${partName(pt)}</b> destroyed`); if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr); for (let i = 0; i < 3; i++) c.fires.push({ off: pt.off.clone(), t: rnd(20, 40) }) }
+    if (pt.kind === 'beam' || pt.kind === 'flak') { if (!(by && by.player)) feed(`<b>${partName(pt)}</b> destroyed`); /* yours already got a line with the reward */ if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr); for (let i = 0; i < 3; i++) c.fires.push({ off: pt.off.clone(), t: rnd(20, 40) }) }
     if (pt.kind === 'reactor') capDie(c, by);
   }
 }
+// ----- part breaks (Dec 19, Jacob: "take some cues from Japanese arcade shooters with giant bosses like Armored Core") -----
+// Shooting a part off a warship now takes a set bite out of its hull, so every gun you break visibly moves the boss bar: a white flash
+// over the hull, a split second of slow motion, a shake and a "Break" call over the wreck
+const PART_BLEED = .25, BREAK_K = { turret: .03, flak: .02, beam: .03, shield: .04, hangar: .05 }; // all of a carrier's parts: about 56% of its hull in breaks and 30% in bleed
+function partBreak(c, pt, at, by) {
+  if (!c.hullMax || c.hullMax > 1e8 || c.dying > 0) return;
+  const k = pt.kind === 'beam' && pt.big ? .06 : BREAK_K[pt.kind] || .03;
+  hullHit(c, c.hullMax * k, by, at, true); c.flash = 1;
+  if (by && by.player) { GAME.slowT = M.max(GAME.slowT || 0, .16); addTrauma(.3); buzz(25); BREAKS.push({ p: at.clone(), t0: performance.now(), k: M.round(k * 100), n: partName(pt) }); if (BREAKS.length > 6) BREAKS.shift() }
+  sfx('capboom', .55, 1.25, at);
+}
+// the hull flashes white for a moment on a break; the open reactor throbs
+function capFlash(c, dt) {
+  const m = c.hullMat || (c.hullMat = (() => { let r = null; (c.hullBake || c.hullObj).traverse(o => { if (o.isMesh && !r) r = o.material }); return r })());
+  if (m && m.emissive && (c.flash > 0 || c.flashOn)) { const n = performance.now(); c.flash = M.max(0, (c.flash || 0) - M.min(.05, (n - (c.flashN || n)) / 1000) * 6); c.flashN = n; const k = c.flash * c.flash * .16; /* real time, so the slow motion doesn't hold it */ m.emissive.setRGB(k, k * .92, k * .85); c.flashOn = c.flash > 0 }
+  const r = c.reactor; if (r && r.alive && c.rOpen && r.obj && r.obj.children[0]) r.obj.children[0].material.emissiveIntensity = 3 + 2.5 * M.sin(performance.now() / 120);
+}
+const BREAKS = []; // on-screen "Break" calls (drawn in g_play.js)
 const CAP_DIE_T = 18; // seconds of cascading failure before the reactor goes
 function capBlastR(c) { return c.L * 1.5 } // the final blast: fighters inside it are destroyed
 function capDie(c, by) {
@@ -3018,7 +3062,10 @@ function capDie(c, by) {
 // so a shot coming in at an angle met it further out and splashed off. Worse, the hull's collision spheres are wider than the hull and the
 // generators sit inside them, so only shots from almost straight overhead ever reached one (turrets had the same problem once shields dropped).
 // Now a bolt whose line runs into an open weak point passes the bubble and the collision spheres and reaches it.
-function aimsAtPart(c, b, up) { for (const p of c.parts) if (p.alive && (!up || p.kind === 'shield') && !(p.kind === 'reactor' && c.hull > c.hullMax * .5) && segSphere(b.p, b.d, 700, p.wpos, p.r * 1.25) >= 0) return true; return false }
+// a bolt heading for a weak point flies on past the hull, but only your own bolts and only at a part you can actually see from where you are
+// (Jacob, Dec 19: "the hull wouldn't go down"): it used to let any bolt aimed near any part, seen or not, slip through the plating, so about
+// half the shots at a warship's hull did nothing to it
+function aimsAtPart(c, b, up) { const o = b.owner; if (!o || !o.player) return false; for (const p of c.parts) if (p.alive && (!up || p.kind === 'shield') && !(p.kind === 'reactor' && c.hull > c.hullMax * .5) && segSphere(b.p, b.d, 700, p.wpos, p.r * 1.25) >= 0 && partVisible(c, p, o.pos)) return true; return false }
 // ----- the cascade: systems failing one after another across the hull for CAP_DIE_T seconds, then the reactor -----
 // 0-35%: scattered secondary blasts and the surviving guns and generators cooking off one by one; 35-75%: chains of blasts racing
 // along the hull and fires everywhere; last 25%: near-constant detonations, the hull lists and sinks. 2 s before the end a cinematic
@@ -3194,7 +3241,7 @@ function updCaps(dt) {
       let best = null, bd = 1700 * 1700;
       for (const s of SHIPS_LIVE) { if (s.team === c.team || s.team === 2) continue; const d = s.pos.distanceToSquared(pt.wpos); if (d < bd) { bd = d; best = s } }
       if (!best) { pt.cd = .5; continue }
-      const sup = pt.sup > 0; pt.cd = (c.team === 1 ? rnd(.55, .9) / DIFF().acc : rnd(.5, .8)) * (sup ? 2.2 : 1); // suppressed: under your fire it shoots half as often and wild
+      const sup = pt.sup > 0; pt.cd = (c.team === 1 ? rnd(.55, .9) / DIFF().acc : rnd(.5, .8)) * (sup ? 2.2 : 1) * (c.rOpen ? .65 : 1); // reactor open: the desperation phase, what's left fires a third faster // suppressed: under your fire it shoots half as often and wild
       const tof = M.sqrt(bd) / 600; _v1.copy(best.pos).addScaledVector(best.vel, tof * .85).add(_v2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar((best.player ? 14 : 8) * (sup ? 3.5 : 1)));
       _v2.copy(_v1).sub(pt.wpos).normalize();
       if (pt.obj) { const lp = _v3.copy(_v1); pt.obj.parent.worldToLocal(lp); pt.obj.rotation.y = M.atan2(lp.x, lp.z) + (pt.yawOff || 0) }
@@ -3472,12 +3519,13 @@ function partOpen(c, p) { return p.alive && (capShieldsUp(c) ? p.kind === 'shiel
 function partName(p) { return p.kind === 'beam' ? (p.big ? 'Main Beam Cannon' : 'Anti-Fighter Beam') : PART_NAME[p.kind] || 'Subsystem' }
 
 // ----- hull damage -----
-function hullHit(c, dmg, by, at) {
+const _rOp = V3();
+function hullHit(c, dmg, by, at, raw) { // raw: damage from parts (bleed and breaks) that the shields don't soften
   if (!c.alive || c.dying > 0 || !c.hullMax || c.hullMax > 1e8) return;
-  c.hull -= dmg * (capShieldsUp(c) ? .2 : 1);
+  c.hull -= dmg * (raw || !capShieldsUp(c) ? 1 : .2); c.hitT = performance.now();
   if (by && by.player) { HUDS.hitMark = .12; capSuppress(c, at) }
   { const pc = M.floor(c.hull / c.hullMax * 20); if (pc !== c.objPc) { c.objPc = pc; if (c.team === 1 && GAME.battle) setObj() } } // keep the hull % in the objective current
-  if (!c.rOpen && c.reactor && c.hull <= c.hullMax * .5) { c.rOpen = 1; GAME.onReactorOpen && GAME.onReactorOpen(c) }
+  if (!c.rOpen && c.reactor && c.hull <= c.hullMax * .5) { c.rOpen = 1; c.flash = 1; capWorld(c, c.reactor.off, _rOp); capSection(c, _rOp); GAME.onReactorOpen && GAME.onReactorOpen(c) } // the stern armour blows open over the reactor
   if (M.random() < .08) c.fires.push({ off: V3().copy(at).sub(c.pos).applyQuaternion(_q1.copy(c.q).invert()), t: rnd(6, 14) }); // hits start fires on the hull
   if (c.secQ === undefined) c.secQ = 4; const q4 = M.max(0, M.floor(c.hull / c.hullMax * 4)); if (q4 < c.secQ && c.hull > 0) { c.secQ = q4; capSection(c, at) }
   if (c.hull <= 0) { c.hull = 0; capDie(c, by) }
@@ -3575,13 +3623,13 @@ function updBeamPart(c, pt, dt) {
       }
     }
     const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; IL.l.position.copy(muz).addScaledVector(dir, M.min(len, 300)); IL.l.color.setRGB(...pt.col); IL.l.intensity = pt.big ? 9000 : 2500; IL.l.distance = pt.big ? 900 : 400; IL.t = .1;
-    if (pt.st <= 0) { pt.state = 'idle'; pt.cd = pt.big ? rnd(8, 13) : rnd(3.5, 6.5) / (c.team === 1 ? DIFF().acc : 1); fx.busy = false; fx.g.visible = false; pt.fx = null }
+    if (pt.st <= 0) { pt.state = 'idle'; pt.cd = (pt.big ? rnd(8, 13) : rnd(3.5, 6.5) / (c.team === 1 ? DIFF().acc : 1)) * (c.rOpen ? .7 : 1); fx.busy = false; fx.g.visible = false; pt.fx = null }
   }
 }
 function updFlakPart(c, pt, dt) {
   pt.cd -= dt; if (pt.cd > 0) return;
   const f = beamFoeFighter(c, pt, 1100); if (!f) { pt.cd = .8; return }
-  const sup = pt.sup > 0; pt.cd = rnd(.7, 1.1) / DIFF().acc * (sup ? 2.2 : 1);
+  const sup = pt.sup > 0; pt.cd = rnd(.7, 1.1) / DIFF().acc * (sup ? 2.2 : 1) * (c.rOpen ? .65 : 1);
   const d = f.pos.distanceTo(pt.wpos), tof = d / 900;
   const p = f.pos.clone().addScaledVector(f.vel, tof).add(_bB.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar((f.player ? 60 : 35) * (sup ? 2.2 : 1)));
   FLAK.push({ p, t: tof, team: c.team }); fireBolt(_bA.copy(pt.wpos), _bD.copy(p).sub(pt.wpos).normalize(), 900, c.team, 0, null, [1, .7, .35], 1.2); { const tb = BOLTS[BOLTS.length - 1]; tb.life = tof; tb.ghost = 1 } // a visible tracer shell; the burst does the damage
@@ -4497,10 +4545,10 @@ function updEvents(dt) {
 // carrier near a pirate base. Same fight as the fleet battle (shields, hull, reactor, hangar, the long death), but no Resolute to
 // help: fight it with your wingmen, or fly away. Story chapters that talk about warships now put one in front of you.
 const WS_KIND = {
-  dom: { name: 'Dominion Warship', shorts: ['Vigilant', 'Inquisitor', 'Harrier', 'Sentinel', 'Castigator'], fac: 'dom', len: 700, cash: 9000, xp: 600, fighters: 4 },
-  ash: { name: 'Ash Fleet Drone Warship', shorts: ['AF-117', 'AF-203', 'AF-341', 'AF-58'], fac: 'dom', model: 'AshWar', len: 640, tint: [.3, .27, .27], cash: 11000, xp: 700, fighters: 4 },
-  flag: { name: 'Dominion Dreadnought', shorts: ['Dirge', 'Lament', 'Penitent', 'Sovereign'], fac: 'dom', model: 'Requiem', len: 950, cash: 14000, xp: 900, fighters: 5 }, // (Dec 13) the Requiem-class hull: a long crimson dagger
-  pir: { name: 'Pirate Carrier', shorts: ['Bloodmoon', 'Gutter Queen', 'Black Tithe', 'Last Laugh'], fac: 'pir', model: 'PirCarrier', len: 560, style: 'pir', tint: [1.35, .72, .5], cash: 8000, xp: 500, fighters: 5 },
+  dom: { hull: 8000, name: 'Dominion Warship', shorts: ['Vigilant', 'Inquisitor', 'Harrier', 'Sentinel', 'Castigator'], fac: 'dom', len: 700, cash: 9000, xp: 600, fighters: 4 },
+  ash: { hull: 8000, name: 'Ash Fleet Drone Warship', shorts: ['AF-117', 'AF-203', 'AF-341', 'AF-58'], fac: 'dom', model: 'AshWar', len: 640, tint: [.3, .27, .27], cash: 11000, xp: 700, fighters: 4 },
+  flag: { hull: 10000, name: 'Dominion Dreadnought', shorts: ['Dirge', 'Lament', 'Penitent', 'Sovereign'], fac: 'dom', model: 'Requiem', len: 950, cash: 14000, xp: 900, fighters: 5 }, // (Dec 13) the Requiem-class hull: a long crimson dagger
+  pir: { hull: 6500, name: 'Pirate Carrier', shorts: ['Bloodmoon', 'Gutter Queen', 'Black Tithe', 'Last Laugh'], fac: 'pir', model: 'PirCarrier', len: 560, style: 'pir', tint: [1.35, .72, .5], cash: 8000, xp: 500, fighters: 5 },
 };
 const WS_SYS = { ashgate: 'dom', drift: 'dom', vigil: 'dom', brink: 'dom', rift: 'ash', pale: 'ash', hollow: 'pir', cinder: 'pir', scorch: 'pir', harrow: 'pir', gloam: 'pir' };
 const WSH = [];
@@ -4508,6 +4556,7 @@ function wsFor(sysId) { let k = WS_SYS[sysId]; if (!k) return null; if (k === 'a
 function spawnWarship(kind, pos, look, o = {}) {
   const S = WS_KIND[kind], short = o.short || pick(S.shorts), name = (o.name || S.name) + ' ' + short;
   const c = buildCap({ team: 1, pos, look, name, short, style: S.style, len: S.len, tint: S.tint, model: S.model });
+  c.hull = c.hullMax = S.hull * (o.tough || 1); // (Dec 19) sized per kind: the 12,000 of the fleet battle (where the Resolute's beams help) took minutes of solo fire
   if (o.tough) for (const pt of c.parts) { pt.hp *= o.tough; pt.hpMax *= o.tough }
   c.ws = { kind, fac: S.fac, launchT: 5, cash: o.cash ?? S.cash, xp: S.xp, max: S.fighters, tag: o.tag || 'ws', winT: 0 };
   WSH.push(c); wsHooks(); return c;
@@ -4515,7 +4564,7 @@ function spawnWarship(kind, pos, look, o = {}) {
 function wsHooks() {
   if (GAME.battle) return; // the fleet battle has its own
   GAME.onShieldsDown = c => { if (c.ws) { banner('Shields Down', 'Break its hull to half to open the reactor. Hit the hangar to stop its fighters'); say('shields_down', true) } };
-  GAME.onReactorOpen = c => { if (c.ws) banner('Reactor Exposed', 'The hull is breaking. Go for the reactor at the stern') };
+  GAME.onReactorOpen = c => { if (c.ws) banner('Reactor Exposed', 'Its guns are firing faster. Go for the reactor at the stern') };
   GAME.onCapDie = c => {
     if (!c.ws) return; c.ws.winT = CAP_DIE_T + 3.5;
     for (const s of SHIPS_LIVE) if (s.wsOf === c) { s.tgt = null; s.wp = c.pos.clone().add(V3(rnd(-1, 1), 0, 1).multiplyScalar(8000)); s.vcap = 160 }
@@ -4925,7 +4974,7 @@ function startBattle(solo) {
   GAME.leash = { c: V3(0, 0, 0), r: 4800 };
   for (let i = 0; i < 6; i++) spawnFighter(0); for (let i = 0; i < 8; i++) spawnFighter(1);
   GAME.onShieldsDown = c => { if (c.team === 1) { B.phase = 1; banner('Shields Down', 'Break its hull to half to open the reactor. Hit the hangar to stop its fighters'); say('shields_down', true); setObj() } };
-  GAME.onReactorOpen = c => { if (c.team === 1) { banner('Reactor Exposed', 'The hull is breaking. Go for the reactor at the stern'); setObj() } };
+  GAME.onReactorOpen = c => { if (c.team === 1) { banner('Reactor Exposed', 'Its guns are firing faster. Go for the reactor at the stern'); setObj() } };
   GAME.onCapDie = (c, by) => {
     if (c.team === 1) {
       B.won = true; GAME.frontWon = performance.now(); setObj();
@@ -4978,7 +5027,7 @@ function onKill(s) {
 }
 function onPartKill(pt) {
   if (pt.kind !== 'shield' && pt.kind !== 'reactor') say('sub_kill');
-  const B = GAME.battle; const nm = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reactor', hangar: 'Hangar' }[pt.kind];
+  const B = GAME.battle; const nm = partName(pt); // (Dec 19) flak guns and beams read "undefined destroyed"
   const pts = pt.kind === 'reactor' ? 2000 : pt.kind === 'shield' ? 600 : 300;
   if (B) { B.parts = (B.parts || 0) + 1; B.score += pts; heroPts(pts / 2) } gainXP(pts / 5);
   if (GAME.mode === 'camp') { SAVE.cash += pts * CR; feed(`<b>+${fmt(pts * CR)} cr</b> ${nm} destroyed`) } else feed(`<b>+${pts}</b> ${nm} destroyed`);
@@ -5908,7 +5957,8 @@ function drawOverlay() {
   // cyan counting down while its shields are down
   { let o = null, od = 2500; for (const c of CAPS) if (c.alive && !c.dying && c.team === 1 && capGensUp(c)) { const d = c.pos.distanceTo(P.pos) - c.L * .5; if (d < od) { od = d; o = c } }
     if (CUR && CUR.bases) for (const B of CUR.bases) if (B.alive && B.aware && genAlive(B)) { const d = B.b.pos.distanceTo(P.pos); if (d < od) { od = d; o = B } }
-    if (o && !P.cruise && !GAME.lane) ovMeter(o) }
+    const bc = !P.cruise && !GAME.lane ? bossBar(P) : null; if (bc) breakCalls();
+    if (o && o !== bc && !P.cruise && !GAME.lane) ovMeter(o) } // the boss bar carries the overload meter for the warship it shows
   // crosshair: where your guns point
   const fp = _v1.copy(fwdOf(P, _v4)).multiplyScalar(500).add(P.pos), [nx, ny] = proj(fp), ma = mAim();
   const cx = ma ? IN.px : nx, cy = ma ? IN.py : ny;
@@ -5935,6 +5985,46 @@ function drawOverlay() {
   oc.globalAlpha = 1;
 }
 
+// ----- boss bar (Dec 19, Jacob: "take some cues from Japanese arcade shooters with giant bosses like Armored Core") -----
+// The warship you're fighting gets a full-width life bar under the objective: its name, the hull with a white damage trail that catches
+// up half a second after each hit, the 50% mark where the reactor opens, and a line for its shields and the guns still standing.
+function bossBar(P) {
+  let c = null, cd = 3500; const t = GAME.tgt; if (t && t.cap && t.cap.team === 1 && t.cap.hullMax < 1e8 && t.cap.alive) { c = t.cap; cd = 0 }
+  if (!c) for (const o of CAPS) if (o.alive && o.team === 1 && o.hullMax < 1e8) { const d = o.pos.distanceTo(P.pos) - o.L * .5; if (d < cd) { cd = d; c = o } }
+  if (!c) return null;
+  const now = performance.now(), k = M.max(0, c.hull / c.hullMax);
+  if (c.trail === undefined || c.trail < k) c.trail = k; if (now - (c.hitT || 0) > 550) c.trail = M.max(k, c.trail - .0045);
+  const ob = scrRect($('obj')), sb = $('sub'), sr0 = sb && sb.textContent && sb.offsetParent ? scrRect(sb) : null, sr = sr0 && sr0.top < H * .4 ? sr0 : null; // the captions sit up top on phones, at the bottom on wide screens
+  const w = W < 600 ? W * .86 : W < 900 ? W * .4 : M.min(W * .46, 460 * UIZ), h = 8 * UIZ, x = (W - w) / 2, y = M.max(ob.bottom, sr ? sr.bottom : 0) + 24 * UIZ;
+  const dying = c.dying > 0, open = c.rOpen && !dying;
+  oc.save(); oc.textBaseline = 'alphabetic'; oc.lineJoin = 'round'; oc.lineWidth = 3 * UIZ; oc.strokeStyle = '#000c';
+  oc.font = ofn(14, 1); oc.textAlign = 'left'; oc.fillStyle = dying ? '#ff8a5a' : '#ffd9a0'; const nm = dying ? `${c.short || c.name} · Reactor Critical` : c.name; oc.strokeText(nm, x, y - 5 * UIZ); oc.fillText(nm, x, y - 5 * UIZ);
+  oc.textAlign = 'right'; oc.fillStyle = '#fff'; const pc = `Hull ${M.ceil(k * 100)}%`; oc.strokeText(pc, x + w, y - 5 * UIZ); oc.fillText(pc, x + w, y - 5 * UIZ);
+  oc.fillStyle = '#000b'; oc.fillRect(x - 2, y - 2, w + 4, h + 4);
+  oc.fillStyle = '#fff'; oc.fillRect(x + w * k, y, w * (c.trail - k), h); // the damage trail
+  const gr = oc.createLinearGradient(x, 0, x + w, 0); if (open || dying) { gr.addColorStop(0, '#ff3a2a'); gr.addColorStop(1, '#ff8a3a') } else { gr.addColorStop(0, '#f08a18'); gr.addColorStop(1, '#ffc93c') }
+  oc.fillStyle = gr; oc.fillRect(x, y, w * k, h);
+  if (c.flash > 0) { oc.globalAlpha = c.flash; oc.fillStyle = '#fff'; oc.fillRect(x, y, w * k, h); oc.globalAlpha = 1 }
+  if (c.reactor) { oc.fillStyle = c.rOpen ? '#ff5a4a' : '#ffffffcc'; oc.fillRect(x + w * .5 - 1, y - 3 * UIZ, 2, h + 6 * UIZ) } // the reactor opens here
+  const gens = c.parts.filter(p => p.kind === 'shield'), gl = gens.filter(p => p.alive).length, guns = c.parts.filter(p => p.kind === 'turret' || p.kind === 'flak' || p.kind === 'beam'), gu = guns.filter(p => p.alive).length;
+  const up = gl && !(c.ovT > 0), heat = up ? c.heat || 0 : 0;
+  if (gl && !dying && (c.ovT > 0 || heat > 0)) { const kk = c.ovT > 0 ? c.ovT / (c.ovTMax || OV_T) : heat; oc.fillStyle = c.ovT > 0 ? '#6fd3e6' : '#f5b301'; oc.fillRect(x, y + h + 2 * UIZ, w * kk, 3 * UIZ) } // shield overload: heat building, or the time the shields stay down
+  const st = dying ? `Get ${fmtD(capBlastR(c))} clear` : open ? 'Reactor Exposed · Hit The Stern' : !gens.length ? '' : !gl ? 'Shields Down' : c.ovT > 0 ? `Shields Overloaded · ${M.ceil(c.ovT)} s` : heat > 0 ? `Shield Overload ${M.floor(heat * 100)}%${c.closeT > 0 ? ' · Close Range ×2' : ''}` : `Shields Up · ${gl} Generator${gl > 1 ? 's' : ''}`;
+  oc.font = ofn(11); oc.textAlign = 'left'; oc.fillStyle = open || dying ? '#ff8a6a' : c.ovT > 0 || !gl ? '#8ff0ff' : '#9fd8ff'; oc.strokeText(st, x, y + h + 14 * UIZ); oc.fillText(st, x, y + h + 14 * UIZ);
+  if (guns.length && !dying) { oc.textAlign = 'right'; oc.fillStyle = '#ffd9a0'; const g = `Guns ${gu}/${guns.length}`; oc.strokeText(g, x + w, y + h + 14 * UIZ); oc.fillText(g, x + w, y + h + 14 * UIZ) }
+  oc.restore(); return c;
+}
+// "Break" over each part you shoot off, rising and fading, with the bite it took out of the hull
+function breakCalls() {
+  const now = performance.now();
+  for (let i = BREAKS.length - 1; i >= 0; i--) {
+    const b = BREAKS[i], a = (now - b.t0) / 1300; if (a >= 1) { BREAKS.splice(i, 1); continue }
+    const [x, y0, on] = proj(b.p); if (!on) continue; const y = y0 - 40 * UIZ * M.sqrt(a), s = 1 + .5 * M.max(0, 1 - a * 6);
+    oc.save(); oc.globalAlpha = a < .7 ? 1 : 1 - (a - .7) / .3; oc.textAlign = 'center'; oc.lineJoin = 'round'; oc.strokeStyle = '#000d';
+    oc.font = ofn(32 * s, 1); oc.lineWidth = 5 * UIZ; oc.fillStyle = '#ffc93c'; oc.strokeText('Break', x, y); oc.fillText('Break', x, y);
+    oc.font = ofn(12); oc.lineWidth = 3 * UIZ; oc.fillStyle = '#fff'; const t = `${b.n} · Hull −${b.k}%`; oc.strokeText(t, x, y + 18 * UIZ); oc.fillText(t, x, y + 18 * UIZ); oc.restore();
+  }
+}
 function ovMeter(o) {
   const down = o.ovT > 0, k = down ? o.ovT / (o.ovTMax || OV_T) : (o.heat || 0), w = 150 * UIZ, h = 6 * UIZ, x = W / 2 - w / 2, y = H * .5 - M.min(H * .2, 140), col = down ? '#6fd3e6' : '#f5b301'; // above the reticle: below it sits on your own ship in the chase view
   oc.save(); oc.globalAlpha = down || k > 0 ? .95 : .55; oc.fillStyle = '#000a'; oc.fillRect(x - 2, y - 2, w + 4, h + 4); oc.fillStyle = col; oc.fillRect(x, y, w * k, h);
@@ -8386,10 +8476,13 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, cargoUsed, cargoCap, dropPod, COM, CM, updCruiseFx }); // Dec 12 test hooks: far traffic, junk dealers, radio
 Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO }); // Dec 13 test hooks: ship lineup for the shading pass
 Object.assign(window.__nl, { DRILL: () => DRILL, drillTick, OBST }); // Dec 13 test hook: the drilling laser
-Object.assign(window.__nl, { spawnWarship, WSH, WS_KIND, heroCall, wingAlive, wsFor, SV: () => SAVE, STORY }); // Dec 13 test hooks: warship encounters, wingmen
+Object.assign(window.__nl, { BREAKS, spawnWarship, WSH, WS_KIND, heroCall, wingAlive, wsFor, SV: () => SAVE, STORY }); // Dec 13 test hooks: warship encounters, wingmen
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Warship fights play like arcade boss fights: a boss bar, parts that take chunks off the hull when you break them, a Break call and a moment of slow motion, and a desperation phase once the reactor opens',
+  'Fixed: a warship\'s hull barely moved. Shots at the hull no longer slip through to the guns, and pirate carriers are half as tough',
+  'Warship hulls show panel seams up close instead of blurry paint',
   'New cockpit view: a fully modelled fighter cockpit with live screens (shields and hull, radar and target, speed), and a stick and throttle that move with you',
   'Long co-pilot lines are split into captions timed to her voice, so nothing is cut off',
   'Storm lightning plays real thunder, varied and less often, instead of one sound repeating',

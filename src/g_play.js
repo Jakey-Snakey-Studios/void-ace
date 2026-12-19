@@ -582,7 +582,8 @@ function drawOverlay() {
   // cyan counting down while its shields are down
   { let o = null, od = 2500; for (const c of CAPS) if (c.alive && !c.dying && c.team === 1 && capGensUp(c)) { const d = c.pos.distanceTo(P.pos) - c.L * .5; if (d < od) { od = d; o = c } }
     if (CUR && CUR.bases) for (const B of CUR.bases) if (B.alive && B.aware && genAlive(B)) { const d = B.b.pos.distanceTo(P.pos); if (d < od) { od = d; o = B } }
-    if (o && !P.cruise && !GAME.lane) ovMeter(o) }
+    const bc = !P.cruise && !GAME.lane ? bossBar(P) : null; if (bc) breakCalls();
+    if (o && o !== bc && !P.cruise && !GAME.lane) ovMeter(o) } // the boss bar carries the overload meter for the warship it shows
   // crosshair: where your guns point
   const fp = _v1.copy(fwdOf(P, _v4)).multiplyScalar(500).add(P.pos), [nx, ny] = proj(fp), ma = mAim();
   const cx = ma ? IN.px : nx, cy = ma ? IN.py : ny;
@@ -609,6 +610,46 @@ function drawOverlay() {
   oc.globalAlpha = 1;
 }
 
+// ----- boss bar (Dec 19, Jacob: "take some cues from Japanese arcade shooters with giant bosses like Armored Core") -----
+// The warship you're fighting gets a full-width life bar under the objective: its name, the hull with a white damage trail that catches
+// up half a second after each hit, the 50% mark where the reactor opens, and a line for its shields and the guns still standing.
+function bossBar(P) {
+  let c = null, cd = 3500; const t = GAME.tgt; if (t && t.cap && t.cap.team === 1 && t.cap.hullMax < 1e8 && t.cap.alive) { c = t.cap; cd = 0 }
+  if (!c) for (const o of CAPS) if (o.alive && o.team === 1 && o.hullMax < 1e8) { const d = o.pos.distanceTo(P.pos) - o.L * .5; if (d < cd) { cd = d; c = o } }
+  if (!c) return null;
+  const now = performance.now(), k = M.max(0, c.hull / c.hullMax);
+  if (c.trail === undefined || c.trail < k) c.trail = k; if (now - (c.hitT || 0) > 550) c.trail = M.max(k, c.trail - .0045);
+  const ob = scrRect($('obj')), sb = $('sub'), sr0 = sb && sb.textContent && sb.offsetParent ? scrRect(sb) : null, sr = sr0 && sr0.top < H * .4 ? sr0 : null; // the captions sit up top on phones, at the bottom on wide screens
+  const w = W < 600 ? W * .86 : W < 900 ? W * .4 : M.min(W * .46, 460 * UIZ), h = 8 * UIZ, x = (W - w) / 2, y = M.max(ob.bottom, sr ? sr.bottom : 0) + 24 * UIZ;
+  const dying = c.dying > 0, open = c.rOpen && !dying;
+  oc.save(); oc.textBaseline = 'alphabetic'; oc.lineJoin = 'round'; oc.lineWidth = 3 * UIZ; oc.strokeStyle = '#000c';
+  oc.font = ofn(14, 1); oc.textAlign = 'left'; oc.fillStyle = dying ? '#ff8a5a' : '#ffd9a0'; const nm = dying ? `${c.short || c.name} · Reactor Critical` : c.name; oc.strokeText(nm, x, y - 5 * UIZ); oc.fillText(nm, x, y - 5 * UIZ);
+  oc.textAlign = 'right'; oc.fillStyle = '#fff'; const pc = `Hull ${M.ceil(k * 100)}%`; oc.strokeText(pc, x + w, y - 5 * UIZ); oc.fillText(pc, x + w, y - 5 * UIZ);
+  oc.fillStyle = '#000b'; oc.fillRect(x - 2, y - 2, w + 4, h + 4);
+  oc.fillStyle = '#fff'; oc.fillRect(x + w * k, y, w * (c.trail - k), h); // the damage trail
+  const gr = oc.createLinearGradient(x, 0, x + w, 0); if (open || dying) { gr.addColorStop(0, '#ff3a2a'); gr.addColorStop(1, '#ff8a3a') } else { gr.addColorStop(0, '#f08a18'); gr.addColorStop(1, '#ffc93c') }
+  oc.fillStyle = gr; oc.fillRect(x, y, w * k, h);
+  if (c.flash > 0) { oc.globalAlpha = c.flash; oc.fillStyle = '#fff'; oc.fillRect(x, y, w * k, h); oc.globalAlpha = 1 }
+  if (c.reactor) { oc.fillStyle = c.rOpen ? '#ff5a4a' : '#ffffffcc'; oc.fillRect(x + w * .5 - 1, y - 3 * UIZ, 2, h + 6 * UIZ) } // the reactor opens here
+  const gens = c.parts.filter(p => p.kind === 'shield'), gl = gens.filter(p => p.alive).length, guns = c.parts.filter(p => p.kind === 'turret' || p.kind === 'flak' || p.kind === 'beam'), gu = guns.filter(p => p.alive).length;
+  const up = gl && !(c.ovT > 0), heat = up ? c.heat || 0 : 0;
+  if (gl && !dying && (c.ovT > 0 || heat > 0)) { const kk = c.ovT > 0 ? c.ovT / (c.ovTMax || OV_T) : heat; oc.fillStyle = c.ovT > 0 ? '#6fd3e6' : '#f5b301'; oc.fillRect(x, y + h + 2 * UIZ, w * kk, 3 * UIZ) } // shield overload: heat building, or the time the shields stay down
+  const st = dying ? `Get ${fmtD(capBlastR(c))} clear` : open ? 'Reactor Exposed · Hit The Stern' : !gens.length ? '' : !gl ? 'Shields Down' : c.ovT > 0 ? `Shields Overloaded · ${M.ceil(c.ovT)} s` : heat > 0 ? `Shield Overload ${M.floor(heat * 100)}%${c.closeT > 0 ? ' · Close Range ×2' : ''}` : `Shields Up · ${gl} Generator${gl > 1 ? 's' : ''}`;
+  oc.font = ofn(11); oc.textAlign = 'left'; oc.fillStyle = open || dying ? '#ff8a6a' : c.ovT > 0 || !gl ? '#8ff0ff' : '#9fd8ff'; oc.strokeText(st, x, y + h + 14 * UIZ); oc.fillText(st, x, y + h + 14 * UIZ);
+  if (guns.length && !dying) { oc.textAlign = 'right'; oc.fillStyle = '#ffd9a0'; const g = `Guns ${gu}/${guns.length}`; oc.strokeText(g, x + w, y + h + 14 * UIZ); oc.fillText(g, x + w, y + h + 14 * UIZ) }
+  oc.restore(); return c;
+}
+// "Break" over each part you shoot off, rising and fading, with the bite it took out of the hull
+function breakCalls() {
+  const now = performance.now();
+  for (let i = BREAKS.length - 1; i >= 0; i--) {
+    const b = BREAKS[i], a = (now - b.t0) / 1300; if (a >= 1) { BREAKS.splice(i, 1); continue }
+    const [x, y0, on] = proj(b.p); if (!on) continue; const y = y0 - 40 * UIZ * M.sqrt(a), s = 1 + .5 * M.max(0, 1 - a * 6);
+    oc.save(); oc.globalAlpha = a < .7 ? 1 : 1 - (a - .7) / .3; oc.textAlign = 'center'; oc.lineJoin = 'round'; oc.strokeStyle = '#000d';
+    oc.font = ofn(32 * s, 1); oc.lineWidth = 5 * UIZ; oc.fillStyle = '#ffc93c'; oc.strokeText('Break', x, y); oc.fillText('Break', x, y);
+    oc.font = ofn(12); oc.lineWidth = 3 * UIZ; oc.fillStyle = '#fff'; const t = `${b.n} · Hull −${b.k}%`; oc.strokeText(t, x, y + 18 * UIZ); oc.fillText(t, x, y + 18 * UIZ); oc.restore();
+  }
+}
 function ovMeter(o) {
   const down = o.ovT > 0, k = down ? o.ovT / (o.ovTMax || OV_T) : (o.heat || 0), w = 150 * UIZ, h = 6 * UIZ, x = W / 2 - w / 2, y = H * .5 - M.min(H * .2, 140), col = down ? '#6fd3e6' : '#f5b301'; // above the reticle: below it sits on your own ship in the chase view
   oc.save(); oc.globalAlpha = down || k > 0 ? .95 : .55; oc.fillStyle = '#000a'; oc.fillRect(x - 2, y - 2, w + 4, h + 4); oc.fillStyle = col; oc.fillRect(x, y, w * k, h);
