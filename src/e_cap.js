@@ -1,6 +1,21 @@
 
 // ================= capital ships (fleet battle) =================
 const CAPS = [];
+// ----- weak points moved into the open (Dec 19, Jacob: "Make sure the soft points that need to be destroyed are all exposed and not hidden
+// behind something") -----
+// Every hardpoint was scanned from 400 directions around each hull (tools: a headless scan with the game's own line-of-sight test). Most
+// could be seen from 90-100% of the directions on their open side; these few sat in trenches or behind the engines (the rear deck flak
+// on every hull, a pirate deck gun, the Ash warship's reactor and guns: 46-78%). Each was moved to the best open spot a search over
+// the real hull found, kept clear of the others; then the same for anything under 90% (the Ash warship's narrow spine, the
+// Dreadnought's belly). Every weak point on every hull is now in the open: 94-100% of its open side. Keyed by hull and part slot: [mount spot (fractions of width, height,
+// length), the direction it faces].
+const CAP_HP_FIX = {
+  PirCarrier: { 0: [[.32, -.5, .38], [0, -1, 0]], 1: [[-.24, -.5, .33], [0, -1, 0]], 17: [[-.36, .5, -.32], [0, 1, 0]] },
+  Imperial: { 16: [[0, .5, -.17], [0, 1, 0]], 17: [[-.4, .5, -.32], [0, 1, 0]] },
+  AshWar: { 0: [[.2, .5, -.37], [0, 1, 0]], 1: [[-.32, .5, .23], [0, 1, 0]], 2: [[0, .5, .08], [0, 1, 0]], 3: [[0, .5, -.32], [0, 1, 0]], 4: [[-.12, .5, -.22], [0, 1, 0]], 5: [[.04, .5, -.07], [0, 1, 0]], 8: [[.1, 0, -.5], [0, 0, -1]], 11: [[.32, .5, .13], [0, 1, 0]], 12: [[-.2, .5, -.37], [0, 1, 0]], 14: [[0, -.5, .33], [0, -1, 0]], 15: [[0, -.5, .23], [0, -1, 0]], 16: [[.04, -.5, -.37], [0, -1, 0]], 17: [[0, -.5, -.27], [0, -1, 0]] },
+  Requiem: { 3: [[-.28, -.5, -.17], [0, -1, 0]], 8: [[-.1, -.16, -.5], [0, 0, -1]], 10: [[0, -.5, .28], [0, -1, 0]], 14: [[0, -.5, .38], [0, -1, 0]], 15: [[0, -.5, -.07], [0, -1, 0]], 16: [[0, -.5, -.32], [0, -1, 0]], 17: [[-.28, -.5, -.27], [0, -1, 0]] },
+};
+function capHpFix(c) { const t = c.team === 1 && CAP_HP_FIX[c.model], f = t && t[c.parts.length]; return f ? [V3(f[0][0] * c.w, f[0][1] * c.h, f[0][2] * c.L), V3(...f[1])] : null }
 const capPartMat = () => new THREE.MeshStandardMaterial({ color: 0x8090a0, metalness: .8, roughness: .35, emissive: 0x47d7ff, emissiveIntensity: .0 });
 function buildCap(o) {
   const def = o.model && MODELS['ship_' + o.model] ? { model: o.model, keep: 1, len: o.len || 800 } /* (Dec 13) Meshy warship hulls with their own textures: Requiem, Ash drone warship, pirate carrier */ : o.style === 'pir' && MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: o.len || 480 } : o.team === 1 ? { model: 'Imperial', tex: 'imperial_red', len: o.len || 900 /* (Jacob, Dec 13: "make the capital ship larger") was 560; parts are placed by the hull's size so they follow */ } : MODELS.ship_Resolute ? { model: 'Resolute', own: 1, len: 480 } : { model: 'Insurgent', tex: 'insurgent_blue', len: 470 }; // the Coalition flies a real cruiser hull (Meshy, Dec 12); the old stretched gunship is the fallback
@@ -13,7 +28,8 @@ function buildCap(o) {
   const c = { g, pos: g.position, q: g.quaternion, team: o.team, name: o.name, w, h, L, alive: true, parts: [], spheres: [], beamT: rnd(1, 3), dying: 0, vel: V3(), r: L * .5, hullObj: m, short: o.short };
   for (let i = 0; i < 5; i++) { const z = -L * .4 + i * L * .2; c.spheres.push({ off: V3(0, 0, z), r: (i === 4 ? .32 : .46) * w }) } // (AI steering still uses these)
   c.slabs = capSlabs(c, def.model + def.len);
-  const add = (kind, off, hp, obj, r, dir) => { const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: o.team, alive: true, cd: rnd(0, 1), name: o.name }; if (obj) { const mg = mountPart(c, obj, off, dir); pt.mount = mg; pt.off = mg.position.clone().add(V3(0, r * .5, 0).applyQuaternion(mg.quaternion)) } c.parts.push(pt); return pt };
+  c.model = def.model;
+  const add = (kind, off, hp, obj, r, dir) => { const fx = capHpFix(c); if (fx) { off = fx[0]; dir = fx[1] } const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: o.team, alive: true, cd: rnd(0, 1), name: o.name }; if (obj) { const mg = mountPart(c, obj, off, dir); pt.mount = mg; pt.off = mg.position.clone().add(V3(0, r * .5, 0).applyQuaternion(mg.quaternion)) } c.parts.push(pt); return pt };
   // turrets along the deck
   const tg = MODELS.turret_Laser_Quad;
   const tPos = o.team === 1 ? [[.36, .44, .3], [-.36, .44, .3], [.38, .36, -.12], [-.38, .36, -.12]] : [[.3, .42, .26], [-.3, .42, .26], [.32, .4, -.18], [-.32, .4, -.18]];

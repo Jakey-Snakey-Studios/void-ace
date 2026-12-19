@@ -96,7 +96,8 @@ function fsDress(c, o) {
     } else if ((obj = MODELS.sf_pdc ? sfPdc(24) : null)) { /* flak: the rotary point-defence gun */ }
     else { obj = MODELS.turret_Laser_Quad.clone(); obj.scale.setScalar(11); hpTint(obj, .7); obj.userData.turret = 1 } // flak: a quad battery
     const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: c.team, alive: true, cd: big ? rnd(10, 16) : rnd(3, 7), name: o.name, big: !!big, state: 'idle', st: 0, col, tip };
-    pt.mount = mountPart(c, obj, off); pt.off = pt.mount.position.clone().add(V3(0, r * .4, 0).applyQuaternion(pt.mount.quaternion));
+    const fx = capHpFix(c); if (fx) off = fx[0];
+    pt.mount = mountPart(c, obj, off, fx ? fx[1] : undefined); pt.off = pt.mount.position.clone().add(V3(0, r * .4, 0).applyQuaternion(pt.mount.quaternion));
     c.parts.push(pt); return pt;
   };
   mk('beam', V3(0, h * .5, L * (red ? .3 : .25)), red ? 900 : 1e9, 26, true);

@@ -2,6 +2,12 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.18.1 (Dec 19, 2026; public)
+
+Warship weak points out in the open ("Make sure the soft points that need to be destroyed are all exposed and not hidden behind something"):
+- Every gun, generator and reactor on all four warship hulls was checked from 400 directions with the game's own line-of-sight test. Most were clear, but some sat in trenches or behind the superstructure: the rear deck flak guns on every hull, one pirate deck gun, the Ash Fleet warship's reactor (tucked between its engines) and several guns on its narrow spine, and the Dreadnought's main beam and belly guns.
+- Those were moved to open spots found by searching the real hull, kept apart from each other. Every weak point on every warship can now be seen and shot from at least 91% of the directions on its open side (it was as low as 46%).
+
 ## 0.18.0 (Dec 19, 2026; public)
 
 Warships ("When the shields drop make the entire ship take damage to the hull. Nice and easy. Make it flashy" and "The turrets are ugly, are you using the weapon assets we have"):

@@ -319,10 +319,11 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, cargoUsed, cargoCap, dropPod, COM, CM, updCruiseFx }); // Dec 12 test hooks: far traffic, junk dealers, radio
 Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO }); // Dec 13 test hooks: ship lineup for the shading pass
 Object.assign(window.__nl, { DRILL: () => DRILL, drillTick, OBST }); // Dec 13 test hook: the drilling laser
-Object.assign(window.__nl, { BREAKS, spawnWarship, WSH, WS_KIND, heroCall, wingAlive, wsFor, SV: () => SAVE, STORY }); // Dec 13 test hooks: warship encounters, wingmen
+Object.assign(window.__nl, { mountPart, BREAKS, spawnWarship, WSH, WS_KIND, heroCall, wingAlive, wsFor, SV: () => SAVE, STORY }); // Dec 13 test hooks: warship encounters, wingmen
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Warship weak points moved into the open: no gun, generator or reactor hides in a trench or behind the engines any more',
   'Warship shields down: every hit anywhere goes to the hull, and the collapse bursts the bubble with a shockwave and a chain of explosions down the hull',
   'Warships mount real railgun cannons, beam emplacements and point-defence guns (the station guns) instead of the old blocky turrets',
   'Warship fights play like arcade boss fights: a boss bar, parts that take chunks off the hull when you break them, a Break call and a moment of slow motion, and a desperation phase once the reactor opens',

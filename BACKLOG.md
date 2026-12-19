@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.18.0 public and test page (Dec 19)
+Current version: 0.18.1 public and test page (Dec 19)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -26,6 +26,7 @@ Jacob's notes, Dec 16:
 - [ ] tools/mem_budget.py stops on the tex/v123 folder (housekeeping item below fixes it)
 
 Jacob's notes, Dec 19:
+- [x] 0.18.1: all weak points exposed: scanned every hardpoint on all four hulls from 400 directions; moved the hidden ones (rear flak on every hull, a pirate deck gun, Ash reactor and spine guns, Dreadnought belly) via CAP_HP_FIX in src/e_cap.js. Worst is now 91% of its open side (was 46%). A new warship hull needs the same scan
 - [x] 0.18.0: shields down, the whole ship takes hull damage (parts bleed 100% while the shields are down), with a flashy collapse: bubble bursts outward, shockwave, explosion chain down the hull, 5% hull
 - [x] 0.18.0: warship turrets were the blocky Quaternius ones: now the Sketchfab railgun (deck guns, recoil), railgun emplacement (beams) and PDC (flak) from the station kit
 - [x] 0.17.0: couldn't kill the pirate carrier, the hull wouldn't go down, even after killing a gun: half the shots at the hull slipped through to parts, parts never touched the hull, and the carrier had the Frontline flagship's 12,000 hull. Parts now feed the hull (25% bleed plus a 2-6% break), hulls sized per kind, shots only pass to parts you can see
