@@ -26,6 +26,7 @@ Jacob's notes, Dec 16:
 - [ ] tools/mem_budget.py stops on the tex/v123 folder (housekeeping item below fixes it)
 
 Jacob's notes, Dec 19:
+- [ ] When the monthly Meshy tokens renew: make whole new fleets of ships in Meshy (Jacob: "These are good, I want to expand and make more"). Plan per faction: fighters and warships. Each new warship hull needs engine positions (CAP_ENG) and the weak-point exposure scan (CAP_HP_FIX in src/e_cap.js)
 - [x] 0.18.1: all weak points exposed: scanned every hardpoint on all four hulls from 400 directions; moved the hidden ones (rear flak on every hull, a pirate deck gun, Ash reactor and spine guns, Dreadnought belly) via CAP_HP_FIX in src/e_cap.js. Worst is now 91% of its open side (was 46%). A new warship hull needs the same scan
 - [x] 0.18.0: shields down, the whole ship takes hull damage (parts bleed 100% while the shields are down), with a flashy collapse: bubble bursts outward, shockwave, explosion chain down the hull, 5% hull
 - [x] 0.18.0: warship turrets were the blocky Quaternius ones: now the Sketchfab railgun (deck guns, recoil), railgun emplacement (beams) and PDC (flak) from the station kit
