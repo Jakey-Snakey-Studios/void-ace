@@ -5,7 +5,7 @@ const src = fs.readFileSync(root + '/src/b_world.js', 'utf8');
 const V3 = (x = 0, y = 0, z = 0) => ({ x, y, z });
 const a = src.indexOf('const SYS = {'), b = src.indexOf('for (const k in SYS)');
 const SYS = new Function('V3', src.slice(a, b) + '; return SYS;')(V3);
-const seedExpr = src.match(/buildSky\(sys, (.*)\);\n/)[1];
+const seedExpr = (src.match(/const sd = (.*); buildSky\(sys, sd\)/) || src.match(/buildSky\(sys, (.*)\);\n/))[1]; // 0.19.6: the seed is kept in sd for the far worlds too
 const seedOf = new Function('id', 'return ' + seedExpr);
 const plk = new Function('return ' + src.match(/const PL_KIND = (\{[^}]*\})/)[1])();
 const loot = fs.readFileSync(root + '/src/e_loot.js', 'utf8');

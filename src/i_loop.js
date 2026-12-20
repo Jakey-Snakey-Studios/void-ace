@@ -331,9 +331,13 @@ Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, c
 Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO }); // Dec 13 test hooks: ship lineup for the shading pass
 Object.assign(window.__nl, { DRILL: () => DRILL, drillTick, OBST }); // Dec 13 test hook: the drilling laser
 Object.assign(window.__nl, { mountPart, BREAKS, spawnWarship, WSH, WS_KIND, heroCall, wingAlive, wsFor, SV: () => SAVE, STORY }); // Dec 13 test hooks: warship encounters, wingmen
+Object.assign(window.__nl, { FARM, RK_SUN }); // 0.19.6 test hook: the far gas giant and moon, the rocks' rim light
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Deeper nebula skies: folded gas clouds, bright filaments, dust lanes and real star colours in every system',
+  'A huge gas giant with a glowing rim on the skyline for scale (an ice world where the system already has a gas giant), with a moon',
+  'Asteroids catch a rim of sunlight along their edges',
   'Warship engine glows now sit inside their nozzles; the Imperial battleship has real engine collars',
   'Warship reactors, shield generators and hangar doors are now detailed models instead of simple shapes',
   'Controller: D-pad right releases the nanite drone swarm and D-pad left targets warship subsystems (neither had a button before)',

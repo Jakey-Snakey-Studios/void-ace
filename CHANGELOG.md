@@ -2,6 +2,14 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.19.6 (Dec 20, 2026; test page)
+
+- Deeper skies ("deep nebula backdrop with planets"). Every system's nebula is repainted with the method of the open-source BinaryConstruct Skybox Editor (MIT, credited): twisting, folded gas clouds with bright filaments running through them, dark dust lanes across the band, and wide empty reaches of deep space between the clouds. Stars are round points in real star colours, from red dwarfs to blue giants, thicker along the band. Veil and Solace, the nebula systems, stay full of gas.
+- A gas giant on the skyline for scale ("a gas giant with rim glow"). Systems whose own planet is not a gas giant now have a huge banded one far off, about a quarter of the screen tall, with its air glowing along the edge and blazing when the sun is behind it. Systems that already have a gas giant get a distant ice world instead. Each has a small moon beside it. They stay put at the edge of the sky however far you fly, and everything in the system passes in front of them.
+- The near gas giants (Cinder, Veil, Front and the others) have a stronger rim glow too.
+- Rim-lit asteroids ("one key light plus edge highlight"): the sun stays the one light on the rocks, and their outlines catch a thin edge of sunlight, all the way round when the sun is behind them, so the fields read as shapes against the nebula.
+- Frame rate on the RTX laptop at 1920x1080: unchanged (uncapped: 165 fps in Haven, Veil, Hollow and Solace and about 150 in Cinder, as in 0.19.5; the 60 fps cap holds).
+
 ## 0.19.5 (Dec 20, 2026; test page)
 
 - Aiming ("weapon fire doesn't feel like it aligns with the aiming"). Gun range stays 600 m; range was not the cause.

@@ -8,6 +8,13 @@ Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
 
+Open-source mining pick (Dec 20): BinaryConstruct Skybox Editor (MIT).
+- [x] 0.19.6 (test page): deep nebula skies with the Skybox Editor method (fBm and ridged fBm, domain warp, filaments, dust lanes, star colours), generated at load per system like before (no baked files: one shader pass per jump, same memory)
+- [x] 0.19.6 (test page): far gas giant with rim glow for scale (ice world in systems that already have a gas giant), with a moon; stronger rim on the near gas giants
+- [x] 0.19.6 (test page): rim-lit asteroids (sun key light plus edge highlight)
+- [ ] Jacob to judge 0.19.6 on the test page before it goes live; then re-shoot the loading pictures (`tools/mkloadart.js`), since every sky changed
+- [ ] If Jacob likes the far giants: rings on some of them, and a far giant in the cockpit view's reflections
+
 - [x] 0.19.3: P1 warship weak points still placeholders (Jacob, Dec 20: "make sure they are all real assets"): reactor (code sphere and rings), shield generators (Quaternius kitbash), hangar (glow panel). Picked on Sketchfab, via Blender's search (the Sketchfab plugin key is refused): reactor "Sci-Fi Nuclear Reactor | Industrial Energy Core" (b6324881c26a4a3aa11bd9c36e3fe7dc, 16k faces, CC BY, recolour core to reactor orange); shield generator "Sci-Fi Shield Generator" by rivetech (e69f4eeaf4034cd2aee03b89396d1882, 32k faces, CC BY, decimate); hangar "Blastdoor Export" by ttorion (961c1907a5c84ff9a5e17ffa5e5a0de4, 1.6k faces, CC BY). Import through Blender only when no other session is using it; add to CREDITS.
 
 Jacob's notes, Dec 15, after playing 0.13.4 ("amazing"):

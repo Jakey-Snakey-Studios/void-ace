@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script><script>/* no-3D test page (tools/mknogl.py) */(function(){var q=new URLSearchParams(location.search);try{window.AudioContext=undefined;window.webkitAudioContext=undefined;HTMLMediaElement.prototype.play=function(){return Promise.resolve()}}catch(e){}if(q.get('touch')==='1')window.ontouchstart=null;if(q.get('seed')==='rich'){var R="{\"v\": 1, \"rep\": {\"coal\": 42, \"trd\": 30, \"pir\": -60, \"dom\": -80}, \"name\": \"Ace\", \"cash\": 2500000, \"ship\": \"lancer\", \"owned\": [\"striker\", \"lancer\", \"challenger\", \"omen\", \"northstar\"], \"upg\": {\"gun\": 3, \"shd\": 5, \"hull\": 2, \"eng\": 1, \"mis\": 2, \"cargo\": 1}, \"nano\": 3, \"bat\": 2, \"sys\": \"haven\", \"st\": \"haven_st\", \"mission\": null, \"done\": 14, \"kills\": 120, \"xp\": 9000, \"story\": 9, \"storyV2\": 1, \"started\": 1, \"crV2\": 1, \"supV2\": 1, \"xpV2\": 1, \"set\": {\"diff\": 1, \"music\": 0.7, \"sfx\": 0.9, \"invert\": 0, \"shake\": 1, \"glow\": 1, \"aim\": 1, \"sens\": 1, \"auto\": 1, \"view\": 0, \"copilot\": 1, \"chat\": 1, \"assist\": 1}}",g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return k==='novalanes1'?R:g.call(this,k)}}window.addEventListener('error',function(e){var d=document.getElementById('noglErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'noglErr'}));d.style.cssText='position:fixed;left:0;bottom:0;z-index:99999;background:#400;color:#fff;font:12px monospace;padding:2px 6px;max-width:100vw';d.textContent='Script error: '+e.message+' @'+e.lineno});})()</script>
-<meta name="build" content="1797802566">
+<meta name="build" content="1797807492">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -109,7 +109,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797802568","three/addons/":"./lib/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797807493","three/addons/":"./lib/jsm/"}}</script>
 <style>
 :root{--vw:1vw;--vh:1vh}/* one hundredth of the app's width and height: the screen's own, except when a device is held upright and the app is turned a quarter (set in resize) */
 /* Void Ace type (Dec 15 makeover): Big Shoulders Display and Stencil (Patric King, OFL) for headings and the logo, Barlow Semi Condensed (Jeremy Tribby, OFL) for text.
@@ -1162,7 +1162,7 @@ const SYS = {
     battle: true, hostile: 0,
   },
   veil: {
-    name: 'Veil', desc: 'A quiet nebula system with a research observatory. Pirates hide in the gas.', gal: [1, .75], col: [0x5a2aa0, 0x40e0b0], neb: [[.2, .08, .4], [.1, .5, .45], [.45, .2, .6]], sun: [0xe0d8ff, V3(.2, .5, .8)], amb: 0x443366,
+    name: 'Veil', desc: 'A quiet nebula system with a research observatory. Pirates hide in the gas.', gal: [1, .75], col: [0x5a2aa0, 0x40e0b0], neb: [[.2, .08, .4], [.1, .5, .45], [.45, .2, .6]], sun: [0xe0d8ff, V3(.2, .5, .8)], amb: 0x443366, sky: [0, 1, 0, 1, 0, 1, .55, .35, .15],
     planet: { pos: V3(12000, -2500, 9000), r: 4200, col: [[.35, .5, .45], [.6, .8, .7], [.2, .3, .35]], atm: 0x80ffd0, ring: true },
     stations: [{ id: 'veil_obs', name: 'Veil Observatory', pos: V3(-1500, 300, -1000), kind: 'research' }],
     lanes: [{ a: V3(-500, 300, -2000), b: V3(9000, 0, -12500), name: 'Observatory Lane' }],
@@ -1265,7 +1265,7 @@ const SYS = {
     wrecks: 5, ghosts: true, hostile: .9,
   },
   solace: {
-    name: 'Solace', desc: 'A neutral sanctuary inside a glowing nebula. Pilgrims, healers and scholars; weapons stay cold here.', gal: [1.1, 1.75], col: [0x4a2a6a, 0xffc0e0], neb: [[.18, .08, .3], [.95, .6, .8], [.3, .45, .7]], sun: [0xfff0f8, V3(.4, .6, .65)], amb: 0x4a3a5a,
+    name: 'Solace', desc: 'A neutral sanctuary inside a glowing nebula. Pilgrims, healers and scholars; weapons stay cold here.', gal: [1.1, 1.75], col: [0x4a2a6a, 0xffc0e0], neb: [[.18, .08, .3], [.95, .6, .8], [.3, .45, .7]], sun: [0xfff0f8, V3(.4, .6, .65)], amb: 0x4a3a5a, sky: [0, 1, 0, 1, 0, 1, .55, .35, .15],
     planet: { pos: V3(-10000, 2000, -15000), r: 5000, col: [[.4, .55, .45], [.75, .85, .6], [.95, .95, 1]], atm: 0xffc8f0, ring: false },
     stations: [{ id: 'solace_st', name: 'Solace Sanctuary', pos: V3(0, 300, 0), kind: 'research' }],
     lanes: [{ a: V3(900, 300, 900), b: V3(10500, 0, 9500), name: 'Pilgrim Lane' }],
@@ -1364,24 +1364,40 @@ function gateTo(fromSys, toSys) { return SYS[toSys].gates.find(g => g.to === fro
 // ================= sky: nebula cube rendered once per system =================
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
-  uniforms: { c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, sunDir: { value: V3() }, sunCol: { value: new THREE.Color() }, seed: { value: 0 }, sc: { value: 1 }, up: { value: V3(0, 1, 0) }, sk: { value: new THREE.Vector4(1, 0, 1, .55) }, bs: { value: .35 } },
+  uniforms: { vd: { value: .55 }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, sunDir: { value: V3() }, sunCol: { value: new THREE.Color() }, seed: { value: 0 }, sc: { value: 1 }, up: { value: V3(0, 1, 0) }, sk: { value: new THREE.Vector4(1, 0, 1, .55) }, bs: { value: .35 } },
   vertexShader: `varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `varying vec3 vD;uniform vec3 c1,c2,c3,sunCol,sunDir,up;uniform vec4 sk;uniform float seed,bs,sc;
+  /* (0.19.6) Deep nebula, after the BinaryConstruct Skybox Editor (MIT, (c) 2026 BinaryConstruct; its layers follow Spacescape, MIT, (c) Alex Peterson):
+     gradient (Perlin) noise summed as fBm and ridged fBm, a Quilez domain warp, shelf-and-power shaping, layered. Three layers: a broad glow cloud,
+     bright ridged filaments that follow it, and dark ridged dust lanes across the band. Stars are soft round points with star colours
+     (red dwarfs to blue giants), thicker along the band like a galaxy's disc. The old value-noise cloud read as soft blobs with no structure. */
+  fragmentShader: `varying vec3 vD;uniform vec3 c1,c2,c3,sunCol,sunDir,up;uniform vec4 sk;uniform float seed,bs,sc,vd;
   float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-  float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
-  float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+  vec3 g3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx)*2.-1.;}
+  float pn(vec3 p){vec3 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.);
+    return mix(mix(mix(dot(g3(i),f),dot(g3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),mix(dot(g3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(g3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),
+               mix(mix(dot(g3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(g3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),mix(dot(g3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(g3(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z);}
+  float fbm(vec3 v,int o){float s=0.,a=1.,t=0.;for(int i=0;i<8;i++){if(i>=o)break;s+=pn(v)*a;t+=a;a*=.5;v=v*2.03+vec3(1.7,9.2,3.1);}return s/t;}
+  float rfbm(vec3 v,int o){float s=0.,a=1.,t=0.,pr=1.;for(int i=0;i<7;i++){if(i>=o)break;float n=1.-abs(pn(v));n*=n;s+=n*a*pr;pr=n;t+=a;a*=.5;v=v*2.03+vec3(4.1,2.3,7.7);}return s/t;}
+  vec3 fbm3(vec3 p){return vec3(fbm(p,4),fbm(p+vec3(123.4,567.8,901.2),4),fbm(p+vec3(314.1,159.2,653.5),4));}
+  vec3 bb(float t){return t<.5?mix(vec3(1.,.58,.34),vec3(1.,.93,.85),t*2.):mix(vec3(1.,.93,.85),vec3(.66,.79,1.),t*2.-1.);}
+  /* one star layer: a candidate per cell of a 3D grid at a random spot in it; thr sets how many shine, w their size in cells */
+  vec3 stars(vec3 d,float R,float thr,float w,float k){vec3 sp=d*R,i=floor(sp);float r=h(i+k);if(r<thr)return vec3(0.);
+    vec3 f=fract(sp)-(.3+.4*(g3(i+k*1.7)*.5+.5));float e=exp(-dot(f,f)/(w*w));float br=pow(fract(r*91.7),3.);return bb(fract(r*13.37))*e*br;}
   void main(){vec3 d=normalize(vD);vec3 p=d*2.2*sk.z+seed;
-    float q=fbm(p+fbm(p*1.3)*1.6);float r=fbm(p*2.1+vec3(q*2.));
-    float band=exp(-pow(dot(d,up)*2.2*sk.x+ (q-.5)*1.4,2.));
-    float neb=smoothstep(.35+sk.y,.95+sk.y,q)*(bs+band*.9);
-    vec3 col=mix(c1,c2,smoothstep(.3,.8,r))*neb*1.75;
-    col+=c3*smoothstep(.55,.9,fbm(p*3.3+5.))*.6*band;col+=mix(c1,c2,.5)*.045;
-    float dark=smoothstep(.5,.75,fbm(p*4.+11.));col*=1.-dark*sk.w;
-    // stars: three layers
-    vec3 sp=d*420.;float st=h(floor(sp));vec3 f1=fract(sp)-.5;float sb=step(.9965,st)*pow(fract(st*91.7),3.)*2.8*smoothstep(.5,.15,length(f1));
-    vec3 sp2=d*900.;float st2=h(floor(sp2)+3.);vec3 f2=fract(sp2)-.5;sb+=step(.9975,st2)*.9*smoothstep(.5,.2,length(f2));
-    vec3 sp3=d*160.;float st3=h(floor(sp3)+7.);vec3 f3=fract(sp3)-.5;float r3=length(f3);sb+=step(.9993,st3)*(smoothstep(.16,.0,r3)*3.+smoothstep(.45,.0,r3)*.5); // round: bright pin-point plus a soft halo
-    col+=vec3(sb)*mix(vec3(.8,.9,1.),vec3(1.,.85,.7),fract(st*13.));
+    vec3 q=p+fbm3(p*.55)*.6; /* domain warp: the cloud twists and folds instead of sitting in round puffs */
+    float n=fbm(q,7)*1.3+.5;float r=fbm(q*2.1+vec3(n*2.),5)*1.3+.5;
+    float vm=1.-vd*(1.-smoothstep(-.08,.22,fbm(p*.4+3.,3))); /* wide empty reaches of deep space between the clouds */
+    float lat=dot(d,up)*2.2*sk.x+(n-.5)*1.4;float band=exp(-lat*lat);
+    float cl=smoothstep(.42+sk.y,.98+sk.y,n)*(bs+band*.9)*vm;
+    float fil=pow(max(0.,rfbm(q*2.2+7.,6)-.55)*2.2,2.4)*smoothstep(.45+sk.y,.8+sk.y,n)*(.3+band)*vm; /* ridged filaments ride the brighter cloud */
+    vec3 col=mix(c1,c2,smoothstep(.3,.8,r))*cl*1.6;
+    col+=mix(c2,c3,.35+.4*r)*fil*1.6+mix(c2,vec3(1.,.95,.9),.45)*pow(cl,3.)*.3; /* hot cores go pale */
+    col+=c3*smoothstep(.55,.9,fbm(p*3.3+5.,5)*1.3+.5)*.5*band*vm;col+=mix(c1,c2,.5)*.045;
+    float dust=smoothstep(.55,.85,rfbm(q*1.5+19.,5));col*=1.-clamp(dust*(.3+band)*sk.w*1.3,0.,.92); /* dark lanes */
+    col+=vec3(.9,.86,.8)*band*band*.03*vm; /* unresolved starlight along the band */
+    vec3 sb=stars(d,420.,.9965-band*.0015,.3,0.)*2.8+stars(d,900.,.9972-band*.002,.34,3.)*.9;
+    sb+=stars(d,160.,.9993,.13,7.)*3.5+stars(d,160.,.9993,.42,7.)*.45; /* a few bright ones: a pin-point plus a soft halo */
+    col+=sb*(1.-clamp(dust*sk.w,0.,.7));
     float sd=max(dot(d,normalize(sunDir)),0.);col+=sunCol*(pow(sd,1400.)*8.+pow(sd,260.)*.25+pow(sd,40.)*.015);
     /* 8-bit sky (see SKY8): stored at a quarter brightness so stars and the sun keep their punch, with half a step of noise so smooth cloud cannot band */
     if(sc<1.){vec3 e=pow(max(col*sc,0.),vec3(1./2.2));e+=(h(vec3(gl_FragCoord.xy,seed))-.5)/255.;col=pow(max(e,0.),vec3(2.2));}
@@ -1407,12 +1423,13 @@ const envCam = new THREE.CubeCamera(1, 100, envSrcRT); skyScene.add(envCam);
 const pmrem = new THREE.PMREMGenerator(renderer);
 let envRT = null;
 // sky: [band axis x, y, z, band tightness, how sparse the cloud is, cloud size (under 1 = bigger shapes), dark dust, glow away from the band].
+// (0.19.6) a ninth number, how deep the empty reaches between clouds go (default .55): the nebula systems Veil and Solace keep theirs low, so they stay full of gas.
 // Colour alone left many systems looking alike, so the systems that shared a hue each get their own nebula shape as well.
 const SKY_DEF = [0, 1, 0, 1, 0, 1, .55, .35];
 function buildSky(sys, seed) {
   const u = skyMat.uniforms; u.c1.value.setRGB(...sys.neb[0]); u.c2.value.setRGB(...sys.neb[1]); u.c3.value.setRGB(...sys.neb[2]);
   u.sunDir.value.copy(sys.sun[1]).normalize(); u.sunCol.value.set(sys.sun[0]); u.seed.value = seed;
-  const k = sys.sky || SKY_DEF; u.up.value.set(k[0], k[1], k[2]).normalize(); u.sk.value.set(k[3], k[4], k[5], k[6]); u.bs.value = k[7]; // the shape of this system's nebula
+  const k = sys.sky || SKY_DEF; u.up.value.set(k[0], k[1], k[2]).normalize(); u.sk.value.set(k[3], k[4], k[5], k[6]); u.bs.value = k[7]; u.vd.value = k[8] ?? .55; // the shape of this system's nebula; k[8]: how much of the sky is left empty (0.19.6)
   u.sc.value = SKY8 ? .25 : 1; skyCam.update(renderer, skyScene); u.sc.value = 1;
   scene.background = skyRT.texture; scene.backgroundIntensity = SKY8 ? 4 : 1;
   envCam.update(renderer, skyScene);
@@ -1421,6 +1438,97 @@ function buildSky(sys, seed) {
 }
 // The reflection maker keeps a work buffer as large as its result (6 MB) between uses. It is only needed while it runs, so it goes after each use.
 function pmremTrim() { const t = pmrem._pingPongRenderTarget; if (t) t.dispose() }
+
+// ================= far worlds (0.19.6): a banded gas giant with rim glow on the skyline, for scale =================
+// Jacob, Dec 20: "deep nebula backdrop with planets, a gas giant with rim glow for scale". Systems whose own planet is not a gas giant get a big
+// one far off (about a quarter of the screen tall); the rest get a distant ice world. Each has a small moon beside it.
+// They are drawn by the main camera at full screen sharpness (the sky cube is stored at 1024 a face and would blur them), held a fixed
+// 90 km from the camera so flying never brings them closer, and drawn first with no depth, so everything in the system passes in front.
+// The shape is worked out per pixel (a ray meets a ball), so the edge stays clean at any size; the glow outside the edge is lit on the sun's side
+// and blazes where the sun is behind the limb. Noise as in the sky (Skybox Editor technique).
+const FAR_D = 90000;
+const FAR_GIANTS = [ // band colours (dark, light, storm) and air glow
+  [[[.55, .38, .24], [.86, .74, .56], [.42, .2, .12]], 0xffc48a], [[[.7, .6, .38], [.93, .86, .64], [.5, .4, .24]], 0xffe2a0],
+  [[[.16, .3, .6], [.42, .62, .88], [.1, .17, .42]], 0x6fb6ff], [[[.3, .56, .6], [.62, .86, .86], [.18, .4, .46]], 0x8cf2ff],
+  [[[.4, .24, .5], [.72, .55, .78], [.24, .13, .34]], 0xc79cff], [[[.56, .26, .15], [.86, .56, .36], [.33, .13, .09]], 0xff9468]];
+const FAR_ICE = [[[.62, .7, .76], [.86, .92, .96], [.44, .5, .58]], 0xa8dcff], FAR_MOON = [[[.36, .34, .32], [.6, .57, .53], [.22, .21, .2]], 0x000000];
+const FARM = (() => {
+  const mk = ro => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({
+      uniforms: { sunDir: { value: V3() }, sunCol: { value: new THREE.Color() }, atm: { value: new THREE.Color() }, g0: { value: new THREE.Color() }, g1: { value: new THREE.Color() }, g2: { value: new THREE.Color() }, ax: { value: V3(0, 1, 0) }, kind: { value: 0 }, rimK: { value: 1 }, seed: { value: 0 }, t: { value: 0 } },
+      vertexShader: `varying vec3 vW,vC;varying float vR;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vC=modelMatrix[3].xyz;vR=length(modelMatrix[0].xyz)/1.3;gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader: `varying vec3 vW,vC;varying float vR;uniform vec3 sunDir,sunCol,atm,g0,g1,g2,ax;uniform float kind,rimK,seed,t;
+      vec3 g3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx)*2.-1.;}
+      float pn(vec3 p){vec3 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.);
+        return mix(mix(mix(dot(g3(i),f),dot(g3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),mix(dot(g3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(g3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),
+                   mix(mix(dot(g3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(g3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),mix(dot(g3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(g3(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z);}
+      float fbm(vec3 v,int o){float s=0.,a=1.,tt=0.;for(int i=0;i<6;i++){if(i>=o)break;s+=pn(v)*a;tt+=a;a*=.5;v=v*2.03+vec3(1.7,9.2,3.1);}return s/tt;}
+      void main(){
+        /* the ball: centre and radius from the model matrix (it is a unit sphere scaled to 1.3 radii, the outer part is the glow) */
+        vec3 C=vC;float R=vR;vec3 ro=cameraPosition,rd=normalize(vW-ro),oc=ro-C;
+        float b=dot(oc,rd);vec3 cp=oc-rd*b;float dc=length(cp)/R,aa=max(fwidth(dc),1e-4)*1.2;
+        float body=1.-smoothstep(1.-aa,1.,dc);vec3 L=normalize(sunDir);vec3 col=vec3(0.);
+        if(dc<1.){vec3 N=normalize(cp-rd*sqrt(max(R*R-dot(cp,cp),0.)));
+          vec3 e1=normalize(cross(ax,vec3(.31,.17,.93))),e2=cross(ax,e1);vec3 lc=vec3(dot(N,e1),dot(N,ax),dot(N,e2));vec3 sp=lc+seed;
+          vec3 s;
+          if(kind<.5){ /* gas giant: bands bent by turbulence, fine streaks along them, a few storm ovals */
+            float w=fbm(sp*vec3(2.2,5.,2.2)+vec3(t,0.,0.),5);float la=lc.y+w*.09;
+            float b1=sin(la*15.+fbm(sp*vec3(1.,3.,1.),3)*2.5)*.5+.5,b2=sin(la*41.+w*6.)*.5+.5;
+            s=mix(g0*.85,g1*1.05,smoothstep(.25,.75,b1));s=mix(s,g2,smoothstep(.55,.95,b2)*.45);
+            s*=.82+.36*(fbm(sp*vec3(9.,60.,9.),4)*1.3+.5);
+            float st=smoothstep(.72,.8,fbm(sp*vec3(3.,7.,3.)+4.,4)*1.3+.5);s=mix(s,g1*1.2+.05,st*.6);
+          }else{ /* ice world or moon: plains, darker basins, bright ridges */
+            float hh=fbm(sp*2.4,6)*1.3+.5,rg=1.-abs(pn(sp*7.)*2.);s=mix(g2,g1,smoothstep(.25,.75,hh));s=mix(s,g0,smoothstep(.55,.7,fbm(sp*1.3+5.,4)*1.3+.5)*.5);s*=.8+.3*rg*rg;
+          }
+          float mu=max(dot(N,-rd),0.),ndl=dot(N,L);float dif=max(ndl,0.);
+          col=s*sunCol*dif*(.6+.4*pow(mu,.4))*1.1+s*.012; /* limb darkening; the night side keeps a trace of nebula light */
+          float fr=pow(1.-mu,2.4);col+=atm*fr*rimK*(.15+1.6*smoothstep(-.25,.45,ndl)); /* rim glow: the air lit along the edge */
+          col+=mix(atm,vec3(1.,.5,.25),.5)*rimK*smoothstep(-.1,.03,ndl)*(1.-smoothstep(.03,.22,ndl))*.06; /* warm terminator */
+        }
+        /* glow outside the edge: falls off over a few hundredths of a radius, brightest on the lit side, blazing when backlit */
+        float x=max(dc-1.,0.);vec3 Nl=normalize(cp);float lit=smoothstep(-.4,.5,dot(Nl,L)),fw=pow(max(dot(rd,L),0.),5.);
+        vec3 halo=mix(atm,vec3(1.,.9,.8),fw*.4)*rimK*(exp(-x*22.)*1.+exp(-x*6.)*.3)*(.08+.85*lit+2.2*fw);
+        gl_FragColor=vec4(col*body+halo*(1.-body),body);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+      depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    }));
+    m.renderOrder = ro; m.frustumCulled = false; m.visible = false; m.userData.keepGeo = 1; m.userData.dir = V3(0, 0, 1);
+    // held at FAR_D from wherever the camera is, so it sits at the edge of the sky like the stars
+    m.onBeforeRender = (r, s, c) => { m.position.setFromMatrixPosition(c.matrixWorld).addScaledVector(m.userData.dir, FAR_D); m.updateMatrixWorld(); m.material.uniforms.t.value = performance.now() / 4e6 };
+    scene.add(m); return m;
+  };
+  return [mk(-101), mk(-100)];
+})();
+function farRng(s) { return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 } }
+// Places one far body: a direction that keeps clear of the sun and of the system's own planet, near the system's plane,
+// half lit if it can be (the rim glow shows best side-on to the sun). ang is its radius in degrees.
+function farPlace(m, sys, rnd2, ang, near, nearAng) {
+  const sun = _v1.copy(sys.sun[1]).normalize(), pl = sys.planet, pd = pl ? pl.pos.clone().normalize() : null, pa = pl ? M.asin(M.min(pl.r / pl.pos.length(), .99)) * 57.3 : 0;
+  let best = null, bs = -1e9;
+  for (let i = 0; i < 80; i++) {
+    const d = near ? near.clone().applyAxisAngle(V3(rnd2() - .5, rnd2() - .5, rnd2() - .5).cross(near).normalize(), (nearAng + ang + 2 + rnd2() * 3) / 57.3) : V3(rnd2() * 2 - 1, (rnd2() * 2 - 1) * .4, rnd2() * 2 - 1).normalize();
+    const sa = M.acos(clamp(d.dot(sun), -1, 1)) * 57.3; let sc = -M.abs(sa - 95) - M.abs(d.y) * 40;
+    if (sa < ang + 30) sc -= 1000;
+    if (pd) { const pa2 = M.acos(clamp(d.dot(pd), -1, 1)) * 57.3; if (pa2 < pa + ang + 12) sc -= 1000 }
+    if (near) sc = -M.abs(d.y - near.y) * 50 + (sa < ang + 20 ? -1000 : 0) - (pd && M.acos(clamp(d.dot(pd), -1, 1)) * 57.3 < pa + ang + 6 ? 1000 : 0);
+    if (sc > bs) { bs = sc; best = d }
+  }
+  m.userData.dir.copy(best); m.scale.setScalar(FAR_D * M.sin(ang / 57.3) * 1.3); return best;
+}
+function farPaint(m, pal, kind, rimK, sys, seed, ax) {
+  const u = m.material.uniforms; u.g0.value.setRGB(...pal[0][0]); u.g1.value.setRGB(...pal[0][1]); u.g2.value.setRGB(...pal[0][2]); u.atm.value.set(pal[1]);
+  u.kind.value = kind; u.rimK.value = rimK; u.seed.value = seed; u.sunDir.value.copy(sys.sun[1]).normalize(); u.sunCol.value.set(sys.sun[0]); u.ax.value.copy(ax).normalize(); m.visible = true;
+}
+function buildFar(sys, id, seed) {
+  const r2 = farRng(M.floor(seed * 1000) + 7), giant = (PL_KIND[id] ?? 0) !== 0 && !!sys.planet || !sys.planet;
+  const ang = giant ? 9 + r2() * 4 : 2.6 + r2() * 1.2, d0 = farPlace(FARM[0], sys, r2, ang, null);
+  farPaint(FARM[0], giant ? FAR_GIANTS[M.floor(r2() * FAR_GIANTS.length)] : FAR_ICE, giant ? 0 : 1, giant ? 1 : .55, sys, seed * 3.1, V3(r2() * .5 - .25, 1, r2() * .5 - .25));
+  farPlace(FARM[1], sys, r2, giant ? .7 + r2() * .5 : .5 + r2() * .3, d0.clone(), ang);
+  farPaint(FARM[1], FAR_MOON, 1, .15, sys, seed * 5.7 + 2, V3(0, 1, 0));
+}
+function farHide() { for (const m of FARM) m.visible = false }
 
 // ================= reusable materials =================
 let MAT = {};
@@ -1682,8 +1790,13 @@ function rkNoise(x, y, z) {
   const l = (a, b, t) => a + (b - a) * t, h = (a, b, c) => rkHash(ix + a, iy + b, iz + c);
   return l(l(l(h(0, 0, 0), h(1, 0, 0), u), l(h(0, 1, 0), h(1, 1, 0), u), v), l(l(h(0, 0, 1), h(1, 0, 1), u), l(h(0, 1, 1), h(1, 1, 1), u), v), w) * 2 - 1;
 }
+// (0.19.6) rim-lit asteroids (Jacob, Dec 20: "one key light plus edge highlight"): the sun stays the one key light, and a thin edge of its
+// colour catches the rocks' outlines on the sun's side, running right round the edge when the sun is behind the rock, so the field reads as
+// shapes against the nebula instead of dark blots. A faint touch of the nebula colour on the shadow side keeps those edges from vanishing.
+const RK_SUN = { value: V3(0, 1, 0) }, RK_SUNC = { value: new THREE.Color(1, 1, 1) };
 function rockShade(m) { // the triplanar stone surface; also used by Lumen's ice, which tints it
   m.onBeforeCompile = sh => {
+    sh.uniforms.rkSun = RK_SUN; sh.uniforms.rkSunC = RK_SUNC; sh.uniforms.rkRim = RIM;
     sh.uniforms.rkC = { value: TEX.rock_c }; sh.uniforms.rkH = { value: TEX.rock_h }; sh.uniforms.rkK = { value: TEX.rock_k };
     sh.vertexShader = 'varying vec3 vRkP; varying vec3 vRkN;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       float rkS = 1.;
@@ -1691,7 +1804,7 @@ function rockShade(m) { // the triplanar stone surface; also used by Lumen's ice
         rkS = length(instanceMatrix[0].xyz);
       #endif
       vRkP = position * rkS / 55.; vRkN = normal;`);
-    sh.fragmentShader = 'uniform sampler2D rkC; uniform sampler2D rkH; uniform sampler2D rkK; varying vec3 vRkP; varying vec3 vRkN;\n'
+    sh.fragmentShader = 'uniform sampler2D rkC; uniform sampler2D rkH; uniform sampler2D rkK; uniform vec3 rkSun, rkSunC, rkRim; varying vec3 vRkP; varying vec3 vRkN;\n'
       + `vec3 rkBump(vec3 sp, vec3 sn, vec2 dH, float fd) { vec3 sx = normalize(dFdx(sp)), sy = normalize(dFdy(sp)), r1 = cross(sy, sn), r2 = cross(sn, sx); float det = dot(sx, r1) * fd; vec3 g = sign(det) * (dH.x * r1 + dH.y * r2); return normalize(abs(det) * sn - g); }\n`
       + sh.fragmentShader.replace('#include <map_fragment>', `
       vec3 rkW = pow(abs(normalize(vRkN)), vec3(4.)); rkW /= rkW.x + rkW.y + rkW.z;
@@ -1708,7 +1821,11 @@ function rockShade(m) { // the triplanar stone surface; also used by Lumen's ice
       rkHt = rkHt * .25 + smoothstep(.3, .75, rkCk) * .9;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       vec2 rkD = vec2(dFdx(rkHt), dFdy(rkHt)); rkD *= 1.3 / (1. + 18. * length(rkD)); /* soft at grazing angles: no sparkle on the edges */
-      normal = rkBump(-vViewPosition, normal, rkD, faceDirection);`);
+      normal = rkBump(-vViewPosition, normal, rkD, faceDirection);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      { vec3 rkV = normalize(vViewPosition); float rkE = pow(1. - clamp(dot(normal, rkV), 0., 1.), 3.);
+        vec3 rkL = normalize((viewMatrix * vec4(rkSun, 0.)).xyz); float rkSide = smoothstep(-.15, .6, dot(normal, rkL)), rkBack = pow(clamp(dot(-rkV, rkL), 0., 1.), 2.);
+        totalEmissiveRadiance += rkSunC * rkE * (rkSide * .75 + rkBack * 2.) * mix(vec3(1.), diffuseColor.rgb * 1.8, .35) + rkRim * rkE * (1. - rkSide) * .12; }`);
   };
   m.customProgramCacheKey = () => 'rock'; return m;
 }
@@ -1858,7 +1975,7 @@ function buildPlanet(p, sys, id) {
       float ndl=dot(N,L);float day=smoothstep(-.14,.32,ndl);float dif=max(ndl,0.)*.9+day*.1;
       vec3 col=mix(a.rgb,vec3(.86,.88,.92),cloud*.8);vec3 lit=col*sunCol*dif*.95;
       vec3 H=normalize(L+V);lit+=sunCol*pow(max(dot(N,H),0.),80.)*a.a*(1.-cloud)*1.5*day;
-      float fr=pow(1.-max(dot(N,V),0.),3.);lit+=atm*fr*(.1+1.2*day);
+      float fr=pow(1.-max(dot(N,V),0.),3.);lit+=atm*fr*(kind<.5?.2+2.*day:.1+1.2*day); /* (0.19.6) gas giants: a stronger rim glow */
       float term=smoothstep(-.14,.04,ndl)*(1.-smoothstep(.04,.3,ndl));lit+=mix(atm,vec3(1.,.42,.18),.6)*term*.1;
       lit+=glow*b.g*(kind>2.5?1.25:(1.-day)*(1.-cloud*.85)*.8);lit+=col*.015;
       gl_FragColor=vec4(lit,1.);
@@ -1907,9 +2024,9 @@ function clearWorld() {
 function buildSystem(id) {
   clearWorld();
   const sys = SYS[id];
-  buildSky(sys, ({ haven: 1.3, cinder: 7.7, front: 3.1, veil: 12.4, tarsis: 4.6, aurora: 9.2, hollow: 15.8, drift: 21.3, meridian: 2.6, lumen: 18.4, bastion: 5.9, tarn: 10.7, scorch: 13.3, ashgate: 24.1, solace: 6.8, rift: 27.5, halcyon: 8.4, corona: 16.9, brink: 11.6, pale: 19.7, gloam: 22.6, harrow: 14.5, vigil: 25.8, lantern: 20.2 })[id] ?? ([...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 29 + .5));
+  const sd = ({ haven: 1.3, cinder: 7.7, front: 3.1, veil: 12.4, tarsis: 4.6, aurora: 9.2, hollow: 15.8, drift: 21.3, meridian: 2.6, lumen: 18.4, bastion: 5.9, tarn: 10.7, scorch: 13.3, ashgate: 24.1, solace: 6.8, rift: 27.5, halcyon: 8.4, corona: 16.9, brink: 11.6, pale: 19.7, gloam: 22.6, harrow: 14.5, vigil: 25.8, lantern: 20.2 })[id] ?? ([...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 29 + .5); buildSky(sys, sd); buildFar(sys, id, sd);
   if (!SUN) { SUN = new THREE.DirectionalLight(0xffffff, 3); scene.add(SUN, SUN.target); HEMI = new THREE.HemisphereLight(0xffffff, 0x000000, 1.35); scene.add(HEMI) }
-  SUN.color.set(sys.sun[0]); SUN.position.copy(sys.sun[1]).normalize().multiplyScalar(1000); SUN.intensity = 3.2;
+  SUN.color.set(sys.sun[0]); SUN.position.copy(sys.sun[1]).normalize().multiplyScalar(1000); SUN.intensity = 3.2; RK_SUN.value.copy(sys.sun[1]).normalize(); RK_SUNC.value.set(sys.sun[0]);
   RIM.value.setRGB(...sys.neb[1]).lerp(new THREE.Color(.6, .8, 1), .4);
   HEMI.color.set(sys.amb).lerp(new THREE.Color(0xffffff), .35); HEMI.groundColor.set(sys.neb[1][0] * 80 << 16 | sys.neb[1][1] * 80 << 8 | sys.neb[1][2] * 80);
   if (!FILL) { FILL = new THREE.DirectionalLight(0xbfd8ff, 1.3); cam.add(FILL); FILL.position.set(0, 2, 1); FILL.target.position.set(0, 0, -10); cam.add(FILL.target) }
@@ -8676,9 +8793,13 @@ Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, c
 Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO }); // Dec 13 test hooks: ship lineup for the shading pass
 Object.assign(window.__nl, { DRILL: () => DRILL, drillTick, OBST }); // Dec 13 test hook: the drilling laser
 Object.assign(window.__nl, { mountPart, BREAKS, spawnWarship, WSH, WS_KIND, heroCall, wingAlive, wsFor, SV: () => SAVE, STORY }); // Dec 13 test hooks: warship encounters, wingmen
+Object.assign(window.__nl, { FARM, RK_SUN }); // 0.19.6 test hook: the far gas giant and moon, the rocks' rim light
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Deeper nebula skies: folded gas clouds, bright filaments, dust lanes and real star colours in every system',
+  'A huge gas giant with a glowing rim on the skyline for scale (an ice world where the system already has a gas giant), with a moon',
+  'Asteroids catch a rim of sunlight along their edges',
   'Warship engine glows now sit inside their nozzles; the Imperial battleship has real engine collars',
   'Warship reactors, shield generators and hangar doors are now detailed models instead of simple shapes',
   'Controller: D-pad right releases the nanite drone swarm and D-pad left targets warship subsystems (neither had a button before)',

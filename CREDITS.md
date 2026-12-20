@@ -7,6 +7,7 @@ Original space combat and space travel game. Gameplay ideas inspired by classic 
 - Hull plating: ambientCG MetalPlates013 and Metal032 (ambientcg.com), CC0.
 - Asteroid stone: ambientCG Gravel043 and Ground031 (ambientcg.com), CC0.
 - Skies, planets, asteroids, stations, gates and trade lane rings are generated in code.
+- Nebula skies and the far gas giants (0.19.6) follow the technique of the BinaryConstruct Skybox Editor (https://github.com/BinaryConstruct/skyboxeditor), MIT licence, Copyright (c) 2026 BinaryConstruct: gradient noise summed as fBm and ridged fBm, domain warp, shelf-and-power shaping and layered clouds, filaments and dust. Its layers follow Spacescape by Alex Peterson (MIT). The noise functions (fBm, ridged fBm, the three-way warp) are adapted from its src/render/noiseGlsl.ts, with an arithmetic hash in place of its lookup textures. Full licence text: `lib/SKYBOXEDITOR-LICENSE.txt`.
 
 ## Sound Effects
 From the Sonniss GDC game audio bundles (royalty-free, commercial use): Rescopic Sound, BluezoneCorp, David Dumais, Chupapsound, CB Sounddesign, 344 Audio, Mechanical Wave, InMotionAudio, Justsoundeffects, Doex Studio. Trimmed and loudness-matched.
@@ -22,7 +23,7 @@ Denise's lines are original writing for this game, voiced with Kokoro v1.0 (hexg
 - Hangar ambience mixed from recorded effects in the Sonniss GDC bundles.
 
 ## Code And Fonts
-three.js (MIT, lib/THREE-LICENSE.txt). Fonts (SIL Open Font License 1.1, bundled from Fontsource): Big Shoulders Display and Big Shoulders Stencil Display by Patric King, Barlow Semi Condensed by Jeremy Tribby.
+three.js (MIT, lib/THREE-LICENSE.txt). BinaryConstruct Skybox Editor noise method (MIT, Copyright (c) 2026 BinaryConstruct, lib/SKYBOXEDITOR-LICENSE.txt). Fonts (SIL Open Font License 1.1, bundled from Fontsource): Big Shoulders Display and Big Shoulders Stencil Display by Patric King, Barlow Semi Condensed by Jeremy Tribby.
 
 ## Hangar
 - Sci-Fi Modular MegaKit by Quaternius (quaternius.com), CC0
