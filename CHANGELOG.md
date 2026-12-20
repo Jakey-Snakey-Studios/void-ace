@@ -2,6 +2,13 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.19.2 (Dec 20, 2026; public)
+
+Controller fixes ("void ace was mostly great but I couldn't fire the nanites"):
+- D-pad right releases the nanite drone swarm in a Fleet Battle. It had a keyboard key (H) and a touch button, but no controller button.
+- D-pad left cycles warship subsystem targets (the B key), which also had no controller button.
+- With a controller in hand, the swarm meter says "Release Drones (D-Pad ▶)" instead of naming the H key, and the controls help lists both buttons.
+
 ## 0.19.1 (Dec 20, 2026; public)
 
 - Boost ("increase the amount of boost and its speed, more punchy in combat"): your boost now reaches 2.15x top speed (was 1.7x), gets there in about a quarter of a second (was about a second), runs about 5.3 s on a full tank (was 3.6 s) and refills a little faster. The view widens quickly and the camera kicks as it fires. Enemy fighters keep the old boost.

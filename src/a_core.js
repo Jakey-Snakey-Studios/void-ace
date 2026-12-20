@@ -216,7 +216,7 @@ function readPad() {
   if (!GP) return null;
   const b = i => !!(GP.buttons[i] && GP.buttons[i].pressed), ax = i => { const v = GP.axes[i] || 0; return M.abs(v) < .14 ? 0 : v };
   const edge = (i, act) => { const p = b(i); if (p && !gpPrev[i]) PRESS.add(act); gpPrev[i] = p };
-  edge(0, 'ctx'); edge(1, 'evade'); edge(2, 'rep'); edge(3, 'map'); edge(4, 'tgt'); edge(5, 'mis'); edge(8, 'map'); edge(9, 'pause'); edge(10, 'cruise'); edge(11, 'view'); edge(12, 'ctx'); edge(13, 'rep');
+  edge(0, 'ctx'); edge(1, 'evade'); edge(2, 'rep'); edge(3, 'map'); edge(4, 'tgt'); edge(5, 'mis'); edge(8, 'map'); edge(9, 'pause'); edge(10, 'cruise'); edge(11, 'view'); edge(12, 'ctx'); edge(13, 'rep'); edge(14, 'sub'); edge(15, 'hero'); // (Dec 20) the drone swarm and subsystem targeting had no pad button
   for (let i = 0; i < 16; i++) if (b(i)) DEV = 'pad';
   return { x: ax(0), y: ax(1), rx: ax(2), ry: ax(3), fire: b(7) || (GP.buttons[7] && GP.buttons[7].value > .3), boost: b(6) || (GP.buttons[6] && GP.buttons[6].value > .3) };
 }

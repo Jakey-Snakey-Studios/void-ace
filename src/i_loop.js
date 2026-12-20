@@ -334,6 +334,7 @@ Object.assign(window.__nl, { mountPart, BREAKS, spawnWarship, WSH, WS_KIND, hero
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Controller: D-pad right releases the nanite drone swarm and D-pad left targets warship subsystems (neither had a button before)',
   'Boost hits harder: faster top speed, kicks in almost at once and lasts longer on a full tank',
   'Switching to cockpit view no longer pauses the game',
   'Station job boards ask for what each station needs: Lumen wants medicine, Fort Bastion buys weapons, Tarn needs engine spares, and the board says where to buy it cheap',

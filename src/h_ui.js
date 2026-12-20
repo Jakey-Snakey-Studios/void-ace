@@ -409,7 +409,7 @@ function howDlg() {
   <div class="kv" style="margin-top:6px"><b>Mouse And Keyboard</b><span></span></div>
   <p class="mut" style="font-size:14px">The mouse cursor steers. Left click or Space: fire. Right click or E: missile. Shift: boost. W/S: throttle. A/D: roll. X: evade. R: repair. T or Tab: next target. Z: cruise engine. F: dock or exit a lane. M: map. V: chase or cockpit view. Esc: pause.</p>
   <div class="kv" style="margin-top:6px"><b>Controller</b><span></span></div>
-  <p class="mut" style="font-size:14px">Left stick steers, right stick rolls. RT fire, LT boost, RB missile, LB target, B evade, X repair, A dock or exit a lane. Click the left stick for cruise, click the right stick to switch view. Y or Back map, Start pause. In menus: D-pad or left stick moves the highlight, A selects, B goes back, LB and RB switch tabs, left and right adjust sliders, and the right stick scrolls. PlayStation controllers show their own button symbols.</p>`, [['Close', '']]);
+  <p class="mut" style="font-size:14px">Left stick steers, right stick rolls. RT fire, LT boost, RB missile, LB target, B evade, X repair, A dock or exit a lane. D-pad right releases the drone swarm, D-pad left targets subsystems. Click the left stick for cruise, click the right stick to switch view. Y or Back map, Start pause. In menus: D-pad or left stick moves the highlight, A selects, B goes back, LB and RB switch tabs, left and right adjust sliders, and the right stick scrolls. PlayStation controllers show their own button symbols.</p>`, [['Close', '']]);
 }
 function creditsDlg() {
   dialog('Credits', `<p style="font-size:14px"><b>Void Ace</b> is an original game. Gameplay ideas inspired by classic space combat and space trading games.</p>
