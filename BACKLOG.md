@@ -1,5 +1,7 @@
 # Void Ace: Backlog
 
+Target device (Jacob, Dec 20, 2026): **PC first.** Build, tune and sign off on the RTX laptop in a desktop browser (1920x1080, mouse and keyboard, controller where the game has one, 60 fps cap). The iPad mini is no longer the target or the release gate: keep touch play working where it exists, but never trade PC quality for it. Only Scrap Dome stays iPad mini first.
+
 Stage: Alpha (content still growing)
 Current version: 0.19.3 public and test page (Dec 20)
 Live: https://jakey-snakey-studios.github.io/void-ace/
@@ -86,7 +88,7 @@ Jacob's note, Dec 13 (PC, Shipyard preview of the Spitfire, engine pods circled)
 
 Jacob's rule (Dec 11): get the graphics right. The studio does not go for realism over performance, and it all needs to look right.
 
-Jacob's rule (Dec 11): every game has to run flawlessly on the iPad mini. It is the target device and his final test. No build changes the public page until it has run on his iPad mini from the test page.
+~~Superseded Dec 20 by PC first (see top).~~ Jacob's rule (Dec 11): every game has to run flawlessly on the iPad mini. It is the target device and his final test. No build changes the public page until it has run on his iPad mini from the test page.
 
 Jacob's notes, Dec 12 (after his play: "Amazing. Looks great, plays great."):
 - [x] 0.12.0: station habitat module light too intense: floodlights 40% softer, main one moved off the module, module reflects less
