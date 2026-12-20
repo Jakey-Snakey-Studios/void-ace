@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script>
-<meta name="build" content="1797801330">
+<meta name="build" content="1797802566">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -4442,11 +4442,14 @@ function tailBurst(f, P) {
 // (models/ship_kit.glb): barrel shrouds and a twin heavy cannon (Laser Cannons), pylons and missiles (Missile Rack), bolted armour plates
 // (Armour Plating), nozzle collars and booster pods (Engines), glowing emitters (Shield Generator) and belly pods (Cargo Hold).
 // Each part is seated where a ray finds the real hull, so it fits all 17 ships, and the painted parts take the ship's own main colour.
+/* (Jacob, Dec 20: "just a bunch of blocks and floating gun assets that don't look good") the home-made kit is off on every ship while the
+   upgrades are reworked with real models, one ship first as a style frame. Upgrades still work; they just don't show on the hull. */
+const KIT_ON = false;
 const _krc = new THREE.Raycaster(), _kInv = new THREE.Matrix4();
 function kitPart(name) { const src = MODELS.ship_kit && MODELS.ship_kit.getObjectByName(name); return src ? src.clone(true) : null }
 function fitKit(m, def, u, fin) {
   const old = m.children.find(c => c.userData.kit); if (old) m.remove(old);
-  if (!MODELS.ship_kit || !def || !u) return;
+  if (!KIT_ON || !MODELS.ship_kit || !def || !u) return;
   const hull = m.children[0]; if (!hull) return;
   const bb = new THREE.Box3(); m.updateMatrixWorld(true); _kInv.copy(m.matrixWorld).invert();
   hull.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).applyMatrix4(_kInv)) } });

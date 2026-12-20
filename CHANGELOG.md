@@ -10,6 +10,8 @@ Newest first. Plain language: what a player would notice.
   - Mouse aim with nothing locked: shots meet the pointer 540 m out. They used to aim at 650 m, past the 600 m where they vanish, so they never reached it.
   - Lead marker maths: it now works out exactly where a shot meets the target (the intercept idea from the open-source game Endless Sky, rebuilt in our own code) and uses each gun's own shot speed. The old guess fell behind targets crossing your nose and over-led with the fast guns: in a simulation it missed crossing fighters by 6 to 33 m; the new maths stays under 1 m. In play against jinking fighters: Pulse Laser 74% hits (was 71%), Mass Driver 63% (was 56%).
 
+- Upgrade parts taken off the ships ("just a bunch of blocks and floating gun assets that don't look good"). The Dec 13 home-made parts kit no longer shows on any hull, in flight, the hangar or the Shipyard. Upgrades still work. They come back built from real models, one ship first as a style frame.
+
 ## 0.19.4 (Dec 20, 2026; public)
 
 - Mouse pointer hides once a controller or light gun is used; moving the mouse brings it back.

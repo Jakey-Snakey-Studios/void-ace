@@ -174,11 +174,14 @@ function tailBurst(f, P) {
 // (models/ship_kit.glb): barrel shrouds and a twin heavy cannon (Laser Cannons), pylons and missiles (Missile Rack), bolted armour plates
 // (Armour Plating), nozzle collars and booster pods (Engines), glowing emitters (Shield Generator) and belly pods (Cargo Hold).
 // Each part is seated where a ray finds the real hull, so it fits all 17 ships, and the painted parts take the ship's own main colour.
+/* (Jacob, Dec 20: "just a bunch of blocks and floating gun assets that don't look good") the home-made kit is off on every ship while the
+   upgrades are reworked with real models, one ship first as a style frame. Upgrades still work; they just don't show on the hull. */
+const KIT_ON = false;
 const _krc = new THREE.Raycaster(), _kInv = new THREE.Matrix4();
 function kitPart(name) { const src = MODELS.ship_kit && MODELS.ship_kit.getObjectByName(name); return src ? src.clone(true) : null }
 function fitKit(m, def, u, fin) {
   const old = m.children.find(c => c.userData.kit); if (old) m.remove(old);
-  if (!MODELS.ship_kit || !def || !u) return;
+  if (!KIT_ON || !MODELS.ship_kit || !def || !u) return;
   const hull = m.children[0]; if (!hull) return;
   const bb = new THREE.Box3(); m.updateMatrixWorld(true); _kInv.copy(m.matrixWorld).invert();
   hull.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).applyMatrix4(_kInv)) } });
