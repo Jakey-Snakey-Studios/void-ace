@@ -334,6 +334,8 @@ Object.assign(window.__nl, { mountPart, BREAKS, spawnWarship, WSH, WS_KIND, hero
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Boost hits harder: faster top speed, kicks in almost at once and lasts longer on a full tank',
+  'Switching to cockpit view no longer pauses the game',
   'Station job boards ask for what each station needs: Lumen wants medicine, Fort Bastion buys weapons, Tarn needs engine spares, and the board says where to buy it cheap',
   'Hauling jobs fill your hold with someone else\'s freight for a station up to four jumps away',
   'Rare-goods runs at five stations: Glacier Honey, Storm Glass, Promenade Silk, Lantern Pearls and a prototype drive core, against the clock, with cargo hunters on the way',

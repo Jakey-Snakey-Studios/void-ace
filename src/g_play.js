@@ -90,7 +90,7 @@ function updPlayer(dt) {
   const saved = P.cruise; if (P.cruise !== 2) P.cruise = 0;
   fly(P, pitch, yaw, IN.roll, thr, IN.boost && !P.cruiseSpdUse, dt);
   P.cruise = saved;
-  if (IN.boost && P.boosting && !P.wasBoost) sfx('boost', .5); P.wasBoost = P.boosting;
+  if (IN.boost && P.boosting && !P.wasBoost) { sfx('boost', .62); addTrauma(.22) } P.wasBoost = P.boosting;
   // targeting
   if (PRESS.has('tgt')) cycleTarget();
   if (PRESS.has('sub')) cycleSub();
@@ -298,8 +298,8 @@ function updCam(dt) {
   // On screens wider than 16:9 (phones) the lens is narrower top to bottom, which pushed the ship down into the hint bar. Aiming the camera a little lower there puts the ship back where it sits on a 16:9 screen.
   _v3.set(0, upO * (.55 - .33 * clamp((W / H - 16 / 9) / .4, 0, 1)), 30).applyQuaternion(camQ).add(P.pos);
   cam.up.copy(UP).applyQuaternion(camQ); cam.lookAt(_v3);
-  const fovT = fovFit(58 + (P.boosting ? 9 : 0) + (lane ? 18 : 0) + (P.cruise === 2 ? 8 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0));
-  camFov += (fovT - camFov) * (1 - M.exp(-dt * 2.2)); cam.fov = camFov; cam.updateProjectionMatrix();
+  const fovT = fovFit(58 + (P.boosting ? 13 : 0) + (lane ? 18 : 0) + (P.cruise === 2 ? 8 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0));
+  camFov += (fovT - camFov) * (1 - M.exp(-dt * (P.boosting && fovT > camFov ? 6 : 2.2))); cam.fov = camFov; cam.updateProjectionMatrix();
   if (lane) addTrauma(dt * .2);
   shakeCam(dt);
 }
@@ -701,8 +701,10 @@ function radarStatic(R, k) { // a few specks all the time inside the storm; a fu
 // a modelled and painted fighter tub with canopy frame, side consoles, cabling, throttle, stick and three screens. It loads the first time
 // the cockpit view is used, so it costs nothing to pilots who fly in chase view. The three screens are live (shields and hull, speed and
 // drive state, a radar and the target), the stick follows your steering and the throttle lever your throttle.
-let COCK = null, cockCtx = null, cockTex = null, cockT = 0, cockLoad = null, CKP = null;
+let cockPre = 0, COCK = null, cockCtx = null, cockTex = null, cockT = 0, cockLoad = null, CKP = null;
 const CK_S = 3.4, CK_EYE = V3(0, 2.7, -1.3); // model scale (its tub is about a metre wide; scaled up so nothing sits inside the camera's near plane) and the pilot's eye in model space
+const CK_LAMPS = [new THREE.PointLight(0x9fd0ff, 0, 9, 2), new THREE.PointLight(0x6fd3e6, 0, 5, 2)]; /* cabin lamp, screen spill */
+CK_LAMPS[0].position.set(0, 1.2, 1.6); CK_LAMPS[1].position.set(0, -1.1, -2.6); for (const l of CK_LAMPS) cam.add(l);
 function buildCockpit() {
   if (cockLoad) return; cockLoad = loadGlb('ck_wasp').then(sc => {
     const g = new THREE.Group(), tilt = new THREE.Group(); g.add(tilt); tilt.add(sc);
@@ -728,9 +730,12 @@ function buildCockpit() {
     cockTex = new THREE.CanvasTexture(c); cockTex.colorSpace = THREE.SRGBColorSpace; cockTex.flipY = false; cockTex.anisotropy = 4;
     if (parts.mon) parts.mon.material = new THREE.MeshBasicMaterial({ map: cockTex, toneMapped: false, color: new THREE.Color(1.25, 1.25, 1.25) });
     // a dim cabin lamp so the tub reads even with the sun behind you
-    const lamp = new THREE.PointLight(0x9fd0ff, 6, 9, 2); lamp.position.set(0, 1.2, 1.6); g.add(lamp);
-    const glow = new THREE.PointLight(0x6fd3e6, 3, 5, 2); glow.position.set(0, -1.1, -2.6); g.add(glow); // spill from the screens
-    CKP = parts; g.visible = false; cam.add(g); COCK = g; drawCockScreen(); warmCompile();
+    /* the cabin lamp and screen spill (CK_LAMPS) live on the camera from the start, at zero when the cockpit is off: adding or hiding a
+       light changes the scene's light count, which rebuilds every material in the scene, and that was the pause on switching views */
+    CKP = parts; cam.add(g); COCK = g; drawCockScreen();
+    /* compile its shaders and upload its textures now, while it is hidden from view, so the first switch does not stall */
+    sc.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (o.material[k]) renderer.initTexture(o.material[k]) });
+    const was = g.visible; g.visible = true; try { warmCompile() } finally { g.visible = was && cockpitOn() }
   }).catch(e => { console.warn('cockpit', e); cockLoad = null });
 }
 // The screens' texture layout (v runs upward on the model, so each panel is drawn upside down here): left screen u .002-.394,
@@ -775,8 +780,9 @@ function drawCockScreen() {
 function cockpitOn() { return SAVE.set.view === 1 && GAME.mode !== 'title' && PLAYER && PLAYER.alive && !GAME.dock }
 function updCockpit(dt) {
   const on = cockpitOn();
-  if (on && !COCK) buildCockpit();
+  if (!COCK && (on || GAME.mode !== 'title' && (cockPre += dt) > 6)) buildCockpit(); /* loaded quietly 6 s into play, so the first switch is instant */
   if (COCK) COCK.visible = on;
+  CK_LAMPS[0].intensity = on && COCK ? 6 : 0; CK_LAMPS[1].intensity = on && COCK ? 3 : 0;
   if (PLAYER) PLAYER.m.visible = !on;
   if (!on) return;
   const P = PLAYER;

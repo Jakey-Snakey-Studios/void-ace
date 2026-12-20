@@ -2,6 +2,11 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.19.1 (Dec 20, 2026; public)
+
+- Boost ("increase the amount of boost and its speed, more punchy in combat"): your boost now reaches 2.15x top speed (was 1.7x), gets there in about a quarter of a second (was about a second), runs about 5.3 s on a full tank (was 3.6 s) and refills a little faster. The view widens quickly and the camera kicks as it fires. Enemy fighters keep the old boost.
+- Cockpit view: switching to it no longer pauses the game. The cockpit's two cabin lights were added and removed on each switch, which made every material in the scene rebuild; they now stay in place, dimmed to zero in chase view. The cockpit also loads quietly 6 s into play instead of on the first switch.
+
 ## 0.19.0 (Dec 19, 2026; public)
 
 Reasons to fly between fights (Batch 3):

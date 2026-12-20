@@ -224,9 +224,10 @@ function fly(s, pitch, yaw, roll, thr, boost, dt, levelUp) {
   // run the tank dry and the booster locks until it has refilled a third AND you've let go: no stuttering on/off while the button is held
   if (s.boost <= .005) s.boostLock = true;
   if (s.boostLock && s.boost >= .33 && !boost) s.boostLock = false;
-  if (boost && !s.boostLock) { want = top * 1.7; s.boosting = true; s.boost = M.max(0, s.boost - dt * .28 / (s.player ? 1 + perk('brn') * .15 : 1)) } else s.boost = M.min(1, s.boost + dt * (s.boostLock ? .16 : .14));
+  if (boost && !s.boostLock) { want = top * (s.player ? 2.15 : 1.7); s.boosting = true; s.boost = M.max(0, s.boost - dt * (s.player ? .19 : .28) / (s.player ? 1 + perk('brn') * .15 : 1)) } else s.boost = M.min(1, s.boost + dt * (s.boostLock ? .16 : s.player ? .17 : .14));
+  /* (Jacob, Dec 20: "increase the amount of boost and its speed, more punchy in combat") the player's boost now hits 2.15x top speed (was 1.7x), kicks in within about a quarter second (was about a second), lasts about 5.3 s on a full tank (was 3.6 s) and refills a little faster */
   if (s.cruise > 0) want = s.cruiseSpd;
-  s.spd += (want - s.spd) * (1 - M.exp(-dt * (want > s.spd ? (s.cruise > 0 ? .9 : 1.1) : 1.4)));
+  s.spd += (want - s.spd) * (1 - M.exp(-dt * (want > s.spd ? (s.cruise > 0 ? .9 : s.boosting && s.player ? 4.2 : 1.1) : s.player && s.spd > top * 1.05 && s.cruise <= 0 ? 2.2 : 1.4)));
   const fw = fwdOf(s, _v3);
   // drift: velocity chases the nose
   s.vel.lerp(_v2.copy(fw).multiplyScalar(s.spd), 1 - M.exp(-dt * 2.1));
