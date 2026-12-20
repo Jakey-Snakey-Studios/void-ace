@@ -11,6 +11,7 @@ Newest first. Plain language: what a player would notice.
 - Frame rate on the RTX laptop at 1920x1080: unchanged (uncapped: 165 fps in Haven, Veil, Hollow and Solace and about 150 in Cinder, as in 0.19.5; the 60 fps cap holds).
 - Lancer upgrades rebuilt from real models (style frame approved Dec 20). Laser Cannons hang a heavy laser pod under each wing root, Missile Rack a missile under each wingtip, Engines a gunmetal nozzle on each engine; pods and missiles grow at levels 3 and 5. Parts are Sketchfab models (heavy laser by SUrquh613, missile by robnewman76, thruster by geo-web, all CC BY) in `models/ship_parts.glb`, placed at spots measured on the Lancer in Blender. Other ships show no parts until their spots are picked.
 - Lancer Armour, Shield and Cargo parts (Jacob: "Yes, add them"). Armour Plating lays a plated panel flat on each wing from level 2 (bigger from 4), Shield Generator puts a shield unit on the spine (bigger at 3 and 5), Cargo Hold hangs a cargo case on the belly from level 2 (longer from 4). Sketchfab models by drone86c, mmkh and ul1tka (CC BY). All six upgrades now show on the Lancer.
+- Upgrade parts on every player ship (Jacob: "Yes, roll out"). The other 16 ships got their own spots, found by a Blender script (widest wing station, hull surface under and over it, spine and belly), checked in renders and fixed by hand where needed (Wraith plates moved forward, Reaper missiles moved inboard). Engine nozzles match each engine's width but never grow into long cans.
 
 ## 0.19.5 (Dec 20, 2026; test page)
 

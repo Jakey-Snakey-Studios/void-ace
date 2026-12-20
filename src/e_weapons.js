@@ -172,14 +172,33 @@ function tailBurst(f, P) {
 // ================= visible upgrades =================
 /* (Jacob, Dec 20: "just a bunch of blocks and floating gun assets that don't look good") the home-made Blender kit and its ray-cast
    placement are gone. Upgrades now show as real Sketchfab models (models/ship_parts.glb, credited in CREDITS.md, all CC BY), each seated at a spot picked by hand for that ship in Blender. Jacob approved the Lancer
-   style frame on Dec 20; a ship with no entry in PART_MOUNTS shows no parts until its spots are picked.
+   style frame on Dec 20 and the rollout to every player ship the same day.
    Spots are in the ship model's own file units (measured on the model in Blender, glTF axes: +z toward the nose), mirrored left/right,
    and the parts are hung on the model itself so they keep any turn the model carries. len is the model's nose-to-tail length. */
 /* the old kit file stays loaded only for the Imperial capital ship's engine collars (e_cap.js) */
 function kitPart(name) { const src = MODELS.ship_kit && MODELS.ship_kit.getObjectByName(name); return src ? src.clone(true) : null }
+/* Dec 20 rollout: the other 16 ships' spots were found by a Blender script (widest wing station, hull surface under and over it,
+   spine and belly), checked in renders and fixed by hand where needed (Wraith plates, Reaper missiles). cx: hull centre for mirroring.
+   eng: [x, y, z, nozzle diameter as a fraction of len]. */
 const PART_MOUNTS = {
-  Lancer: { len: .2536, gun: [.0219, -.0064, .0427], mis: [.0406, -.0059, .0453], eng: [[.0098, -.0012, -.0891], [-.0098, -.0012, -.0891]],
+  Lancer: { len: .2536, gun: [.0219, -.0064, .0427], mis: [.0406, -.0059, .0453], eng: [[.0098, -.0012, -.0891, .04], [-.0098, -.0012, -.0891, .04]],
     arm: [.022, .0038, .0375], armN: [.31, .92, -.235], shd: [0, .0039, -.0181], cargo: [0, -.0036, -.008] },
+  Bob: { len: 5.612, gun: [2.169, -.3319, -.6431], mis: [4.131, -.3319, -.6431], arm: [2.169, -.1193, -.6431], armN: [.036, .999, 0], shd: [0, .9663, -.5308], cargo: [0, -.7299, -.3063], eng: [[1.05, -.1618, -1.333, .1919], [-1.05, -.1618, -1.333, .1919]] },
+  Challenger: { len: 10.18, gun: [.9557, -.8215, .104], mis: [1.82, -.6612, .104], arm: [.9557, .08804, .104], armN: [0, 1.0, 0], shd: [0, 1.089, .613], cargo: [0, -.8215, 1.02], eng: [[0, .5384, -2.96, .1481]] },
+  Corsair: { len: 11.87, cx: 0.0051, gun: [.9324, -.1493, -.5662], mis: [1.771, .08362, -.5662], arm: [.9386, .6787, -.568], armN: [.26, .962, -.079], shd: [.0051, .7473, -1.397], cargo: [.0051, -.2243, -.9224], eng: [[.2995, .5786, -5.625, .0254], [-.2893, .5786, -5.613, .0254], [.2995, -.5347, -5.625, .0254], [-.2893, -.5347, -5.613, .0254]] },
+  Delta: { len: 3.05, gun: [.3748, .1964, -.481], mis: [.7138, .1877, -.481], arm: [.3773, .535, -.4813], armN: [.41, .911, -.042], shd: [2e-05, .7246, -.3286], cargo: [2e-05, .1411, -.2066], eng: [[.1879, .4233, -1.314, .0569], [-.1878, .4233, -1.314, .0569], [.6199, .4926, -1.262, .0505], [-.6199, .4926, -1.262, .0505], [.7326, .3194, -1.265, .0505], [-.7326, .3194, -1.265, .0505]] },
+  Dispatcher: { len: 10.26, gun: [1.013, -.4433, -.1326], mis: [1.929, -.8778, -.1326], arm: [1.023, -.1884, -.1302], armN: [.509, .852, .119], shd: [-5e-05, .03311, .9963], cargo: [-5e-05, -.5225, 1.407], eng: [[.2942, -.1256, -2.052, .0441], [-.2943, -.1256, -2.052, .0441]] },
+  Executioner: { len: 9.202, gun: [1.298, -.4419, -.7773], mis: [2.472, -.5172, -.7773], arm: [1.298, .116, -.7773], armN: [0, 1.0, 0], shd: [0, .8364, .2349], cargo: [0, -.3765, .603], eng: [[1.002, .149, -2.876, .1117], [-1.002, .149, -2.876, .1117], [4.61, .2044, -3.078, .1005], [-4.61, .2044, -3.078, .1005]] },
+  Insurgent: { len: 10.95, cx: 0.00015, gun: [1.13, -.4431, .7693], mis: [2.152, -.7693, .7693], arm: [1.13, .8862, .7693], armN: [0, 1.0, 0], shd: [.00015, 1.366, .6599], cargo: [.00015, -.7524, 1.098], eng: [[.7237, .3027, -2.647, .073], [-.7234, .3027, -2.647, .073], [2.56, -.214, -2.297, .0469], [-2.56, -.214, -2.297, .0469]] },
+  Marauder: { len: 0.958, cx: -0.00171, gun: [.1403, .00248, -.1535], mis: [.2687, -.1434, -.1535], arm: [.1389, .00604, -.1539], armN: [-.735, .643, -.217], shd: [-.00171, .07927, -.1344], cargo: [-.00171, -.1222, -.09604], eng: [[.1083, .08094, -.4601, .1472], [-.1117, .08094, -.4601, .1472], [.1633, -.03192, -.4505, .103], [-.1667, -.03192, -.4505, .103]] },
+  Northstar: { len: 5.078, cx: 0.02223, gun: [.71, .1133, -.1963], mis: [1.332, .09541, -.1963], arm: [.7125, .307, -.1963], armN: [.246, .969, .001], shd: [.02223, .5084, -.7042], cargo: [.02223, -.01442, -.501], eng: [[.02223, .1868, -2.532, .0673]] },
+  Omen: { len: 12.58, gun: [1.342, -.859, -.4001], mis: [2.557, -.859, -.4001], arm: [1.353, .3254, -.4001], armN: [.42, .907, 0], shd: [0, 1.617, .6065], cargo: [0, -.962, 1.11], eng: [[0, -.2773, -3.168, .1251]] },
+  Pancake: { len: 8.233, gun: [1.617, -.8286, 1.276], mis: [3.081, -.3308, 1.276], arm: [1.617, .07669, 1.276], armN: [0, 1.0, 0], shd: [0, 1.081, -.2886], cargo: [0, -.7021, .04076], eng: [[.5251, .06471, -2.767, .1047], [-.5251, .06471, -2.767, .1047]] },
+  Reaper: { len: 32.38, gun: [5.769, .1059, 3.341], mis: [10.18, -.2786, -1.839], arm: [5.439, .6402, 3.342], armN: [.149, .989, .021], shd: [0, 1.725, -4.753], cargo: [0, -1.822, -3.458], eng: [[3.796, 1.261, -16.28, .0875], [-3.796, 1.261, -16.28, .0875]] },
+  Spitfire: { len: 7.534, gun: [1.729, -.5716, -.126], mis: [4.069, -1.755, -.126], arm: [1.628, -.4371, -.126], armN: [.026, 1.0, 0], shd: [0, .6149, -.4273], cargo: [0, -.7442, -.126], eng: [[4.42, .327, -2.281, .1719], [-4.42, .327, -2.281, .1719], [4.42, -1.323, -2.243, .1719], [-4.42, -1.323, -2.243, .1719]] },
+  Striker: { len: 8.426, gun: [1.039, -.6063, -1.423], mis: [1.98, -.96, -1.423], arm: [1.039, .1548, -1.423], armN: [0, 1.0, 0], shd: [4e-05, .6969, -.4956], cargo: [4e-05, -.4206, -.1586], eng: [[4e-05, .1781, -3.293, .0613], [1.359, -.3589, -2.29, .049], [-1.359, -.3589, -2.29, .049]] },
+  Wraith: { len: 5.797, gun: [1.231, 1.057, -.7317], mis: [2.139, .9337, -.7317], arm: [1.234, 1.362, -.7303], armN: [.239, .964, .119], shd: [0, 1.59, -1.253], cargo: [0, .9081, -1.022], eng: [[.3448, 1.169, -2.616, .0732], [-.3448, 1.169, -2.616, .0732]] },
+  Zenith: { len: 12.07, gun: [1.005, -1.339, -.5176], mis: [1.914, -.9715, -.5176], arm: [1.005, -.218, -.5176], armN: [0, 1.0, 0], shd: [5e-05, .7719, .8099], cargo: [5e-05, -1.324, 1.293], eng: [[.9568, -.1506, -3.317, .0526], [-.9567, -.1506, -3.317, .0526]] },
 };
 function fitKit(m, def, u, fin) {
   const hull = m.children[0];
@@ -188,14 +207,14 @@ function fitKit(m, def, u, fin) {
   const g = new THREE.Group(); g.userData.kit = 1; const L = mt.len;
   /* n: the hull's surface normal at the spot, for parts laid flat on a sloped panel (part's up turned onto it) */
   const put = (name, p, len, n) => { const src = MODELS.ship_parts.getObjectByName(name); if (!src) return; const o = src.clone(true); o.position.set(p[0], p[1], p[2]); o.scale.setScalar(len);
-    if (n) o.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(n[0], n[1], n[2]).normalize()); g.add(o) };
-  const pair = (name, p, len, n) => { put(name, p, len, n); put(name, [-p[0], p[1], p[2]], len, n && [-n[0], n[1], n[2]]) };
+    if (n) o.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(n[0], n[1], n[2]).normalize()); g.add(o); return o };
+  const pair = (name, p, len, n) => { put(name, p, len, n); put(name, [2 * (mt.cx || 0) - p[0], p[1], p[2]], len, n && [-n[0], n[1], n[2]]) };
   /* Laser Cannons: a heavy laser pod under each wing root, a little longer at levels 3 and 5 */
   if (u.gun > 0 && mt.gun) pair('gun_pod', mt.gun, L * (u.gun >= 5 ? .28 : u.gun >= 3 ? .26 : .22));
   /* Missile Rack: a missile under each wingtip, bigger at levels 3 and 5 */
   if (u.mis > 0 && mt.mis) pair('missile', mt.mis, L * (u.mis >= 5 ? .19 : u.mis >= 3 ? .17 : .15));
   /* Engines: a gunmetal thrust nozzle on every engine */
-  if (u.eng > 0 && mt.eng) for (const e of mt.eng) put('eng_nozzle', e, L * .04);
+  if (u.eng > 0 && mt.eng) for (const e of mt.eng) { const o = put('eng_nozzle', e, L * e[3]); if (o) o.scale.z = L * M.min(e[3], .05) } /* wide engines: as wide as the engine, never a long can */
   /* Armour Plating: a plated panel laid flat on each wing from level 2, bigger from level 4 */
   if (u.hull >= 2 && mt.arm) pair('armor_plate', mt.arm, L * (u.hull >= 4 ? .13 : .11), mt.armN);
   /* Shield Generator: a shield unit on the spine, a little bigger at levels 3 and 5 */
