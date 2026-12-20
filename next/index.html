@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script>
-<meta name="build" content="1797768666">
+<meta name="build" content="1797800448">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -5570,10 +5570,8 @@ function updPlayer(dt) {
     fireCd = P.def.rof * gunW().rof; let aim = null;
     if (PIP.t) { // the gun reticle has a target: shots go to its lead point
       aim = leadPoint(PIP.t).clone();
-      // (Jacob, Dec 12) not every shot lands: about one in five streaks just past the hull, the way a real dogfight looks.
-      // Fewer miss up close; big targets (capital ship parts) are never missed this way.
-      const tr = PIP.t.r || 8;
-      if (tr < 40 && !PIP.t.cap && M.random() < .2 * clamp(PIP.d / 500, .4, 1)) { _v1.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).cross(_v2.copy(aim).sub(P.pos)).normalize(); aim.addScaledVector(_v1, tr * rnd(1.9, 2.8) + 4) }
+      /* (Jacob, Dec 20: "weapon fire doesn't feel like it aligns with the aiming") the Dec 12 deliberate misses, one shot in five streaking
+         past the hull, are gone: every shot now goes where the reticle is. */
     }
     else if (mAim()) aim = aimPoint(P, new THREE.Vector3());
     shoot(P, aim);
@@ -5668,7 +5666,7 @@ function mAim() { return DEV === 'mouse' && mouseOn && !GAME.ap && !GAME.lane &&
 const _ar = new THREE.Vector3();
 function aimRay(out) { return out.set(IN.px / W * 2 - 1, -(IN.py / H) * 2 + 1, .5).unproject(cam).sub(cam.position).normalize() }
 function aimFwd(P, out) { return mAim() ? aimRay(out) : fwdOf(P, out) }
-function aimPoint(P, out, dist = 650) { aimRay(_ar); return out.copy(cam.position).addScaledVector(_ar, cam.position.distanceTo(P.pos) + dist) }
+function aimPoint(P, out, dist = GUN_RANGE - 60) { /* (Dec 20) was 650 m, past the 600 m the bolts live, so they never reached the pointer */ aimRay(_ar); return out.copy(cam.position).addScaledVector(_ar, cam.position.distanceTo(P.pos) + dist) }
 function rockInSights(P, range) {
   const fw = aimFwd(P, _v4);
   for (const o of OBST) {
@@ -6053,7 +6051,14 @@ function drawOverlay() {
     oc.save(); oc.globalAlpha = .3; oc.strokeStyle = '#bff0ff'; oc.lineWidth = 1; oc.setLineDash([3, 6]); oc.beginPath(); oc.arc(cx, cy, pipR(), 0, TAU); oc.stroke(); oc.restore();
     const lk = !!PIP.t; oc.strokeStyle = lk ? '#ff5a4a' : '#e8fbff'; oc.fillStyle = oc.strokeStyle; oc.lineWidth = 2; oc.globalAlpha = .95;
     oc.beginPath(); oc.arc(PIP.x, PIP.y, lk ? 6 : 4.5, 0, TAU); oc.stroke(); oc.beginPath(); oc.arc(PIP.x, PIP.y, 1.6, 0, TAU); oc.fill();
-    if (lk) { oc.globalAlpha = .5; oc.lineWidth = 1; oc.beginPath(); oc.moveTo(cx, cy); oc.lineTo(PIP.x, PIP.y); oc.stroke() }
+    if (lk) { /* (Dec 20) a clear lead marker: this is where every shot goes, so it has to read at a glance. Four ticks around the dot, and a
+         brighter line from the crosshair that stops short of both ends so neither mark gets covered */
+      const r = 12 * UIZ, t = 8 * UIZ; oc.lineWidth = 2.5; oc.beginPath();
+      for (let i = 0; i < 4; i++) { const a = i * M.PI / 2 + M.PI / 4, ca = M.cos(a), sa = M.sin(a); oc.moveTo(PIP.x + ca * r, PIP.y + sa * r); oc.lineTo(PIP.x + ca * (r + t), PIP.y + sa * (r + t)) }
+      oc.stroke();
+      const dx = PIP.x - cx, dy = PIP.y - cy, L = M.hypot(dx, dy), g0 = 14 * UIZ, g1 = r + t + 3;
+      if (L > g0 + g1 + 4) { const ux = dx / L, uy = dy / L; oc.globalAlpha = .8; oc.lineWidth = 1.5; oc.beginPath(); oc.moveTo(cx + ux * g0, cy + uy * g0); oc.lineTo(PIP.x - ux * g1, PIP.y - uy * g1); oc.stroke() }
+    }
   }
   const onT = t && (() => { _v2.copy(leadPoint(t)).sub(P.pos).normalize(); return aimFwd(P, _v4).dot(_v2) > M.cos(.06) })();
   oc.strokeStyle = onT ? '#ff5a4a' : '#bff0ff'; oc.lineWidth = 1.8; oc.globalAlpha = .9;
@@ -9014,6 +9019,7 @@ boot();
 })();
 </script>
 <!-- /JSS-SHELL -->
+<script src="jss-cursor.js"></script>
 <script>
 /* Tour mode for test pages and the private preview (not part of the game build).
    Flies through every system on a real screen, 12 s each, with a label that names the system and the frame rate,

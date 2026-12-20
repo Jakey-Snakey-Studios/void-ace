@@ -2,6 +2,13 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.19.5 (Dec 20, 2026; test page)
+
+- Aiming ("weapon fire doesn't feel like it aligns with the aiming"). Gun range stays 600 m; range was not the cause.
+  - Every shot now goes where the gun reticle is. The Dec 12 deliberate misses (about one shot in five streaking past the hull) are gone.
+  - When the reticle locks on, it gets four ticks around it and a brighter line from the crosshair, so it is clear that the shots go there, not to the big crosshair.
+  - Mouse aim with nothing locked: shots meet the pointer 540 m out. They used to aim at 650 m, past the 600 m where they vanish, so they never reached it.
+
 ## 0.19.4 (Dec 20, 2026; public)
 
 - Mouse pointer hides once a controller or light gun is used; moving the mouse brings it back.
