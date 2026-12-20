@@ -8,6 +8,7 @@ Newest first. Plain language: what a player would notice.
   - Every shot now goes where the gun reticle is. The Dec 12 deliberate misses (about one shot in five streaking past the hull) are gone.
   - When the reticle locks on, it gets four ticks around it and a brighter line from the crosshair, so it is clear that the shots go there, not to the big crosshair.
   - Mouse aim with nothing locked: shots meet the pointer 540 m out. They used to aim at 650 m, past the 600 m where they vanish, so they never reached it.
+  - Lead marker maths: it now works out exactly where a shot meets the target (the intercept idea from the open-source game Endless Sky, rebuilt in our own code) and uses each gun's own shot speed. The old guess fell behind targets crossing your nose and over-led with the fast guns: in a simulation it missed crossing fighters by 6 to 33 m; the new maths stays under 1 m. In play against jinking fighters: Pulse Laser 74% hits (was 71%), Mass Driver 63% (was 56%).
 
 ## 0.19.4 (Dec 20, 2026; public)
 

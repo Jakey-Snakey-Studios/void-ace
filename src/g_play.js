@@ -219,8 +219,19 @@ function rockInSights(P, range) {
   }
   return false;
 }
+/* Lead point: where a shot fired now meets the target. (Dec 20, from the open-source mining report: the intercept-time idea from
+   Endless Sky's RendezvousTime, rebuilt here, nothing copied.) Solves |r + v t| = S t for the first t > 0, with r the target's offset,
+   v its velocity and S the bolt speed of the fitted gun (bolts fly at that speed in world space; they don't carry the ship's sideways
+   motion). The old guess, flight time = distance / speed, was right for targets flying straight at you but fell behind crossing ones,
+   and ignored the gun's own speed (up to 1.35x), so it over-led with the fast guns. */
 function leadPoint(t) {
-  const tp = t.pos || t.wpos, tv = t.vel || _v3.set(0, 0, 0), d = tp.distanceTo(PLAYER.pos), tof = d / (BOLT_V + PLAYER.spd);
+  const tp = t.pos || t.wpos, tv = t.vel || _v3.set(0, 0, 0), P = PLAYER, w = gunW(), S = (BOLT_V + P.spd) * ((w && w.v) || 1);
+  const rx = tp.x - P.pos.x, ry = tp.y - P.pos.y, rz = tp.z - P.pos.z;
+  const a = tv.lengthSq() - S * S, b = 2 * (rx * tv.x + ry * tv.y + rz * tv.z), c = rx * rx + ry * ry + rz * rz;
+  let tof;
+  if (M.abs(a) < 1e-6) tof = b < 0 ? -c / b : M.sqrt(c) / S; // target as fast as the bolt
+  else { const disc = b * b - 4 * a * c; if (disc < 0) tof = M.sqrt(c) / S; else { const q = M.sqrt(disc), t1 = (-b - q) / (2 * a), t2 = (-b + q) / (2 * a); tof = M.min(t1 > 0 ? t1 : 1e9, t2 > 0 ? t2 : 1e9); if (tof === 1e9) tof = M.sqrt(c) / S } }
+  tof = M.min(tof, 3); /* never lead more than 3 s ahead (far past gun range anyway) */
   return _v2.copy(tp).addScaledVector(tv, tof).clone();
 }
 function targetables(rocks) {
