@@ -2,6 +2,10 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.19.4 (Dec 20, 2026; public)
+
+- Mouse pointer hides once a controller or light gun is used; moving the mouse brings it back.
+
 ## 0.19.3 (Dec 20, 2026; public)
 
 - Warship weak points are real models now ("make sure they are all real assets and not the low poly ones we placed"). The guns were already Sketchfab models; the last three stand-ins are replaced:
