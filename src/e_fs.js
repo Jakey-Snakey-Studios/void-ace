@@ -337,7 +337,12 @@ function updBeamPart(c, pt, dt) {
   }
   if (pt.state === 'charge') {
     pt.st -= dt; const k = 1 - pt.st / (pt.big ? 2.4 : 1.3);
-    pt.spr.position.copy(muz); pt.spr.scale.setScalar(M.max(pt.big ? 70 : 26, muz.distanceTo(cam.position) * .03) * (.3 + k) * (.85 + .3 * M.random())); pt.spr.material.opacity = .6 + .4 * k;
+    pt.spr.position.copy(muz); { /* (Jacob, Dec 20: "so many light effects going off that don't look right on the items in the distance") the charge glow
+      used to grow with distance (3% of it, so a gun 3 km off lit a 90 m ball) and flicker at random every frame. Now it keeps its real size and a
+      steady shimmer, and fades past 1.2 km; only a gun charging at you keeps the old big, close-up glow, since that one is your warning. */
+      const dc = muz.distanceTo(cam.position), atMe = pt.tgt && pt.tgt.player, base = pt.big ? 70 : 26;
+      pt.spr.scale.setScalar((atMe ? M.max(base, dc * .03) : base) * (.3 + k) * (.94 + .06 * M.sin(performance.now() / 70)));
+      pt.spr.material.opacity = (.6 + .4 * k) * (atMe ? 1 : 1 - .8 * clamp((dc - 1200) / 2800, 0, 1)) }
     if (pt.tgt && pt.tgt.player && aimN < 12) { const T = pt.tgt.pos; aimBuf.set([muz.x, muz.y, muz.z, T.x, T.y, T.z], aimN * 6); aimN++; pt.lockAt = muz.clone() }
     if (M.random() < dt * 25) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(-(pt.big ? 40 : 18)); emit(_bB.copy(muz).addScaledVector(_pv, -1), _pv, .5, pt.big ? 3 : 1.5, .2, [pt.col[0] * 2, pt.col[1] * 2, pt.col[2] * 2], 1) }
     if (pt.tgt && pt.tgt.player) { HUDS.beamWarn = M.max(HUDS.beamWarn || 0, .3); HUDS.beamFrom = muz.clone() }
