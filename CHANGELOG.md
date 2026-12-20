@@ -9,6 +9,7 @@ Newest first. Plain language: what a player would notice.
 - The near gas giants (Cinder, Veil, Front and the others) have a stronger rim glow too.
 - Rim-lit asteroids ("one key light plus edge highlight"): the sun stays the one light on the rocks, and their outlines catch a thin edge of sunlight, all the way round when the sun is behind them, so the fields read as shapes against the nebula.
 - Frame rate on the RTX laptop at 1920x1080: unchanged (uncapped: 165 fps in Haven, Veil, Hollow and Solace and about 150 in Cinder, as in 0.19.5; the 60 fps cap holds).
+- Lancer upgrades rebuilt from real models (style frame approved Dec 20). Laser Cannons hang a heavy laser pod under each wing root, Missile Rack a missile under each wingtip, Engines a gunmetal nozzle on each engine; pods and missiles grow at levels 3 and 5. Parts are Sketchfab models (heavy laser by SUrquh613, missile by robnewman76, thruster by geo-web, all CC BY) in `models/ship_parts.glb`, placed at spots measured on the Lancer in Blender. Other ships show no parts until their spots are picked; Armour, Shield and Cargo have no parts yet.
 
 ## 0.19.5 (Dec 20, 2026; test page)
 

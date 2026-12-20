@@ -49,6 +49,12 @@ Reduced and re-textured for the game. Licence: https://creativecommons.org/licen
 ## Cockpit (Sketchfab, CC Attribution 4.0)
 - "Spacefighter Cockpit (Wasp Interdictor)" by Comrade1280 (https://sketchfab.com/comrade1280), https://sketchfab.com/3d-models/spacefighter-cockpit-wasp-interdictor-db4aa67fe1164ec088083d7dac2d273f. Used as the cockpit view (`models/ck_wasp.glb`): textures resized to 1024 px WebP, meshes Draco-compressed, glass and screen materials replaced (the three screens draw the game's own readouts).
 
+## Ship Upgrade Parts (Sketchfab, CC Attribution 4.0)
+Textures downsized; the missile's fins recoloured to grey and the thruster repainted gunmetal. Licence: https://creativecommons.org/licenses/by/4.0/
+- Laser Cannons pods: "Heavy Sci-Fi Laser Cannon | Weapon" by SUrquh613 — https://sketchfab.com/3d-models/4826a9e0a04c492baffd54bed340ad4c
+- Missile Rack missiles: "Sci-fi missile" by robnewman76 — https://sketchfab.com/3d-models/1be9ec86a68d4657920fec178be1626c
+- Engine nozzles: "Thruster Can 2" by geo-web — https://sketchfab.com/3d-models/14e671c2fd124d008e31a0fc0b90c830
+
 ## Station Guns and Pirate Hub (Sketchfab, CC Attribution 4.0)
 Textures downsized for phones; the point-defence gun repainted in metal plating. Licence: https://creativecommons.org/licenses/by/4.0/
 - Station railgun cannons: "Railgun turret" by Obi-Wanya — https://sketchfab.com/3d-models/dec38c449d5c45b68201c7e7c4d14bb4

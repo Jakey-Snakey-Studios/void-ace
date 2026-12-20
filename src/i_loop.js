@@ -294,7 +294,7 @@ async function boot() {
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     try { await loadGlb('gateway') } catch (e) { console.warn('gateway', e) } // NASA Lunar Gateway: the station model
     await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub', 'sf_reactor', 'sf_shieldgen', 'sf_blastdoor'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
-    await Promise.all(['ship_Marauder', 'ship_Resolute', 'st_module', 'ship_kit'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Meshy models (Dec 12): pirate Marauder, the Coalition cruiser Resolute, a station module
+    await Promise.all(['ship_Marauder', 'ship_Resolute', 'st_module', 'ship_kit', 'ship_parts'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Meshy models (Dec 12): pirate Marauder, the Coalition cruiser Resolute, a station module
     for (const k of ['ship_Requiem', 'ship_AshWar', 'ship_PirCarrier']) loadGlb(k).catch(e => console.warn(k, e)); // (Dec 13) Meshy warship hulls load in the background; a warship spawned before they arrive uses the old hull
     if (!MODELS.ship_Marauder) FAC.pir.ships = FAC.pir.ships.filter(x => x[0] !== 'marauder'); // the file failed: pirates fly what they flew before
     { const rg = MODELS.sf_railgun, sh = rg && rg.userData.anims.find(a => a.name === 'Shooting'); if (sh) { const r = THREE.AnimationUtils.subclip(sh, 'Recoil', 15, 25, 24); r.tracks = r.tracks.filter(t => !/UGN_17|UVN_1/.test(t.name)); rg.userData.anims.push(r) } } // the model's 'Shooting' is a 6 s showreel (the head swings 100 degrees and fires 3 times); cut out one barrel kick

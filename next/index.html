@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script>
-<meta name="build" content="1797807492">
+<meta name="build" content="1797807948">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -4555,75 +4555,32 @@ function tailBurst(f, P) {
 }
 
 // ================= visible upgrades =================
-// (Jacob, Dec 13: "can blender enhance the upgrades") every upgrade level now shows on the ship. The parts are a small kit built in Blender
-// (models/ship_kit.glb): barrel shrouds and a twin heavy cannon (Laser Cannons), pylons and missiles (Missile Rack), bolted armour plates
-// (Armour Plating), nozzle collars and booster pods (Engines), glowing emitters (Shield Generator) and belly pods (Cargo Hold).
-// Each part is seated where a ray finds the real hull, so it fits all 17 ships, and the painted parts take the ship's own main colour.
-/* (Jacob, Dec 20: "just a bunch of blocks and floating gun assets that don't look good") the home-made kit is off on every ship while the
-   upgrades are reworked with real models, one ship first as a style frame. Upgrades still work; they just don't show on the hull. */
-const KIT_ON = false;
-const _krc = new THREE.Raycaster(), _kInv = new THREE.Matrix4();
+/* (Jacob, Dec 20: "just a bunch of blocks and floating gun assets that don't look good") the home-made Blender kit and its ray-cast
+   placement are gone. Upgrades now show as real Sketchfab models (models/ship_parts.glb: heavy laser pod by SUrquh613, sci-fi missile by
+   robnewman76, thruster by geo-web, all CC BY), each seated at a spot picked by hand for that ship in Blender. Jacob approved the Lancer
+   style frame on Dec 20; a ship with no entry in PART_MOUNTS shows no parts until its spots are picked.
+   Spots are in the ship model's own file units (measured on the model in Blender, glTF axes: +z toward the nose), mirrored left/right,
+   and the parts are hung on the model itself so they keep any turn the model carries. len is the model's nose-to-tail length. */
+/* the old kit file stays loaded only for the Imperial capital ship's engine collars (e_cap.js) */
 function kitPart(name) { const src = MODELS.ship_kit && MODELS.ship_kit.getObjectByName(name); return src ? src.clone(true) : null }
+const PART_MOUNTS = {
+  Lancer: { len: .2536, gun: [.0219, -.0064, .0427], mis: [.0406, -.0059, .0453], eng: [[.0098, -.0012, -.0891], [-.0098, -.0012, -.0891]] },
+};
 function fitKit(m, def, u, fin) {
-  const old = m.children.find(c => c.userData.kit); if (old) m.remove(old);
-  if (!KIT_ON || !MODELS.ship_kit || !def || !u) return;
-  const hull = m.children[0]; if (!hull) return;
-  const bb = new THREE.Box3(); m.updateMatrixWorld(true); _kInv.copy(m.matrixWorld).invert();
-  hull.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).applyMatrix4(_kInv)) } });
-  const w = bb.max.x - bb.min.x, h = bb.max.y - bb.min.y, l = bb.max.z - bb.min.z, cx = (bb.max.x + bb.min.x) / 2, cy = (bb.max.y + bb.min.y) / 2, cz = (bb.max.z + bb.min.z) / 2;
-  // cast in the ship's own frame: from a local point along a local direction; returns the local hit point
-  const cast = (fx, fy, fz, dx, dy, dz) => {
-    const from = m.localToWorld(V3(fx, fy, fz)), dir = V3(dx, dy, dz).transformDirection(m.matrixWorld);
-    _krc.set(from, dir); _krc.far = 1e4; const hit = _krc.intersectObject(hull, true).find(x => x.object.isMesh && x.object.visible);
-    if (!hit) return null; const p = m.worldToLocal(hit.point.clone());
-    p.n = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).transformDirection(_kInv) : V3(-dx, -dy, -dz); if (p.n.dot(V3(dx, dy, dz)) > 0) p.n.negate(); return p;
-  };
-  // narrow hulls have gaps (prongs, split wings): try a few nearby spots, nearest the ideal one first
-  const scan = (xs, ys, zs, d, ok) => { for (const z of zs) for (const x of xs) for (const y of ys) { const p = cast(x, y, z, d[0], d[1], d[2]); if (p && (!ok || ok(p))) return p } return null };
-  const sideOk = p => M.abs(p.n.x) > .6 && M.abs(p.y - cy) < h * .3, topOk = p => p.n.y > .6; // plates only on panels that really face out, never on a fin edge
-  const fr = a => a.map(f => cz + f * l), xr = a => a.map(f => cx + f * w), yr = a => a.map(f => cy + f * h);
-  const paint = shipPaint(hull), pm = {};
-  const dress = (o, glow) => { o.traverse(c => { if (!c.isMesh) return; const n = c.material.name; if (n === 'kit_paint' && paint) { c.material = pm.p || (pm.p = c.material.clone()); pm.p.color.copy(paint).multiplyScalar(.78); pm.p.metalness = .55; pm.p.roughness = .62; fleetFinish(pm.p); pm.p.envMapIntensity = .9 /* the ship colour, a shade darker and duller, so bolt-on parts read as fitted, not plastic */ } else if (glow && /glow/.test(n)) { c.material = c.material.clone(); c.material.emissiveIntensity *= glow } }); return o };
-  const g = new THREE.Group(); g.userData.kit = 1; const S = l; // parts are sized from the hull length
-  const put = (name, p, sc, ry = 0, rz = 0, glow) => { const o = kitPart(name); if (!o || !p) return null; dress(o, glow); o.position.copy(p); o.rotation.set(0, ry, rz); o.scale.setScalar(sc); g.add(o); return o };
-  // seat a part on the hull: its local +Y along the surface normal (or against it, for parts that hang), its nose kept pointing forward.
-  // The tilt is halved toward the cast axis so a part on a sharply sloped panel still reads as level with the ship.
-  const seat = (name, p, sc, axis, hang, glow) => { const o = put(name, p, sc, 0, 0, glow); if (!o) return null;
-    const n = p.n.clone().lerp(axis, .5).normalize(); if (hang) n.negate();
-    const q = new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), n), f = V3(0, 0, 1).applyQuaternion(q), want = V3(0, 0, 1).projectOnPlane(n);
-    if (want.lengthSq() > 1e-4) { want.normalize(); const a = M.atan2(V3().crossVectors(f, want).dot(n), f.dot(want)); q.premultiply(new THREE.Quaternion().setFromAxisAngle(n, a)) }
-    o.quaternion.copy(q); return o };
-  // Laser Cannons: shrouds over the wing guns (levels 1-4, bigger from 3), a twin heavy cannon at 5
-  if (u.gun > 0) for (const sx of [1, -1]) {
-    const p = scan([cx + sx * w], yr([-.08, .05, -.2, .15, -.3]), fr([.3, .22, .14, .06]), [-sx, 0, 0]); if (!p) continue; p.x += sx * S * .012;
-    if (u.gun >= 5) put('gun_heavy', p, S * .13); else put('gun_shroud', p, S * (u.gun >= 3 ? .16 : .12));
-  }
-  // Missile Rack: a pylon under each side, one missile on it, two from level 3, three at 5
-  if (u.mis > 0) for (const sx of [1, -1]) {
-    const p = scan(xr([.28, .22, .34, .16, .1].map(f => f * sx)), [bb.min.y - h], fr([.04, -.06, .12, -.14]), [0, 1, 0]); if (!p) continue; const sc = S * .13; p.y += sc * .02;
-    const rk = seat('mis_rack', p, sc, V3(0, 1, 0), true); if (!rk) continue; const n = u.mis >= 5 ? 3 : u.mis >= 3 ? 2 : 1;
-    for (let i = 0; i < n; i++) { const ms = kitPart('missile'); if (!ms) break; dress(ms); ms.position.set((i - (n - 1) / 2) * .15, -.35, 0); ms.scale.setScalar(.95); rk.add(ms) }
-  }
-  // Armour Plating: flank plates from level 2, a nose plate from 4, a spine plate at 5
-  if (u.hull >= 2) for (const sx of [1, -1]) { const p = scan([cx + sx * w], yr([0, .1, -.1, .2, -.2]), fr([.1, .02, .18, -.06, -.14]), [-sx, 0, 0], sideOk); if (p) seat('armor_plate', p, S * .12, V3(sx, 0, 0)) }
-  if (u.hull >= 4) { const p = scan([cx], [bb.max.y + h], fr([.22, .15, .08, .02]), [0, -1, 0], topOk); if (p) seat('armor_plate', p, S * .12, V3(0, 1, 0)) }
-  if (u.hull >= 5) { const p = scan([cx], [bb.max.y + h], fr([-.12, -.2, -.05]), [0, -1, 0], topOk); if (p) seat('armor_plate', p, S * .11, V3(0, 1, 0)) }
-  // Engines: a glowing nozzle collar on every engine from level 1, booster pods on the flanks from 4
-  if (u.eng > 0) {
-    const en = ENG[def.model], ex = ['Spitfire', 'Executioner', 'Omen', 'Bob', 'Challenger'].includes(def.model) ? w * .3 : w * .16;
-    const pts = en ? en.map(e => [V3(e[0] * w, e[1] * h, e[2] * l), M.max(.35, e[3] * w)]) : [[V3(ex, 0, -l * .5), M.max(.55, w * .085)], [V3(-ex, 0, -l * .5), M.max(.55, w * .085)]];
-    for (const [p, r] of pts) put('eng_ring', p, r * 1.05, 0, 0, .6 + u.eng * .25);
-    if (u.eng >= 4) for (const sx of [1, -1]) { const p = cast(cx + sx * w, cy, cz - l * .3, -sx, 0, 0); if (p) put('eng_booster', p.add(V3(sx * S * .02, 0, 0)), S * .2, 0, 0, 1) }
-  }
-  // Shield Generator: an emitter on the spine, more on the wings from level 3, brighter every level
-  if (u.shd > 0) {
-    const gl = .5 + u.shd * .3, sc = S * .085;
-    { const p = scan([cx], [bb.max.y + h], fr([-.05, -.15, .05]), [0, -1, 0]); if (p) seat('shd_emitter', p, sc, V3(0, 1, 0), false, gl) }
-    if (u.shd >= 3) for (const sx of [1, -1]) { const p = scan(xr([.4, .3, .22].map(f => f * sx)), [bb.max.y + h], fr([-.08, -.18, .02]), [0, -1, 0]); if (p) seat('shd_emitter', p, sc * .8, V3(0, 1, 0), false, gl) }
-  }
-  // Cargo Hold: a belly pod from level 2, two side by side from 4
-  if (u.cargo >= 2) { const xs = u.cargo >= 4 ? [-.14, .14] : [0]; for (const fx of xs) { const p = scan([cx + fx * w, cx + fx * w * .5], [bb.min.y - h], fr([.12, .04, .2, -.04, -.12]), [0, 1, 0]); if (p) seat('cargo_pod', p, S * .15, V3(0, 1, 0), true) } }
-  g.traverse(o => { o.userData.kit = 1 }); m.add(g); if (fin) applyFinish(g, fin); return g;
+  const hull = m.children[0];
+  for (const par of [m, hull]) { const old = par && par.children.find(c => c.userData.kit); if (old) par.remove(old) }
+  const mt = def && PART_MOUNTS[def.model]; if (!MODELS.ship_parts || !mt || !u || !hull) return;
+  const g = new THREE.Group(); g.userData.kit = 1; const L = mt.len;
+  const put = (name, p, len) => { const src = MODELS.ship_parts.getObjectByName(name); if (!src) return; const o = src.clone(true); o.position.set(p[0], p[1], p[2]); o.scale.setScalar(len); g.add(o) };
+  const pair = (name, p, len) => { put(name, p, len); put(name, [-p[0], p[1], p[2]], len) };
+  /* Laser Cannons: a heavy laser pod under each wing root, a little longer at levels 3 and 5 */
+  if (u.gun > 0 && mt.gun) pair('gun_pod', mt.gun, L * (u.gun >= 5 ? .28 : u.gun >= 3 ? .26 : .22));
+  /* Missile Rack: a missile under each wingtip, bigger at levels 3 and 5 */
+  if (u.mis > 0 && mt.mis) pair('missile', mt.mis, L * (u.mis >= 5 ? .19 : u.mis >= 3 ? .17 : .15));
+  /* Engines: a gunmetal thrust nozzle on every engine */
+  if (u.eng > 0 && mt.eng) for (const e of mt.eng) put('eng_nozzle', e, L * .04);
+  if (!g.children.length) return;
+  g.traverse(o => { o.userData.kit = 1 }); hull.add(g); if (fin) applyFinish(g, fin); return g;
 }
 
 
@@ -8756,7 +8713,7 @@ async function boot() {
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     try { await loadGlb('gateway') } catch (e) { console.warn('gateway', e) } // NASA Lunar Gateway: the station model
     await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub', 'sf_reactor', 'sf_shieldgen', 'sf_blastdoor'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
-    await Promise.all(['ship_Marauder', 'ship_Resolute', 'st_module', 'ship_kit'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Meshy models (Dec 12): pirate Marauder, the Coalition cruiser Resolute, a station module
+    await Promise.all(['ship_Marauder', 'ship_Resolute', 'st_module', 'ship_kit', 'ship_parts'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Meshy models (Dec 12): pirate Marauder, the Coalition cruiser Resolute, a station module
     for (const k of ['ship_Requiem', 'ship_AshWar', 'ship_PirCarrier']) loadGlb(k).catch(e => console.warn(k, e)); // (Dec 13) Meshy warship hulls load in the background; a warship spawned before they arrive uses the old hull
     if (!MODELS.ship_Marauder) FAC.pir.ships = FAC.pir.ships.filter(x => x[0] !== 'marauder'); // the file failed: pirates fly what they flew before
     { const rg = MODELS.sf_railgun, sh = rg && rg.userData.anims.find(a => a.name === 'Shooting'); if (sh) { const r = THREE.AnimationUtils.subclip(sh, 'Recoil', 15, 25, 24); r.tracks = r.tracks.filter(t => !/UGN_17|UVN_1/.test(t.name)); rg.userData.anims.push(r) } } // the model's 'Shooting' is a 6 s showreel (the head swings 100 degrees and fires 3 times); cut out one barrel kick
