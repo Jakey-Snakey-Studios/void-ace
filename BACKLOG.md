@@ -1,10 +1,12 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.19.0 public and test page (Dec 19)
+Current version: 0.19.1 public and test page (Dec 20)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
+
+- [ ] P1 warship weak points still placeholders (Jacob, Dec 20: "make sure they are all real assets"): reactor (code sphere and rings), shield generators (Quaternius kitbash), hangar (glow panel). Picked on Sketchfab, via Blender's search (the Sketchfab plugin key is refused): reactor "Sci-Fi Nuclear Reactor | Industrial Energy Core" (b6324881c26a4a3aa11bd9c36e3fe7dc, 16k faces, CC BY, recolour core to reactor orange); shield generator "Sci-Fi Shield Generator" by rivetech (e69f4eeaf4034cd2aee03b89396d1882, 32k faces, CC BY, decimate); hangar "Blastdoor Export" by ttorion (961c1907a5c84ff9a5e17ffa5e5a0de4, 1.6k faces, CC BY). Import through Blender only when no other session is using it; add to CREDITS.
 
 Jacob's notes, Dec 15, after playing 0.13.4 ("amazing"):
 - [x] 0.14.0 (test page): P1 hard freezes and stutters in the capital ship fight (an error every frame with a fleeing fighter targeted; shaders rebuilt mid-fight by shockwaves and the break-up)
