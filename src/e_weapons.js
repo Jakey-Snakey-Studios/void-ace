@@ -171,29 +171,37 @@ function tailBurst(f, P) {
 
 // ================= visible upgrades =================
 /* (Jacob, Dec 20: "just a bunch of blocks and floating gun assets that don't look good") the home-made Blender kit and its ray-cast
-   placement are gone. Upgrades now show as real Sketchfab models (models/ship_parts.glb: heavy laser pod by SUrquh613, sci-fi missile by
-   robnewman76, thruster by geo-web, all CC BY), each seated at a spot picked by hand for that ship in Blender. Jacob approved the Lancer
+   placement are gone. Upgrades now show as real Sketchfab models (models/ship_parts.glb, credited in CREDITS.md, all CC BY), each seated at a spot picked by hand for that ship in Blender. Jacob approved the Lancer
    style frame on Dec 20; a ship with no entry in PART_MOUNTS shows no parts until its spots are picked.
    Spots are in the ship model's own file units (measured on the model in Blender, glTF axes: +z toward the nose), mirrored left/right,
    and the parts are hung on the model itself so they keep any turn the model carries. len is the model's nose-to-tail length. */
 /* the old kit file stays loaded only for the Imperial capital ship's engine collars (e_cap.js) */
 function kitPart(name) { const src = MODELS.ship_kit && MODELS.ship_kit.getObjectByName(name); return src ? src.clone(true) : null }
 const PART_MOUNTS = {
-  Lancer: { len: .2536, gun: [.0219, -.0064, .0427], mis: [.0406, -.0059, .0453], eng: [[.0098, -.0012, -.0891], [-.0098, -.0012, -.0891]] },
+  Lancer: { len: .2536, gun: [.0219, -.0064, .0427], mis: [.0406, -.0059, .0453], eng: [[.0098, -.0012, -.0891], [-.0098, -.0012, -.0891]],
+    arm: [.022, .0038, .0375], armN: [.31, .92, -.235], shd: [0, .0039, -.0181], cargo: [0, -.0036, -.008] },
 };
 function fitKit(m, def, u, fin) {
   const hull = m.children[0];
   for (const par of [m, hull]) { const old = par && par.children.find(c => c.userData.kit); if (old) par.remove(old) }
   const mt = def && PART_MOUNTS[def.model]; if (!MODELS.ship_parts || !mt || !u || !hull) return;
   const g = new THREE.Group(); g.userData.kit = 1; const L = mt.len;
-  const put = (name, p, len) => { const src = MODELS.ship_parts.getObjectByName(name); if (!src) return; const o = src.clone(true); o.position.set(p[0], p[1], p[2]); o.scale.setScalar(len); g.add(o) };
-  const pair = (name, p, len) => { put(name, p, len); put(name, [-p[0], p[1], p[2]], len) };
+  /* n: the hull's surface normal at the spot, for parts laid flat on a sloped panel (part's up turned onto it) */
+  const put = (name, p, len, n) => { const src = MODELS.ship_parts.getObjectByName(name); if (!src) return; const o = src.clone(true); o.position.set(p[0], p[1], p[2]); o.scale.setScalar(len);
+    if (n) o.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(n[0], n[1], n[2]).normalize()); g.add(o) };
+  const pair = (name, p, len, n) => { put(name, p, len, n); put(name, [-p[0], p[1], p[2]], len, n && [-n[0], n[1], n[2]]) };
   /* Laser Cannons: a heavy laser pod under each wing root, a little longer at levels 3 and 5 */
   if (u.gun > 0 && mt.gun) pair('gun_pod', mt.gun, L * (u.gun >= 5 ? .28 : u.gun >= 3 ? .26 : .22));
   /* Missile Rack: a missile under each wingtip, bigger at levels 3 and 5 */
   if (u.mis > 0 && mt.mis) pair('missile', mt.mis, L * (u.mis >= 5 ? .19 : u.mis >= 3 ? .17 : .15));
   /* Engines: a gunmetal thrust nozzle on every engine */
   if (u.eng > 0 && mt.eng) for (const e of mt.eng) put('eng_nozzle', e, L * .04);
+  /* Armour Plating: a plated panel laid flat on each wing from level 2, bigger from level 4 */
+  if (u.hull >= 2 && mt.arm) pair('armor_plate', mt.arm, L * (u.hull >= 4 ? .13 : .11), mt.armN);
+  /* Shield Generator: a shield unit on the spine, a little bigger at levels 3 and 5 */
+  if (u.shd > 0 && mt.shd) put('shd_unit', mt.shd, L * (u.shd >= 5 ? .09 : u.shd >= 3 ? .08 : .07));
+  /* Cargo Hold: a cargo case on the belly from level 2, longer from level 4 */
+  if (u.cargo >= 2 && mt.cargo) put('cargo_pod', mt.cargo, L * (u.cargo >= 4 ? .17 : .15));
   if (!g.children.length) return;
   g.traverse(o => { o.userData.kit = 1 }); hull.add(g); if (fin) applyFinish(g, fin); return g;
 }

@@ -54,6 +54,9 @@ Textures downsized; the missile's fins recoloured to grey and the thruster repai
 - Laser Cannons pods: "Heavy Sci-Fi Laser Cannon | Weapon" by SUrquh613 — https://sketchfab.com/3d-models/4826a9e0a04c492baffd54bed340ad4c
 - Missile Rack missiles: "Sci-fi missile" by robnewman76 — https://sketchfab.com/3d-models/1be9ec86a68d4657920fec178be1626c
 - Engine nozzles: "Thruster Can 2" by geo-web — https://sketchfab.com/3d-models/14e671c2fd124d008e31a0fc0b90c830
+- Armour plates: "Sci-Fi Roof Panel" by drone86c — https://sketchfab.com/3d-models/44782b7214494c2e8338c27519dbdef8
+- Shield units: "Shield Generator" by mmkh — https://sketchfab.com/3d-models/ee57a0f9dcb944148ebf2bd559dae668
+- Cargo cases: "Sci-Fi crate / ammunition box (2)" by ul1tka — https://sketchfab.com/3d-models/342efe4d70f94d37a4edd66a15c39502
 
 ## Station Guns and Pirate Hub (Sketchfab, CC Attribution 4.0)
 Textures downsized for phones; the point-defence gun repainted in metal plating. Licence: https://creativecommons.org/licenses/by/4.0/
