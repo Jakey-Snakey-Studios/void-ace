@@ -138,6 +138,16 @@ const genCoreMat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uK: 
     void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float sw = .6 + .4 * sin(vUv.y * 30. + uT * 6.) * sin(vUv.x * 40. - uT * 4.);
       vec3 c = mix(vec3(.12, .45, .95), vec3(.7, 1.15, 1.5), pow(f, 3.)) * (.75 + .35 * sw) * uK; /* (Jacob, Dec 13: bright pixels on the shield generators) was up to 3x white, which far off shrank to a few blown-out specks */ gl_FragColor = vec4(c, 1.); }`, toneMapped: false });
 const genArcMat = new THREE.LineBasicMaterial({ color: new THREE.Color(.5, 1.2, 2.2), transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+/* (Dec 20, Jacob: "make sure the soft points are all real assets, not the low poly ones we placed") the generator is now
+   "Sci-Fi Shield Generator" by rivetech (Sketchfab, CC BY 4.0, see CREDITS), turning slowly with a pulsing core over its coil;
+   the kitbash below stays as the fallback */
+function sfShieldGen(size) {
+  const w = sfModel('sf_shieldgen', size, 0, -M.PI / 2); if (!w) return null;
+  w.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.envMapIntensity = 1.1 } });
+  const bb = new THREE.Box3().setFromObject(w), ht = bb.max.y;
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(size * .09, 20, 14), genCoreMat); glow.position.y = ht * .72; w.add(glow);
+  w.userData.spin = w.children[0]; w.userData.glow = glow; w.userData.t = rnd(0, 9); return w;
+}
 function shieldGenObj() {
   const g = new THREE.Group();
   const base = kitPiece('Platform_Round1', 44); hpTint(base, .75); g.add(base);
@@ -161,7 +171,7 @@ function shieldGenObj() {
 }
 const _ga = V3(), _gb = V3();
 function animGen(g, dt) {
-  const u = g.userData; u.t += dt; u.r1.rotation.set(u.t * .9, u.t * .4, 0); u.r2.rotation.set(-u.t * .5, 0, u.t * 1.1);
+  const u = g.userData; if (u.spin) { u.t = (u.t || 0) + dt; u.spin.rotation.y = u.t * .35; if (u.glow) u.glow.scale.setScalar(.9 + .2 * M.sin(u.t * 5)); genCoreMat.uniforms.uT.value = u.t; return } u.t += dt; u.r1.rotation.set(u.t * .9, u.t * .4, 0); u.r2.rotation.set(-u.t * .5, 0, u.t * 1.1);
   const k = .9 + .25 * M.sin(u.t * 5); u.core.scale.setScalar(k); genCoreMat.uniforms.uT.value = u.t;
   if (M.random() < dt * 12) { // re-strike the arcs: jagged lines from each pylon tip into the core
     const a = u.arcs.geometry.attributes.position, arr = a.array; let n = 0; g.updateMatrixWorld(true);

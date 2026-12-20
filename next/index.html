@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script>
-<meta name="build" content="1797766879">
+<meta name="build" content="1797768419">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -1470,9 +1470,9 @@ function stMats(kind) {
 function stTurret(name, S, scale) { const t = MODELS[name].clone(); t.traverse(o => { if (o.isMesh) o.material = o.material.name === 'Dark' ? S.dark : S.tw }); t.scale.setScalar(scale); return t }
 // Sketchfab models (CC-BY, credited in CREDITS.md): cloned with their skeletons, turned so +Z is forward,
 // sized to `size` metres across the footprint and sat on y=0. Animations come along in userData.anims.
-function sfModel(k, size, ry = 0) {
+function sfModel(k, size, ry = 0, rx = 0, rz = 0) { /* rx, rz: stand a model up that was saved lying down */
   const src = MODELS[k]; if (!src) return null;
-  const o = SkeletonUtils.clone(src), inner = new THREE.Group(), w = new THREE.Group(); inner.add(o); inner.rotation.y = ry; w.add(inner);
+  const o = SkeletonUtils.clone(src), inner = new THREE.Group(), w = new THREE.Group(); inner.add(o); inner.rotation.set(rx, ry, rz); w.add(inner);
   w.updateMatrixWorld(true); let bb = new THREE.Box3().setFromObject(w); const sz = bb.getSize(V3()); inner.scale.setScalar(size / M.max(sz.x, sz.z));
   w.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(w); const c = bb.getCenter(V3()); inner.position.set(-c.x, -bb.min.y, -c.z);
   w.userData.anims = src.userData.anims || []; w.userData.root = o; return w;
@@ -2808,7 +2808,7 @@ function buildCap(o) {
   for (let i = 0; i < 5; i++) { const z = -L * .4 + i * L * .2; c.spheres.push({ off: V3(0, 0, z), r: (i === 4 ? .32 : .46) * w }) } // (AI steering still uses these)
   c.slabs = capSlabs(c, def.model + def.len);
   c.model = def.model;
-  const add = (kind, off, hp, obj, r, dir) => { const fx = capHpFix(c); if (fx) { off = fx[0]; dir = fx[1] } const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: o.team, alive: true, cd: rnd(0, 1), name: o.name }; if (obj) { const mg = mountPart(c, obj, off, dir); pt.mount = mg; pt.off = mg.position.clone().add(V3(0, r * .5, 0).applyQuaternion(mg.quaternion)) } c.parts.push(pt); return pt };
+  const add = (kind, off, hp, obj, r, dir, own) => { const fx = !own && capHpFix(c); if (fx) { off = fx[0]; dir = fx[1] } const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: o.team, alive: true, cd: rnd(0, 1), name: o.name }; if (obj) { const mg = mountPart(c, obj, off, dir); pt.mount = mg; pt.off = mg.position.clone().add(V3(0, r * .5, 0).applyQuaternion(mg.quaternion)) } c.parts.push(pt); return pt };
   // turrets along the deck
   const tg = MODELS.turret_Laser_Quad;
   const tPos = o.team === 1 ? [[.36, .44, .3], [-.36, .44, .3], [.38, .36, -.12], [-.38, .36, -.12]] : [[.3, .42, .26], [-.3, .42, .26], [.32, .4, -.18], [-.32, .4, -.18]];
@@ -2821,17 +2821,22 @@ function buildCap(o) {
   }
   if (o.team === 1) {
     // four shield generators (two on the deck, two on the belly), kitbashed from real sci-fi kit pieces
-    for (const [x, y, z] of [[-.2, .55, -.08], [.2, .55, -.08], [-.18, -.55, .02], [.18, -.55, .02]]) add('shield', V3(x * w, y * h, z * L), 450, (() => { const g = shieldGenObj(); g.scale.setScalar(1.45); return g })(), 34, V3(0, M.sign(y), 0)) /* 1.45x (was 1x, r 24) to keep their size on the bigger hull */;
+    for (const [x, y, z] of [[-.2, .55, -.08], [.2, .55, -.08], [-.18, -.55, .02], [.18, -.55, .02]]) add('shield', V3(x * w, y * h, z * L), 450, sfShieldGen(52) || (() => { const g = shieldGenObj(); g.scale.setScalar(1.45); return g })(), 34, V3(0, M.sign(y), 0)) /* 1.45x (was 1x, r 24) to keep their size on the bigger hull */;
     // reactor: a glowing core at the stern, sealed until the shields drop
-    const rc = new THREE.Group();
+    /* (Dec 20) the reactor is "Sci-Fi Nuclear Reactor | Industrial Energy Core" (Sketchfab, CC BY 4.0, see CREDITS), its core recoloured
+       from green to reactor orange; the glowing sphere in a cage below is the fallback */
+    let rc = sfModel('sf_reactor', 30);
+    if (rc) { rc.children[0].position.y -= 20; rc.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.emissive.setRGB(1, 1, 1); o.material.emissiveIntensity = 1; (c.rMats || (c.rMats = [])).push(o.material) } }) }
+    else { rc = new THREE.Group();
     const core = new THREE.Mesh(new THREE.SphereGeometry(22, 20, 14), new THREE.MeshStandardMaterial({ color: 0x331a10, emissive: 0xff7a2a, emissiveIntensity: 2.2 })); rc.add(core);
-    const cage = new THREE.Mesh(new THREE.TorusGeometry(28, 4, 8, 24), MAT.hullDark); rc.add(cage); const cage2 = cage.clone(); cage2.rotation.y = M.PI / 2; rc.add(cage2);
-    c.reactor = add('reactor', V3(0, h * .05, -L * .5), 1400, rc, 30, V3(0, 0, -1));
+    const cage = new THREE.Mesh(new THREE.TorusGeometry(28, 4, 8, 24), MAT.hullDark); rc.add(cage); const cage2 = cage.clone(); cage2.rotation.y = M.PI / 2; rc.add(cage2) }
+    const rs = CAP_REACTOR[c.model]; c.reactor = rs ? add('reactor', V3(rs[0][0] * w, rs[0][1] * h, rs[0][2] * L), 1400, rc, 30, V3(...rs[1]), 1) : add('reactor', V3(0, h * .05, -L * .5), 1400, rc, 30, V3(0, 0, -1));
   }
   // hangar glow (fighters launch from here)
   const hang = new THREE.Mesh(new THREE.PlaneGeometry(w * .3, h * .22), o.team === 1 ? MAT.glowR : MAT.glowC); hang.position.set(0, -h * .2, L * .1); hang.rotation.x = M.PI / 2; g.add(hang);
   c.hangar = V3(0, -h * .45, L * .1);
-  if (o.team === 1) { const hp = add('hangar', V3(0, -h * .42, L * .1), 900, null, 34); hp.obj = hang } // (Dec 13) knock out the hangar and the warship stops launching fighters
+  if (o.team === 1) { /* (Dec 20) an armoured blast door, "Blastdoor Export" by ttorion (Sketchfab, CC BY 4.0), laid flat over the bay */
+    const door = sfModel('sf_blastdoor', w * .26, 0, 0, M.PI / 2); const hp = add('hangar', V3(0, -h * .42, L * .1), 900, door, 34, door ? V3(0, -1, 0) : undefined); if (!door) hp.obj = hang } // (Dec 13) knock out the hangar and the warship stops launching fighters
   fsDress(c, o);
   capEngines(c, def.model); capNavLights(c);
   capBake(c); capBreakPrep(c);
@@ -2874,7 +2879,15 @@ function capOwnMat(g) {
   if (_capOwn) return _capOwn; let src = null; g.traverse(o => { if (o.isMesh && !src) src = o.material });
   const m = _capOwn = capDetail(src.clone()); m.color.setScalar(1.75); m.envMapIntensity = 1.6; m.metalness = M.min(m.metalness, .7); m.side = THREE.FrontSide; return m;
 }
-const CAP_ENG = { Resolute: [[0, -.05, -.49, .065], [.167, -.05, -.49, .06], [-.167, -.05, -.49, .06], [.31, -.185, -.485, .068], [-.31, -.185, -.485, .068], [0, -.28, -.49, .058], [.167, -.28, -.49, .053], [-.167, -.28, -.49, .053]], Requiem: [[.12, -.16, -.5, .08], [-.12, -.16, -.5, .08], [.12, -.42, -.5, .08], [-.12, -.42, -.5, .08]], AshWar: [[.055, .02, -.5, .032], [-.055, .02, -.5, .032]], PirCarrier: [[-.3, .26, -.5, .09], [.29, .18, -.5, .1], [0, -.05, -.47, .07], [.39, -.1, -.49, .07], [-.39, -.1, -.49, .07]], Imperial: [[.36, 0, -.49, .1], [-.36, 0, -.49, .1], [0, .02, -.5, .07]], Insurgent: [[.15, -.08, -.47, .085], [-.15, -.08, -.47, .085], [.41, -.27, -.43, .06], [-.41, -.27, -.43, .06]] };
+/* (Dec 20, Jacob: "these engines seem out of alignment with the models") re-measured from a depth map cast at each stern: every glow
+   is now centred on its nozzle and set at the nozzle mouth (before, all sat at one depth: the Requiem's were about 10 m behind its
+   nozzles and the Imperial's 10 to 40 m behind its hull, so from the side they floated loose). The pirate carrier's two lower pods
+   were missing their glows; the Imperial has no nozzles, so it now wears engine collars from the ship kit (see capEngines), three a side on the flat
+   face of each stern block, between its raised bars (Jacob: "those bars should not be over the engines") */
+const CAP_ENG = { Resolute: [[0, -.043, -.475, .072], [.167, -.047, -.483, .068], [-.168, -.051, -.481, .068], [.31, -.176, -.474, .075], [-.311, -.176, -.474, .075], [0, -.29, -.478, .065], [.161, -.262, -.481, .06], [-.163, -.262, -.481, .06]], Requiem: [[.086, -.168, -.488, .075], [-.089, -.168, -.488, .075], [.129, -.366, -.488, .075], [-.129, -.367, -.488, .075]], AshWar: [[.055, .02, -.479, .034], [-.055, .024, -.478, .034]], PirCarrier: [[-.305, .257, -.491, .09], [.287, .181, -.491, .11], [0, -.04, -.444, .075], [.389, -.105, -.485, .074], [-.387, -.104, -.485, .074], [-.381, -.379, -.413, .085], [.381, -.378, -.413, .085]], Imperial: [[.4, .17, -.474, .04], [.4, -.08, -.474, .04], [.4, -.33, -.474, .04], [-.4, .17, -.474, .04], [-.4, -.08, -.474, .04], [-.4, -.33, -.474, .04], [0, .02, -.447, .07]], Insurgent: [[.15, -.08, -.47, .085], [-.15, -.08, -.47, .085], [.41, -.27, -.43, .06], [-.41, -.27, -.43, .06]] };
+/* the reactor's spot on each hull, clear of the engines (the Dec 19 open-spot search had put it in a nozzle mouth on the Requiem
+   and AshWar, and over or beside an engine on the others): [mount spot, the way it faces] */
+const CAP_REACTOR = { Imperial: [[0, -.3, -.5], [0, 0, -1]], Requiem: [[0, .03, -.5], [0, 0, -1]], AshWar: [[0, .5, -.42], [0, 1, 0]], PirCarrier: [[0, .18, -.5], [0, 0, -1]], Resolute: [[0, .2, -.5], [0, 0, -1]] };
 const CAPFX_U = { t: { value: 0 } };
 const CAP_PLUME_GEO = (() => { const g = new THREE.CylinderGeometry(1, .18, 1, 24, 6, true); g.translate(0, -.5, 0); g.rotateX(M.PI / 2); return g })(); // unit plume: starts at z=0 and runs to z=-1
 const CAP_CORE_GEO = new THREE.CircleGeometry(1, 32);
@@ -2909,6 +2922,7 @@ function capEngines(c, model) {
     const core = new THREE.Mesh(CAP_CORE_GEO, capCoreMat(col)); core.scale.setScalar(R); core.position.copy(at); core.rotation.y = M.PI; core.userData.capFx = 1; c.g.add(core);
     const pl = new THREE.Mesh(CAP_PLUME_GEO, capPlumeMat(col)); pl.position.copy(at); pl.scale.set(R * .82, R * .82, c.L * .32 * (R / (.1 * c.w))); pl.userData.capFx = 1; c.g.add(pl);
     c.engFx.push({ core, pl, at, R, len: pl.scale.z });
+    if (model === 'Imperial') { const k = kitPart('eng_ring'); if (k) { hpTint(k, .7); k.scale.setScalar(R * 1.08); k.position.copy(at).add(V3(0, 0, R * .05)); c.g.add(k) } } /* a flat stern: give each glow a real nozzle collar */
   }
 }
 // nav lights: red to port, green to starboard, white strobes up top and at the stern, each sat on the real hull surface.
@@ -3071,7 +3085,7 @@ function partBreak(c, pt, at, by) {
 function capFlash(c, dt) {
   const m = c.hullMat || (c.hullMat = (() => { let r = null; (c.hullBake || c.hullObj).traverse(o => { if (o.isMesh && !r) r = o.material }); return r })());
   if (m && m.emissive && (c.flash > 0 || c.flashOn)) { const n = performance.now(); c.flash = M.max(0, (c.flash || 0) - M.min(.05, (n - (c.flashN || n)) / 1000) * 6); c.flashN = n; const k = c.flash * c.flash * .16; /* real time, so the slow motion doesn't hold it */ m.emissive.setRGB(k, k * .92, k * .85); c.flashOn = c.flash > 0 }
-  const r = c.reactor; if (r && r.alive && c.rOpen && r.obj && r.obj.children[0]) r.obj.children[0].material.emissiveIntensity = 3 + 2.5 * M.sin(performance.now() / 120);
+  const r = c.reactor; if (r && r.alive && c.rOpen && r.obj) { const k = 3 + 2.5 * M.sin(performance.now() / 120); if (c.rMats) for (const m of c.rMats) m.emissiveIntensity = k; else if (r.obj.children[0] && r.obj.children[0].material) r.obj.children[0].material.emissiveIntensity = k }
 }
 // ----- shield collapse (Dec 19, Jacob: "make it flashy") -----
 // When the shields go down (overloaded or every generator shot off) the bubble bursts in a cyan shockwave, a chain of explosions
@@ -3439,6 +3453,16 @@ const genCoreMat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uK: 
     void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float sw = .6 + .4 * sin(vUv.y * 30. + uT * 6.) * sin(vUv.x * 40. - uT * 4.);
       vec3 c = mix(vec3(.12, .45, .95), vec3(.7, 1.15, 1.5), pow(f, 3.)) * (.75 + .35 * sw) * uK; /* (Jacob, Dec 13: bright pixels on the shield generators) was up to 3x white, which far off shrank to a few blown-out specks */ gl_FragColor = vec4(c, 1.); }`, toneMapped: false });
 const genArcMat = new THREE.LineBasicMaterial({ color: new THREE.Color(.5, 1.2, 2.2), transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+/* (Dec 20, Jacob: "make sure the soft points are all real assets, not the low poly ones we placed") the generator is now
+   "Sci-Fi Shield Generator" by rivetech (Sketchfab, CC BY 4.0, see CREDITS), turning slowly with a pulsing core over its coil;
+   the kitbash below stays as the fallback */
+function sfShieldGen(size) {
+  const w = sfModel('sf_shieldgen', size, 0, -M.PI / 2); if (!w) return null;
+  w.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.envMapIntensity = 1.1 } });
+  const bb = new THREE.Box3().setFromObject(w), ht = bb.max.y;
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(size * .09, 20, 14), genCoreMat); glow.position.y = ht * .72; w.add(glow);
+  w.userData.spin = w.children[0]; w.userData.glow = glow; w.userData.t = rnd(0, 9); return w;
+}
 function shieldGenObj() {
   const g = new THREE.Group();
   const base = kitPiece('Platform_Round1', 44); hpTint(base, .75); g.add(base);
@@ -3462,7 +3486,7 @@ function shieldGenObj() {
 }
 const _ga = V3(), _gb = V3();
 function animGen(g, dt) {
-  const u = g.userData; u.t += dt; u.r1.rotation.set(u.t * .9, u.t * .4, 0); u.r2.rotation.set(-u.t * .5, 0, u.t * 1.1);
+  const u = g.userData; if (u.spin) { u.t = (u.t || 0) + dt; u.spin.rotation.y = u.t * .35; if (u.glow) u.glow.scale.setScalar(.9 + .2 * M.sin(u.t * 5)); genCoreMat.uniforms.uT.value = u.t; return } u.t += dt; u.r1.rotation.set(u.t * .9, u.t * .4, 0); u.r2.rotation.set(-u.t * .5, 0, u.t * 1.1);
   const k = .9 + .25 * M.sin(u.t * 5); u.core.scale.setScalar(k); genCoreMat.uniforms.uT.value = u.t;
   if (M.random() < dt * 12) { // re-strike the arcs: jagged lines from each pylon tip into the core
     const a = u.arcs.geometry.attributes.position, arr = a.array; let n = 0; g.updateMatrixWorld(true);
@@ -6702,7 +6726,7 @@ function howDlg() {
 }
 function creditsDlg() {
   dialog('Credits', `<p style="font-size:14px"><b>Void Ace</b> is an original game. Gameplay ideas inspired by classic space combat and space trading games.</p>
-  <p class="mut" style="font-size:13px"><b>Ships, turrets:</b> Quaternius Ultimate Spaceships and Turret Pack (quaternius.com), CC0.<br><b>Cockpit:</b> "Spacefighter Cockpit (Wasp Interdictor)" by Comrade1280, from Sketchfab, CC BY 4.0.<br><b>Reaper, Northstar, Delta, Lancer, Wraith, Corsair:</b> "Death Row Spaceship" by blacknibogamestudio, "Northstar Fighter Ship" by bcfbox, "MAX Delta DL Spaceship" by miru302, "Cool Spaceship With Logo" by forbesandrew602, "Silver Wing" by VertaScan and "Space Ship" by yanix, from Sketchfab, CC BY 4.0, reduced for the game.<br><b>Hull textures:</b> ambientCG MetalPlates013 and Metal032, CC0.<br><b>Sound effects:</b> from the Sonniss GDC game audio bundles (royalty-free): Rescopic Sound, BluezoneCorp, David Dumais, Chupapsound, CB Sounddesign, 344 Audio, Mechanical Wave, InMotionAudio, Justsoundeffects, Doex Studio.; storm thunder from field recordings by Gregor Quendel (CC BY 4.0) and InspectorJ, www.jshaw.co.uk (CC BY 3.0)<br><b>Co-pilot voice:</b> original lines, voiced with Piper TTS and the LibriTTS voice model (CC BY 4.0).<br><b>Music:</b> Tanner Helland (github.com/tannerhelland/free-music), CC BY 4.0: Deeper, From Here, Daybreak, Defiance, Syntheticity, Assault on Mist Castle, Cyaron's Gate, Retribution, Destiny, Dark Knight, Now or Never. "Out There" by yd and "Space Music" by mrpoly (OpenGameArt), CC0. Kevin MacLeod (incompetech.com), CC BY 4.0: Cipher, Shiny Tech.<br><b>Code:</b> three.js (MIT). <b>Fonts:</b> Big Shoulders Display and Big Shoulders Stencil (Patric King), Barlow Semi Condensed (Jeremy Tribby), all SIL OFL.</p>`, [['Close', '']]);
+  <p class="mut" style="font-size:13px"><b>Ships, turrets:</b> Quaternius Ultimate Spaceships and Turret Pack (quaternius.com), CC0.<br><b>Warship reactor, shield generators, hangar doors:</b> "Sci-Fi Nuclear Reactor | Industrial Energy Core" by emaanrazarizvi, "Sci-Fi Shield Generator" by rivetech and "Blastdoor Export" by ttorion, from Sketchfab, CC BY 4.0.<br><b>Cockpit:</b> "Spacefighter Cockpit (Wasp Interdictor)" by Comrade1280, from Sketchfab, CC BY 4.0.<br><b>Reaper, Northstar, Delta, Lancer, Wraith, Corsair:</b> "Death Row Spaceship" by blacknibogamestudio, "Northstar Fighter Ship" by bcfbox, "MAX Delta DL Spaceship" by miru302, "Cool Spaceship With Logo" by forbesandrew602, "Silver Wing" by VertaScan and "Space Ship" by yanix, from Sketchfab, CC BY 4.0, reduced for the game.<br><b>Hull textures:</b> ambientCG MetalPlates013 and Metal032, CC0.<br><b>Sound effects:</b> from the Sonniss GDC game audio bundles (royalty-free): Rescopic Sound, BluezoneCorp, David Dumais, Chupapsound, CB Sounddesign, 344 Audio, Mechanical Wave, InMotionAudio, Justsoundeffects, Doex Studio.; storm thunder from field recordings by Gregor Quendel (CC BY 4.0) and InspectorJ, www.jshaw.co.uk (CC BY 3.0)<br><b>Co-pilot voice:</b> original lines, voiced with Piper TTS and the LibriTTS voice model (CC BY 4.0).<br><b>Music:</b> Tanner Helland (github.com/tannerhelland/free-music), CC BY 4.0: Deeper, From Here, Daybreak, Defiance, Syntheticity, Assault on Mist Castle, Cyaron's Gate, Retribution, Destiny, Dark Knight, Now or Never. "Out There" by yd and "Space Music" by mrpoly (OpenGameArt), CC0. Kevin MacLeod (incompetech.com), CC BY 4.0: Cipher, Shiny Tech.<br><b>Code:</b> three.js (MIT). <b>Fonts:</b> Big Shoulders Display and Big Shoulders Stencil (Patric King), Barlow Semi Condensed (Jeremy Tribby), all SIL OFL.</p>`, [['Close', '']]);
 }
 $('credits').onclick = () => creditsDlg();
 $('tSet').onclick = () => { sfx('click', .5); settingsDlg() };
@@ -8595,7 +8619,7 @@ async function boot() {
     const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial', 'Reaper', 'Northstar', 'Delta', 'Lancer', 'Wraith', 'Corsair'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'turret_Gun_8', 'turret_Gun_9', 'turret_Long_1', 'hangar_kit', 'hangar_props']);
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     try { await loadGlb('gateway') } catch (e) { console.warn('gateway', e) } // NASA Lunar Gateway: the station model
-    await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
+    await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub', 'sf_reactor', 'sf_shieldgen', 'sf_blastdoor'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
     await Promise.all(['ship_Marauder', 'ship_Resolute', 'st_module', 'ship_kit'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Meshy models (Dec 12): pirate Marauder, the Coalition cruiser Resolute, a station module
     for (const k of ['ship_Requiem', 'ship_AshWar', 'ship_PirCarrier']) loadGlb(k).catch(e => console.warn(k, e)); // (Dec 13) Meshy warship hulls load in the background; a warship spawned before they arrive uses the old hull
     if (!MODELS.ship_Marauder) FAC.pir.ships = FAC.pir.ships.filter(x => x[0] !== 'marauder'); // the file failed: pirates fly what they flew before
@@ -8636,6 +8660,8 @@ Object.assign(window.__nl, { mountPart, BREAKS, spawnWarship, WSH, WS_KIND, hero
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Warship engine glows now sit inside their nozzles; the Imperial battleship has real engine collars',
+  'Warship reactors, shield generators and hangar doors are now detailed models instead of simple shapes',
   'Boost hits harder: faster top speed, kicks in almost at once and lasts longer on a full tank',
   'Switching to cockpit view no longer pauses the game',
   'Station job boards ask for what each station needs: Lumen wants medicine, Fort Bastion buys weapons, Tarn needs engine spares, and the board says where to buy it cheap',

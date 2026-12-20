@@ -51,6 +51,9 @@ Reduced and re-textured for the game. Licence: https://creativecommons.org/licen
 ## Station Guns and Pirate Hub (Sketchfab, CC Attribution 4.0)
 Textures downsized for phones; the point-defence gun repainted in metal plating. Licence: https://creativecommons.org/licenses/by/4.0/
 - Station railgun cannons: "Railgun turret" by Obi-Wanya — https://sketchfab.com/3d-models/dec38c449d5c45b68201c7e7c4d14bb4
+- Warship reactor: "Sci-Fi Nuclear Reactor | Industrial Energy Core" by emaanrazarizvi, core recoloured — https://sketchfab.com/3d-models/b6324881c26a4a3aa11bd9c36e3fe7dc
+- Warship shield generators: "Sci-Fi Shield Generator" by rivetech, simplified — https://sketchfab.com/3d-models/e69f4eeaf4034cd2aee03b89396d1882
+- Warship hangar doors: "Blastdoor Export" by ttorion — https://sketchfab.com/3d-models/961c1907a5c84ff9a5e17ffa5e5a0de4
 - Station beam emplacements: "Railgun Turret" by Yudha Mfr — https://sketchfab.com/3d-models/1b079166156d406d87ee710bbc6a0233
 - Point-defence guns: "PDC-G1-A Turret \"Gnade\"" by LBruene — https://sketchfab.com/3d-models/0cfec21df3dc449cacfdae6ac2dbec90
 - Pirate hub: "Gangut space hub" by Comrade1280 — https://sketchfab.com/3d-models/db9e338f04ae402c82f8ebdf12b55f9e

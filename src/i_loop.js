@@ -293,7 +293,7 @@ async function boot() {
     const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial', 'Reaper', 'Northstar', 'Delta', 'Lancer', 'Wraith', 'Corsair'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'turret_Gun_8', 'turret_Gun_9', 'turret_Long_1', 'hangar_kit', 'hangar_props']);
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     try { await loadGlb('gateway') } catch (e) { console.warn('gateway', e) } // NASA Lunar Gateway: the station model
-    await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
+    await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub', 'sf_reactor', 'sf_shieldgen', 'sf_blastdoor'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
     await Promise.all(['ship_Marauder', 'ship_Resolute', 'st_module', 'ship_kit'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Meshy models (Dec 12): pirate Marauder, the Coalition cruiser Resolute, a station module
     for (const k of ['ship_Requiem', 'ship_AshWar', 'ship_PirCarrier']) loadGlb(k).catch(e => console.warn(k, e)); // (Dec 13) Meshy warship hulls load in the background; a warship spawned before they arrive uses the old hull
     if (!MODELS.ship_Marauder) FAC.pir.ships = FAC.pir.ships.filter(x => x[0] !== 'marauder'); // the file failed: pirates fly what they flew before
@@ -334,6 +334,8 @@ Object.assign(window.__nl, { mountPart, BREAKS, spawnWarship, WSH, WS_KIND, hero
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Warship engine glows now sit inside their nozzles; the Imperial battleship has real engine collars',
+  'Warship reactors, shield generators and hangar doors are now detailed models instead of simple shapes',
   'Controller: D-pad right releases the nanite drone swarm and D-pad left targets warship subsystems (neither had a button before)',
   'Boost hits harder: faster top speed, kicks in almost at once and lasts longer on a full tank',
   'Switching to cockpit view no longer pauses the game',

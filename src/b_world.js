@@ -339,9 +339,9 @@ function stMats(kind) {
 function stTurret(name, S, scale) { const t = MODELS[name].clone(); t.traverse(o => { if (o.isMesh) o.material = o.material.name === 'Dark' ? S.dark : S.tw }); t.scale.setScalar(scale); return t }
 // Sketchfab models (CC-BY, credited in CREDITS.md): cloned with their skeletons, turned so +Z is forward,
 // sized to `size` metres across the footprint and sat on y=0. Animations come along in userData.anims.
-function sfModel(k, size, ry = 0) {
+function sfModel(k, size, ry = 0, rx = 0, rz = 0) { /* rx, rz: stand a model up that was saved lying down */
   const src = MODELS[k]; if (!src) return null;
-  const o = SkeletonUtils.clone(src), inner = new THREE.Group(), w = new THREE.Group(); inner.add(o); inner.rotation.y = ry; w.add(inner);
+  const o = SkeletonUtils.clone(src), inner = new THREE.Group(), w = new THREE.Group(); inner.add(o); inner.rotation.set(rx, ry, rz); w.add(inner);
   w.updateMatrixWorld(true); let bb = new THREE.Box3().setFromObject(w); const sz = bb.getSize(V3()); inner.scale.setScalar(size / M.max(sz.x, sz.z));
   w.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(w); const c = bb.getCenter(V3()); inner.position.set(-c.x, -bb.min.y, -c.z);
   w.userData.anims = src.userData.anims || []; w.userData.root = o; return w;

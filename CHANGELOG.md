@@ -2,6 +2,15 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.19.3 (Dec 20, 2026; public)
+
+- Warship weak points are real models now ("make sure they are all real assets and not the low poly ones we placed"). The guns were already Sketchfab models; the last three stand-ins are replaced:
+  - Reactor: "Sci-Fi Nuclear Reactor | Industrial Energy Core" by emaanrazarizvi, its core recoloured from green to reactor orange. It still throbs when exposed.
+  - Shield generators: "Sci-Fi Shield Generator" by rivetech, turning slowly with a pulsing blue core (was a Quaternius kitbash).
+  - Hangar: an armoured blast door, "Blastdoor Export" by ttorion (was a glowing panel).
+- Reactor spots: on the Requiem and AshWar the reactor sat in a nozzle mouth, and on the other hulls it sat over or beside an engine. Each hull now has its own spot, clear of the engines.
+- Engines ("these engines seem out of alignment with the models"): every glow was re-measured from a depth map of each stern and now sits centred in its nozzle at the nozzle mouth. Before, all of them sat at one depth: the Requiem's were about 10 m behind its nozzles and the Imperial's 10 to 40 m behind its hull, so seen from the side they floated loose. The pirate carrier's two lower pods get the glows they were missing. The Imperial's flat stern now has real engine collars from the ship kit, three a side on the flat face of each block and clear of its raised bars ("those bars should not be over the engines").
+
 ## 0.19.2 (Dec 20, 2026; public)
 
 Controller fixes ("void ace was mostly great but I couldn't fire the nanites"):
