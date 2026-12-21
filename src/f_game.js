@@ -136,9 +136,79 @@ function onPartKill(pt) {
 }
 function playerDied(by) {
   boom(PLAYER.pos, 3, true); addTrauma(1); buzz(60);
+  if (GAME.plFall) { GAME.plFall = null; banner('Burned Up', 'Pulled into the planet') }
   GAME.deadT = 2.4; HUDS.dmgFlash = 1; say('death', true); if (by && by.isAce) SAVE.nem = 1;
   if (GAME.battle) GAME.battle.deaths++;
   PLAYER.cruise = 0; GAME.lane = null; GAME.ap = null;
+}
+/* ================= planet re-entry (Jacob, Dec 20: "play a warning when getting to close to planets, and then when you get to close make the
+   planet destroy you by pulling you into it. make the cinematic look like the ship is being pulled down to the planet and destroyed in the atmosphere")
+   Inside PL_WARN planet radii the alarm sounds and the HUD flashes, faster the closer you get. Inside PL_GRAB gravity takes the ship: the
+   controls go, the nose drops, the camera pulls up and back to watch it fall, the hull heats into a plasma sheath with a fire trail, it starts
+   breaking up in the air, and it is gone before it reaches the ground. AI ships still level off above the air (the ship motion step). */
+const PL_WARN = 1.28, PL_GRAB = 1.12; /* the Aurora side of the Solace gate was moved out from 1.15 to 1.46 radii for this */
+let plAlarmT = 0;
+const _pfA = V3(), _pfB = V3(), _pfC = V3(), _pfQ = new THREE.Quaternion(), _pfQ2 = new THREE.Quaternion(), _pfM = new THREE.Matrix4();
+function updPlanet(dt) {
+  const P = PLAYER, pl = CUR && CUR.sys && CUR.sys.planet;
+  if (!P || !P.alive || !pl || GAME.mode === 'title' || GAME.dock || GAME.docked || GAME.jump) { HUDS.plWarn = 0; return }
+  if (GAME.plFall) { HUDS.plWarn = 1; return }
+  const d = P.pos.distanceTo(pl.pos), w = clamp((pl.r * PL_WARN - d) / (pl.r * (PL_WARN - PL_GRAB)), 0, 1);
+  HUDS.plWarn = w; P.plWarn = w;
+  if (w > 0) { plAlarmT -= dt; if (plAlarmT <= 0) { sfx('alarm', .3 + .35 * w, 1 + .25 * w); plAlarmT = 1.5 - 1.05 * w } } else plAlarmT = 0;
+  if (d < pl.r * PL_GRAB) startPlanetFall(P, pl);
+}
+function startPlanetFall(P, pl) {
+  GAME.plFall = { t: 0, pl, roll: 0, spin: rnd(.7, 1.1) * (M.random() < .5 ? -1 : 1), boomT: 0, cp: cam.position.clone(), mats: [] };
+  P.cruise = 0; P.boosting = false; GAME.lane = null; GAME.ap = null; buzz(120);
+  /* the hull heats: its own copies of the materials, so other ships of the same model stay cold */
+  P.m.traverse(o => { if (o.isMesh && o.material && o.material.emissive && !o.userData.kit) { o.material = o.material.clone(); GAME.plFall.mats.push({ m: o.material, e: o.material.emissive.clone(), ei: o.material.emissiveIntensity }) } });
+  sfx('whoosh', .8, .6); sfx('alarm', .7, .8); addTrauma(.3);
+}
+/* the ship motion step hands a falling player ship over to this: gravity, not the stick, moves it now */
+function planetFallStep(s, dt) {
+  const F = GAME.plFall, pl = F.pl; F.t += dt;
+  const down = _pfA.copy(pl.pos).sub(s.pos), d = down.length(); down.divideScalar(d);
+  s.vel.addScaledVector(down, (26 + 17 * F.t * F.t) * dt);
+  const vn = s.vel.dot(down); _pfB.copy(s.vel).addScaledVector(down, -vn).multiplyScalar(M.exp(-dt * .5)); s.vel.copy(_pfB).addScaledVector(down, vn);
+  s.spd = s.vel.length();
+  /* the nose drops along the fall and the ship tumbles, slowly at first */
+  const vd = _pfC.copy(s.vel).normalize(); F.roll += dt * F.spin * (.6 + F.t * .5);
+  _pfQ.setFromUnitVectors(FWD, vd).multiply(_pfQ2.setFromAxisAngle(FWD, F.roll)); s.q.slerp(_pfQ, 1 - M.exp(-dt * 1.6));
+  s.pos.addScaledVector(s.vel, dt);
+  /* heat: from the moment it is caught, full once it is in the air */
+  const air = clamp((pl.r * 1.09 - d) / (pl.r * .05), 0, 1), k = M.max(clamp((F.t - .3) / 2.4, 0, 1), air), L = s.l;
+  for (const h of F.mats) { h.m.emissive.copy(h.e).lerp(_pfB.set(1, .42, .14), k * .85); h.m.emissiveIntensity = (h.ei || 1) + k * 2.2 }
+  if (k > .02) {
+    const lead = _pfB.copy(s.pos).addScaledVector(vd, L * .45), n = M.ceil(k * 4);
+    for (let i = 0; i < n; i++) {
+      /* plasma sheath: hot white-orange glow riding the leading face */
+      emit(_pfA.copy(lead).add(V3(rnd(-.3, .3) * L, rnd(-.3, .3) * L, rnd(-.3, .3) * L)), V3().copy(s.vel), .09, L * (.35 + .5 * k), L * (.6 + .8 * k), [1.7, 1.15 + .3 * k, .7], .7 * k, 0);
+      /* fire trail: textured flame puffs left behind as the ship falls through them */
+      emit(_pfA.copy(s.pos).add(V3(rnd(-.4, .4) * L, rnd(-.4, .4) * L, rnd(-.4, .4) * L)), V3().copy(s.vel).multiplyScalar(rnd(.35, .7)), rnd(.35, .8), L * .3 * k, L * (1 + 1.4 * k), [1, rnd(.45, .65), .25], 1, 1.2, FIRE());
+    }
+    if (M.random() < k * dt * 6) emit(s.pos, V3().copy(s.vel).multiplyScalar(.2), rnd(2, 3.2), L * .6, L * 2.4, [.22, .2, .19], .45 * k, .8, SMOKE());
+    if (M.random() < k * dt * 10) sparks(lead, [1, .62, .3], 4);
+    addTrauma(dt * .9 * k);
+  }
+  /* breaking up: hull pieces blow off in the air, then it goes */
+  if (air > .3 || F.t > 3.6) {
+    if (!F.brk) { F.brk = 1; sfx('breakup', .9, 1); sfx('hull', .7, .8) }
+    F.boomT -= dt; if (F.boomT <= 0) { F.boomT = rnd(.22, .42); boom(_pfA.copy(s.pos).add(V3(rnd(-.4, .4) * L, rnd(-.4, .4) * L, rnd(-.4, .4) * L)), .5, false); debris(s.pos, s.vel, s.m); sfx('boom', .5, rnd(.8, 1.1), s.pos) }
+  }
+  if (d < pl.r * 1.03 || F.t > 6.2) { for (let i = 0; i < 6; i++) debris(s.pos, s.vel, s.m); s.hp = 0; s.sh = 0; killShip(s, { planet: 1 }) }
+}
+/* the fall camera: pulls up and back from the ship, looking down past it at the planet */
+function updFallCam(dt) {
+  const F = GAME.plFall, P = PLAYER, pl = F.pl;
+  const up = _pfA.copy(P.pos).sub(pl.pos).normalize(), vd = _pfB.copy(P.vel).addScaledVector(up, -P.vel.dot(up));
+  if (vd.lengthSq() < 1) vd.set(1, 0, 0).addScaledVector(up, -up.x); vd.normalize();
+  const L = P.l, pull = 1 + M.min(F.t, 4) * .55;
+  _pfC.copy(P.pos).addScaledVector(up, L * 2.6 * pull).addScaledVector(vd, -L * 3.2 * pull);
+  F.cp.lerp(_pfC, 1 - M.exp(-dt * 2.2)); F.cp.addScaledVector(P.vel, dt);
+  cam.position.copy(F.cp);
+  _pfC.copy(P.pos).addScaledVector(up, -L * 1.5);
+  _pfM.lookAt(cam.position, _pfC, up); cam.quaternion.setFromRotationMatrix(_pfM);
 }
 function afterDeath() {
   if (GAME.mode === 'battle') {

@@ -150,7 +150,7 @@ function step(dt) {
   if (GAME.mode === 'camp') { updChatter(dt); updMission(dt); commsTick(); updMission2(dt); updEncounters(dt); updEvents(dt); updRep(dt) }
   if (GAME.mode !== 'title') updWaypoint(dt); else beacon.visible = false;
   if (GAME.jump) updJump(dt);
-  updCruiseFx(dt);
+  updCruiseFx(dt); updPlanet(dt);
   // tutorial raid
   // first flight: the first raider sits 5 km out and leaves you alone for 20 s of flying, so you can get used to the controls.
   // It comes for you sooner if you fly within 1.2 km of it or hit it
@@ -161,7 +161,7 @@ function step(dt) {
   if (GAME.tut === 1 && GAME.tutWave !== 1 && !SHIPS_LIVE.some(s => s.tag === 'tut')) { GAME.tut = 2; SAVE.cash += 1000 * CR; save(); banner('Raid Repelled', '+10,000 credits. Now dock at Haven Station'); say('raid_win', true); GAME.wp = { sys: CUR.id, pos: CUR.stations[0].dock.clone(), label: 'Haven Station', kind: 'st' }; setObj() }
   // death
   if (GAME.deadT > 0) { GAME.deadT -= dt; if (GAME.deadT <= 0) afterDeath() }
-  if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (GAME.intro && PLAYER && PLAYER.alive) { updIntroCam(dt); if (COCK) COCK.visible = false } else if (GAME.launchCam && PLAYER && PLAYER.alive) { updLaunchCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
+  if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (GAME.intro && PLAYER && PLAYER.alive) { updIntroCam(dt); if (COCK) COCK.visible = false } else if (GAME.launchCam && PLAYER && PLAYER.alive) { updLaunchCam(dt); if (COCK) COCK.visible = false } else if (GAME.plFall && PLAYER && PLAYER.alive) { updFallCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
   updDust(PLAYER && PLAYER.alive ? PLAYER.vel : (demoS ? demoS.vel : _v1.set(0, 0, 0)), dt);
   if (GAME.mode !== 'title' && PLAYER) { updHud(dt); drawRadar() }
   updMood(dt); denTick(dt);

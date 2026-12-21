@@ -15,6 +15,7 @@ Newest first. Plain language: what a player would notice.
 - Upgrade parts back to the Lancer only (Jacob, on the Striker: "what are all these chunky things on this ship?"). The automatic spots put oversized parts on other ships; each ship comes back once it is checked in the game.
 - Controller A exits a lane again ("cant exit lane with A on controller"): the pad was not read at all during lane travel.
 - Distant gun lights calmed down ("so many light effects going off that don't look right on the items in the distance"). The cyan glow a warship or station gun shows while charging its beam used to grow with distance (a gun 3 km off lit a 90 m ball) and flicker at random every frame. It now keeps its real size, shimmers steadily and fades past 1.2 km. A gun charging at you still shows the big glow as your warning.
+- Planets pull you in ("play a warning when getting to close to planets, and then when you get to close make the planet destroy you by pulling you into it"). Inside 1.28 planet radii an alarm sounds and the HUD flashes PLANET PROXIMITY, faster the closer you get. Inside 1.12 radii gravity takes the ship: the controls go, the nose drops, the camera pulls up and back to watch, the hull heats into a white-hot plasma sheath with a fire trail, it breaks up in the air and is gone before the ground. Death and respawn work as for any other death. AI ships still level off above the air. The Solace gate in Aurora sat 1.15 radii from its planet, so it was moved out to 1.46.
 
 ## 0.19.5 (Dec 20, 2026; test page)
 

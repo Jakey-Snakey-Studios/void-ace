@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script><script>/* no-3D test page (tools/mknogl.py) */(function(){var q=new URLSearchParams(location.search);try{window.AudioContext=undefined;window.webkitAudioContext=undefined;HTMLMediaElement.prototype.play=function(){return Promise.resolve()}}catch(e){}if(q.get('touch')==='1')window.ontouchstart=null;if(q.get('seed')==='rich'){var R="{\"v\": 1, \"rep\": {\"coal\": 42, \"trd\": 30, \"pir\": -60, \"dom\": -80}, \"name\": \"Ace\", \"cash\": 2500000, \"ship\": \"lancer\", \"owned\": [\"striker\", \"lancer\", \"challenger\", \"omen\", \"northstar\"], \"upg\": {\"gun\": 3, \"shd\": 5, \"hull\": 2, \"eng\": 1, \"mis\": 2, \"cargo\": 1}, \"nano\": 3, \"bat\": 2, \"sys\": \"haven\", \"st\": \"haven_st\", \"mission\": null, \"done\": 14, \"kills\": 120, \"xp\": 9000, \"story\": 9, \"storyV2\": 1, \"started\": 1, \"crV2\": 1, \"supV2\": 1, \"xpV2\": 1, \"set\": {\"diff\": 1, \"music\": 0.7, \"sfx\": 0.9, \"invert\": 0, \"shake\": 1, \"glow\": 1, \"aim\": 1, \"sens\": 1, \"auto\": 1, \"view\": 0, \"copilot\": 1, \"chat\": 1, \"assist\": 1}}",g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return k==='novalanes1'?R:g.call(this,k)}}window.addEventListener('error',function(e){var d=document.getElementById('noglErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'noglErr'}));d.style.cssText='position:fixed;left:0;bottom:0;z-index:99999;background:#400;color:#fff;font:12px monospace;padding:2px 6px;max-width:100vw';d.textContent='Script error: '+e.message+' @'+e.lineno});})()</script>
-<meta name="build" content="1797811222">
+<meta name="build" content="1797811481">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -109,7 +109,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797811223","three/addons/":"./lib/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797811482","three/addons/":"./lib/jsm/"}}</script>
 <style>
 :root{--vw:1vw;--vh:1vh}/* one hundredth of the app's width and height: the screen's own, except when a device is held upright and the app is turned a quarter (set in resize) */
 /* Void Ace type (Dec 15 makeover): Big Shoulders Display and Stencil (Patric King, OFL) for headings and the logo, Barlow Semi Condensed (Jeremy Tribby, OFL) for text.
@@ -1185,7 +1185,7 @@ const SYS = {
     planet: { pos: V3(10000, 3000, 15000), r: 5600, col: [[.2, .5, .45], [.5, .85, .7], [.9, 1, .95]], atm: 0x90ffd0, ring: false },
     stations: [{ id: 'aurora_ex', name: 'Aurora Exchange', pos: V3(0, 0, 0), kind: 'trade' }],
     lanes: [{ a: V3(1000, 0, -1000), b: V3(11000, 0, -9000), name: 'Exchange Lane' }, { a: V3(-1000, 0, 1000), b: V3(-10500, 0, 8500), name: 'Veil Run' }],
-    gates: [{ to: 'haven', pos: V3(12500, 0, -10500), name: 'Haven Jump Gate' }, { to: 'veil', pos: V3(-12000, 0, 10000), name: 'Veil Jump Gate' }, { to: 'meridian', pos: V3(-14000, 300, -6000), name: 'Meridian Jump Gate' }, { to: 'solace', pos: V3(4000, 600, 15000), name: 'Solace Jump Gate' }, { to: 'halcyon', pos: V3(-3500, -300, 15000), name: 'Halcyon Jump Gate' }],
+    gates: [{ to: 'haven', pos: V3(12500, 0, -10500), name: 'Haven Jump Gate' }, { to: 'veil', pos: V3(-12000, 0, 10000), name: 'Veil Jump Gate' }, { to: 'meridian', pos: V3(-14000, 300, -6000), name: 'Meridian Jump Gate' }, { to: 'solace', pos: V3(2400, 0, 15000), name: 'Solace Jump Gate' }, { to: 'halcyon', pos: V3(-3500, -300, 15000), name: 'Halcyon Jump Gate' }],
     fields: [{ pos: V3(-5000, -300, -6000), r: 1800, n: 90, name: 'Jeweller\'s Ring' }],
     hostile: .15,
   },
@@ -2268,12 +2268,13 @@ function fly(s, pitch, yaw, roll, thr, boost, dt, levelUp) {
   if (s.cruise > 0) want = s.cruiseSpd;
   s.spd += (want - s.spd) * (1 - M.exp(-dt * (want > s.spd ? (s.cruise > 0 ? .9 : s.boosting && s.player ? 4.2 : 1.1) : s.player && s.spd > top * 1.05 && s.cruise <= 0 ? 2.2 : 1.4)));
   const fw = fwdOf(s, _v3);
+  if (s.player && GAME.plFall) { planetFallStep(s, dt); return } /* caught by a planet: gravity owns the ship (f_game.js) */
   // drift: velocity chases the nose
   s.vel.lerp(_v2.copy(fw).multiplyScalar(s.spd), 1 - M.exp(-dt * 2.1));
   // (Dec 11) planets are solid. Nothing used to stop a ship flying into one and out the far side. In a band just above the air (1.06 to 1.12 planet radii from the centre)
   // the ship's speed toward the ground is bled away, all of it at the bottom of the band, so every ship levels off and skims along the top of the air instead.
   const pl = CUR && CUR.sys && CUR.sys.planet;
-  if (pl) {
+  if (pl && !s.player) { /* (Dec 20) the player is no longer held up: flying too low now ends in a fall (updPlanet in f_game.js) */
     const d = s.pos.distanceTo(pl.pos), top = pl.r * PL_TOP;
     if (d < top && d > 1) {
       const lo = pl.r * PL_FLOOR, k = M.min(1, (top - d) / (top - lo)); _v2.copy(s.pos).sub(pl.pos).divideScalar(d);
@@ -5224,9 +5225,79 @@ function onPartKill(pt) {
 }
 function playerDied(by) {
   boom(PLAYER.pos, 3, true); addTrauma(1); buzz(60);
+  if (GAME.plFall) { GAME.plFall = null; banner('Burned Up', 'Pulled into the planet') }
   GAME.deadT = 2.4; HUDS.dmgFlash = 1; say('death', true); if (by && by.isAce) SAVE.nem = 1;
   if (GAME.battle) GAME.battle.deaths++;
   PLAYER.cruise = 0; GAME.lane = null; GAME.ap = null;
+}
+/* ================= planet re-entry (Jacob, Dec 20: "play a warning when getting to close to planets, and then when you get to close make the
+   planet destroy you by pulling you into it. make the cinematic look like the ship is being pulled down to the planet and destroyed in the atmosphere")
+   Inside PL_WARN planet radii the alarm sounds and the HUD flashes, faster the closer you get. Inside PL_GRAB gravity takes the ship: the
+   controls go, the nose drops, the camera pulls up and back to watch it fall, the hull heats into a plasma sheath with a fire trail, it starts
+   breaking up in the air, and it is gone before it reaches the ground. AI ships still level off above the air (the ship motion step). */
+const PL_WARN = 1.28, PL_GRAB = 1.12; /* the Aurora side of the Solace gate was moved out from 1.15 to 1.46 radii for this */
+let plAlarmT = 0;
+const _pfA = V3(), _pfB = V3(), _pfC = V3(), _pfQ = new THREE.Quaternion(), _pfQ2 = new THREE.Quaternion(), _pfM = new THREE.Matrix4();
+function updPlanet(dt) {
+  const P = PLAYER, pl = CUR && CUR.sys && CUR.sys.planet;
+  if (!P || !P.alive || !pl || GAME.mode === 'title' || GAME.dock || GAME.docked || GAME.jump) { HUDS.plWarn = 0; return }
+  if (GAME.plFall) { HUDS.plWarn = 1; return }
+  const d = P.pos.distanceTo(pl.pos), w = clamp((pl.r * PL_WARN - d) / (pl.r * (PL_WARN - PL_GRAB)), 0, 1);
+  HUDS.plWarn = w; P.plWarn = w;
+  if (w > 0) { plAlarmT -= dt; if (plAlarmT <= 0) { sfx('alarm', .3 + .35 * w, 1 + .25 * w); plAlarmT = 1.5 - 1.05 * w } } else plAlarmT = 0;
+  if (d < pl.r * PL_GRAB) startPlanetFall(P, pl);
+}
+function startPlanetFall(P, pl) {
+  GAME.plFall = { t: 0, pl, roll: 0, spin: rnd(.7, 1.1) * (M.random() < .5 ? -1 : 1), boomT: 0, cp: cam.position.clone(), mats: [] };
+  P.cruise = 0; P.boosting = false; GAME.lane = null; GAME.ap = null; buzz(120);
+  /* the hull heats: its own copies of the materials, so other ships of the same model stay cold */
+  P.m.traverse(o => { if (o.isMesh && o.material && o.material.emissive && !o.userData.kit) { o.material = o.material.clone(); GAME.plFall.mats.push({ m: o.material, e: o.material.emissive.clone(), ei: o.material.emissiveIntensity }) } });
+  sfx('whoosh', .8, .6); sfx('alarm', .7, .8); addTrauma(.3);
+}
+/* the ship motion step hands a falling player ship over to this: gravity, not the stick, moves it now */
+function planetFallStep(s, dt) {
+  const F = GAME.plFall, pl = F.pl; F.t += dt;
+  const down = _pfA.copy(pl.pos).sub(s.pos), d = down.length(); down.divideScalar(d);
+  s.vel.addScaledVector(down, (26 + 17 * F.t * F.t) * dt);
+  const vn = s.vel.dot(down); _pfB.copy(s.vel).addScaledVector(down, -vn).multiplyScalar(M.exp(-dt * .5)); s.vel.copy(_pfB).addScaledVector(down, vn);
+  s.spd = s.vel.length();
+  /* the nose drops along the fall and the ship tumbles, slowly at first */
+  const vd = _pfC.copy(s.vel).normalize(); F.roll += dt * F.spin * (.6 + F.t * .5);
+  _pfQ.setFromUnitVectors(FWD, vd).multiply(_pfQ2.setFromAxisAngle(FWD, F.roll)); s.q.slerp(_pfQ, 1 - M.exp(-dt * 1.6));
+  s.pos.addScaledVector(s.vel, dt);
+  /* heat: from the moment it is caught, full once it is in the air */
+  const air = clamp((pl.r * 1.09 - d) / (pl.r * .05), 0, 1), k = M.max(clamp((F.t - .3) / 2.4, 0, 1), air), L = s.l;
+  for (const h of F.mats) { h.m.emissive.copy(h.e).lerp(_pfB.set(1, .42, .14), k * .85); h.m.emissiveIntensity = (h.ei || 1) + k * 2.2 }
+  if (k > .02) {
+    const lead = _pfB.copy(s.pos).addScaledVector(vd, L * .45), n = M.ceil(k * 4);
+    for (let i = 0; i < n; i++) {
+      /* plasma sheath: hot white-orange glow riding the leading face */
+      emit(_pfA.copy(lead).add(V3(rnd(-.3, .3) * L, rnd(-.3, .3) * L, rnd(-.3, .3) * L)), V3().copy(s.vel), .09, L * (.35 + .5 * k), L * (.6 + .8 * k), [1.7, 1.15 + .3 * k, .7], .7 * k, 0);
+      /* fire trail: textured flame puffs left behind as the ship falls through them */
+      emit(_pfA.copy(s.pos).add(V3(rnd(-.4, .4) * L, rnd(-.4, .4) * L, rnd(-.4, .4) * L)), V3().copy(s.vel).multiplyScalar(rnd(.35, .7)), rnd(.35, .8), L * .3 * k, L * (1 + 1.4 * k), [1, rnd(.45, .65), .25], 1, 1.2, FIRE());
+    }
+    if (M.random() < k * dt * 6) emit(s.pos, V3().copy(s.vel).multiplyScalar(.2), rnd(2, 3.2), L * .6, L * 2.4, [.22, .2, .19], .45 * k, .8, SMOKE());
+    if (M.random() < k * dt * 10) sparks(lead, [1, .62, .3], 4);
+    addTrauma(dt * .9 * k);
+  }
+  /* breaking up: hull pieces blow off in the air, then it goes */
+  if (air > .3 || F.t > 3.6) {
+    if (!F.brk) { F.brk = 1; sfx('breakup', .9, 1); sfx('hull', .7, .8) }
+    F.boomT -= dt; if (F.boomT <= 0) { F.boomT = rnd(.22, .42); boom(_pfA.copy(s.pos).add(V3(rnd(-.4, .4) * L, rnd(-.4, .4) * L, rnd(-.4, .4) * L)), .5, false); debris(s.pos, s.vel, s.m); sfx('boom', .5, rnd(.8, 1.1), s.pos) }
+  }
+  if (d < pl.r * 1.03 || F.t > 6.2) { for (let i = 0; i < 6; i++) debris(s.pos, s.vel, s.m); s.hp = 0; s.sh = 0; killShip(s, { planet: 1 }) }
+}
+/* the fall camera: pulls up and back from the ship, looking down past it at the planet */
+function updFallCam(dt) {
+  const F = GAME.plFall, P = PLAYER, pl = F.pl;
+  const up = _pfA.copy(P.pos).sub(pl.pos).normalize(), vd = _pfB.copy(P.vel).addScaledVector(up, -P.vel.dot(up));
+  if (vd.lengthSq() < 1) vd.set(1, 0, 0).addScaledVector(up, -up.x); vd.normalize();
+  const L = P.l, pull = 1 + M.min(F.t, 4) * .55;
+  _pfC.copy(P.pos).addScaledVector(up, L * 2.6 * pull).addScaledVector(vd, -L * 3.2 * pull);
+  F.cp.lerp(_pfC, 1 - M.exp(-dt * 2.2)); F.cp.addScaledVector(P.vel, dt);
+  cam.position.copy(F.cp);
+  _pfC.copy(P.pos).addScaledVector(up, -L * 1.5);
+  _pfM.lookAt(cam.position, _pfC, up); cam.quaternion.setFromRotationMatrix(_pfM);
 }
 function afterDeath() {
   if (GAME.mode === 'battle') {
@@ -6043,6 +6114,7 @@ function drawOverlay() {
   drawFlare(1 / 60);
   if (HUDS.white > 0) { oc.fillStyle = `rgba(255,246,230,${M.min(1, HUDS.white) * (RM() ? .35 : .9)})`; oc.fillRect(0, 0, W, H) } // a capital ship's reactor going up
   if (HUDS.beamWarn > 0 && HUDS.beamFrom) { const [bx, by, bon, bbh] = proj(HUDS.beamFrom); if (bon) { oc.save(); oc.strokeStyle = '#ff4a3a'; oc.lineWidth = 2.5; oc.beginPath(); oc.arc(bx, by, 22 + 6 * M.sin(performance.now() / 60), 0, TAU); oc.stroke(); oc.font = ofn(12, 1); oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('BEAM', bx, by - 30); oc.restore() } else edgeArrow(bx, by, bbh, '#ff4a3a', 'BEAM') }
+  if (HUDS.plWarn > 0 && PLAYER && PLAYER.alive) { const fl = GAME.plFall ? 1 : HUDS.plWarn, on = performance.now() % (700 - 420 * fl) < (420 - 230 * fl); if (on || GAME.plFall) { oc.save(); oc.font = ofn(GAME.plFall ? 26 : 20, 1); oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.globalAlpha = GAME.plFall ? .9 : .6 + .4 * fl; oc.fillText(GAME.plFall ? '⚠ CAUGHT IN THE GRAVITY WELL' : '⚠ PLANET PROXIMITY · PULL AWAY', W / 2, H * .22); oc.restore() } } /* (Dec 20) planet re-entry warning */
   if (HUDS.beamWarn > 0 && (performance.now() % 400 < 260)) { oc.save(); oc.font = ofn(18, 1); oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('⚠ BEAM LOCK · MOVE OFF THE RED LINE', W / 2, H * .28); oc.restore() }
   // damage you can feel instead of read: a crimson ring that closes in as the hull goes (Gears' crimson omen), a heartbeat pulse when it's
   // low, a cold blue rim when the shields are down, and a quick blue flicker when they take a hit
@@ -8604,7 +8676,7 @@ function step(dt) {
   if (GAME.mode === 'camp') { updChatter(dt); updMission(dt); commsTick(); updMission2(dt); updEncounters(dt); updEvents(dt); updRep(dt) }
   if (GAME.mode !== 'title') updWaypoint(dt); else beacon.visible = false;
   if (GAME.jump) updJump(dt);
-  updCruiseFx(dt);
+  updCruiseFx(dt); updPlanet(dt);
   // tutorial raid
   // first flight: the first raider sits 5 km out and leaves you alone for 20 s of flying, so you can get used to the controls.
   // It comes for you sooner if you fly within 1.2 km of it or hit it
@@ -8615,7 +8687,7 @@ function step(dt) {
   if (GAME.tut === 1 && GAME.tutWave !== 1 && !SHIPS_LIVE.some(s => s.tag === 'tut')) { GAME.tut = 2; SAVE.cash += 1000 * CR; save(); banner('Raid Repelled', '+10,000 credits. Now dock at Haven Station'); say('raid_win', true); GAME.wp = { sys: CUR.id, pos: CUR.stations[0].dock.clone(), label: 'Haven Station', kind: 'st' }; setObj() }
   // death
   if (GAME.deadT > 0) { GAME.deadT -= dt; if (GAME.deadT <= 0) afterDeath() }
-  if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (GAME.intro && PLAYER && PLAYER.alive) { updIntroCam(dt); if (COCK) COCK.visible = false } else if (GAME.launchCam && PLAYER && PLAYER.alive) { updLaunchCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
+  if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (GAME.intro && PLAYER && PLAYER.alive) { updIntroCam(dt); if (COCK) COCK.visible = false } else if (GAME.launchCam && PLAYER && PLAYER.alive) { updLaunchCam(dt); if (COCK) COCK.visible = false } else if (GAME.plFall && PLAYER && PLAYER.alive) { updFallCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
   updDust(PLAYER && PLAYER.alive ? PLAYER.vel : (demoS ? demoS.vel : _v1.set(0, 0, 0)), dt);
   if (GAME.mode !== 'title' && PLAYER) { updHud(dt); drawRadar() }
   updMood(dt); denTick(dt);

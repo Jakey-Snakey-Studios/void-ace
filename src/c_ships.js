@@ -229,12 +229,13 @@ function fly(s, pitch, yaw, roll, thr, boost, dt, levelUp) {
   if (s.cruise > 0) want = s.cruiseSpd;
   s.spd += (want - s.spd) * (1 - M.exp(-dt * (want > s.spd ? (s.cruise > 0 ? .9 : s.boosting && s.player ? 4.2 : 1.1) : s.player && s.spd > top * 1.05 && s.cruise <= 0 ? 2.2 : 1.4)));
   const fw = fwdOf(s, _v3);
+  if (s.player && GAME.plFall) { planetFallStep(s, dt); return } /* caught by a planet: gravity owns the ship (f_game.js) */
   // drift: velocity chases the nose
   s.vel.lerp(_v2.copy(fw).multiplyScalar(s.spd), 1 - M.exp(-dt * 2.1));
   // (Dec 11) planets are solid. Nothing used to stop a ship flying into one and out the far side. In a band just above the air (1.06 to 1.12 planet radii from the centre)
   // the ship's speed toward the ground is bled away, all of it at the bottom of the band, so every ship levels off and skims along the top of the air instead.
   const pl = CUR && CUR.sys && CUR.sys.planet;
-  if (pl) {
+  if (pl && !s.player) { /* (Dec 20) the player is no longer held up: flying too low now ends in a fall (updPlanet in f_game.js) */
     const d = s.pos.distanceTo(pl.pos), top = pl.r * PL_TOP;
     if (d < top && d > 1) {
       const lo = pl.r * PL_FLOOR, k = M.min(1, (top - d) / (top - lo)); _v2.copy(s.pos).sub(pl.pos).divideScalar(d);

@@ -54,7 +54,7 @@ const SYS = {
     planet: { pos: V3(10000, 3000, 15000), r: 5600, col: [[.2, .5, .45], [.5, .85, .7], [.9, 1, .95]], atm: 0x90ffd0, ring: false },
     stations: [{ id: 'aurora_ex', name: 'Aurora Exchange', pos: V3(0, 0, 0), kind: 'trade' }],
     lanes: [{ a: V3(1000, 0, -1000), b: V3(11000, 0, -9000), name: 'Exchange Lane' }, { a: V3(-1000, 0, 1000), b: V3(-10500, 0, 8500), name: 'Veil Run' }],
-    gates: [{ to: 'haven', pos: V3(12500, 0, -10500), name: 'Haven Jump Gate' }, { to: 'veil', pos: V3(-12000, 0, 10000), name: 'Veil Jump Gate' }, { to: 'meridian', pos: V3(-14000, 300, -6000), name: 'Meridian Jump Gate' }, { to: 'solace', pos: V3(4000, 600, 15000), name: 'Solace Jump Gate' }, { to: 'halcyon', pos: V3(-3500, -300, 15000), name: 'Halcyon Jump Gate' }],
+    gates: [{ to: 'haven', pos: V3(12500, 0, -10500), name: 'Haven Jump Gate' }, { to: 'veil', pos: V3(-12000, 0, 10000), name: 'Veil Jump Gate' }, { to: 'meridian', pos: V3(-14000, 300, -6000), name: 'Meridian Jump Gate' }, { to: 'solace', pos: V3(2400, 0, 15000), name: 'Solace Jump Gate' }, { to: 'halcyon', pos: V3(-3500, -300, 15000), name: 'Halcyon Jump Gate' }],
     fields: [{ pos: V3(-5000, -300, -6000), r: 1800, n: 90, name: 'Jeweller\'s Ring' }],
     hostile: .15,
   },
