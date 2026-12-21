@@ -15,7 +15,7 @@ function updPlayer(dt) {
   // missiles recharge (Battlefront-style cooldown)
   if (P.misN < P.misMax) { P.misRe += dt; if (P.misRe > 7) { P.misRe = 0; P.misN++ } } else P.misRe = 0;
   P.evadeT -= dt; P.evadeCd -= dt;
-  if (GAME.lane) { updLane(dt); return }
+  if (GAME.lane) { readPad(); updLane(dt); return } /* (Jacob, Dec 20: "cant exit lane with A on controller") the pad is read in gatherInput below, which a lane skipped, so A never reached Exit Lane */
   if (GAME.jump) return;
   if (GAME.dock) { updDock(dt); return }
   if (GAME.intro) { fly(P, 0, 0, 0, .85, false, dt); return } // the intro film flies the ship straight
@@ -474,6 +474,7 @@ function drawOverlay() {
   drawFlare(1 / 60);
   if (HUDS.white > 0) { oc.fillStyle = `rgba(255,246,230,${M.min(1, HUDS.white) * (RM() ? .35 : .9)})`; oc.fillRect(0, 0, W, H) } // a capital ship's reactor going up
   if (HUDS.beamWarn > 0 && HUDS.beamFrom) { const [bx, by, bon, bbh] = proj(HUDS.beamFrom); if (bon) { oc.save(); oc.strokeStyle = '#ff4a3a'; oc.lineWidth = 2.5; oc.beginPath(); oc.arc(bx, by, 22 + 6 * M.sin(performance.now() / 60), 0, TAU); oc.stroke(); oc.font = ofn(12, 1); oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('BEAM', bx, by - 30); oc.restore() } else edgeArrow(bx, by, bbh, '#ff4a3a', 'BEAM') }
+  if (HUDS.plWarn > 0 && PLAYER && PLAYER.alive) { const fl = GAME.plFall ? 1 : HUDS.plWarn, on = performance.now() % (700 - 420 * fl) < (420 - 230 * fl); if (on || GAME.plFall) { oc.save(); oc.font = ofn(GAME.plFall ? 26 : 20, 1); oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.globalAlpha = GAME.plFall ? .9 : .6 + .4 * fl; oc.fillText(GAME.plFall ? '⚠ CAUGHT IN THE GRAVITY WELL' : '⚠ PLANET PROXIMITY · PULL AWAY', W / 2, H * .22); oc.restore() } } /* (Dec 20) planet re-entry warning */
   if (HUDS.beamWarn > 0 && (performance.now() % 400 < 260)) { oc.save(); oc.font = ofn(18, 1); oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('⚠ BEAM LOCK · MOVE OFF THE RED LINE', W / 2, H * .28); oc.restore() }
   // damage you can feel instead of read: a crimson ring that closes in as the hull goes (Gears' crimson omen), a heartbeat pulse when it's
   // low, a cold blue rim when the shields are down, and a quick blue flicker when they take a hit

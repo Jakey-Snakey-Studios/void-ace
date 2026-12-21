@@ -180,6 +180,9 @@ function kitPart(name) { const src = MODELS.ship_kit && MODELS.ship_kit.getObjec
 /* Dec 20 rollout: the other 16 ships' spots were found by a Blender script (widest wing station, hull surface under and over it,
    spine and belly), checked in renders and fixed by hand where needed (Wraith plates, Reaper missiles). cx: hull centre for mirroring.
    eng: [x, y, z, nozzle diameter as a fraction of len]. */
+/* (Jacob, Dec 20, on the Striker: "what are all these chunky things on this ship?") the automatic spots made oversized, chunky parts on other
+   ships, so only ships checked one by one in the game show parts; the rest keep their spots below, switched off until each is checked. */
+const PARTS_ON = ['Lancer'];
 const PART_MOUNTS = {
   Lancer: { len: .2536, gun: [.0219, -.0064, .0427], mis: [.0406, -.0059, .0453], eng: [[.0098, -.0012, -.0891, .04], [-.0098, -.0012, -.0891, .04]],
     arm: [.022, .0038, .0375], armN: [.31, .92, -.235], shd: [0, .0039, -.0181], cargo: [0, -.0036, -.008] },
@@ -203,7 +206,7 @@ const PART_MOUNTS = {
 function fitKit(m, def, u, fin) {
   const hull = m.children[0];
   for (const par of [m, hull]) { const old = par && par.children.find(c => c.userData.kit); if (old) par.remove(old) }
-  const mt = def && PART_MOUNTS[def.model]; if (!MODELS.ship_parts || !mt || !u || !hull) return;
+  const mt = def && PARTS_ON.includes(def.model) && PART_MOUNTS[def.model]; if (!MODELS.ship_parts || !mt || !u || !hull) return;
   const g = new THREE.Group(); g.userData.kit = 1; const L = mt.len;
   /* n: the hull's surface normal at the spot, for parts laid flat on a sloped panel (part's up turned onto it) */
   const put = (name, p, len, n) => { const src = MODELS.ship_parts.getObjectByName(name); if (!src) return; const o = src.clone(true); o.position.set(p[0], p[1], p[2]); o.scale.setScalar(len);
