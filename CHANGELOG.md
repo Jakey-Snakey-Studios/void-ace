@@ -2,7 +2,7 @@
 
 Newest first. Plain language: what a player would notice.
 
-## 0.20.0 (Dec 21, 2026; test page): Release Candidate
+## 0.20.0 (Dec 21, 2026; public): Release Candidate
 
 Jacob: "Finish Void Ace ... all the game modes and features polished and ready to ship as done. Ship upgrades and graphics textures need to be finished."
 

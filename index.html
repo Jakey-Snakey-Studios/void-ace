@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1797780303">
+<meta name="build" content="1797864967">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -519,6 +519,8 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 .short #station .tabs button{font-size:13px!important;padding:8px 9px 6px!important}
 .short #station .perks .up p{line-height:1.25}
 
+/* (Dec 21) arrows are drawn, not typed: the stencil face has no ‹ › and the fallback glyph sat cut off on the buttons */
+.chev{width:.55em;height:.9em;vertical-align:-.08em;flex:none}.btn .chev{margin-right:.35em}.nav .chev,#yL .chev,#yR .chev{margin:0;width:.6em;height:1em}
 /* ================= Flight Deck skin (Dec 15 makeover, Jacob: "give the menus and UI a hard makeover") =================
    The world: a carrier's hangar bay and flight deck. Painted steel plates instead of glass, stencil type, deck yellow for what you act on,
    signal red for danger, shield cyan only for shields and progress. One loud motif: yellow and black hazard striping, on panel tops and the
@@ -723,7 +725,7 @@ input[type=text]{background:var(--plate2);border-color:#eef0ea2e;border-radius:2
   <div class="chead"><h2 id="stNm">Haven Station</h2><span class="sys" id="stSys">Haven System</span><span id="stCash" class="am rz" style="font-size:18px">0 cr</span></div>
   <div class="tabs" id="stTabs"><button data-t="mis" class="on">Missions</button><button data-t="yard">Shipyard</button><button data-t="load">Loadout</button><button data-t="upg">Upgrades</button><button data-t="trade">Trade</button><button data-t="perk">Perks</button><button data-t="rew">Rewards</button><button data-t="rep">Standing</button><button data-t="log">Log</button></div>
   <div class="cbody" id="stBody"></div>
-  <div class="cfoot"><button class="btn alt sm" id="stSave">‹ Hangar</button><button class="btn am" id="stLaunch">Launch</button></div>
+  <div class="cfoot"><button class="btn alt sm" id="stSave"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M7.5 2 2 8l5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>Hangar</button><button class="btn am" id="stLaunch">Launch</button></div>
 </div></div>
 
 <div id="map" class="pnl hide"><div class="card">
@@ -847,7 +849,19 @@ const viaBuffers = () => glowOn() || LOCK_AA > 0; // iPads: always (their screen
 function warmCompile(S, C, both) {
   S = S || scene; C = C || cam; const prev = renderer.getRenderTarget();
   const glow = viaBuffers();
-  try { if (both || glow) { renderer.setRenderTarget(composer.readBuffer); renderer.compile(S, C) } if ((both && !LOCK_AA) || !glow) { renderer.setRenderTarget(null); renderer.compile(S, C) } } finally { renderer.setRenderTarget(prev) }
+  /* (speed pass, Dec 21) a stand-in missile rides along in every warm-up of the flight scene: missiles only exist once fired, so the
+     first launch of each fight built its shader on the spot and froze the game for 0.1-0.2 s. It then stays in the scene for 3 s, far out of
+     sight, so it is really drawn a few times: the graphics driver finishes a shader only on its first real draw (that was another 0.05-0.1 s) */
+  const wm = S === scene ? warmMis() : null; if (wm) { wm.position.set(0, -1e6, 0); S.add(wm) }
+  try { if (both || glow) { renderer.setRenderTarget(composer.readBuffer); renderer.compile(S, C) } if ((both && !LOCK_AA) || !glow) { renderer.setRenderTarget(null); renderer.compile(S, C) } } finally { renderer.setRenderTarget(prev); if (wm) { clearTimeout(warmMis.t); warmMis.t = setTimeout(() => wm.removeFromParent(), 3000) } }
+}
+function warmMis() { if (!warmMis.m) { warmMis.m = new THREE.Mesh(misGeo, misMat); warmMis.m.frustumCulled = false } return warmMis.m } /* the stand-in missile (misGeo and misMat live in c_ships.js; this only runs once the whole game has loaded) */
+/* (speed pass, Dec 21) the same warm-up for things that load during play (the cockpit), done in the background: the graphics driver
+   builds the shaders on its own threads while the game keeps drawing. The blocking version froze a fight for about 0.7 s */
+function warmCompileAsync(S, C) {
+  S = S || scene; C = C || cam; const prev = renderer.getRenderTarget(); let p = null;
+  try { renderer.setRenderTarget(viaBuffers() ? composer.readBuffer : null); p = renderer.compileAsync(S, C) } finally { renderer.setRenderTarget(prev) }
+  return p;
 }
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .4, .88); composer.addPass(bloom);
 for (const t of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) t.depthBuffer = false; // blur buffers: no depth buffer (about 6 MB on an iPad mini)
@@ -893,7 +907,7 @@ const MODELS = {}, TEX = {};
 // models ship as JSON-wrapped GLB (decoded here, no data: URL fetches)
 // (Dec 13) art made for 0.12.3 sits in its own folders, because the test page reads the live game's files: the live build keeps the old art
 // until this build ships. When it ships, these can move back over the old files and the two lists can go
-const NEW_MODELS = new Set(['ship_Spitfire']), NEW_TEX = new Set(['bob_orange', 'challenger_green', 'dispatcher_purple', 'executioner_blue', 'imperial_orange', 'imperial_red', 'insurgent_blue', 'insurgent_purple', 'insurgent_red', 'omen_orange', 'pancake_orange', 'spitfire_red', 'striker_blue', 'zenith_red']);
+const NEW_MODELS = new Set(), NEW_TEX = new Set(); /* (Dec 21) the v123 art was folded back over the originals; tex/v123 and models/v123 are removed once 1.0 is public */
 async function loadModel(k) { const j = await (await fetch('models/' + (NEW_MODELS.has(k) ? 'v123/' : '') + k + '.json')).json(); const b = atob(j.glb), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((res, rej) => gltfL.parse(u.buffer, '', g => { capModelTex(g.scene, k === 'hangar_kit' && !WEAK ? 1024 : TEXCAP, k === 'hangar_props' ? DETCAP : TEXCAP); res(g) }, rej)) }
 // Graphics memory: the device profile gives a largest texture size (512 on iPhones and iPads, 1024 on computers). Files are 1024, so on those
 // devices each one is scaled down once at load: a quarter of the graphics memory (5.6 MB down to 1.4 MB each, and there are about 25).
@@ -1162,7 +1176,7 @@ const SYS = {
     battle: true, hostile: 0,
   },
   veil: {
-    name: 'Veil', desc: 'A quiet nebula system with a research observatory. Pirates hide in the gas.', gal: [1, .75], col: [0x5a2aa0, 0x40e0b0], neb: [[.2, .08, .4], [.1, .5, .45], [.45, .2, .6]], sun: [0xe0d8ff, V3(.2, .5, .8)], amb: 0x443366,
+    name: 'Veil', desc: 'A quiet nebula system with a research observatory. Pirates hide in the gas.', gal: [1, .75], col: [0x5a2aa0, 0x40e0b0], neb: [[.2, .08, .4], [.1, .5, .45], [.45, .2, .6]], sun: [0xe0d8ff, V3(.2, .5, .8)], amb: 0x443366, sky: [0, 1, 0, 1, 0, 1, .55, .35, .15],
     planet: { pos: V3(12000, -2500, 9000), r: 4200, col: [[.35, .5, .45], [.6, .8, .7], [.2, .3, .35]], atm: 0x80ffd0, ring: true },
     stations: [{ id: 'veil_obs', name: 'Veil Observatory', pos: V3(-1500, 300, -1000), kind: 'research' }],
     lanes: [{ a: V3(-500, 300, -2000), b: V3(9000, 0, -12500), name: 'Observatory Lane' }],
@@ -1185,7 +1199,7 @@ const SYS = {
     planet: { pos: V3(10000, 3000, 15000), r: 5600, col: [[.2, .5, .45], [.5, .85, .7], [.9, 1, .95]], atm: 0x90ffd0, ring: false },
     stations: [{ id: 'aurora_ex', name: 'Aurora Exchange', pos: V3(0, 0, 0), kind: 'trade' }],
     lanes: [{ a: V3(1000, 0, -1000), b: V3(11000, 0, -9000), name: 'Exchange Lane' }, { a: V3(-1000, 0, 1000), b: V3(-10500, 0, 8500), name: 'Veil Run' }],
-    gates: [{ to: 'haven', pos: V3(12500, 0, -10500), name: 'Haven Jump Gate' }, { to: 'veil', pos: V3(-12000, 0, 10000), name: 'Veil Jump Gate' }, { to: 'meridian', pos: V3(-14000, 300, -6000), name: 'Meridian Jump Gate' }, { to: 'solace', pos: V3(4000, 600, 15000), name: 'Solace Jump Gate' }, { to: 'halcyon', pos: V3(-3500, -300, 15000), name: 'Halcyon Jump Gate' }],
+    gates: [{ to: 'haven', pos: V3(12500, 0, -10500), name: 'Haven Jump Gate' }, { to: 'veil', pos: V3(-12000, 0, 10000), name: 'Veil Jump Gate' }, { to: 'meridian', pos: V3(-14000, 300, -6000), name: 'Meridian Jump Gate' }, { to: 'solace', pos: V3(2400, 0, 15000), name: 'Solace Jump Gate' }, { to: 'halcyon', pos: V3(-3500, -300, 15000), name: 'Halcyon Jump Gate' }],
     fields: [{ pos: V3(-5000, -300, -6000), r: 1800, n: 90, name: 'Jeweller\'s Ring' }],
     hostile: .15,
   },
@@ -1265,7 +1279,7 @@ const SYS = {
     wrecks: 5, ghosts: true, hostile: .9,
   },
   solace: {
-    name: 'Solace', desc: 'A neutral sanctuary inside a glowing nebula. Pilgrims, healers and scholars; weapons stay cold here.', gal: [1.1, 1.75], col: [0x4a2a6a, 0xffc0e0], neb: [[.18, .08, .3], [.95, .6, .8], [.3, .45, .7]], sun: [0xfff0f8, V3(.4, .6, .65)], amb: 0x4a3a5a,
+    name: 'Solace', desc: 'A neutral sanctuary inside a glowing nebula. Pilgrims, healers and scholars; weapons stay cold here.', gal: [1.1, 1.75], col: [0x4a2a6a, 0xffc0e0], neb: [[.18, .08, .3], [.95, .6, .8], [.3, .45, .7]], sun: [0xfff0f8, V3(.4, .6, .65)], amb: 0x4a3a5a, sky: [0, 1, 0, 1, 0, 1, .55, .35, .15],
     planet: { pos: V3(-10000, 2000, -15000), r: 5000, col: [[.4, .55, .45], [.75, .85, .6], [.95, .95, 1]], atm: 0xffc8f0, ring: false },
     stations: [{ id: 'solace_st', name: 'Solace Sanctuary', pos: V3(0, 300, 0), kind: 'research' }],
     lanes: [{ a: V3(900, 300, 900), b: V3(10500, 0, 9500), name: 'Pilgrim Lane' }],
@@ -1364,24 +1378,40 @@ function gateTo(fromSys, toSys) { return SYS[toSys].gates.find(g => g.to === fro
 // ================= sky: nebula cube rendered once per system =================
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
-  uniforms: { c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, sunDir: { value: V3() }, sunCol: { value: new THREE.Color() }, seed: { value: 0 }, sc: { value: 1 }, up: { value: V3(0, 1, 0) }, sk: { value: new THREE.Vector4(1, 0, 1, .55) }, bs: { value: .35 } },
+  uniforms: { vd: { value: .55 }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, sunDir: { value: V3() }, sunCol: { value: new THREE.Color() }, seed: { value: 0 }, sc: { value: 1 }, up: { value: V3(0, 1, 0) }, sk: { value: new THREE.Vector4(1, 0, 1, .55) }, bs: { value: .35 } },
   vertexShader: `varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `varying vec3 vD;uniform vec3 c1,c2,c3,sunCol,sunDir,up;uniform vec4 sk;uniform float seed,bs,sc;
+  /* (0.19.6) Deep nebula, after the BinaryConstruct Skybox Editor (MIT, (c) 2026 BinaryConstruct; its layers follow Spacescape, MIT, (c) Alex Peterson):
+     gradient (Perlin) noise summed as fBm and ridged fBm, a Quilez domain warp, shelf-and-power shaping, layered. Three layers: a broad glow cloud,
+     bright ridged filaments that follow it, and dark ridged dust lanes across the band. Stars are soft round points with star colours
+     (red dwarfs to blue giants), thicker along the band like a galaxy's disc. The old value-noise cloud read as soft blobs with no structure. */
+  fragmentShader: `varying vec3 vD;uniform vec3 c1,c2,c3,sunCol,sunDir,up;uniform vec4 sk;uniform float seed,bs,sc,vd;
   float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-  float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
-  float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+  vec3 g3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx)*2.-1.;}
+  float pn(vec3 p){vec3 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.);
+    return mix(mix(mix(dot(g3(i),f),dot(g3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),mix(dot(g3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(g3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),
+               mix(mix(dot(g3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(g3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),mix(dot(g3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(g3(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z);}
+  float fbm(vec3 v,int o){float s=0.,a=1.,t=0.;for(int i=0;i<8;i++){if(i>=o)break;s+=pn(v)*a;t+=a;a*=.5;v=v*2.03+vec3(1.7,9.2,3.1);}return s/t;}
+  float rfbm(vec3 v,int o){float s=0.,a=1.,t=0.,pr=1.;for(int i=0;i<7;i++){if(i>=o)break;float n=1.-abs(pn(v));n*=n;s+=n*a*pr;pr=n;t+=a;a*=.5;v=v*2.03+vec3(4.1,2.3,7.7);}return s/t;}
+  vec3 fbm3(vec3 p){return vec3(fbm(p,4),fbm(p+vec3(123.4,567.8,901.2),4),fbm(p+vec3(314.1,159.2,653.5),4));}
+  vec3 bb(float t){return t<.5?mix(vec3(1.,.58,.34),vec3(1.,.93,.85),t*2.):mix(vec3(1.,.93,.85),vec3(.66,.79,1.),t*2.-1.);}
+  /* one star layer: a candidate per cell of a 3D grid at a random spot in it; thr sets how many shine, w their size in cells */
+  vec3 stars(vec3 d,float R,float thr,float w,float k){vec3 sp=d*R,i=floor(sp);float r=h(i+k);if(r<thr)return vec3(0.);
+    vec3 f=fract(sp)-(.3+.4*(g3(i+k*1.7)*.5+.5));float e=exp(-dot(f,f)/(w*w));float br=pow(fract(r*91.7),3.);return bb(fract(r*13.37))*e*br;}
   void main(){vec3 d=normalize(vD);vec3 p=d*2.2*sk.z+seed;
-    float q=fbm(p+fbm(p*1.3)*1.6);float r=fbm(p*2.1+vec3(q*2.));
-    float band=exp(-pow(dot(d,up)*2.2*sk.x+ (q-.5)*1.4,2.));
-    float neb=smoothstep(.35+sk.y,.95+sk.y,q)*(bs+band*.9);
-    vec3 col=mix(c1,c2,smoothstep(.3,.8,r))*neb*1.75;
-    col+=c3*smoothstep(.55,.9,fbm(p*3.3+5.))*.6*band;col+=mix(c1,c2,.5)*.045;
-    float dark=smoothstep(.5,.75,fbm(p*4.+11.));col*=1.-dark*sk.w;
-    // stars: three layers
-    vec3 sp=d*420.;float st=h(floor(sp));vec3 f1=fract(sp)-.5;float sb=step(.9965,st)*pow(fract(st*91.7),3.)*2.8*smoothstep(.5,.15,length(f1));
-    vec3 sp2=d*900.;float st2=h(floor(sp2)+3.);vec3 f2=fract(sp2)-.5;sb+=step(.9975,st2)*.9*smoothstep(.5,.2,length(f2));
-    vec3 sp3=d*160.;float st3=h(floor(sp3)+7.);vec3 f3=fract(sp3)-.5;float r3=length(f3);sb+=step(.9993,st3)*(smoothstep(.16,.0,r3)*3.+smoothstep(.45,.0,r3)*.5); // round: bright pin-point plus a soft halo
-    col+=vec3(sb)*mix(vec3(.8,.9,1.),vec3(1.,.85,.7),fract(st*13.));
+    vec3 q=p+fbm3(p*.55)*.6; /* domain warp: the cloud twists and folds instead of sitting in round puffs */
+    float n=fbm(q,7)*1.3+.5;float r=fbm(q*2.1+vec3(n*2.),5)*1.3+.5;
+    float vm=1.-vd*(1.-smoothstep(-.08,.22,fbm(p*.4+3.,3))); /* wide empty reaches of deep space between the clouds */
+    float lat=dot(d,up)*2.2*sk.x+(n-.5)*1.4;float band=exp(-lat*lat);
+    float cl=smoothstep(.42+sk.y,.98+sk.y,n)*(bs+band*.9)*vm;
+    float fil=pow(max(0.,rfbm(q*2.2+7.,6)-.55)*2.2,2.4)*smoothstep(.45+sk.y,.8+sk.y,n)*(.3+band)*vm; /* ridged filaments ride the brighter cloud */
+    vec3 col=mix(c1,c2,smoothstep(.3,.8,r))*cl*1.6;
+    col+=mix(c2,c3,.35+.4*r)*fil*1.6+mix(c2,vec3(1.,.95,.9),.45)*pow(cl,3.)*.3; /* hot cores go pale */
+    col+=c3*smoothstep(.55,.9,fbm(p*3.3+5.,5)*1.3+.5)*.5*band*vm;col+=mix(c1,c2,.5)*.045;
+    float dust=smoothstep(.55,.85,rfbm(q*1.5+19.,5));col*=1.-clamp(dust*(.3+band)*sk.w*1.3,0.,.92); /* dark lanes */
+    col+=vec3(.9,.86,.8)*band*band*.03*vm; /* unresolved starlight along the band */
+    vec3 sb=stars(d,420.,.9965-band*.0015,.3,0.)*2.8+stars(d,900.,.9972-band*.002,.34,3.)*.9;
+    sb+=stars(d,160.,.9993,.13,7.)*3.5+stars(d,160.,.9993,.42,7.)*.45; /* a few bright ones: a pin-point plus a soft halo */
+    col+=sb*(1.-clamp(dust*sk.w,0.,.7));
     float sd=max(dot(d,normalize(sunDir)),0.);col+=sunCol*(pow(sd,1400.)*8.+pow(sd,260.)*.25+pow(sd,40.)*.015);
     /* 8-bit sky (see SKY8): stored at a quarter brightness so stars and the sun keep their punch, with half a step of noise so smooth cloud cannot band */
     if(sc<1.){vec3 e=pow(max(col*sc,0.),vec3(1./2.2));e+=(h(vec3(gl_FragCoord.xy,seed))-.5)/255.;col=pow(max(e,0.),vec3(2.2));}
@@ -1407,12 +1437,13 @@ const envCam = new THREE.CubeCamera(1, 100, envSrcRT); skyScene.add(envCam);
 const pmrem = new THREE.PMREMGenerator(renderer);
 let envRT = null;
 // sky: [band axis x, y, z, band tightness, how sparse the cloud is, cloud size (under 1 = bigger shapes), dark dust, glow away from the band].
+// (0.19.6) a ninth number, how deep the empty reaches between clouds go (default .55): the nebula systems Veil and Solace keep theirs low, so they stay full of gas.
 // Colour alone left many systems looking alike, so the systems that shared a hue each get their own nebula shape as well.
 const SKY_DEF = [0, 1, 0, 1, 0, 1, .55, .35];
 function buildSky(sys, seed) {
   const u = skyMat.uniforms; u.c1.value.setRGB(...sys.neb[0]); u.c2.value.setRGB(...sys.neb[1]); u.c3.value.setRGB(...sys.neb[2]);
   u.sunDir.value.copy(sys.sun[1]).normalize(); u.sunCol.value.set(sys.sun[0]); u.seed.value = seed;
-  const k = sys.sky || SKY_DEF; u.up.value.set(k[0], k[1], k[2]).normalize(); u.sk.value.set(k[3], k[4], k[5], k[6]); u.bs.value = k[7]; // the shape of this system's nebula
+  const k = sys.sky || SKY_DEF; u.up.value.set(k[0], k[1], k[2]).normalize(); u.sk.value.set(k[3], k[4], k[5], k[6]); u.bs.value = k[7]; u.vd.value = k[8] ?? .55; // the shape of this system's nebula; k[8]: how much of the sky is left empty (0.19.6)
   u.sc.value = SKY8 ? .25 : 1; skyCam.update(renderer, skyScene); u.sc.value = 1;
   scene.background = skyRT.texture; scene.backgroundIntensity = SKY8 ? 4 : 1;
   envCam.update(renderer, skyScene);
@@ -1421,6 +1452,97 @@ function buildSky(sys, seed) {
 }
 // The reflection maker keeps a work buffer as large as its result (6 MB) between uses. It is only needed while it runs, so it goes after each use.
 function pmremTrim() { const t = pmrem._pingPongRenderTarget; if (t) t.dispose() }
+
+// ================= far worlds (0.19.6): a banded gas giant with rim glow on the skyline, for scale =================
+// Jacob, Dec 20: "deep nebula backdrop with planets, a gas giant with rim glow for scale". Systems whose own planet is not a gas giant get a big
+// one far off (about a quarter of the screen tall); the rest get a distant ice world. Each has a small moon beside it.
+// They are drawn by the main camera at full screen sharpness (the sky cube is stored at 1024 a face and would blur them), held a fixed
+// 90 km from the camera so flying never brings them closer, and drawn first with no depth, so everything in the system passes in front.
+// The shape is worked out per pixel (a ray meets a ball), so the edge stays clean at any size; the glow outside the edge is lit on the sun's side
+// and blazes where the sun is behind the limb. Noise as in the sky (Skybox Editor technique).
+const FAR_D = 90000;
+const FAR_GIANTS = [ // band colours (dark, light, storm) and air glow
+  [[[.55, .38, .24], [.86, .74, .56], [.42, .2, .12]], 0xffc48a], [[[.7, .6, .38], [.93, .86, .64], [.5, .4, .24]], 0xffe2a0],
+  [[[.16, .3, .6], [.42, .62, .88], [.1, .17, .42]], 0x6fb6ff], [[[.3, .56, .6], [.62, .86, .86], [.18, .4, .46]], 0x8cf2ff],
+  [[[.4, .24, .5], [.72, .55, .78], [.24, .13, .34]], 0xc79cff], [[[.56, .26, .15], [.86, .56, .36], [.33, .13, .09]], 0xff9468]];
+const FAR_ICE = [[[.62, .7, .76], [.86, .92, .96], [.44, .5, .58]], 0xa8dcff], FAR_MOON = [[[.36, .34, .32], [.6, .57, .53], [.22, .21, .2]], 0x000000];
+const FARM = (() => {
+  const mk = ro => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({
+      uniforms: { sunDir: { value: V3() }, sunCol: { value: new THREE.Color() }, atm: { value: new THREE.Color() }, g0: { value: new THREE.Color() }, g1: { value: new THREE.Color() }, g2: { value: new THREE.Color() }, ax: { value: V3(0, 1, 0) }, kind: { value: 0 }, rimK: { value: 1 }, seed: { value: 0 }, t: { value: 0 } },
+      vertexShader: `varying vec3 vW,vC;varying float vR;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vC=modelMatrix[3].xyz;vR=length(modelMatrix[0].xyz)/1.3;gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader: `varying vec3 vW,vC;varying float vR;uniform vec3 sunDir,sunCol,atm,g0,g1,g2,ax;uniform float kind,rimK,seed,t;
+      vec3 g3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx)*2.-1.;}
+      float pn(vec3 p){vec3 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.);
+        return mix(mix(mix(dot(g3(i),f),dot(g3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),mix(dot(g3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(g3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),
+                   mix(mix(dot(g3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(g3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),mix(dot(g3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(g3(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z);}
+      float fbm(vec3 v,int o){float s=0.,a=1.,tt=0.;for(int i=0;i<6;i++){if(i>=o)break;s+=pn(v)*a;tt+=a;a*=.5;v=v*2.03+vec3(1.7,9.2,3.1);}return s/tt;}
+      void main(){
+        /* the ball: centre and radius from the model matrix (it is a unit sphere scaled to 1.3 radii, the outer part is the glow) */
+        vec3 C=vC;float R=vR;vec3 ro=cameraPosition,rd=normalize(vW-ro),oc=ro-C;
+        float b=dot(oc,rd);vec3 cp=oc-rd*b;float dc=length(cp)/R,aa=max(fwidth(dc),1e-4)*1.2;
+        float body=1.-smoothstep(1.-aa,1.,dc);vec3 L=normalize(sunDir);vec3 col=vec3(0.);
+        if(dc<1.){vec3 N=normalize(cp-rd*sqrt(max(R*R-dot(cp,cp),0.)));
+          vec3 e1=normalize(cross(ax,vec3(.31,.17,.93))),e2=cross(ax,e1);vec3 lc=vec3(dot(N,e1),dot(N,ax),dot(N,e2));vec3 sp=lc+seed;
+          vec3 s;
+          if(kind<.5){ /* gas giant: bands bent by turbulence, fine streaks along them, a few storm ovals */
+            float w=fbm(sp*vec3(2.2,5.,2.2)+vec3(t,0.,0.),5);float la=lc.y+w*.09;
+            float b1=sin(la*15.+fbm(sp*vec3(1.,3.,1.),3)*2.5)*.5+.5,b2=sin(la*41.+w*6.)*.5+.5;
+            s=mix(g0*.85,g1*1.05,smoothstep(.25,.75,b1));s=mix(s,g2,smoothstep(.55,.95,b2)*.45);
+            s*=.82+.36*(fbm(sp*vec3(9.,60.,9.),4)*1.3+.5);
+            float st=smoothstep(.72,.8,fbm(sp*vec3(3.,7.,3.)+4.,4)*1.3+.5);s=mix(s,g1*1.2+.05,st*.6);
+          }else{ /* ice world or moon: plains, darker basins, bright ridges */
+            float hh=fbm(sp*2.4,6)*1.3+.5,rg=1.-abs(pn(sp*7.)*2.);s=mix(g2,g1,smoothstep(.25,.75,hh));s=mix(s,g0,smoothstep(.55,.7,fbm(sp*1.3+5.,4)*1.3+.5)*.5);s*=.8+.3*rg*rg;
+          }
+          float mu=max(dot(N,-rd),0.),ndl=dot(N,L);float dif=max(ndl,0.);
+          col=s*sunCol*dif*(.6+.4*pow(mu,.4))*1.1+s*.012; /* limb darkening; the night side keeps a trace of nebula light */
+          float fr=pow(1.-mu,2.4);col+=atm*fr*rimK*(.15+1.6*smoothstep(-.25,.45,ndl)); /* rim glow: the air lit along the edge */
+          col+=mix(atm,vec3(1.,.5,.25),.5)*rimK*smoothstep(-.1,.03,ndl)*(1.-smoothstep(.03,.22,ndl))*.06; /* warm terminator */
+        }
+        /* glow outside the edge: falls off over a few hundredths of a radius, brightest on the lit side, blazing when backlit */
+        float x=max(dc-1.,0.);vec3 Nl=normalize(cp);float lit=smoothstep(-.4,.5,dot(Nl,L)),fw=pow(max(dot(rd,L),0.),5.);
+        vec3 halo=mix(atm,vec3(1.,.9,.8),fw*.4)*rimK*(exp(-x*22.)*1.+exp(-x*6.)*.3)*(.08+.85*lit+2.2*fw);
+        gl_FragColor=vec4(col*body+halo*(1.-body),body);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+      depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    }));
+    m.renderOrder = ro; m.frustumCulled = false; m.visible = false; m.userData.keepGeo = 1; m.userData.dir = V3(0, 0, 1);
+    // held at FAR_D from wherever the camera is, so it sits at the edge of the sky like the stars
+    m.onBeforeRender = (r, s, c) => { m.position.setFromMatrixPosition(c.matrixWorld).addScaledVector(m.userData.dir, FAR_D); m.updateMatrixWorld(); m.material.uniforms.t.value = performance.now() / 4e6 };
+    scene.add(m); return m;
+  };
+  return [mk(-101), mk(-100)];
+})();
+function farRng(s) { return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 } }
+// Places one far body: a direction that keeps clear of the sun and of the system's own planet, near the system's plane,
+// half lit if it can be (the rim glow shows best side-on to the sun). ang is its radius in degrees.
+function farPlace(m, sys, rnd2, ang, near, nearAng) {
+  const sun = _v1.copy(sys.sun[1]).normalize(), pl = sys.planet, pd = pl ? pl.pos.clone().normalize() : null, pa = pl ? M.asin(M.min(pl.r / pl.pos.length(), .99)) * 57.3 : 0;
+  let best = null, bs = -1e9;
+  for (let i = 0; i < 80; i++) {
+    const d = near ? near.clone().applyAxisAngle(V3(rnd2() - .5, rnd2() - .5, rnd2() - .5).cross(near).normalize(), (nearAng + ang + 2 + rnd2() * 3) / 57.3) : V3(rnd2() * 2 - 1, (rnd2() * 2 - 1) * .4, rnd2() * 2 - 1).normalize();
+    const sa = M.acos(clamp(d.dot(sun), -1, 1)) * 57.3; let sc = -M.abs(sa - 95) - M.abs(d.y) * 40;
+    if (sa < ang + 30) sc -= 1000;
+    if (pd) { const pa2 = M.acos(clamp(d.dot(pd), -1, 1)) * 57.3; if (pa2 < pa + ang + 12) sc -= 1000 }
+    if (near) sc = -M.abs(d.y - near.y) * 50 + (sa < ang + 20 ? -1000 : 0) - (pd && M.acos(clamp(d.dot(pd), -1, 1)) * 57.3 < pa + ang + 6 ? 1000 : 0);
+    if (sc > bs) { bs = sc; best = d }
+  }
+  m.userData.dir.copy(best); m.scale.setScalar(FAR_D * M.sin(ang / 57.3) * 1.3); return best;
+}
+function farPaint(m, pal, kind, rimK, sys, seed, ax) {
+  const u = m.material.uniforms; u.g0.value.setRGB(...pal[0][0]); u.g1.value.setRGB(...pal[0][1]); u.g2.value.setRGB(...pal[0][2]); u.atm.value.set(pal[1]);
+  u.kind.value = kind; u.rimK.value = rimK; u.seed.value = seed; u.sunDir.value.copy(sys.sun[1]).normalize(); u.sunCol.value.set(sys.sun[0]); u.ax.value.copy(ax).normalize(); m.visible = true;
+}
+function buildFar(sys, id, seed) {
+  const r2 = farRng(M.floor(seed * 1000) + 7), giant = (PL_KIND[id] ?? 0) !== 0 && !!sys.planet || !sys.planet;
+  const ang = giant ? 9 + r2() * 4 : 2.6 + r2() * 1.2, d0 = farPlace(FARM[0], sys, r2, ang, null);
+  farPaint(FARM[0], giant ? FAR_GIANTS[M.floor(r2() * FAR_GIANTS.length)] : FAR_ICE, giant ? 0 : 1, giant ? 1 : .55, sys, seed * 3.1, V3(r2() * .5 - .25, 1, r2() * .5 - .25));
+  farPlace(FARM[1], sys, r2, giant ? .7 + r2() * .5 : .5 + r2() * .3, d0.clone(), ang);
+  farPaint(FARM[1], FAR_MOON, 1, .15, sys, seed * 5.7 + 2, V3(0, 1, 0));
+}
+function farHide() { for (const m of FARM) m.visible = false }
 
 // ================= reusable materials =================
 let MAT = {};
@@ -1682,8 +1804,13 @@ function rkNoise(x, y, z) {
   const l = (a, b, t) => a + (b - a) * t, h = (a, b, c) => rkHash(ix + a, iy + b, iz + c);
   return l(l(l(h(0, 0, 0), h(1, 0, 0), u), l(h(0, 1, 0), h(1, 1, 0), u), v), l(l(h(0, 0, 1), h(1, 0, 1), u), l(h(0, 1, 1), h(1, 1, 1), u), v), w) * 2 - 1;
 }
+// (0.19.6) rim-lit asteroids (Jacob, Dec 20: "one key light plus edge highlight"): the sun stays the one key light, and a thin edge of its
+// colour catches the rocks' outlines on the sun's side, running right round the edge when the sun is behind the rock, so the field reads as
+// shapes against the nebula instead of dark blots. A faint touch of the nebula colour on the shadow side keeps those edges from vanishing.
+const RK_SUN = { value: V3(0, 1, 0) }, RK_SUNC = { value: new THREE.Color(1, 1, 1) };
 function rockShade(m) { // the triplanar stone surface; also used by Lumen's ice, which tints it
   m.onBeforeCompile = sh => {
+    sh.uniforms.rkSun = RK_SUN; sh.uniforms.rkSunC = RK_SUNC; sh.uniforms.rkRim = RIM;
     sh.uniforms.rkC = { value: TEX.rock_c }; sh.uniforms.rkH = { value: TEX.rock_h }; sh.uniforms.rkK = { value: TEX.rock_k };
     sh.vertexShader = 'varying vec3 vRkP; varying vec3 vRkN;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       float rkS = 1.;
@@ -1691,7 +1818,7 @@ function rockShade(m) { // the triplanar stone surface; also used by Lumen's ice
         rkS = length(instanceMatrix[0].xyz);
       #endif
       vRkP = position * rkS / 55.; vRkN = normal;`);
-    sh.fragmentShader = 'uniform sampler2D rkC; uniform sampler2D rkH; uniform sampler2D rkK; varying vec3 vRkP; varying vec3 vRkN;\n'
+    sh.fragmentShader = 'uniform sampler2D rkC; uniform sampler2D rkH; uniform sampler2D rkK; uniform vec3 rkSun, rkSunC, rkRim; varying vec3 vRkP; varying vec3 vRkN;\n'
       + `vec3 rkBump(vec3 sp, vec3 sn, vec2 dH, float fd) { vec3 sx = normalize(dFdx(sp)), sy = normalize(dFdy(sp)), r1 = cross(sy, sn), r2 = cross(sn, sx); float det = dot(sx, r1) * fd; vec3 g = sign(det) * (dH.x * r1 + dH.y * r2); return normalize(abs(det) * sn - g); }\n`
       + sh.fragmentShader.replace('#include <map_fragment>', `
       vec3 rkW = pow(abs(normalize(vRkN)), vec3(4.)); rkW /= rkW.x + rkW.y + rkW.z;
@@ -1708,7 +1835,11 @@ function rockShade(m) { // the triplanar stone surface; also used by Lumen's ice
       rkHt = rkHt * .25 + smoothstep(.3, .75, rkCk) * .9;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       vec2 rkD = vec2(dFdx(rkHt), dFdy(rkHt)); rkD *= 1.3 / (1. + 18. * length(rkD)); /* soft at grazing angles: no sparkle on the edges */
-      normal = rkBump(-vViewPosition, normal, rkD, faceDirection);`);
+      normal = rkBump(-vViewPosition, normal, rkD, faceDirection);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      { vec3 rkV = normalize(vViewPosition); float rkE = pow(1. - clamp(dot(normal, rkV), 0., 1.), 3.);
+        vec3 rkL = normalize((viewMatrix * vec4(rkSun, 0.)).xyz); float rkSide = smoothstep(-.15, .6, dot(normal, rkL)), rkBack = pow(clamp(dot(-rkV, rkL), 0., 1.), 2.);
+        totalEmissiveRadiance += rkSunC * rkE * (rkSide * .75 + rkBack * 2.) * mix(vec3(1.), diffuseColor.rgb * 1.8, .35) + rkRim * rkE * (1. - rkSide) * .12; }`);
   };
   m.customProgramCacheKey = () => 'rock'; return m;
 }
@@ -1858,7 +1989,7 @@ function buildPlanet(p, sys, id) {
       float ndl=dot(N,L);float day=smoothstep(-.14,.32,ndl);float dif=max(ndl,0.)*.9+day*.1;
       vec3 col=mix(a.rgb,vec3(.86,.88,.92),cloud*.8);vec3 lit=col*sunCol*dif*.95;
       vec3 H=normalize(L+V);lit+=sunCol*pow(max(dot(N,H),0.),80.)*a.a*(1.-cloud)*1.5*day;
-      float fr=pow(1.-max(dot(N,V),0.),3.);lit+=atm*fr*(.1+1.2*day);
+      float fr=pow(1.-max(dot(N,V),0.),3.);lit+=atm*fr*(kind<.5?.2+2.*day:.1+1.2*day); /* (0.19.6) gas giants: a stronger rim glow */
       float term=smoothstep(-.14,.04,ndl)*(1.-smoothstep(.04,.3,ndl));lit+=mix(atm,vec3(1.,.42,.18),.6)*term*.1;
       lit+=glow*b.g*(kind>2.5?1.25:(1.-day)*(1.-cloud*.85)*.8);lit+=col*.015;
       gl_FragColor=vec4(lit,1.);
@@ -1907,9 +2038,9 @@ function clearWorld() {
 function buildSystem(id) {
   clearWorld();
   const sys = SYS[id];
-  buildSky(sys, ({ haven: 1.3, cinder: 7.7, front: 3.1, veil: 12.4, tarsis: 4.6, aurora: 9.2, hollow: 15.8, drift: 21.3, meridian: 2.6, lumen: 18.4, bastion: 5.9, tarn: 10.7, scorch: 13.3, ashgate: 24.1, solace: 6.8, rift: 27.5, halcyon: 8.4, corona: 16.9, brink: 11.6, pale: 19.7, gloam: 22.6, harrow: 14.5, vigil: 25.8, lantern: 20.2 })[id] ?? ([...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 29 + .5));
+  const sd = ({ haven: 1.3, cinder: 7.7, front: 3.1, veil: 12.4, tarsis: 4.6, aurora: 9.2, hollow: 15.8, drift: 21.3, meridian: 2.6, lumen: 18.4, bastion: 5.9, tarn: 10.7, scorch: 13.3, ashgate: 24.1, solace: 6.8, rift: 27.5, halcyon: 8.4, corona: 16.9, brink: 11.6, pale: 19.7, gloam: 22.6, harrow: 14.5, vigil: 25.8, lantern: 20.2 })[id] ?? ([...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 29 + .5); buildSky(sys, sd); buildFar(sys, id, sd);
   if (!SUN) { SUN = new THREE.DirectionalLight(0xffffff, 3); scene.add(SUN, SUN.target); HEMI = new THREE.HemisphereLight(0xffffff, 0x000000, 1.35); scene.add(HEMI) }
-  SUN.color.set(sys.sun[0]); SUN.position.copy(sys.sun[1]).normalize().multiplyScalar(1000); SUN.intensity = 3.2;
+  SUN.color.set(sys.sun[0]); SUN.position.copy(sys.sun[1]).normalize().multiplyScalar(1000); SUN.intensity = 3.2; RK_SUN.value.copy(sys.sun[1]).normalize(); RK_SUNC.value.set(sys.sun[0]);
   RIM.value.setRGB(...sys.neb[1]).lerp(new THREE.Color(.6, .8, 1), .4);
   HEMI.color.set(sys.amb).lerp(new THREE.Color(0xffffff), .35); HEMI.groundColor.set(sys.neb[1][0] * 80 << 16 | sys.neb[1][1] * 80 << 8 | sys.neb[1][2] * 80);
   if (!FILL) { FILL = new THREE.DirectionalLight(0xbfd8ff, 1.3); cam.add(FILL); FILL.position.set(0, 2, 1); FILL.target.position.set(0, 0, -10); cam.add(FILL.target) }
@@ -2001,7 +2132,7 @@ function shipMat(tex, det = .16, cap = 0) {
   // hull detail: a tiled plating texture projected onto the model from three sides (no UVs needed), used as
   // fine bump, a little colour variation and roughness, so the flat palette paint reads as panelled metal
   m.onBeforeCompile = sh => {
-    sh.uniforms.rimCol = RIM; sh.uniforms.detTex = { value: TEX.plates_c }; sh.uniforms.detScale = { value: det }; sh.uniforms.detAmp = { value: cap ? .1 : .35 }; sh.uniforms.rimK = { value: cap ? .1 : 0 }; // (Dec 13) fighters: no blue rim (it tinted every Quaternius ship blue; the Sketchfab ships never had it). The rest of 0.12.2's
+    sh.uniforms.rimCol = RIM; sh.uniforms.detTex = { value: TEX.plates_c }; sh.uniforms.detScale = { value: det }; sh.uniforms.detAmp = { value: cap ? .1 : .15 }; /* (Dec 21, ship finish pass, second half, one change: Jacob, "graphics textures need to be finished") fighter plating bump .35 to .15: at .35 the projected plating read as grainy stone on the Quaternius hulls next to the smooth Sketchfab ships; .15 keeps the panels and loses the grit (renders compared at .35, .15, .06). Only the bump changed: paint, gloss and plating size are as before */ sh.uniforms.rimK = { value: cap ? .1 : 0 }; // (Dec 13) fighters: no blue rim (it tinted every Quaternius ship blue; the Sketchfab ships never had it). The rest of 0.12.2's
     // shading is kept as it was: the 0.12.3 rework of gloss, bumps and plating made hulls shimmer in squares under lights and was taken back out
     sh.vertexShader = 'varying vec3 vOP; varying vec3 vON;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOP = position; vON = normal;');
     sh.fragmentShader = 'uniform vec3 rimCol; uniform sampler2D detTex; uniform float detScale, detAmp, rimK; varying vec3 vOP; varying vec3 vON;\n' +
@@ -2151,12 +2282,13 @@ function fly(s, pitch, yaw, roll, thr, boost, dt, levelUp) {
   if (s.cruise > 0) want = s.cruiseSpd;
   s.spd += (want - s.spd) * (1 - M.exp(-dt * (want > s.spd ? (s.cruise > 0 ? .9 : s.boosting && s.player ? 4.2 : 1.1) : s.player && s.spd > top * 1.05 && s.cruise <= 0 ? 2.2 : 1.4)));
   const fw = fwdOf(s, _v3);
+  if (s.player && GAME.plFall) { planetFallStep(s, dt); return } /* caught by a planet: gravity owns the ship (f_game.js) */
   // drift: velocity chases the nose
   s.vel.lerp(_v2.copy(fw).multiplyScalar(s.spd), 1 - M.exp(-dt * 2.1));
   // (Dec 11) planets are solid. Nothing used to stop a ship flying into one and out the far side. In a band just above the air (1.06 to 1.12 planet radii from the centre)
   // the ship's speed toward the ground is bled away, all of it at the bottom of the band, so every ship levels off and skims along the top of the air instead.
   const pl = CUR && CUR.sys && CUR.sys.planet;
-  if (pl) {
+  if (pl && !s.player) { /* (Dec 20) the player is no longer held up: flying too low now ends in a fall (updPlanet in f_game.js) */
     const d = s.pos.distanceTo(pl.pos), top = pl.r * PL_TOP;
     if (d < top && d > 1) {
       const lo = pl.r * PL_FLOOR, k = M.min(1, (top - d) / (top - lo)); _v2.copy(s.pos).sub(pl.pos).divideScalar(d);
@@ -2464,6 +2596,7 @@ function emit(p, v, life, s0, s1, c, a = 1, drag = 0, kind = 0) {
   P.life[i] = P.max[i] = life; P.s0[i] = s0; P.s1[i] = s1; P.r[i] = c[0]; P.g[i] = c[1]; P.b[i] = c[2]; P.a[i] = a; P.drag[i] = drag; P.k[i] = kind; P.rot[i] = kind ? M.random() * TAU : 0; P.spin[i] = kind ? rnd(-.5, .5) : 0;
 }
 function updParticles(dt) {
+  updEjecta(dt);
   let i = 0;
   while (i < P.n) {
     P.life[i] -= dt;
@@ -2667,16 +2800,18 @@ function vShellMat(c, edge) {
     fragmentShader: `uniform float a;uniform vec3 c;varying vec3 vN,vV;void main(){float f=max(1.-abs(dot(vN,vV)),0.);float rim=pow(f,${edge.toFixed(1)})*1.7+pow(f,2.)*.1;gl_FragColor=vec4(c*rim*a,rim*a);}` });
 }
 const VOL_POOL = []; // reused, never disposed: no shader recompiles mid-fight
+function volMake() {
+  const shell = new THREE.Mesh(vShellGeo, vShellMat([1.7, .85, .35], 6)); shell.frustumCulled = false; scene.add(shell);
+  const heat = new THREE.Mesh(vShellGeo, vShellMat([1.4, .35, .1], 2.5)); heat.frustumCulled = false; scene.add(heat); // slower hot wave behind the shock
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: vGlowTex, color: new THREE.Color(6, 3.6, 2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); scene.add(core);
+  const w = { shell, heat, core }; VOL_POOL.push(w); return w;
+}
+/* (Dec 20) the whole pool is built at load, parked far off and drawn at zero strength, so its shaders compile with the rest of the scene
+   instead of stalling the frame of the first warship blast that uses one */
+for (let i = 0; i < 4; i++) { const w = volMake(); w.shell.material.uniforms.a.value = 0; w.heat.material.uniforms.a.value = 0; w.core.material.opacity = 0; for (const o of [w.shell, w.heat, w.core]) o.position.set(0, -1e7, 0) }
 function volShock(p, R) {
   let w = VOL_POOL.find(x => !x.on);
-  if (!w) {
-    if (VOL_POOL.length >= 4) { w = VSW.shift(); } else {
-      const shell = new THREE.Mesh(vShellGeo, vShellMat([1.7, .85, .35], 6)); shell.frustumCulled = false; scene.add(shell);
-      const heat = new THREE.Mesh(vShellGeo, vShellMat([1.4, .35, .1], 2.5)); heat.frustumCulled = false; scene.add(heat); // slower hot wave behind the shock
-      const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: vGlowTex, color: new THREE.Color(6, 3.6, 2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); scene.add(core);
-      w = { shell, heat, core }; VOL_POOL.push(w);
-    }
-  }
+  if (!w) w = VOL_POOL.length >= 4 ? VSW.shift() : volMake();
   w.on = true; w.t = 0; w.R = R; for (const o of [w.shell, w.heat, w.core]) { o.position.copy(p); o.scale.setScalar(1); o.visible = true }
   VSW.push(w);
 }
@@ -2693,6 +2828,29 @@ function updVol(dt) {
     w.core.material.color.setRGB(6, 3.6 - M.min(2.4, ct * 6), 2 - M.min(1.8, ct * 5));
     if (u > 1.15 && hu > 1 && ct > .9) { w.shell.visible = w.heat.visible = w.core.visible = false; w.on = false; VSW.splice(i, 1) }
   }
+}
+/* ================= warship-scale blasts (Jacob, Dec 20: "more dynamic and epic space explosion. It was good at one point but it changed") =================
+   A warship blast is built in layers instead of a scaled-up fighter boom (whose grey smoke puffs, blown up to warship size, read as flat
+   grey discs): a white-hot core, fire in mixed oranges and deep reds that cools as it rolls out, dark soot that rolls out behind it and
+   hangs, fast spark streaks, burning streamers flung clear, and the travelling shock shell. R is the fireball radius in metres. */
+const EJ = [];
+function bigBlast(p, R, opt = {}) {
+  const n = opt.n || 1;
+  for (let i = 0; i < 2; i++) emit(p, null, .22 + i * .2, R * (.3 + .25 * i), R * (1.1 + .5 * i), [3, 2.6, 2.1], 1);
+  for (let i = 0; i < 14 * n; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(); const hot = M.random(); const c = hot < .3 ? [1.35, .82, .4] : hot < .7 ? [1.15, .48, .17] : [.8, .22, .07];
+    emit(_pv2.copy(p).addScaledVector(_pv, R * rnd(0, .35)), _pv.clone().multiplyScalar(R * rnd(.35, 1.1)), rnd(.9, 1.9), R * rnd(.22, .4), R * rnd(.75, 1.15), c, 1, 1.5, FIRE()) }
+  for (let i = 0; i < 8 * n; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize();
+    emit(_pv2.copy(p).addScaledVector(_pv, R * rnd(.2, .6)), _pv.clone().multiplyScalar(R * rnd(.15, .45)), rnd(2.6, 4.4), R * rnd(.3, .5), R * rnd(1.2, 1.8), [.06, .052, .048], .8, .7, SMOKE()) }
+  for (let i = 0; i < 26 * n; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(R * rnd(1.8, 4.5)); emit(p, _pv, rnd(.45, 1.1), R * .035, R * .01, [1.9, 1.3, .7], 1, .35) }
+  for (let i = 0; i < (opt.ej || 0); i++) { const v = V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(R * rnd(.9, 2.2)); if (opt.vel) v.add(opt.vel); EJ.push({ p: p.clone(), v, t: 0, T: rnd(1.4, 2.8), s: R * rnd(.08, .14), acc: 0 }) }
+  if (EJ.length > 80) EJ.splice(0, EJ.length - 80);
+  if (opt.shock !== false) volShock(p, R * (opt.shock || 1.5));
+}
+/* burning streamers: a chunk thrown out of the blast, leaving a fire trail that cools to smoke and dies out */
+function updEjecta(dt) {
+  for (let i = EJ.length - 1; i >= 0; i--) { const e = EJ[i]; e.t += dt; if (e.t >= e.T) { EJ.splice(i, 1); continue }
+    e.v.multiplyScalar(M.exp(-dt * .35)); e.p.addScaledVector(e.v, dt); const k = 1 - e.t / e.T; e.acc += dt * 45;
+    while (e.acc >= 1) { e.acc--; emit(e.p, _pv.copy(e.v).multiplyScalar(.08), rnd(.5, .9) * (.5 + k), e.s * (.5 + k), e.s * (1.4 + 1.6 * k), k > .45 ? [1.5, .75 + .3 * k, .3] : [.12, .1, .09], k > .45 ? 1 : .5, 1, k > .45 ? FIRE() : SMOKE()) } }
 }
 // damaged ships trail smoke and fire
 function damageFx(s, dt) {
@@ -3153,10 +3311,10 @@ function capSectionBlast(c, k) {
   const p = c.parts.find(p => p.alive && p.kind !== 'reactor'), off = p ? p.off.clone() : V3(rnd(-.4, .4) * c.w, rnd(-.25, .45) * c.h, rnd(-.48, .48) * c.L);
   if (p) { p.alive = false; if (p.obj) p.obj.visible = false }
   capWorld(c, off, _v1); const at = _v1.clone(), sz = 9 + 7 * k;
-  boom(at, sz, false); emit(at, null, .3, 60 * sz, 140 * sz, [2.2, 1.8, 1.3], .9); // a big blast and its flash
+  bigBlast(at, c.L * (.1 + .08 * k), { ej: 3 + (k * 4 | 0), shock: 1.7 }); /* (Dec 20) layered warship blast (d_fx.js) in place of a scaled fighter boom */
   sfx('bigboom', .8, rnd(.7, .9), at, .08); if (M.random() < .5) setTimeout(() => sfx('breakup', .5, rnd(.8, 1.1), at), 300);
   const out = off.clone(); out.z *= .3; out.normalize(); // vent roughly out of the hull's side
-  c.vents.push({ off, dir: out, t: rnd(3, 5), s: .8 + .8 * k });
+  c.vents.push({ off, dir: out, t: rnd(4.5, 7), s: 1.3 + 1.3 * k }); /* (Dec 20) wounds vent bigger and longer */
   // burning hull plating thrown clear
   for (let i = 0; i < 8; i++) { const v = _v2.copy(out).applyQuaternion(c.q).multiplyScalar(rnd(40, 120)).add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(40)); if (DEBS.length >= DEB_N) DEBS.shift(); DEBS.push({ p: at.clone(), v: v.clone(), q: new THREE.Quaternion().random(), w: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(rnd(.5, 2)), s: rnd(3, 10), burn: rnd(3, 7), t: 0 }) }
   const L = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; L.l.position.copy(at); L.l.intensity = 9000; L.l.distance = 2500; L.t = 1.2;
@@ -3652,7 +3810,12 @@ function updBeamPart(c, pt, dt) {
   }
   if (pt.state === 'charge') {
     pt.st -= dt; const k = 1 - pt.st / (pt.big ? 2.4 : 1.3);
-    pt.spr.position.copy(muz); pt.spr.scale.setScalar(M.max(pt.big ? 70 : 26, muz.distanceTo(cam.position) * .03) * (.3 + k) * (.85 + .3 * M.random())); pt.spr.material.opacity = .6 + .4 * k;
+    pt.spr.position.copy(muz); { /* (Jacob, Dec 20: "so many light effects going off that don't look right on the items in the distance") the charge glow
+      used to grow with distance (3% of it, so a gun 3 km off lit a 90 m ball) and flicker at random every frame. Now it keeps its real size and a
+      steady shimmer, and fades past 1.2 km; only a gun charging at you keeps the old big, close-up glow, since that one is your warning. */
+      const dc = muz.distanceTo(cam.position), atMe = pt.tgt && pt.tgt.player, base = pt.big ? 70 : 26;
+      pt.spr.scale.setScalar((atMe ? M.max(base, dc * .03) : base) * (.3 + k) * (.94 + .06 * M.sin(performance.now() / 70)));
+      pt.spr.material.opacity = (.6 + .4 * k) * (atMe ? 1 : 1 - .8 * clamp((dc - 1200) / 2800, 0, 1)) }
     if (pt.tgt && pt.tgt.player && aimN < 12) { const T = pt.tgt.pos; aimBuf.set([muz.x, muz.y, muz.z, T.x, T.y, T.z], aimN * 6); aimN++; pt.lockAt = muz.clone() }
     if (M.random() < dt * 25) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(-(pt.big ? 40 : 18)); emit(_bB.copy(muz).addScaledVector(_pv, -1), _pv, .5, pt.big ? 3 : 1.5, .2, [pt.col[0] * 2, pt.col[1] * 2, pt.col[2] * 2], 1) }
     if (pt.tgt && pt.tgt.player) { HUDS.beamWarn = M.max(HUDS.beamWarn || 0, .3); HUDS.beamFrom = muz.clone() }
@@ -3796,7 +3959,7 @@ function capBreak(c) {
   const p = c.pos.clone(), fw = V3(0, 0, 1).applyQuaternion(c.q), up = V3(0, 1, 0).applyQuaternion(c.q), cut = rnd(-.15, .2) * c.L;
   // flash, shockwave shell, sound
   boom(p, 14, false); emit(p, null, .7, c.L * .7, c.L * 2.4, [3, 2.6, 2.2], 1); emit(p, null, 1.6, c.L * .4, c.L * 1.4, [2.4, 1.1, .4], 1);
-  sfx('capboom', 1, 1); HUDS.white = M.max(HUDS.white || 0, clamp(1.4 - p.distanceTo(cam.position) / 5000, .25, 1));
+  sfx('capboom', 1, 1); HUDS.white = M.max(HUDS.white || 0, clamp(.75 - p.distanceTo(cam.position) / 9000, .12, .5)); /* (Dec 20) was up to a full white-out for half a second, hiding the blast itself */
   addTrauma(clamp(1.2 - p.distanceTo(cam.position) / 6000, .3, 1));
   const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), fsShellMat.clone()); shell.position.copy(p); shell.visible = false; scene.add(shell); // (Jacob, Dec 13: "I thought I saw the shield over the broken pieces") the sphere still sizes the shockwave's reach; the flat ring is what you see
   // two burning halves, cut where the hull gave way, drifting apart and tumbling
@@ -3818,13 +3981,17 @@ function capBreak(c) {
   }
   // salvage in the wreckage
   if (c.team === 1 && GAME.mode !== 'title') for (let i = 0; i < 5; i++) { const o = dropPod(_v1.copy(p).add(V3(rnd(-1, 1) * c.w, rnd(-1, 1) * c.h, rnd(-1, 1) * c.L * .4)), 'box', { name: 'Warship Salvage', items: rollBox('cap', 6 + M.floor(M.random() * 5)) }); o.life = 240; o.v.multiplyScalar(.3) }
-  WRECKS.push({ halves, shell, p, t: 0, hitSet: new Set(), L: c.L, team: c.team, fw, R: capBlastR(c) });
+  WRECKS.push({ halves, shell, p, t: 0, hitSet: new Set(), L: c.L, team: c.team, fw, R: capBlastR(c), pops: [.5, .9, 1.4, 1.8, 2.4, 2.9, 3.6, 4.4].map(t => [t, M.random() < .5 ? 0 : 1, V3(rnd(-.3, .3) * c.w, rnd(-.3, .3) * c.h, rnd(-.25, .25) * c.L)]) }); /* (Dec 20) aftershocks on the halves */
   // the reactor blast: every fighter inside it is destroyed outright (either side); you take a beating scaled by how close you were
   for (const s of [...SHIPS_LIVE]) { if (!s.alive || s.vcap) continue; const d = s.pos.distanceTo(p); if (d > capBlastR(c)) continue; if (s.player) { damageShip(s, (s.shMax + s.hpMax) * (1.15 - .75 * d / capBlastR(c)), null, s.pos); addTrauma(1) } else killShip(s, null) }
   // the epic part: one huge rolling fireball from a handful of giant puffs (not hundreds of little ones), a white-hot core, and a flat ring
   const BR = capBlastR(c);
-  for (let i = 0; i < 12; i++) { _ws.set(rnd(-1, 1), rnd(-.6, .6), rnd(-1, 1)).normalize(); _v1.copy(p).addScaledVector(_ws, BR * rnd(.05, .25)); emit(_v1, _ws.multiplyScalar(BR * rnd(.06, .14)), rnd(2.8, 3.8), BR * rnd(.6, .8), BR * rnd(1.5, 1.9), [1.5, .85, .4], 1, .45, FIRE()) }
-  for (let i = 0; i < 3; i++) emit(p, null, 1.2 + i * .5, BR * (.8 + i * .3), BR * (1.8 + i * .6), [2.6, 2.2, 1.7], .9 - i * .2);
+  /* (Dec 20) it used to be one even orange cloud. Now: a white-hot core, fire in mixed colours that cools as it rolls, dark soot rolling out
+     behind, spark streaks, dozens of burning streamers, the shock shell, then the two halves keep blowing apart for a few seconds */
+  for (let i = 0; i < 14; i++) { _ws.set(rnd(-1, 1), rnd(-.6, .6), rnd(-1, 1)).normalize(); _v1.copy(p).addScaledVector(_ws, BR * rnd(.05, .25)); const h = M.random(); emit(_v1, _ws.multiplyScalar(BR * rnd(.06, .16)), rnd(2.6, 4), BR * rnd(.45, .7), BR * rnd(1.3, 1.8), h < .25 ? [1.3, .8, .38] : h < .65 ? [1.1, .46, .16] : [.78, .2, .07], 1, .45, FIRE()) }
+  for (let i = 0; i < 12; i++) { _ws.set(rnd(-1, 1), rnd(-.6, .6), rnd(-1, 1)).normalize(); _v1.copy(p).addScaledVector(_ws, BR * rnd(.3, .6)); emit(_v1, _ws.multiplyScalar(BR * rnd(.08, .2)), rnd(5, 8), BR * rnd(.4, .6), BR * rnd(1.6, 2.4), [.055, .048, .045], .75, .3, SMOKE()) }
+  for (let i = 0; i < 2; i++) emit(p, null, .7 + i * .5, BR * (.45 + i * .25), BR * (1.1 + i * .4), [2.4, 1.9, 1.4], .75 - i * .25);
+  bigBlast(p, BR * .35, { n: 2, ej: 36, shock: 3.6 });
   { const rg = new THREE.Mesh(CAP_RING_GEO, CAP_RING_MAT.clone()); // a copy shares the compiled shader
     rg.position.copy(p); rg.quaternion.setFromUnitVectors(V3(0, 0, 1), up.clone().applyAxisAngle(fw, rnd(-.25, .25))); rg.frustumCulled = false; scene.add(rg); WRECKS[WRECKS.length - 1].ring = rg }
   setTimeout(() => sfx('breakup', .8, .8, p), 900);
@@ -3833,6 +4000,7 @@ const _wq = new THREE.Quaternion(), _wm = new THREE.Matrix4(), _ws = V3();
 function updWrecks(dt) {
   for (let i = WRECKS.length - 1; i >= 0; i--) {
     const W = WRECKS[i]; W.t += dt;
+    while (W.pops && W.pops.length && W.t >= W.pops[0][0]) { const [, hi, o] = W.pops.shift(), h = W.halves[hi]; if (h) { const at = h.g.position.clone().add(o); bigBlast(at, W.L * rnd(.06, .1), { ej: 3, vel: h.v, shock: 1.3 }); sfx('bigboom', .55, rnd(.75, .95), at, .1) } }
     // shockwave: a glowing shell racing outward; ships it passes are battered and thrown
     if (W.shell) {
       const R = (W.R || W.L * 1.9) * 1.25 * (1 - M.exp(-W.t * 1.1)); W.shell.scale.setScalar(R); W.shell.material.uniforms.uA.value = M.max(0, 1 - W.t / 3.2);
@@ -4438,72 +4606,63 @@ function tailBurst(f, P) {
 }
 
 // ================= visible upgrades =================
-// (Jacob, Dec 13: "can blender enhance the upgrades") every upgrade level now shows on the ship. The parts are a small kit built in Blender
-// (models/ship_kit.glb): barrel shrouds and a twin heavy cannon (Laser Cannons), pylons and missiles (Missile Rack), bolted armour plates
-// (Armour Plating), nozzle collars and booster pods (Engines), glowing emitters (Shield Generator) and belly pods (Cargo Hold).
-// Each part is seated where a ray finds the real hull, so it fits all 17 ships, and the painted parts take the ship's own main colour.
-const _krc = new THREE.Raycaster(), _kInv = new THREE.Matrix4();
+/* (Jacob, Dec 20: "just a bunch of blocks and floating gun assets that don't look good") the home-made Blender kit and its ray-cast
+   placement are gone. Upgrades now show as real Sketchfab models (models/ship_parts.glb, credited in CREDITS.md, all CC BY), each seated at a spot picked by hand for that ship in Blender. Jacob approved the Lancer
+   style frame on Dec 20 and the rollout to every player ship the same day.
+   Spots are in the ship model's own file units (measured on the model in Blender, glTF axes: +z toward the nose), mirrored left/right,
+   and the parts are hung on the model itself so they keep any turn the model carries. len is the model's nose-to-tail length. */
+/* the old kit file stays loaded only for the Imperial capital ship's engine collars (e_cap.js) */
 function kitPart(name) { const src = MODELS.ship_kit && MODELS.ship_kit.getObjectByName(name); return src ? src.clone(true) : null }
+/* Dec 20 rollout: the other 16 ships' spots were found by a Blender script (widest wing station, hull surface under and over it,
+   spine and belly), checked in renders and fixed by hand where needed (Wraith plates, Reaper missiles). cx: hull centre for mirroring.
+   eng: [x, y, z, nozzle diameter as a fraction of len]. */
+/* (Jacob, Dec 20, on the Striker: "what are all these chunky things on this ship?") the automatic spots made oversized, chunky parts on other
+   ships, so only ships checked one by one in the game show parts; the rest keep their spots below, switched off until each is checked. */
+/* (Jacob, Dec 21: "Ship upgrades ... need to be finished") every player ship shows its parts again. Spots re-found Dec 21 by seating each
+   part against the hull in the game itself: a ray from below finds the underside of the wing, and a spot is only kept where the hull runs
+   flat over the whole part and on both sides of it, so nothing floats. Gun pods at 22-45% of the half span, missiles at 55-85% (the
+   Zenith's under the hull, not on its ring). Engine nozzles sit at the engine glow, set three quarters into the engine so only the lip shows.
+   Each ship was checked in renders from four sides. The Wraith keeps its flat stealth vents (no nozzles). */
+const PARTS_ON = ['Lancer', 'Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Corsair', 'Delta', 'Reaper', 'Wraith', 'Northstar', 'Insurgent'];
+const PART_MOUNTS = {
+  Lancer: { len: .2536, gun: [.0186, -.006, .0427], mis: [.0406, -.0059, .0453], eng: [[.0098, -.0012, -.0891, .04], [-.0098, -.0012, -.0891, .04]],
+    arm: [.022, .0038, .0375], armN: [.31, .92, -.235], shd: [0, .0039, -.0181], cargo: [0, -.0036, -.008] },
+  Bob: { len: 5.6123, cx: 0, gun: [1.6804, -0.62998, -0.27643], mis: [3.6758, -0.33189, -0.70483], eng: [[1.0502, -0.16185, -1.225, 0.1871], [-1.0502, -0.16185, -1.225, 0.1871]] },
+  Challenger: { len: 10.18, cx: 0, gun: [1.1552, -0.66912, 2.0077], mis: [3.0194, -0.16695, -1.8235], eng: [[0, 0.53847, -2.7143, 0.1444]] },
+  Corsair: { len: 11.874, cx: 0.00511, gun: [1.0207, -0.14524, 0.62524], mis: [1.9922, 0.14975, -0.38013], eng: [[0.29949, 0.57881, -5.5622, 0.0248], [-0.28927, 0.57881, -5.5504, 0.0248], [0.29949, -0.53464, -5.5622, 0.0248], [-0.28927, -0.53464, -5.5504, 0.0248]] },
+  Delta: { len: 3.0498, cx: 0, gun: [0.25359, 0.12033, 0.16552], mis: [0.65746, 0.24925, -0.52475], eng: [[0.18785, 0.42332, -1.2462, 0.0554], [-0.18785, 0.42332, -1.2462, 0.0554], [0.61989, 0.49258, -1.196, 0.0493], [-0.61989, 0.49258, -1.196, 0.0493], [0.7326, 0.31942, -1.199, 0.0493], [-0.7326, 0.31942, -1.199, 0.0493]] },
+  Dispatcher: { len: 10.263, cx: 0, gun: [1.0911, -0.41405, -0.67655], mis: [1.5325, -1.0433, 2.3887], eng: [[0.29423, -0.12566, -1.8674, 0.043], [-0.29423, -0.12566, -1.8674, 0.043]] },
+  Executioner: { len: 9.2022, cx: 0, gun: [1.353, -0.38679, 1.5722], mis: [3.5077, -0.51721, -1.6608], eng: [[1.0022, 0.14883, -2.6531, 0.1089], [-1.0022, 0.14883, -2.6531, 0.1089], [4.6102, 0.20424, -2.8556, 0.098], [-4.6102, 0.20424, -2.8556, 0.098]] },
+  Insurgent: { len: 10.95, cx: 0, gun: [0.96005, -0.44315, 1.5213], mis: [1.5305, -0.31342, 1.5067], eng: [[0.72352, 0.30257, -2.3582, 0.0712], [-0.72352, 0.30257, -2.3582, 0.0712], [2.5601, -0.21412, -2.0428, 0.0457], [-2.5601, -0.21412, -2.0428, 0.0457]] },
+  Marauder: { len: 0.95801, cx: -0.00171, gun: [0.10829, -0.17564, -0.00312], mis: [0.22173, -0.14178, -0.09221], eng: [[0.10829, 0.08095, -0.43614, 0.1435], [-0.11171, 0.08095, -0.43614, 0.1435], [0.16329, -0.03191, -0.42656, 0.1005], [-0.16671, -0.03191, -0.42656, 0.1005]] },
+  Northstar: { len: 5.0784, cx: 0.02223, gun: [0.55514, -0.05036, 0.16084], mis: [1.2712, 0.10606, -0.35378], eng: [[0.02223, 0.18685, -2.4055, 0.0656]] },
+  Omen: { len: 12.581, cx: 0, gun: [1.8857, -0.32071, 2.3301], mis: [4.1549, -0.88478, -1.7757], eng: [[0, -0.27726, -2.8442, 0.1219]] },
+  Pancake: { len: 8.2328, cx: 0, gun: [1.8116, -0.93531, 1.3195], mis: [3.6758, -0.33081, 0.89691], eng: [[0.52511, 0.0646, -2.5677, 0.1021], [-0.52511, 0.0646, -2.5677, 0.1021]] },
+  Reaper: { len: 32.377, cx: 0, gun: [5.9526, 0.50386, -0.31718], mis: [12.078, -0.83878, -2.249], eng: [[3.7959, 1.2618, -15.497, 0.0853], [-3.7959, 1.2618, -15.497, 0.0853]] },
+  Spitfire: { len: 7.5333, cx: 0, gun: [1.5522, -0.56719, -0.27425], mis: [3.6833, -0.61819, -0.97484], eng: [[4.42, 0.32713, -2.1057, 0.1676], [-4.42, 0.32713, -2.1057, 0.1676], [4.42, -1.3227, -2.0681, 0.1676], [-4.42, -1.3227, -2.0681, 0.1676]] },
+  Striker: { len: 8.4262, cx: 0, gun: [1.12, -0.58621, 1.2205], mis: [1.7618, -0.79704, 0.6475], eng: [[0, 0.178, -3.1068, 0.0597], [1.3591, -0.35893, -2.118, 0.0478], [-1.3591, -0.35893, -2.118, 0.0478]] },
+  Wraith: { len: 5.7969, cx: 0, gun: [1.1032, 1.0804, -0.60414], mis: [2.4132, 0.9289, -1.1916], eng: [] },
+  Zenith: { len: 12.069, cx: 0, gun: [0.97081, -1.3413, 2.1616], mis: [1.0552, -1.2887, 1.9444], eng: [[0.95674, -0.15049, -3.0258, 0.0513], [-0.95674, -0.15049, -3.0258, 0.0513]] },
+};
 function fitKit(m, def, u, fin) {
-  const old = m.children.find(c => c.userData.kit); if (old) m.remove(old);
-  if (!MODELS.ship_kit || !def || !u) return;
-  const hull = m.children[0]; if (!hull) return;
-  const bb = new THREE.Box3(); m.updateMatrixWorld(true); _kInv.copy(m.matrixWorld).invert();
-  hull.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).applyMatrix4(_kInv)) } });
-  const w = bb.max.x - bb.min.x, h = bb.max.y - bb.min.y, l = bb.max.z - bb.min.z, cx = (bb.max.x + bb.min.x) / 2, cy = (bb.max.y + bb.min.y) / 2, cz = (bb.max.z + bb.min.z) / 2;
-  // cast in the ship's own frame: from a local point along a local direction; returns the local hit point
-  const cast = (fx, fy, fz, dx, dy, dz) => {
-    const from = m.localToWorld(V3(fx, fy, fz)), dir = V3(dx, dy, dz).transformDirection(m.matrixWorld);
-    _krc.set(from, dir); _krc.far = 1e4; const hit = _krc.intersectObject(hull, true).find(x => x.object.isMesh && x.object.visible);
-    if (!hit) return null; const p = m.worldToLocal(hit.point.clone());
-    p.n = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).transformDirection(_kInv) : V3(-dx, -dy, -dz); if (p.n.dot(V3(dx, dy, dz)) > 0) p.n.negate(); return p;
-  };
-  // narrow hulls have gaps (prongs, split wings): try a few nearby spots, nearest the ideal one first
-  const scan = (xs, ys, zs, d, ok) => { for (const z of zs) for (const x of xs) for (const y of ys) { const p = cast(x, y, z, d[0], d[1], d[2]); if (p && (!ok || ok(p))) return p } return null };
-  const sideOk = p => M.abs(p.n.x) > .6 && M.abs(p.y - cy) < h * .3, topOk = p => p.n.y > .6; // plates only on panels that really face out, never on a fin edge
-  const fr = a => a.map(f => cz + f * l), xr = a => a.map(f => cx + f * w), yr = a => a.map(f => cy + f * h);
-  const paint = shipPaint(hull), pm = {};
-  const dress = (o, glow) => { o.traverse(c => { if (!c.isMesh) return; const n = c.material.name; if (n === 'kit_paint' && paint) { c.material = pm.p || (pm.p = c.material.clone()); pm.p.color.copy(paint).multiplyScalar(.78); pm.p.metalness = .55; pm.p.roughness = .62; fleetFinish(pm.p); pm.p.envMapIntensity = .9 /* the ship colour, a shade darker and duller, so bolt-on parts read as fitted, not plastic */ } else if (glow && /glow/.test(n)) { c.material = c.material.clone(); c.material.emissiveIntensity *= glow } }); return o };
-  const g = new THREE.Group(); g.userData.kit = 1; const S = l; // parts are sized from the hull length
-  const put = (name, p, sc, ry = 0, rz = 0, glow) => { const o = kitPart(name); if (!o || !p) return null; dress(o, glow); o.position.copy(p); o.rotation.set(0, ry, rz); o.scale.setScalar(sc); g.add(o); return o };
-  // seat a part on the hull: its local +Y along the surface normal (or against it, for parts that hang), its nose kept pointing forward.
-  // The tilt is halved toward the cast axis so a part on a sharply sloped panel still reads as level with the ship.
-  const seat = (name, p, sc, axis, hang, glow) => { const o = put(name, p, sc, 0, 0, glow); if (!o) return null;
-    const n = p.n.clone().lerp(axis, .5).normalize(); if (hang) n.negate();
-    const q = new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), n), f = V3(0, 0, 1).applyQuaternion(q), want = V3(0, 0, 1).projectOnPlane(n);
-    if (want.lengthSq() > 1e-4) { want.normalize(); const a = M.atan2(V3().crossVectors(f, want).dot(n), f.dot(want)); q.premultiply(new THREE.Quaternion().setFromAxisAngle(n, a)) }
-    o.quaternion.copy(q); return o };
-  // Laser Cannons: shrouds over the wing guns (levels 1-4, bigger from 3), a twin heavy cannon at 5
-  if (u.gun > 0) for (const sx of [1, -1]) {
-    const p = scan([cx + sx * w], yr([-.08, .05, -.2, .15, -.3]), fr([.3, .22, .14, .06]), [-sx, 0, 0]); if (!p) continue; p.x += sx * S * .012;
-    if (u.gun >= 5) put('gun_heavy', p, S * .13); else put('gun_shroud', p, S * (u.gun >= 3 ? .16 : .12));
-  }
-  // Missile Rack: a pylon under each side, one missile on it, two from level 3, three at 5
-  if (u.mis > 0) for (const sx of [1, -1]) {
-    const p = scan(xr([.28, .22, .34, .16, .1].map(f => f * sx)), [bb.min.y - h], fr([.04, -.06, .12, -.14]), [0, 1, 0]); if (!p) continue; const sc = S * .13; p.y += sc * .02;
-    const rk = seat('mis_rack', p, sc, V3(0, 1, 0), true); if (!rk) continue; const n = u.mis >= 5 ? 3 : u.mis >= 3 ? 2 : 1;
-    for (let i = 0; i < n; i++) { const ms = kitPart('missile'); if (!ms) break; dress(ms); ms.position.set((i - (n - 1) / 2) * .15, -.35, 0); ms.scale.setScalar(.95); rk.add(ms) }
-  }
-  // Armour Plating: flank plates from level 2, a nose plate from 4, a spine plate at 5
-  if (u.hull >= 2) for (const sx of [1, -1]) { const p = scan([cx + sx * w], yr([0, .1, -.1, .2, -.2]), fr([.1, .02, .18, -.06, -.14]), [-sx, 0, 0], sideOk); if (p) seat('armor_plate', p, S * .12, V3(sx, 0, 0)) }
-  if (u.hull >= 4) { const p = scan([cx], [bb.max.y + h], fr([.22, .15, .08, .02]), [0, -1, 0], topOk); if (p) seat('armor_plate', p, S * .12, V3(0, 1, 0)) }
-  if (u.hull >= 5) { const p = scan([cx], [bb.max.y + h], fr([-.12, -.2, -.05]), [0, -1, 0], topOk); if (p) seat('armor_plate', p, S * .11, V3(0, 1, 0)) }
-  // Engines: a glowing nozzle collar on every engine from level 1, booster pods on the flanks from 4
-  if (u.eng > 0) {
-    const en = ENG[def.model], ex = ['Spitfire', 'Executioner', 'Omen', 'Bob', 'Challenger'].includes(def.model) ? w * .3 : w * .16;
-    const pts = en ? en.map(e => [V3(e[0] * w, e[1] * h, e[2] * l), M.max(.35, e[3] * w)]) : [[V3(ex, 0, -l * .5), M.max(.55, w * .085)], [V3(-ex, 0, -l * .5), M.max(.55, w * .085)]];
-    for (const [p, r] of pts) put('eng_ring', p, r * 1.05, 0, 0, .6 + u.eng * .25);
-    if (u.eng >= 4) for (const sx of [1, -1]) { const p = cast(cx + sx * w, cy, cz - l * .3, -sx, 0, 0); if (p) put('eng_booster', p.add(V3(sx * S * .02, 0, 0)), S * .2, 0, 0, 1) }
-  }
-  // Shield Generator: an emitter on the spine, more on the wings from level 3, brighter every level
-  if (u.shd > 0) {
-    const gl = .5 + u.shd * .3, sc = S * .085;
-    { const p = scan([cx], [bb.max.y + h], fr([-.05, -.15, .05]), [0, -1, 0]); if (p) seat('shd_emitter', p, sc, V3(0, 1, 0), false, gl) }
-    if (u.shd >= 3) for (const sx of [1, -1]) { const p = scan(xr([.4, .3, .22].map(f => f * sx)), [bb.max.y + h], fr([-.08, -.18, .02]), [0, -1, 0]); if (p) seat('shd_emitter', p, sc * .8, V3(0, 1, 0), false, gl) }
-  }
-  // Cargo Hold: a belly pod from level 2, two side by side from 4
-  if (u.cargo >= 2) { const xs = u.cargo >= 4 ? [-.14, .14] : [0]; for (const fx of xs) { const p = scan([cx + fx * w, cx + fx * w * .5], [bb.min.y - h], fr([.12, .04, .2, -.04, -.12]), [0, 1, 0]); if (p) seat('cargo_pod', p, S * .15, V3(0, 1, 0), true) } }
-  g.traverse(o => { o.userData.kit = 1 }); m.add(g); if (fin) applyFinish(g, fin); return g;
+  const hull = m.children[0];
+  for (const par of [m, hull]) { const old = par && par.children.find(c => c.userData.kit); if (old) par.remove(old) }
+  const mt = def && PARTS_ON.includes(def.model) && PART_MOUNTS[def.model]; if (!MODELS.ship_parts || !mt || !u || !hull) return;
+  const g = new THREE.Group(); g.userData.kit = 1; const L = mt.len;
+  /* n: the hull's surface normal at the spot, for parts laid flat on a sloped panel (part's up turned onto it) */
+  const put = (name, p, len, n) => { const src = MODELS.ship_parts.getObjectByName(name); if (!src) return; const o = src.clone(true); o.position.set(p[0], p[1], p[2]); o.scale.setScalar(len);
+    if (n) o.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(n[0], n[1], n[2]).normalize()); g.add(o); return o };
+  const pair = (name, p, len, n) => { put(name, p, len, n); put(name, [2 * (mt.cx || 0) - p[0], p[1], p[2]], len, n && [-n[0], n[1], n[2]]) };
+  /* (Jacob, Dec 20: "they need to be more subtle, not giant objects added to the ship to make it look weird"; he approved the subtle
+     style frame) small parts tucked under the wings and on the engines only. Armour, Shield and Cargo show no object on the hull. */
+  /* Laser Cannons: a small laser pod tucked under each wing root, a touch longer at levels 3 and 5 */
+  if (u.gun > 0 && mt.gun) pair('gun_pod', mt.gun, L * (u.gun >= 5 ? .14 : u.gun >= 3 ? .13 : .12));
+  /* Missile Rack: a missile under each wingtip, bigger at levels 3 and 5 */
+  if (u.mis > 0 && mt.mis) pair('missile', mt.mis, L * (u.mis >= 5 ? .11 : u.mis >= 3 ? .1 : .09));
+  /* Engines: a gunmetal thrust nozzle on every engine */
+  if (u.eng > 0 && mt.eng) for (const e of mt.eng) { const o = put('eng_nozzle', e, L * e[3]); if (o) o.scale.z = L * M.min(e[3], .05) } /* wide engines: as wide as the engine, never a long can */
+  if (!g.children.length) return;
+  g.traverse(o => { o.userData.kit = 1 }); hull.add(g); if (fin) applyFinish(g, fin); return g;
 }
 
 
@@ -4775,7 +4934,7 @@ function updBases(dt) {
     if (!P || !P.alive) continue;
     const d = P.pos.distanceTo(B.b.pos);
     if (!B.aware && d < 4200 && !B.carrierRoll) { B.carrierRoll = 1; const sm = SAVE.mission; if (M.random() < (B.b.big ? .5 : .3) && !(sm && sm.kind === 'raid' && sm.base === B.b.id)) { const cp = B.b.pos.clone().add(V3(B.R * 6, B.R * 2, -B.R * 5)); spawnWarship('pir', cp, P.pos.clone(), { tag: 'base' }); setTimeout(() => banner('Pirate Carrier', 'A carrier is guarding the base. Its hangar keeps the fighters coming'), 3500) } } // (Dec 13) a rare boss
-    if (!B.aware && d < 4200) { B.aware = true; banner(B.b.name, 'Pirate base · knock out the shield generators'); say('base_near', true); const pk = spawnPack(B.b.pos.clone().add(V3(0, B.R * 1.5, B.R * 2.5)), B.b.big ? 4 : 3, 'pir', 'base', .6); for (const s of pk) s.tgt = P }
+    if (!B.aware && d < 4200) { B.aware = true; banner(B.b.name, 'Pirate base · knock out the shield generators'); say('base_near', true); const pk = spawnPack(B.b.pos.clone().add(V3(0, B.R * 1.5, B.R * 2.5)), B.b.big ? 4 : 3, 'pir', 'base', .6, CUR.id === 'harrow' ? 'fang' : null); for (const s of pk) s.tgt = P }
     if (!B.aware || d > 6000) continue;
     // turrets
     for (const t of B.parts) {
@@ -4789,7 +4948,7 @@ function updBases(dt) {
     // hangars launch fighters
     if (B.parts.some(p => p.kind === 'hangar' && p.alive) && (B.spawnT -= dt) <= 0) {
       B.spawnT = B.b.big ? 30 : 40;
-      if (SHIPS_LIVE.filter(s => s.tag === 'base' && s.alive).length < (B.b.big ? 6 : 4)) { const h = B.parts.find(p => p.kind === 'hangar' && p.alive); const pk = spawnPack(h.pos.clone(), 2, 'pir', 'base', .55); for (const s of pk) s.tgt = P; feed('<b>Fighters</b> launching from the hangar') }
+      if (SHIPS_LIVE.filter(s => s.tag === 'base' && s.alive).length < (B.b.big ? 6 : 4)) { const h = B.parts.find(p => p.kind === 'hangar' && p.alive); const pk = spawnPack(h.pos.clone(), 2, 'pir', 'base', .55, CUR.id === 'harrow' ? 'fang' : null); for (const s of pk) s.tgt = P; feed('<b>Fighters</b> launching from the hangar') }
     }
   }
 }
@@ -4856,9 +5015,12 @@ function voxClip(name, off, dur) {
 }
 // 0.12.6: her voice file with the re-recorded takes sits in its own folder, so the public build's DEN timings keep pointing at the file they were made for
 const DEN_FILE = 'sfx/v126/denise.mp3';
-async function denLoad() { try { const r = await fetch(DEN_FILE); voxAdd('denise', await r.arrayBuffer()) } catch (e) { } }
+/* (Jacob, Dec 20: "imm starting to get sick of denise" ... "take it out") D.E.N.I.S.E. is out of the game: no in-flight lines, no drone
+   calls, no story lines, no voice download. Everything she announced already shows as a banner or warning on screen. */
+const DENISE_OFF = true;
+async function denLoad() { if (DENISE_OFF) return; try { const r = await fetch(DEN_FILE); voxAdd('denise', await r.arrayBuffer()) } catch (e) { } }
 function say(k, force) {
-  if (!SAVE.set.copilot || GAME.mode === 'title') return;
+  if (DENISE_OFF || !SAVE.set.copilot || GAME.mode === 'title') return;
   if (!DEN.i[k]) return;
   const tier = denTier(), tk = k + '_t' + tier, kk = tier && DEN.i[tk] && M.random() < .5 ? tk : k; // the respect arc: warmer lines as you rank up
   const L = DEN.i[kk];
@@ -4952,7 +5114,7 @@ function capRadio(k, c) { playClip(k, ((c && c.team === 1 ? (c.short || (GAME.ba
 const WCL = { d_drone_ready: ['D.E.N.I.S.E. AI', "Nanite swarm is charged. Say the word and I'll build you some friends.", ''], d_drone_call: ['D.E.N.I.S.E. AI', 'Releasing the swarm. Six drones, and every one of them is me.', ''],
   d_drone_down: ['D.E.N.I.S.E. AI', 'They broke one. Rebuilding it.', ''], d_drone_end: ['D.E.N.I.S.E. AI', "Swarm's spent. The nanites need to recharge.", ''] };
 function wingLoad() { for (const k in WCL) clipLoad(k) }
-function wingSay(k, force) { const L = WCL[k]; if (!L || (k[0] === 'd' && !SAVE.set.copilot)) return; wingLoad(); playClip(k, L[0], L[1], L[2], force) }
+function wingSay(k, force) { const L = WCL[k]; if (!L || (k[0] === 'd' && (DENISE_OFF || !SAVE.set.copilot))) return; wingLoad(); playClip(k, L[0], L[1], L[2], force) }
 const denTier = (r = GAME.mode === 'camp' ? rankOf() : 1) => r >= 15 ? 2 : r >= 5 ? 1 : 0; // Rank 1-4 contempt, 5-14 grudging, 15+ respect she denies
 // chatter and status callouts
 let denScanT = 1, denHadFoes = false; const _dv = new THREE.Vector3(), _dw = new THREE.Vector3();
@@ -5025,11 +5187,19 @@ function aiMul(fac) { return (fac === 'pir' ? .55 : fac === 'dom' ? .7 : .8) * [
 // used to shoot the weakened raiders down during the opening film. Now the raid comes in two parts that only you fight: one raider
 // to learn on, then two more once it is down. Station guns hold fire at them (see i_loop.js)
 function tutRaid(center, n) { const raid = spawnPack(center, n, 'pir', 'tut', .25); for (const r of raid) { r.def = Object.assign({}, r.def); r.hp = r.hpMax = r.hp * .9; r.sh = r.shMax = r.sh * .8; r.misN = 0 } return raid } // no missiles on the first flight; nearly full strength so each one is a real dogfight (was 60% hull, 50% shields)
-function spawnPack(center, n, fac, tag, skill) {
-  const out = [];
+/* Batch 4 (Dec 21), factions you can read at a glance: a crew is a named outfit inside a faction, with its own ships and livery. It fights,
+   pays and counts for standing exactly as its faction does; only the hulls, paint and name change. Promised by the system notes:
+   Harrow is Red Fang country, and Dominion scouts keep probing the Vigil Array. */
+const CREWS = {
+  fang: { name: 'Red Fang', ships: [['spitfire', 'spitfire_red'], ['zenith', 'zenith_red'], ['insurgent', 'insurgent_red'], ['reaper']], banner: ['Red Fang Mercenaries Inbound', 'Hired guns. They do not take prisoners'] },
+  scout: { name: 'Dominion Scout', ships: [['wraith'], ['wraith'], ['zenith', 'zenith_red']], banner: ['Dominion Scouts Inbound', 'They are mapping the Array. Stop them reporting home'] },
+};
+const crewOf = id => id === 'harrow' ? 'fang' : id === 'vigil' ? 'scout' : null;
+function spawnPack(center, n, fac, tag, skill, crew) {
+  const out = [], C = crew && CREWS[crew];
   for (let i = 0; i < n; i++) {
-    const [t, tx] = pick(FAC[fac].ships);
-    const s = spawnShip({ mul: aiMul(fac), type: t, tex: tx, fac, pos: center.clone().add(V3(rnd(-250, 250), rnd(-80, 80), rnd(-250, 250))), look: PLAYER ? PLAYER.pos : center, skill: skill ?? rnd(.35, .7), tag, bounty: fac === 'pir' ? 200 : 300, name: FAC[fac].name + ' ' + SHIPS[t].cls });
+    const [t, tx] = pick(C ? C.ships : FAC[fac].ships);
+    const s = spawnShip({ mul: aiMul(fac), type: t, tex: tx, fac, pos: center.clone().add(V3(rnd(-250, 250), rnd(-80, 80), rnd(-250, 250))), look: PLAYER ? PLAYER.pos : center, skill: skill ?? rnd(.35, .7), tag, bounty: fac === 'pir' ? 200 : 300, name: (C ? C.name : FAC[fac].name) + ' ' + SHIPS[t].cls }); if (C) s.crew = crew;
     s.home = center.clone(); s.state = 'attack'; out.push(s);
   }
   return out;
@@ -5055,7 +5225,7 @@ function startBattle(solo) {
   GAME.onCapDie = (c, by) => {
     if (c.team === 1) {
       B.won = true; GAME.frontWon = performance.now(); setObj();
-      B.winT = CAP_DIE_T + 3.5; // after the cascade and the blast (Reactor Critical shows first)
+      B.winT = CAP_DIE_T + 7; // after the cascade, the blast and its aftershocks (Reactor Critical shows first; was + 3.5, which cut the blast off)
       for (const s of SHIPS_LIVE) if (s.fac === 'dom') { s.tgt = null; s.wp = c.pos.clone().add(V3(0, 0, 8000)); s.vcap = 160 }
       setTimeout(() => { for (const s of [...SHIPS_LIVE]) if (s.fac === 'dom') killShip(s, null) }, 7000);
       const pay = B.solo ? 0 : 15000 * CR; if (pay) { SAVE.cash += pay; feed(`<b>+${fmt(pay)} cr</b> Fleet victory`) }
@@ -5112,9 +5282,79 @@ function onPartKill(pt) {
 }
 function playerDied(by) {
   boom(PLAYER.pos, 3, true); addTrauma(1); buzz(60);
+  if (GAME.plFall) { GAME.plFall = null; banner('Burned Up', 'Pulled into the planet') }
   GAME.deadT = 2.4; HUDS.dmgFlash = 1; say('death', true); if (by && by.isAce) SAVE.nem = 1;
   if (GAME.battle) GAME.battle.deaths++;
   PLAYER.cruise = 0; GAME.lane = null; GAME.ap = null;
+}
+/* ================= planet re-entry (Jacob, Dec 20: "play a warning when getting to close to planets, and then when you get to close make the
+   planet destroy you by pulling you into it. make the cinematic look like the ship is being pulled down to the planet and destroyed in the atmosphere")
+   Inside PL_WARN planet radii the alarm sounds and the HUD flashes, faster the closer you get. Inside PL_GRAB gravity takes the ship: the
+   controls go, the nose drops, the camera pulls up and back to watch it fall, the hull heats into a plasma sheath with a fire trail, it starts
+   breaking up in the air, and it is gone before it reaches the ground. AI ships still level off above the air (the ship motion step). */
+const PL_WARN = 1.28, PL_GRAB = 1.12; /* the Aurora side of the Solace gate was moved out from 1.15 to 1.46 radii for this */
+let plAlarmT = 0;
+const _pfA = V3(), _pfB = V3(), _pfC = V3(), _pfQ = new THREE.Quaternion(), _pfQ2 = new THREE.Quaternion(), _pfM = new THREE.Matrix4();
+function updPlanet(dt) {
+  const P = PLAYER, pl = CUR && CUR.sys && CUR.sys.planet;
+  if (!P || !P.alive || !pl || GAME.mode === 'title' || GAME.dock || GAME.docked || GAME.jump) { HUDS.plWarn = 0; return }
+  if (GAME.plFall) { HUDS.plWarn = 1; return }
+  const d = P.pos.distanceTo(pl.pos), w = clamp((pl.r * PL_WARN - d) / (pl.r * (PL_WARN - PL_GRAB)), 0, 1);
+  HUDS.plWarn = w; P.plWarn = w;
+  if (w > 0) { plAlarmT -= dt; if (plAlarmT <= 0) { sfx('alarm', .3 + .35 * w, 1 + .25 * w); plAlarmT = 1.5 - 1.05 * w } } else plAlarmT = 0;
+  if (d < pl.r * PL_GRAB) startPlanetFall(P, pl);
+}
+function startPlanetFall(P, pl) {
+  GAME.plFall = { t: 0, pl, roll: 0, spin: rnd(.7, 1.1) * (M.random() < .5 ? -1 : 1), boomT: 0, cp: cam.position.clone(), mats: [] };
+  P.cruise = 0; P.boosting = false; GAME.lane = null; GAME.ap = null; buzz(120);
+  /* the hull heats: its own copies of the materials, so other ships of the same model stay cold */
+  P.m.traverse(o => { if (o.isMesh && o.material && o.material.emissive && !o.userData.kit) { o.material = o.material.clone(); GAME.plFall.mats.push({ m: o.material, e: o.material.emissive.clone(), ei: o.material.emissiveIntensity }) } });
+  sfx('whoosh', .8, .6); sfx('alarm', .7, .8); addTrauma(.3);
+}
+/* the ship motion step hands a falling player ship over to this: gravity, not the stick, moves it now */
+function planetFallStep(s, dt) {
+  const F = GAME.plFall, pl = F.pl; F.t += dt;
+  const down = _pfA.copy(pl.pos).sub(s.pos), d = down.length(); down.divideScalar(d);
+  s.vel.addScaledVector(down, (26 + 17 * F.t * F.t) * dt);
+  const vn = s.vel.dot(down); _pfB.copy(s.vel).addScaledVector(down, -vn).multiplyScalar(M.exp(-dt * .5)); s.vel.copy(_pfB).addScaledVector(down, vn);
+  s.spd = s.vel.length();
+  /* the nose drops along the fall and the ship tumbles, slowly at first */
+  const vd = _pfC.copy(s.vel).normalize(); F.roll += dt * F.spin * (.6 + F.t * .5);
+  _pfQ.setFromUnitVectors(FWD, vd).multiply(_pfQ2.setFromAxisAngle(FWD, F.roll)); s.q.slerp(_pfQ, 1 - M.exp(-dt * 1.6));
+  s.pos.addScaledVector(s.vel, dt);
+  /* heat: from the moment it is caught, full once it is in the air */
+  const air = clamp((pl.r * 1.09 - d) / (pl.r * .05), 0, 1), k = M.max(clamp((F.t - .3) / 2.4, 0, 1), air), L = s.l;
+  for (const h of F.mats) { h.m.emissive.copy(h.e).lerp(_pfB.set(1, .42, .14), k * .85); h.m.emissiveIntensity = (h.ei || 1) + k * 2.2 }
+  if (k > .02) {
+    const lead = _pfB.copy(s.pos).addScaledVector(vd, L * .45), n = M.ceil(k * 4);
+    for (let i = 0; i < n; i++) {
+      /* plasma sheath: hot white-orange glow riding the leading face */
+      emit(_pfA.copy(lead).add(V3(rnd(-.3, .3) * L, rnd(-.3, .3) * L, rnd(-.3, .3) * L)), V3().copy(s.vel), .09, L * (.35 + .5 * k), L * (.6 + .8 * k), [1.7, 1.15 + .3 * k, .7], .7 * k, 0);
+      /* fire trail: textured flame puffs left behind as the ship falls through them */
+      emit(_pfA.copy(s.pos).add(V3(rnd(-.4, .4) * L, rnd(-.4, .4) * L, rnd(-.4, .4) * L)), V3().copy(s.vel).multiplyScalar(rnd(.35, .7)), rnd(.35, .8), L * .3 * k, L * (1 + 1.4 * k), [1, rnd(.45, .65), .25], 1, 1.2, FIRE());
+    }
+    if (M.random() < k * dt * 6) emit(s.pos, V3().copy(s.vel).multiplyScalar(.2), rnd(2, 3.2), L * .6, L * 2.4, [.22, .2, .19], .45 * k, .8, SMOKE());
+    if (M.random() < k * dt * 10) sparks(lead, [1, .62, .3], 4);
+    addTrauma(dt * .9 * k);
+  }
+  /* breaking up: hull pieces blow off in the air, then it goes */
+  if (air > .3 || F.t > 3.6) {
+    if (!F.brk) { F.brk = 1; sfx('breakup', .9, 1); sfx('hull', .7, .8) }
+    F.boomT -= dt; if (F.boomT <= 0) { F.boomT = rnd(.22, .42); boom(_pfA.copy(s.pos).add(V3(rnd(-.4, .4) * L, rnd(-.4, .4) * L, rnd(-.4, .4) * L)), .5, false); debris(s.pos, s.vel, s.m); sfx('boom', .5, rnd(.8, 1.1), s.pos) }
+  }
+  if (d < pl.r * 1.03 || F.t > 6.2) { for (let i = 0; i < 6; i++) debris(s.pos, s.vel, s.m); s.hp = 0; s.sh = 0; killShip(s, { planet: 1 }) }
+}
+/* the fall camera: pulls up and back from the ship, looking down past it at the planet */
+function updFallCam(dt) {
+  const F = GAME.plFall, P = PLAYER, pl = F.pl;
+  const up = _pfA.copy(P.pos).sub(pl.pos).normalize(), vd = _pfB.copy(P.vel).addScaledVector(up, -P.vel.dot(up));
+  if (vd.lengthSq() < 1) vd.set(1, 0, 0).addScaledVector(up, -up.x); vd.normalize();
+  const L = P.l, pull = 1 + M.min(F.t, 4) * .55;
+  _pfC.copy(P.pos).addScaledVector(up, L * 2.6 * pull).addScaledVector(vd, -L * 3.2 * pull);
+  F.cp.lerp(_pfC, 1 - M.exp(-dt * 2.2)); F.cp.addScaledVector(P.vel, dt);
+  cam.position.copy(F.cp);
+  _pfC.copy(P.pos).addScaledVector(up, -L * 1.5);
+  _pfM.lookAt(cam.position, _pfC, up); cam.quaternion.setFromRotationMatrix(_pfM);
 }
 function afterDeath() {
   if (GAME.mode === 'battle') {
@@ -5472,7 +5712,7 @@ function updPlayer(dt) {
   // missiles recharge (Battlefront-style cooldown)
   if (P.misN < P.misMax) { P.misRe += dt; if (P.misRe > 7) { P.misRe = 0; P.misN++ } } else P.misRe = 0;
   P.evadeT -= dt; P.evadeCd -= dt;
-  if (GAME.lane) { updLane(dt); return }
+  if (GAME.lane) { readPad(); updLane(dt); return } /* (Jacob, Dec 20: "cant exit lane with A on controller") the pad is read in gatherInput below, which a lane skipped, so A never reached Exit Lane */
   if (GAME.jump) return;
   if (GAME.dock) { updDock(dt); return }
   if (GAME.intro) { fly(P, 0, 0, 0, .85, false, dt); return } // the intro film flies the ship straight
@@ -5570,10 +5810,8 @@ function updPlayer(dt) {
     fireCd = P.def.rof * gunW().rof; let aim = null;
     if (PIP.t) { // the gun reticle has a target: shots go to its lead point
       aim = leadPoint(PIP.t).clone();
-      // (Jacob, Dec 12) not every shot lands: about one in five streaks just past the hull, the way a real dogfight looks.
-      // Fewer miss up close; big targets (capital ship parts) are never missed this way.
-      const tr = PIP.t.r || 8;
-      if (tr < 40 && !PIP.t.cap && M.random() < .2 * clamp(PIP.d / 500, .4, 1)) { _v1.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).cross(_v2.copy(aim).sub(P.pos)).normalize(); aim.addScaledVector(_v1, tr * rnd(1.9, 2.8) + 4) }
+      /* (Jacob, Dec 20: "weapon fire doesn't feel like it aligns with the aiming") the Dec 12 deliberate misses, one shot in five streaking
+         past the hull, are gone: every shot now goes where the reticle is. */
     }
     else if (mAim()) aim = aimPoint(P, new THREE.Vector3());
     shoot(P, aim);
@@ -5668,7 +5906,7 @@ function mAim() { return DEV === 'mouse' && mouseOn && !GAME.ap && !GAME.lane &&
 const _ar = new THREE.Vector3();
 function aimRay(out) { return out.set(IN.px / W * 2 - 1, -(IN.py / H) * 2 + 1, .5).unproject(cam).sub(cam.position).normalize() }
 function aimFwd(P, out) { return mAim() ? aimRay(out) : fwdOf(P, out) }
-function aimPoint(P, out, dist = 650) { aimRay(_ar); return out.copy(cam.position).addScaledVector(_ar, cam.position.distanceTo(P.pos) + dist) }
+function aimPoint(P, out, dist = GUN_RANGE - 60) { /* (Dec 20) was 650 m, past the 600 m the bolts live, so they never reached the pointer */ aimRay(_ar); return out.copy(cam.position).addScaledVector(_ar, cam.position.distanceTo(P.pos) + dist) }
 function rockInSights(P, range) {
   const fw = aimFwd(P, _v4);
   for (const o of OBST) {
@@ -5678,8 +5916,19 @@ function rockInSights(P, range) {
   }
   return false;
 }
+/* Lead point: where a shot fired now meets the target. (Dec 20, from the open-source mining report: the intercept-time idea from
+   Endless Sky's RendezvousTime, rebuilt here, nothing copied.) Solves |r + v t| = S t for the first t > 0, with r the target's offset,
+   v its velocity and S the bolt speed of the fitted gun (bolts fly at that speed in world space; they don't carry the ship's sideways
+   motion). The old guess, flight time = distance / speed, was right for targets flying straight at you but fell behind crossing ones,
+   and ignored the gun's own speed (up to 1.35x), so it over-led with the fast guns. */
 function leadPoint(t) {
-  const tp = t.pos || t.wpos, tv = t.vel || _v3.set(0, 0, 0), d = tp.distanceTo(PLAYER.pos), tof = d / (BOLT_V + PLAYER.spd);
+  const tp = t.pos || t.wpos, tv = t.vel || _v3.set(0, 0, 0), P = PLAYER, w = gunW(), S = (BOLT_V + P.spd) * ((w && w.v) || 1);
+  const rx = tp.x - P.pos.x, ry = tp.y - P.pos.y, rz = tp.z - P.pos.z;
+  const a = tv.lengthSq() - S * S, b = 2 * (rx * tv.x + ry * tv.y + rz * tv.z), c = rx * rx + ry * ry + rz * rz;
+  let tof;
+  if (M.abs(a) < 1e-6) tof = b < 0 ? -c / b : M.sqrt(c) / S; // target as fast as the bolt
+  else { const disc = b * b - 4 * a * c; if (disc < 0) tof = M.sqrt(c) / S; else { const q = M.sqrt(disc), t1 = (-b - q) / (2 * a), t2 = (-b + q) / (2 * a); tof = M.min(t1 > 0 ? t1 : 1e9, t2 > 0 ? t2 : 1e9); if (tof === 1e9) tof = M.sqrt(c) / S } }
+  tof = M.min(tof, 3); /* never lead more than 3 s ahead (far past gun range anyway) */
   return _v2.copy(tp).addScaledVector(tv, tof).clone();
 }
 function targetables(rocks) {
@@ -5764,13 +6013,19 @@ function updCam(dt) {
 let demoT = 0, demoS = null;
 function updDemoCam(dt) {
   demoT -= dt;
-  if (!demoS || !demoS.alive || demoT <= 0) { const c = SHIPS_LIVE.filter(s => s.alive && s.team !== 2 && !s.player), best = c.filter(s => s.def.model !== 'Spitfire'); demoS = pick(best.length ? best : c) || null; /* the Spitfire's plain hull looks soft and boxy this close, so the title camera follows the other ships while any are flying */ demoT = rnd(7, 11); if (demoS) { camPos.copy(demoS.pos).add(V3(rnd(-60, 60), 25, rnd(-60, 60))); camQ.copy(demoS.q) } }
+  /* (Dec 21) the title shot opened pressed against a capital ship's hull (huge stretched plating: the "blocky close-up ships" on the laptop) and then
+     drifted off into empty space. Now it follows a fighter that is clear of every capital hull and has another ship near it, and cuts away when the
+     camera gets within 60 m of a hull */
+  const capNear = p => CAPS.some(c => c.alive && capPush(c, p, 60, _v2) > 0);
+  if (!demoS || !demoS.alive || demoT <= 0 || capNear(camPos)) { const c = SHIPS_LIVE.filter(s => s.alive && s.team !== 2 && !s.player), ok = c.filter(s => s.def.model !== 'Spitfire' && !capNear(s.pos) && s !== demoS), busy = ok.filter(s => c.some(o => o !== s && o.team !== s.team && o.pos.distanceToSquared(s.pos) < 600 * 600));
+    demoS = pick(busy.length ? busy : ok.length ? ok : c) || null; /* the Spitfire's plain hull looks soft and boxy this close, so the title camera follows the other ships while any are flying */ demoT = rnd(7, 11);
+    if (demoS) { camQ.copy(demoS.q); camPos.set(12, demoS.h * 1.3 + 4, -(demoS.l * 1.9 + 10)).applyQuaternion(camQ).add(demoS.pos) } }
   if (!demoS) { cam.position.set(0, 400, -3800); cam.lookAt(0, 0, 0); return }
   camQ.slerp(demoS.q, 1 - M.exp(-dt * 2));
-  _v1.set(18, demoS.h * 1.5 + 6, -(demoS.l * 2.6 + 18)).applyQuaternion(camQ).add(demoS.pos);
+  _v1.set(12, demoS.h * 1.3 + 4, -(demoS.l * 1.9 + 10)).applyQuaternion(camQ).add(demoS.pos);
   camPos.lerp(_v1, 1 - M.exp(-dt * 3)); cam.position.copy(camPos);
   _v3.set(0, 0, 60).applyQuaternion(camQ).add(demoS.pos); cam.up.copy(UP).applyQuaternion(camQ); cam.lookAt(_v3);
-  cam.fov = 62; cam.updateProjectionMatrix();
+  cam.fov = 56; cam.updateProjectionMatrix();
 }
 
 // ================= HUD =================
@@ -5922,6 +6177,7 @@ function drawOverlay() {
   drawFlare(1 / 60);
   if (HUDS.white > 0) { oc.fillStyle = `rgba(255,246,230,${M.min(1, HUDS.white) * (RM() ? .35 : .9)})`; oc.fillRect(0, 0, W, H) } // a capital ship's reactor going up
   if (HUDS.beamWarn > 0 && HUDS.beamFrom) { const [bx, by, bon, bbh] = proj(HUDS.beamFrom); if (bon) { oc.save(); oc.strokeStyle = '#ff4a3a'; oc.lineWidth = 2.5; oc.beginPath(); oc.arc(bx, by, 22 + 6 * M.sin(performance.now() / 60), 0, TAU); oc.stroke(); oc.font = ofn(12, 1); oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('BEAM', bx, by - 30); oc.restore() } else edgeArrow(bx, by, bbh, '#ff4a3a', 'BEAM') }
+  if (HUDS.plWarn > 0 && PLAYER && PLAYER.alive) { const fl = GAME.plFall ? 1 : HUDS.plWarn, on = performance.now() % (700 - 420 * fl) < (420 - 230 * fl); if (on || GAME.plFall) { oc.save(); oc.font = ofn(GAME.plFall ? 26 : 20, 1); oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.globalAlpha = GAME.plFall ? .9 : .6 + .4 * fl; oc.fillText(GAME.plFall ? '⚠ CAUGHT IN THE GRAVITY WELL' : '⚠ PLANET PROXIMITY · PULL AWAY', W / 2, H * .22); oc.restore() } } /* (Dec 20) planet re-entry warning */
   if (HUDS.beamWarn > 0 && (performance.now() % 400 < 260)) { oc.save(); oc.font = ofn(18, 1); oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('⚠ BEAM LOCK · MOVE OFF THE RED LINE', W / 2, H * .28); oc.restore() }
   // damage you can feel instead of read: a crimson ring that closes in as the hull goes (Gears' crimson omen), a heartbeat pulse when it's
   // low, a cold blue rim when the shields are down, and a quick blue flicker when they take a hit
@@ -6053,7 +6309,14 @@ function drawOverlay() {
     oc.save(); oc.globalAlpha = .3; oc.strokeStyle = '#bff0ff'; oc.lineWidth = 1; oc.setLineDash([3, 6]); oc.beginPath(); oc.arc(cx, cy, pipR(), 0, TAU); oc.stroke(); oc.restore();
     const lk = !!PIP.t; oc.strokeStyle = lk ? '#ff5a4a' : '#e8fbff'; oc.fillStyle = oc.strokeStyle; oc.lineWidth = 2; oc.globalAlpha = .95;
     oc.beginPath(); oc.arc(PIP.x, PIP.y, lk ? 6 : 4.5, 0, TAU); oc.stroke(); oc.beginPath(); oc.arc(PIP.x, PIP.y, 1.6, 0, TAU); oc.fill();
-    if (lk) { oc.globalAlpha = .5; oc.lineWidth = 1; oc.beginPath(); oc.moveTo(cx, cy); oc.lineTo(PIP.x, PIP.y); oc.stroke() }
+    if (lk) { /* (Dec 20) a clear lead marker: this is where every shot goes, so it has to read at a glance. Four ticks around the dot, and a
+         brighter line from the crosshair that stops short of both ends so neither mark gets covered */
+      const r = 12 * UIZ, t = 8 * UIZ; oc.lineWidth = 2.5; oc.beginPath();
+      for (let i = 0; i < 4; i++) { const a = i * M.PI / 2 + M.PI / 4, ca = M.cos(a), sa = M.sin(a); oc.moveTo(PIP.x + ca * r, PIP.y + sa * r); oc.lineTo(PIP.x + ca * (r + t), PIP.y + sa * (r + t)) }
+      oc.stroke();
+      const dx = PIP.x - cx, dy = PIP.y - cy, L = M.hypot(dx, dy), g0 = 14 * UIZ, g1 = r + t + 3;
+      if (L > g0 + g1 + 4) { const ux = dx / L, uy = dy / L; oc.globalAlpha = .8; oc.lineWidth = 1.5; oc.beginPath(); oc.moveTo(cx + ux * g0, cy + uy * g0); oc.lineTo(PIP.x - ux * g1, PIP.y - uy * g1); oc.stroke() }
+    }
   }
   const onT = t && (() => { _v2.copy(leadPoint(t)).sub(P.pos).normalize(); return aimFwd(P, _v4).dot(_v2) > M.cos(.06) })();
   oc.strokeStyle = onT ? '#ff5a4a' : '#bff0ff'; oc.lineWidth = 1.8; oc.globalAlpha = .9;
@@ -6120,9 +6383,13 @@ function drawRadar() {
   const s = UIZ > 1 ? M.round(scrRect(rc).width / UIZ) : rc.clientWidth, bw = M.round(s * M.min(3, window.devicePixelRatio || 1) * UIZ), pr = bw / s; if (s < 20) return; if (rc.width !== bw) { rc.width = rc.height = bw } rx.setTransform(pr, 0, 0, pr, 0, 0); // on a tablet the radar is drawn larger, so it gets the pixels to match
   const R = s / 2, RANGE = 3000;
   rx.clearRect(0, 0, s, s);
-  rx.fillStyle = 'rgba(6,12,24,.72)'; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.fill();
-  rx.strokeStyle = 'rgba(127,216,255,.35)'; rx.lineWidth = 1; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.stroke(); rx.beginPath(); rx.arc(R, R, R * .5, 0, TAU); rx.stroke();
-  rx.beginPath(); rx.moveTo(R, R - 8); rx.lineTo(R + 5, R + 5); rx.lineTo(R - 5, R + 5); rx.closePath(); rx.fillStyle = '#bff0ff'; rx.fill();
+  /* (Dec 21) Flight Deck look, second pass: painted steel plate, an off-white rim with deck-yellow tick marks, the player in off-white
+     (was a navy glass disc with cyan rings, from before the Dec 15 makeover) */
+  rx.fillStyle = 'rgba(21,25,28,.86)'; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.fill();
+  rx.strokeStyle = 'rgba(238,240,234,.42)'; rx.lineWidth = 2; rx.beginPath(); rx.arc(R, R, R - 1.5, 0, TAU); rx.stroke();
+  rx.strokeStyle = 'rgba(238,240,234,.14)'; rx.lineWidth = 1; rx.beginPath(); rx.arc(R, R, R * .5, 0, TAU); rx.stroke(); rx.beginPath(); rx.moveTo(R, 6); rx.lineTo(R, s - 6); rx.moveTo(6, R); rx.lineTo(s - 6, R); rx.stroke();
+  rx.strokeStyle = '#f5b301'; rx.lineWidth = 2; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 - TAU / 4; rx.beginPath(); rx.moveTo(R + M.cos(a) * (R - 2), R + M.sin(a) * (R - 2)); rx.lineTo(R + M.cos(a) * (R - 9), R + M.sin(a) * (R - 9)); rx.stroke() }
+  rx.beginPath(); rx.moveTo(R, R - 8); rx.lineTo(R + 5, R + 5); rx.lineTo(R - 5, R + 5); rx.closePath(); rx.fillStyle = '#eef0ea'; rx.fill();
   // (Jacob, Dec 16: "Remove the radar jam and replace it with periodic radar static that lasts a few seconds. Still provide radar, this is more of a graphics effect.")
   // in an ion storm or a Tarn storm cell the radar keeps working; every 6-10 s a burst of static washes over it for 2-3 s, contacts flickering faintly underneath
   const now = performance.now() / 1000; let burst = 0;
@@ -6135,10 +6402,10 @@ function drawRadar() {
     rx.fillStyle = col; rx.globalAlpha = _v1.y > 40 ? 1 : _v1.y < -40 ? .55 : .85;
     rx.beginPath(); if (_v1.y > 40) { rx.moveTo(x, y - sz - 1); rx.lineTo(x + sz, y + sz); rx.lineTo(x - sz, y + sz) } else rx.arc(x, y, sz, 0, TAU); rx.fill(); rx.globalAlpha = 1;
   };
-  for (const st of CUR.stations) dot(st.st.pos, '#ffbf3c', 4);
-  for (const g of CUR.gates) if (!g.gt.hole || holeFound(g.gt)) dot(g.gt.pos, g.gt.hole ? '#c08cff' : '#ffbf3c', 3);
-  for (const c of CAPS) if (c.alive) dot(c.pos, c.team === 1 ? '#ff5a4a' : '#5fe0ff', 6);
-  for (const s of SHIPS_LIVE) if (!s.player) dot(s.pos, s.team === 1 ? '#ff5a4a' : s.team === 2 ? '#d8dee6' : '#5fe0ff', s === GAME.tgt ? 3.6 : 2.4);
+  for (const st of CUR.stations) dot(st.st.pos, '#f5b301', 4);
+  for (const g of CUR.gates) if (!g.gt.hole || holeFound(g.gt)) dot(g.gt.pos, g.gt.hole ? '#c08cff' : '#f5b301', 3);
+  for (const c of CAPS) if (c.alive) dot(c.pos, c.team === 1 ? '#e0412f' : '#6fd3e6', 6);
+  for (const s of SHIPS_LIVE) if (!s.player) dot(s.pos, s.team === 1 ? '#e0412f' : s.team === 2 ? '#d8dee6' : '#6fd3e6', s === GAME.tgt ? 3.6 : 2.4);
   for (const k of MISSILES) if (k.tgt === P) dot(k.m.position, '#ffffff', 2);
   if (GAME.jam) radarStatic(R, burst);
 }
@@ -6192,7 +6459,7 @@ function buildCockpit() {
     CKP = parts; cam.add(g); COCK = g; drawCockScreen();
     /* compile its shaders and upload its textures now, while it is hidden from view, so the first switch does not stall */
     sc.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (o.material[k]) renderer.initTexture(o.material[k]) });
-    const was = g.visible; g.visible = true; try { warmCompile() } finally { g.visible = was && cockpitOn() }
+    const was = g.visible; g.visible = true; try { warmCompileAsync() } finally { g.visible = was && cockpitOn() } /* in the background (speed pass, Dec 21) */
   }).catch(e => { console.warn('cockpit', e); cockLoad = null });
 }
 // The screens' texture layout (v runs upward on the model, so each panel is drawn upside down here): left screen u .002-.394,
@@ -6460,8 +6727,8 @@ function stTabSet(t) {
     B.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { acceptMission(MIS_LIST[+b.dataset.i]); stTabSet('mis') });
     const ab = $('mAb'); if (ab) ab.onclick = () => { SAVE.mission = null; save(); stTabSet('mis') };
   } else if (t === 'yard') {
-    B.innerHTML = GAME.hangar ? `<div class="yard"><div class="ytree"><div class="yhd"><b id="yNm"></b><span id="yCl"></span><button class="btn alt sm" id="yL">‹</button><button class="btn alt sm" id="yR">›</button></div><div class="tree" id="yTree"></div></div><div class="stats" id="yStats"></div></div>`
-      : `<div class="yard"><div class="pvw"><canvas id="pv"></canvas><div class="lbl" id="yNm"></div><div class="cls" id="yCl"></div><button class="nav l" id="yL">‹</button><button class="nav r" id="yR">›</button><div class="drag">Drag to turn</div></div><div class="stats" id="yStats"></div></div>`;
+    B.innerHTML = GAME.hangar ? `<div class="yard"><div class="ytree"><div class="yhd"><b id="yNm"></b><span id="yCl"></span><button class="btn alt sm" id="yL" aria-label="Previous Ship"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M7.5 2 2 8l5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></button><button class="btn alt sm" id="yR" aria-label="Next Ship"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M2.5 2 8 8l-5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></button></div><div class="tree" id="yTree"></div></div><div class="stats" id="yStats"></div></div>`
+      : `<div class="yard"><div class="pvw"><canvas id="pv"></canvas><div class="lbl" id="yNm"></div><div class="cls" id="yCl"></div><button class="nav l" id="yL" aria-label="Previous Ship"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M7.5 2 2 8l5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></button><button class="nav r" id="yR" aria-label="Next Ship"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M2.5 2 8 8l-5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></button><div class="drag">Drag to turn</div></div><div class="stats" id="yStats"></div></div>`;
     yardIdx = SHIP_ORDER.indexOf(SAVE.ship); yardShow(); $('yL').onclick = () => { yardIdx = (yardIdx + SHIP_ORDER.length - 1) % SHIP_ORDER.length; yardShow() }; $('yR').onclick = () => { yardIdx = (yardIdx + 1) % SHIP_ORDER.length; yardShow() };
   } else if (t === 'load') {
     const w = WS(), sl = slotsOf(SAVE.ship), all = ['gun', 'mis', 'tur', 'util'];
@@ -6539,7 +6806,9 @@ function launch() {
   if (GAME.hangar) { hangarLaunch(doLaunch); return } doLaunch();
 }
 function doLaunch() {
-  GAME.docked = false; const st = STN;
+  /* (Dec 21, QA tour) Launch pressed before any station was docked at this session (STN unset) threw and left the pilot stuck: launch
+     from the system's first station instead */
+  const st = STN && CUR.stations.includes(STN) ? STN : CUR.stations[0]; if (!st) return; STN = st; GAME.docked = false;
   spawnPlayer(st.mouth.clone(), st.mouth.clone().add(V3(0, 0, 1000)), 110); sfx('whoosh', .5, .8); PLAYER.thr = 1; GAME.launchCam = { st, t: 0 };
   show('hud', false); $('ctl').classList.toggle('off', !IS_TOUCH); setStickHome();
   setWaypointToMission(); setObj(); sfx('boost', .6, .8); banner('Launch', st.st.name); setTimeout(() => { if (!say.intro) { say.intro = 1; say('intro', true) } else say('launch', true) }, 700);
@@ -6696,7 +6965,7 @@ function settingsDlg() {
   <div class="setrow"><span>Effects</span><input type="range" min="0" max="1" step=".05" value="${s.sfx}" data-r="sfx"></div>
   <div class="setrow"><span>Steering Sensitivity</span><input type="range" min=".5" max="1.5" step=".05" value="${s.sens}" data-r="sens"></div>
   <div class="setrow"><span>Pitch</span>${seg('invert', ['Normal', 'Inverted'])}</div>
-  <div class="setrow"><span>Co-Pilot (D.E.N.I.S.E.)</span>${seg('copilot', ['Off', 'On'])}</div>
+
   <div class="setrow"><span>Co-Pilot Chatter</span>${seg('chat', ['Quiet', 'Normal', 'Chatty'])}</div>
   <div class="setrow"><span>Flight Assist</span>${seg('assist', ['Off', 'On'])}</div>
   <div class="setrow"><span>Camera</span>${seg('view', ['Chase', 'Cockpit'])}</div>
@@ -7551,7 +7820,8 @@ function commsNext() {
     if (left > 6) { try { if (DEN.src) DEN.src.stop() } catch (e) { } DEN.src = null; DEN.tok = (DEN.tok || 0) + 1 }
     clearTimeout(say.t); clearTimeout(subShow.t); $('sub').classList.remove('on');
   }
-  const it = CM.q.shift(), el = $('comms');
+  let it = CM.q.shift(); while (it && !it.raw && it[0] === 'denise' && DENISE_OFF) it = CM.q.shift(); /* her story lines are skipped; the rest of the scene plays */
+  const el = $('comms');
   if (!it) { el.classList.remove('on'); return }
   if (it.raw) { // an NPC on the radio (Dec 12): text only, no portrait voice, shorter hold
     const dur = 1.6 + it.text.length * .05; CM.log.push({ who: it.name, txt: it.text, ch: SAVE.story }); if (CM.log.length > 80) CM.log.shift();
@@ -7641,7 +7911,7 @@ function logTab(B) {
   }
   const nx = done < STORY.length ? STORY[done] : null;
   const head = nx ? `<div class="mis story lgNow"><h3>Now: ${chName(done)}: ${nx.t}</h3><p>${nx.brief}</p><p class="mut">Find it on the Missions board${nx.rank > rankOf() ? ` once you reach Rank ${nx.rank}` : ''}.</p></div>` : `<div class="mis story lgNow"><h3>The Ash Accord: Complete</h3><p>${ACTS[ACTS.length - 1][4]}</p></div>`;
-  const cast = Object.keys(CODEX_CAST).map(w => { const met = w === 'denise' || SAVE.met[w], c = SV.cast && SV.cast[w] || { name: w, role: '' };
+  const cast = Object.keys(CODEX_CAST).filter(w => w !== 'denise' || !DENISE_OFF).map(w => { const met = w === 'denise' || SAVE.met[w], c = SV.cast && SV.cast[w] || { name: w, role: '' };
     return met ? `<div class="lgK" style="--cc:${CAST_COL[w]}"><i>${c.ini || '?'}</i><div><b>${c.name}</b><small>${c.role}</small><p>${CODEX_CAST[w]}</p></div></div>` : `<div class="lgK off"><i>?</i><div><b>Unknown Contact</b><small>Not met yet</small><p>Keep flying the story.</p></div></div>` }).join('');
   const fac = CODEX_FAC.map(([k, n, d]) => `<div class="lgK" style="--cc:#${FAC[k].col.toString(16).padStart(6, '0')}"><i>${n[0]}</i><div><b>${n}</b><p>${d}</p></div></div>`).join('');
   const seen = Object.assign({ haven: 1 }, SAVE.denSys || {});
@@ -8131,7 +8401,7 @@ Object.assign(FEAT_SYS, { pale: 'salv', scorch: 'salv', tarn: 'storm', lumen: 'i
 function featGroup() { if (!FEAT.grp) { FEAT.grp = new THREE.Group(); scene.add(FEAT.grp) } return FEAT.grp }
 function featOwn(o) { o.userData.featOwn = true; return o } // made here, so disposed here (shared ship and station materials are left alone)
 function featClear2() {
-  if (FEAT.grp) { FEAT.grp.traverse(o => { if (!o.userData.featOwn) return; if (o.geometry) o.geometry.dispose(); if (o.material && !o.userData.keepMat) o.material.dispose() }); scene.remove(FEAT.grp) }
+  if (FEAT.grp) { FEAT.grp.traverse(o => { if (!o.userData.featOwn) return; if (o.geometry && !o.userData.keepGeo) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); /* keepGeo: a loaded model's geometry, shared, never disposed here */ if (o.material && !o.userData.keepMat) o.material.dispose() }); scene.remove(FEAT.grp) }
   if (FEAT.ice) FEAT.ice.mat.dispose();
   if (FEAT._slipMat) { FEAT._slipMat.dispose(); FEAT._slipMat = null }
   if (FEAT.storm && FEAT.storm.jam) GAME.jam = false;
@@ -8210,6 +8480,28 @@ function updSalv(dt) {
 }
 
 // ---------- Tarn: skimmers and the storm lanes ----------
+/* (Dec 21, from the Dec 16 clip-reel note) lightning was a 1 px line: from inside a cell only the whiteout showed, from outside the bolt
+   was lost. Now each bolt is a glowing ribbon (a hot white core inside a wide blue glow, the way the capital ship beams are drawn), turned
+   to face the camera every frame, jagged in nine steps with a fork off the middle, and it flickers twice as it fades. */
+const BOLT_MAT = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, uniforms: { op: { value: 0 } },
+  vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: 'uniform float op; varying vec2 vU; void main(){ float d = abs(vU.y * 2. - 1.), e = smoothstep(0., .06, vU.x) * smoothstep(1., .9, vU.x);' +
+    ' vec3 c = vec3(1.6, 1.7, 2.4) * exp(-d * d * 90.) * 2.2 + vec3(.35, .45, 1.2) * exp(-d * d * 5.) * .55; gl_FragColor = vec4(c * op * e, 1.); }' });
+function boltRibbon(n) {
+  const g = new THREE.BufferGeometry(), pos = new Float32Array(n * 6), uv = new Float32Array(n * 4), idx = [];
+  for (let i = 0; i < n; i++) { uv.set([i / (n - 1), 0, i / (n - 1), 1], i * 4); if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) } }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, BOLT_MAT.clone()); m.frustumCulled = false; m.visible = false; m.userData.pts = []; m.userData.n = n; return m;
+}
+const _bt = V3(), _bv = V3(), _bs = V3();
+function boltFace(m, w) { // turn the ribbon to the camera: each point gets two corners across the view
+  const P = m.userData.pts, n = m.userData.n, a = m.geometry.attributes.position;
+  for (let i = 0; i < n; i++) { const p = P[i]; _bt.copy(P[M.min(n - 1, i + 1)]).sub(P[M.max(0, i - 1)]); _bv.copy(cam.position).sub(p);
+    const wd = w * M.max(1, _bv.length() / 1800) * (1 - .55 * i / (n - 1)); _bs.crossVectors(_bt, _bv).normalize().multiplyScalar(wd);
+    a.setXYZ(i * 2, p.x + _bs.x, p.y + _bs.y, p.z + _bs.z); a.setXYZ(i * 2 + 1, p.x - _bs.x, p.y - _bs.y, p.z - _bs.z) }
+  a.needsUpdate = true;
+}
+function boltPath(a, b, n, jag) { const j = a.distanceTo(b) * jag, pts = [a.clone()]; for (let k = 1; k < n - 1; k++) pts.push(a.clone().lerp(b, k / (n - 1)).add(V3(rnd(-j, j), rnd(-j, j), rnd(-j, j)))); pts.push(b.clone()); return pts }
 function buildStorm() {
   const g = featGroup(), pl = SYS.tarn.planet, st = CUR.stations[0], home = (st.st ? st.st.pos : st.pos).clone();
   const toSt = home.clone().sub(pl.pos).normalize(), cells = [];
@@ -8221,16 +8513,20 @@ function buildStorm() {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const cloud = featOwn(new THREE.Points(geo, new THREE.PointsMaterial({ size: 900, map: glowTex(), vertexColors: true, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })));
     cloud.position.copy(c); cloud.frustumCulled = false; g.add(cloud);
-    const bolt = featOwn(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(), V3(), V3(), V3(), V3()]), new THREE.LineBasicMaterial({ color: new THREE.Color(1.4, 1.5, 3), toneMapped: false, transparent: true })));
-    bolt.frustumCulled = false; bolt.visible = false; g.add(bolt);
-    cells.push({ c, R, cloud, bolt, zap: rnd(.5, 2) });
+    const bolt = featOwn(boltRibbon(9)), fork = featOwn(boltRibbon(5)); g.add(bolt); g.add(fork);
+    cells.push({ c, R, cloud, bolt, fork, zap: rnd(.5, 2), bt: 0 });
   }
   // three fuel skimmers on the run between the Skimworks and the cloud tops
   const sk = [];
   for (let i = 0; i < 3; i++) {
-    const { m } = shipMesh(SHIPS.pancake, 'pancake_orange'); m.scale.multiplyScalar(1.6); g.add(m);
+    /* (Dec 21: a purpose-built skimmer, not a Halo stand-in) the Sketchfab "Helios Class Cargo Ship" (Planetrix23, CC BY), a tanker hull
+       with its gas tanks along the flanks, 60 m long. Falls back to the old stand-in if the file failed to load. */
+    let m, gl = 9 * 1.6;
+    if (MODELS.sf_tanker) { m = new THREE.Group(); const hull = MODELS.sf_tanker.clone(true); hull.rotation.y = M.PI / 2; hull.scale.setScalar(30); m.add(hull); gl = 33 }
+    else { m = shipMesh(SHIPS.pancake, 'pancake_orange').m; m.scale.multiplyScalar(1.6) }
+    g.add(m);
     const down = toSt.clone().applyAxisAngle(UP, (i - 1) * .3).normalize(), a = home.clone().add(V3(rnd(-400, 400), rnd(-80, 80), rnd(-400, 400))), b = pl.pos.clone().addScaledVector(down, pl.r * .97);
-    sk.push({ m, a, b, t: i / 3, dir: i % 2 ? 1 : -1, hold: 0 });
+    sk.push({ m, a, b, t: i / 3, dir: i % 2 ? 1 : -1, hold: 0, gl });
   }
   const eng = featOwn(glowPoints(sk.map(() => V3()), new THREE.Color(1, .7, .35).multiplyScalar(1.4), 8)); scene.remove(eng); g.add(eng);
   FEAT.storm = { cells, sk, eng, inside: false, jam: false };
@@ -8244,20 +8540,23 @@ function updStorm(dt) {
     const L = s.a.distanceTo(s.b); s.t += s.dir * dt * 240 / L;
     if (s.t >= 1 || s.t <= 0) { s.t = clamp(s.t, 0, 1); s.dir *= -1; s.hold = s.t >= 1 ? 8 : 3; return }
     s.m.visible = true; s.m.position.copy(s.a).lerp(s.b, s.t); _fv1.copy(s.dir > 0 ? s.b : s.a); s.m.lookAt(_fv1);
-    _fv2.copy(_fv1).sub(s.m.position).setLength(-9 * s.m.scale.x).add(s.m.position); ep.setXYZ(i, _fv2.x, _fv2.y, _fv2.z);
+    _fv2.copy(_fv1).sub(s.m.position).setLength(-s.gl).add(s.m.position); ep.setXYZ(i, _fv2.x, _fv2.y, _fv2.z);
   });
   ep.needsUpdate = true;
   if (!P || !P.alive) return;
   let inside = false;
   for (const C of F.cells) {
-    C.cloud.rotation.y += dt * .02; C.lit = M.max(0, (C.lit || 0) - dt * 4); C.cloud.material.opacity = .1 + .22 * C.lit; const bm = C.bolt.material; bm.opacity = M.max(0, bm.opacity - dt * 5); C.bolt.visible = bm.opacity > 0;
     const d = P.pos.distanceTo(C.c); if (d < C.R + (F.inside ? 250 : 0)) inside = true; // a little give at the edge, so skimming it doesn't flip the banner and click over and over
+    /* the cloud lights up with a strike; from inside it only glows softly (it used to white out the whole screen) */
+    C.cloud.rotation.y += dt * .02; C.lit = M.max(0, (C.lit || 0) - dt * 4); C.cloud.material.opacity = .1 + (d < C.R + 300 ? .06 : .22) * C.lit;
+    C.bt = M.max(0, C.bt - dt); const op = C.bt > 0 ? (C.bt > .3 ? 1 : C.bt > .22 ? .25 : C.bt > .14 ? .9 : C.bt / .14 * .6) : 0; /* on, a flicker, back on, fade */
+    for (const r of [C.bolt, C.fork]) { r.visible = op > 0; r.material.uniforms.op.value = op * (r === C.fork ? .7 : 1); if (r.visible) boltFace(r, r === C.fork ? 5 : 9) }
     if ((C.zap -= dt) > 0 || d > C.R + 4000) continue;
     C.zap = rnd(.6, 2.2);
     const a = V3(rnd(-1, 1), rnd(-.4, .4), rnd(-1, 1)).multiplyScalar(C.R * .75).add(C.c), strike = d < C.R && M.random() < .3;
     const b = strike ? P.pos.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(30)) : a.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(300, 700)));
-    const j = a.distanceTo(b) * .08, pts = [a]; for (let k = 1; k < 4; k++) pts.push(a.clone().lerp(b, k / 4).add(V3(rnd(-j, j), rnd(-j, j), rnd(-j, j)))); pts.push(b);
-    C.bolt.geometry.setFromPoints(pts); bm.opacity = 1; C.bolt.visible = true; C.lit = 1; flash(b, [.8, .85, 2.5], 5);
+    const pts = boltPath(a, b, 9, .13); C.bolt.userData.pts = pts; const fa = pts[4], fb = fa.clone().add(b.clone().sub(a).applyAxisAngle(UP, rnd(-.9, .9)).multiplyScalar(rnd(.25, .4)));
+    C.fork.userData.pts = boltPath(fa, fb, 5, .16); C.bt = .45; C.lit = 1; flash(b, [.8, .85, 2.5], 5);
     thunder(.55 * (1 - M.min(1, b.distanceTo(P.pos) / 4000)) + .12);
     for (const s of SHIPS_LIVE) if (s.alive && s.pos.distanceTo(b) < 70) { damageShip(s, s.player ? 40 : 60, null, b.clone()); if (s.player) addTrauma(.3) }
     if (M.random() < .3) { const o = dropPod(b.clone(), 'com', { k: 'ion', q: 1 }); o.v.multiplyScalar(.2) } // charged by the strike: ion crystals
@@ -8295,15 +8594,36 @@ function buildSlips() {
     let cut = bb.max.x; if (sp.built < 1) { cut = bb.min.x + sz.x * sp.built; mat.clippingPlanes = [new THREE.Plane(V3(-1, 0, 0), cut)] }
     // the dock: pylons both sides, cross beams over and under, rails along the top
     // pale station plating for the pylons and rails, gunmetal for the cross beams: it reads as part of the yard
-    const ims = [S.hull, S.dark].map(mt => { const im = featOwn(new THREE.InstancedMesh(beamGeo, mt, 48)); im.userData.keepMat = true; im.count = 0; im.frustumCulled = false; g.add(im); return im });
-    const m4 = new THREE.Matrix4(), put = (x, y, z, sx, sy, sz2, k = 0) => { const im = ims[k]; m4.compose(V3(x, y, z), new THREE.Quaternion(), V3(sx, sy, sz2)); im.setMatrixAt(im.count++, m4); im.instanceMatrix.needsUpdate = true };
-    const z0 = bb.min.z - 40, z1 = bb.max.z + 40, y0 = bb.min.y - 45, y1 = bb.max.y + 45, steps = M.max(4, M.round(sz.x / 85));
-    for (let k = 0; k <= steps; k++) {
-      const x = bb.min.x - 20 + (sz.x + 40) * k / steps;
-      put(x, (y0 + y1) / 2, z0, 18, y1 - y0, 18); put(x, (y0 + y1) / 2, z1, 18, y1 - y0, 18); put(x, y1, (z0 + z1) / 2, 12, 12, z1 - z0, 1); put(x, y0, (z0 + z1) / 2, 12, 12, z1 - z0, 1);
-      reds.push(V3(x, y1 + 6, z0), V3(x, y1 + 6, z1));
+    const z0 = bb.min.z - 40, z1 = bb.max.z + 40, y0 = bb.min.y - 45, y1 = bb.max.y + 45;
+    /* (Dec 21: real assets, not code-drawn boxes) the dock is the Sketchfab "Truss Structure" (JanoschR, CC BY): steel portal frames, one
+       set standing over the hull and one hung upside down under it, so each section closes round the ship like a ring. The model's span
+       (x) goes across the hull, its legs (y) reach the hull's middle, and sections repeat along its length. Drawn as instances: one draw
+       call per part of the model per dock. Falls back to plain beams if the file failed to load. */
+    const TR = MODELS.sf_truss;
+    if (TR) {
+      TR.updateMatrixWorld(true); const tb = new THREE.Box3().setFromObject(TR), ts = tb.getSize(V3()), tc = tb.getCenter(V3());
+      const span = (z1 - z0) / ts.x, legs = ((y1 - y0) / 2) / ts.y, depth = span, secL = ts.z * depth, n = M.max(2, M.ceil((sz.x + 40) / secL));
+      const parts = []; TR.traverse(o => { if (o.isMesh) parts.push(o) });
+      const ims = parts.map(o => { const mt = S.hull; const im = featOwn(new THREE.InstancedMesh(o.geometry, mt, n * 2)); im.userData.keepMat = true; im.userData.keepGeo = true; im.frustumCulled = false; g.add(im); return im });
+      const m4 = new THREE.Matrix4(), sec = new THREE.Matrix4(), q = new THREE.Quaternion(), qf = new THREE.Quaternion().setFromAxisAngle(V3(1, 0, 0), M.PI), qy = new THREE.Quaternion().setFromAxisAngle(UP, M.PI / 2);
+      let k = 0;
+      for (let i = 0; i < n; i++) {
+        const x = bb.min.x - 20 + secL * (i + .5) * ((sz.x + 40) / (secL * n));
+        for (const up of [1, -1]) {
+          // centre the model on its own box, turn its depth onto the hull's length, flip the lower set
+          q.copy(qy); if (up < 0) q.premultiply(qf);
+          sec.compose(V3(x, up > 0 ? y1 : y0, c.z), q, V3(span, legs, depth)) /* the model's top sits on the dock's top (or bottom, flipped) and its legs reach the hull's middle */.multiply(new THREE.Matrix4().makeTranslation(-tc.x, -tb.max.y, -tc.z));
+          parts.forEach((o, j) => { m4.multiplyMatrices(sec, o.matrixWorld); ims[j].setMatrixAt(k, m4) }); k++;
+        }
+        reds.push(V3(x, y1 + 6, z0), V3(x, y1 + 6, z1));
+      }
+      ims.forEach(im => { im.count = k; im.instanceMatrix.needsUpdate = true });
+    } else {
+      const ims = [S.hull, S.dark].map(mt => { const im = featOwn(new THREE.InstancedMesh(beamGeo, mt, 48)); im.userData.keepMat = true; im.count = 0; im.frustumCulled = false; g.add(im); return im });
+      const m4 = new THREE.Matrix4(), put = (x, y, z, sx, sy, sz2, k = 0) => { const im = ims[k]; m4.compose(V3(x, y, z), new THREE.Quaternion(), V3(sx, sy, sz2)); im.setMatrixAt(im.count++, m4); im.instanceMatrix.needsUpdate = true };
+      const steps = M.max(4, M.round(sz.x / 85));
+      for (let k = 0; k <= steps; k++) { const x = bb.min.x - 20 + (sz.x + 40) * k / steps; put(x, (y0 + y1) / 2, z0, 18, y1 - y0, 18); put(x, (y0 + y1) / 2, z1, 18, y1 - y0, 18); put(x, y1, (z0 + z1) / 2, 12, 12, z1 - z0, 1); put(x, y0, (z0 + z1) / 2, 12, 12, z1 - z0, 1); reds.push(V3(x, y1 + 6, z0), V3(x, y1 + 6, z1)) }
     }
-    put(c.x, y1, z0, sz.x + 60, 12, 12); put(c.x, y1, z1, sz.x + 60, 12, 12); put(c.x, (y0 + y1) / 2, z0, sz.x + 60, 7, 7, 1); put(c.x, (y0 + y1) / 2, z1, sz.x + 60, 7, 7, 1);
     for (let x = bb.min.x; x <= bb.max.x; x += 40) lights.push(V3(x, y1 - 8, z0 + 8), V3(x, y1 - 8, z1 - 8));
     // you can't fly through a hull
     const rr = M.min(sz.y, sz.z) * .45; for (let x = bb.min.x + rr; x <= cut - rr * .5; x += rr) OBST.push({ pos: V3(x, c.y, c.z), r: rr });
@@ -8377,12 +8697,12 @@ function updEncounters(dt) {
     if (encBusy()) GAME.encT = rnd(25, 40); // something else is going on: try again a little later
     else if (!nearSt && M.random() < S.hostile && SHIPS_LIVE.filter(s => s.team === 1).length < 3) { encMark();
       const fw = fwdOf(PLAYER, _v4); const c = PLAYER.pos.clone().addScaledVector(fw, 1700).add(V3(rnd(-500, 500), rnd(-150, 150), rnd(-500, 500)));
-      spawnPack(c, 2 + (M.random() < S.hostile * .6 ? 1 : 0), S.ghosts ? 'dom' : 'pir', 'enc'); say('hostile'); S.ghosts ? banner('Dominion Patrol Inbound', 'They shoot on sight') : banner('Pirates Inbound', 'They want your cargo');
+      const cw = crewOf(CUR.id); spawnPack(c, 2 + (M.random() < S.hostile * .6 ? 1 : 0), S.ghosts ? 'dom' : 'pir', 'enc', undefined, cw); say('hostile'); cw ? banner(...CREWS[cw].banner) : S.ghosts ? banner('Dominion Patrol Inbound', 'They shoot on sight') : banner('Pirates Inbound', 'They want your cargo');
     }
   }
   for (const F of CUR.fields) {
     const f = F.f; if (!f.pirates || GAME.fieldsDone.has(f.name) || encBusy()) continue; /* a nest waits until the last fight is over and the quiet has passed */
-    if (PLAYER.pos.distanceTo(f.pos) < f.r + 1200) { GAME.fieldsDone.add(f.name); const n = 2 + (M.random() < S.hostile ? 1 : 0); const pk = spawnPack(f.pos.clone().add(V3(rnd(-f.r, f.r) * .4, 0, rnd(-f.r, f.r) * .4)), n, 'pir', 'nest'); for (const s of pk) { s.state = 'patrol'; s.tgt = null; s.wp = f.pos.clone() } }
+    if (PLAYER.pos.distanceTo(f.pos) < f.r + 1200) { GAME.fieldsDone.add(f.name); const n = 2 + (M.random() < S.hostile ? 1 : 0); const pk = spawnPack(f.pos.clone().add(V3(rnd(-f.r, f.r) * .4, 0, rnd(-f.r, f.r) * .4)), n, 'pir', 'nest', undefined, CUR.id === 'harrow' ? 'fang' : null); for (const s of pk) { s.state = 'patrol'; s.tgt = null; s.wp = f.pos.clone() } }
   }
   // tidy up far-away stragglers
   for (const s of [...SHIPS_LIVE]) if (s.team === 1 && s.tag !== 'mis' && s.pos.distanceTo(PLAYER.pos) > 9000) removeShip(s);
@@ -8476,7 +8796,7 @@ function step(dt) {
   if (GAME.mode === 'camp') { updChatter(dt); updMission(dt); commsTick(); updMission2(dt); updEncounters(dt); updEvents(dt); updRep(dt) }
   if (GAME.mode !== 'title') updWaypoint(dt); else beacon.visible = false;
   if (GAME.jump) updJump(dt);
-  updCruiseFx(dt);
+  updCruiseFx(dt); updPlanet(dt);
   // tutorial raid
   // first flight: the first raider sits 5 km out and leaves you alone for 20 s of flying, so you can get used to the controls.
   // It comes for you sooner if you fly within 1.2 km of it or hit it
@@ -8487,7 +8807,7 @@ function step(dt) {
   if (GAME.tut === 1 && GAME.tutWave !== 1 && !SHIPS_LIVE.some(s => s.tag === 'tut')) { GAME.tut = 2; SAVE.cash += 1000 * CR; save(); banner('Raid Repelled', '+10,000 credits. Now dock at Haven Station'); say('raid_win', true); GAME.wp = { sys: CUR.id, pos: CUR.stations[0].dock.clone(), label: 'Haven Station', kind: 'st' }; setObj() }
   // death
   if (GAME.deadT > 0) { GAME.deadT -= dt; if (GAME.deadT <= 0) afterDeath() }
-  if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (GAME.intro && PLAYER && PLAYER.alive) { updIntroCam(dt); if (COCK) COCK.visible = false } else if (GAME.launchCam && PLAYER && PLAYER.alive) { updLaunchCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
+  if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (GAME.intro && PLAYER && PLAYER.alive) { updIntroCam(dt); if (COCK) COCK.visible = false } else if (GAME.launchCam && PLAYER && PLAYER.alive) { updLaunchCam(dt); if (COCK) COCK.visible = false } else if (GAME.plFall && PLAYER && PLAYER.alive) { updFallCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
   updDust(PLAYER && PLAYER.alive ? PLAYER.vel : (demoS ? demoS.vel : _v1.set(0, 0, 0)), dt);
   if (GAME.mode !== 'title' && PLAYER) { updHud(dt); drawRadar() }
   updMood(dt); denTick(dt);
@@ -8513,7 +8833,11 @@ function qDown() {
     if (s === 'lean') { if (!glow) continue; resize.lean = true; bloom.radius = .15; bloom.setSize(W * DPR / 2, H * DPR / 2) }
     else if (s === 'aa') { const rt = composer.renderTarget2; if (!rt.samples) continue; rt.samples = 0; rt.dispose() } // the buffer is rebuilt without samples the next time it is drawn into
     else if (s === 'r9' || s === 'r8') { dprScale = s === 'r9' ? .9 : .8; resize() }
-    else { if (!glow) continue; GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)'); warmCompile(); for (const c of CAPS) if (c.alive) brkWarmShow(c) } // drawing straight to the screen needs its own shaders: build them all now, in one go
+    else { if (!glow) continue;
+      /* (Dec 21, PC first) on a computer the glow never goes off in the middle of a fight: every shader is rebuilt when it does, a visible
+         hitch at the worst moment. The step waits until the fight, its quiet period and any warship are over, then runs behind no action. */
+      if (!LOCK && (GAME.mode === 'battle' || encActive() || CAPS.some(c => c.alive))) { QL--; return false }
+      GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)'); warmCompile(); for (const c of CAPS) if (c.alive) brkWarmShow(c) } // drawing straight to the screen needs its own shaders: build them all now, in one go
     return true;
   }
   return false;
@@ -8619,8 +8943,8 @@ async function boot() {
     const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial', 'Reaper', 'Northstar', 'Delta', 'Lancer', 'Wraith', 'Corsair'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'turret_Gun_8', 'turret_Gun_9', 'turret_Long_1', 'hangar_kit', 'hangar_props']);
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     try { await loadGlb('gateway') } catch (e) { console.warn('gateway', e) } // NASA Lunar Gateway: the station model
-    await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub', 'sf_reactor', 'sf_shieldgen', 'sf_blastdoor'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
-    await Promise.all(['ship_Marauder', 'ship_Resolute', 'st_module', 'ship_kit'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Meshy models (Dec 12): pirate Marauder, the Coalition cruiser Resolute, a station module
+    await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub', 'sf_reactor', 'sf_shieldgen', 'sf_blastdoor', 'sf_truss', 'sf_tanker'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
+    await Promise.all(['ship_Marauder', 'ship_Resolute', 'st_module', 'ship_kit', 'ship_parts'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Meshy models (Dec 12): pirate Marauder, the Coalition cruiser Resolute, a station module
     for (const k of ['ship_Requiem', 'ship_AshWar', 'ship_PirCarrier']) loadGlb(k).catch(e => console.warn(k, e)); // (Dec 13) Meshy warship hulls load in the background; a warship spawned before they arrive uses the old hull
     if (!MODELS.ship_Marauder) FAC.pir.ships = FAC.pir.ships.filter(x => x[0] !== 'marauder'); // the file failed: pirates fly what they flew before
     { const rg = MODELS.sf_railgun, sh = rg && rg.userData.anims.find(a => a.name === 'Shooting'); if (sh) { const r = THREE.AnimationUtils.subclip(sh, 'Recoil', 15, 25, 24); r.tracks = r.tracks.filter(t => !/UGN_17|UVN_1/.test(t.name)); rg.userData.anims.push(r) } } // the model's 'Shooting' is a 6 s showreel (the head swings 100 degrees and fires 3 times); cut out one barrel kick
@@ -8637,12 +8961,15 @@ async function boot() {
     // warm up effect shaders so the first hit and kill don't hitch
     for (const e of SHB) { e.m.visible = true; e.m.position.copy(cam.position).add(V3(0, 0, -50)); e.m.scale.setScalar(.01) } shockwave(cam.position.clone().add(V3(0, 0, -60)), .01, [1, 1, 1]);
     { const ws = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), fsShellMat); ws.position.copy(cam.position).add(V3(0, 0, -70)); ws.frustumCulled = false; scene.add(ws); warmCompile(scene, cam, true); scene.remove(ws) } for (const e of SHB) e.m.visible = false;
-    try { const fa = capTex(await texL.loadAsync('tex/v123/fx_atlas.webp') /* (Jacob, Dec 13: explosions looked low quality) fire and smoke puffs rendered as real volumes in Blender, replacing Kenney's flat cartoon puffs */); fa.flipY = false; fa.generateMipmaps = true; fa.minFilter = THREE.LinearMipmapLinearFilter; pMat.uniforms.map.value = fa; pMat.uniforms.atlas.value = 1 } catch (e) { console.warn('fx atlas', e) }
+    try { const fa = capTex(await texL.loadAsync('tex/fx_atlas.webp') /* (Jacob, Dec 13: explosions looked low quality) fire and smoke puffs rendered as real volumes in Blender, replacing Kenney's flat cartoon puffs */); fa.flipY = false; fa.generateMipmaps = true; fa.minFilter = THREE.LinearMipmapLinearFilter; pMat.uniforms.map.value = fa; pMat.uniforms.atlas.value = 1 } catch (e) { console.warn('fx atlas', e) }
     try { // hangar image-based lighting: the CC0 'warehouse' HDRI (pmndrs/assets)
       const et = await texL.loadAsync('tex/env_warehouse.png'); et.colorSpace = THREE.SRGBColorSpace; et.mapping = THREE.EquirectangularReflectionMapping; HG_ENV = pmrem.fromEquirectangular(et).texture; et.dispose(); pmremTrim(); // 8-bit copy (scaled 1/4) so iPhones light it the same as desktop
     } catch (e) { console.warn('hangar env', e) }
     try { HG_BD = await texL.loadAsync('tex/hangar_haven.webp'); HG_BD.colorSpace = THREE.SRGBColorSpace } catch (e) { HG_BD = null } // pre-rendered hangar backdrop
     try { buildHangar(); hgSetShip(SAVE.ship); HG.S.environment = HG_ENV || scene.environment; warmCompile(HG.S, HG.C, true) } catch (e) { console.warn(e) }
+    /* (speed pass, Dec 21) the cockpit loads here, behind the loading screen, instead of 6 s into play: sending its textures to the graphics
+       card froze a fight for 0.1 s. Waits at most 4 s for it; if it is slower, it finishes in the background as before */
+    try { buildCockpit(); await Promise.race([cockLoad, new Promise(r => setTimeout(r, 4000))]) } catch (e) { console.warn('cockpit', e) }
     { const m = /[?&]q=(\d)/.exec(location.search); if (m) for (let i = +m[1]; i-- > 0;) qDown() }
     setP(1); rmApply(); if (/watch/.test(location.hash) || window.FORCE_WATCH) setTimeout(startWatch, 400); else if (/showcase/.test(location.hash)) setTimeout(startShowcase, 400);
   } catch (e) { console.error(e); T.textContent = 'Something failed to load. Check your connection and reload. (' + (e && e.message || e) + ')'; return }
@@ -8657,9 +8984,23 @@ Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, c
 Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO }); // Dec 13 test hooks: ship lineup for the shading pass
 Object.assign(window.__nl, { DRILL: () => DRILL, drillTick, OBST }); // Dec 13 test hook: the drilling laser
 Object.assign(window.__nl, { mountPart, BREAKS, spawnWarship, WSH, WS_KIND, heroCall, wingAlive, wsFor, SV: () => SAVE, STORY }); // Dec 13 test hooks: warship encounters, wingmen
+Object.assign(window.__nl, { FARM, RK_SUN }); // 0.19.6 test hook: the far gas giant and moon, the rocks' rim light
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Upgrade parts on every ship: laser pods, missiles and engine nozzles now sit on each hull instead of floating off it',
+  'Finer hull plating on every ship, so the older hulls match the newer models under lights',
+  'Tarn storms throw real forked lightning you can see from inside the clouds, without whiting out the screen',
+  'Meridian\'s shipyard slips are built from real truss frames, and Tarn\'s fuel skimmers are real tankers',
+  'Red Fang mercenaries in Harrow and Dominion scouts in Vigil fly their own ships and colours',
+  'Radar redrawn in the Flight Deck colours',
+  'Shipyard and Hangar arrows drawn sharp instead of cut off',
+  'The title screen follows the dogfight instead of sitting against a warship\'s hull',
+  'Launching from the hangar before opening a station no longer gets stuck',
+  'On a computer the glow no longer switches off in the middle of a fight',
+  'Deeper nebula skies: folded gas clouds, bright filaments, dust lanes and real star colours in every system',
+  'A huge gas giant with a glowing rim on the skyline for scale (an ice world where the system already has a gas giant), with a moon',
+  'Asteroids catch a rim of sunlight along their edges',
   'Warship engine glows now sit inside their nozzles; the Imperial battleship has real engine collars',
   'Warship reactors, shield generators and hangar doors are now detailed models instead of simple shapes',
   'Controller: D-pad right releases the nanite drone swarm and D-pad left targets warship subsystems (neither had a button before)',
