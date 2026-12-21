@@ -321,6 +321,9 @@ async function boot() {
     } catch (e) { console.warn('hangar env', e) }
     try { HG_BD = await texL.loadAsync('tex/hangar_haven.webp'); HG_BD.colorSpace = THREE.SRGBColorSpace } catch (e) { HG_BD = null } // pre-rendered hangar backdrop
     try { buildHangar(); hgSetShip(SAVE.ship); HG.S.environment = HG_ENV || scene.environment; warmCompile(HG.S, HG.C, true) } catch (e) { console.warn(e) }
+    /* (speed pass, Dec 21) the cockpit loads here, behind the loading screen, instead of 6 s into play: sending its textures to the graphics
+       card froze a fight for 0.1 s. Waits at most 4 s for it; if it is slower, it finishes in the background as before */
+    try { buildCockpit(); await Promise.race([cockLoad, new Promise(r => setTimeout(r, 4000))]) } catch (e) { console.warn('cockpit', e) }
     { const m = /[?&]q=(\d)/.exec(location.search); if (m) for (let i = +m[1]; i-- > 0;) qDown() }
     setP(1); rmApply(); if (/watch/.test(location.hash) || window.FORCE_WATCH) setTimeout(startWatch, 400); else if (/showcase/.test(location.hash)) setTimeout(startShowcase, 400);
   } catch (e) { console.error(e); T.textContent = 'Something failed to load. Check your connection and reload. (' + (e && e.message || e) + ')'; return }

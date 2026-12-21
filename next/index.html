@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script>
-<meta name="build" content="1797821734">
+<meta name="build" content="1797863422">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -849,7 +849,19 @@ const viaBuffers = () => glowOn() || LOCK_AA > 0; // iPads: always (their screen
 function warmCompile(S, C, both) {
   S = S || scene; C = C || cam; const prev = renderer.getRenderTarget();
   const glow = viaBuffers();
-  try { if (both || glow) { renderer.setRenderTarget(composer.readBuffer); renderer.compile(S, C) } if ((both && !LOCK_AA) || !glow) { renderer.setRenderTarget(null); renderer.compile(S, C) } } finally { renderer.setRenderTarget(prev) }
+  /* (speed pass, Dec 21) a stand-in missile rides along in every warm-up of the flight scene: missiles only exist once fired, so the
+     first launch of each fight built its shader on the spot and froze the game for 0.1-0.2 s. It then stays in the scene for 3 s, far out of
+     sight, so it is really drawn a few times: the graphics driver finishes a shader only on its first real draw (that was another 0.05-0.1 s) */
+  const wm = S === scene ? warmMis() : null; if (wm) { wm.position.set(0, -1e6, 0); S.add(wm) }
+  try { if (both || glow) { renderer.setRenderTarget(composer.readBuffer); renderer.compile(S, C) } if ((both && !LOCK_AA) || !glow) { renderer.setRenderTarget(null); renderer.compile(S, C) } } finally { renderer.setRenderTarget(prev); if (wm) { clearTimeout(warmMis.t); warmMis.t = setTimeout(() => wm.removeFromParent(), 3000) } }
+}
+function warmMis() { if (!warmMis.m) { warmMis.m = new THREE.Mesh(misGeo, misMat); warmMis.m.frustumCulled = false } return warmMis.m } /* the stand-in missile (misGeo and misMat live in c_ships.js; this only runs once the whole game has loaded) */
+/* (speed pass, Dec 21) the same warm-up for things that load during play (the cockpit), done in the background: the graphics driver
+   builds the shaders on its own threads while the game keeps drawing. The blocking version froze a fight for about 0.7 s */
+function warmCompileAsync(S, C) {
+  S = S || scene; C = C || cam; const prev = renderer.getRenderTarget(); let p = null;
+  try { renderer.setRenderTarget(viaBuffers() ? composer.readBuffer : null); p = renderer.compileAsync(S, C) } finally { renderer.setRenderTarget(prev) }
+  return p;
 }
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .4, .88); composer.addPass(bloom);
 for (const t of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) t.depthBuffer = false; // blur buffers: no depth buffer (about 6 MB on an iPad mini)
@@ -6447,7 +6459,7 @@ function buildCockpit() {
     CKP = parts; cam.add(g); COCK = g; drawCockScreen();
     /* compile its shaders and upload its textures now, while it is hidden from view, so the first switch does not stall */
     sc.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (o.material[k]) renderer.initTexture(o.material[k]) });
-    const was = g.visible; g.visible = true; try { warmCompile() } finally { g.visible = was && cockpitOn() }
+    const was = g.visible; g.visible = true; try { warmCompileAsync() } finally { g.visible = was && cockpitOn() } /* in the background (speed pass, Dec 21) */
   }).catch(e => { console.warn('cockpit', e); cockLoad = null });
 }
 // The screens' texture layout (v runs upward on the model, so each panel is drawn upside down here): left screen u .002-.394,
@@ -8955,6 +8967,9 @@ async function boot() {
     } catch (e) { console.warn('hangar env', e) }
     try { HG_BD = await texL.loadAsync('tex/hangar_haven.webp'); HG_BD.colorSpace = THREE.SRGBColorSpace } catch (e) { HG_BD = null } // pre-rendered hangar backdrop
     try { buildHangar(); hgSetShip(SAVE.ship); HG.S.environment = HG_ENV || scene.environment; warmCompile(HG.S, HG.C, true) } catch (e) { console.warn(e) }
+    /* (speed pass, Dec 21) the cockpit loads here, behind the loading screen, instead of 6 s into play: sending its textures to the graphics
+       card froze a fight for 0.1 s. Waits at most 4 s for it; if it is slower, it finishes in the background as before */
+    try { buildCockpit(); await Promise.race([cockLoad, new Promise(r => setTimeout(r, 4000))]) } catch (e) { console.warn('cockpit', e) }
     { const m = /[?&]q=(\d)/.exec(location.search); if (m) for (let i = +m[1]; i-- > 0;) qDown() }
     setP(1); rmApply(); if (/watch/.test(location.hash) || window.FORCE_WATCH) setTimeout(startWatch, 400); else if (/showcase/.test(location.hash)) setTimeout(startShowcase, 400);
   } catch (e) { console.error(e); T.textContent = 'Something failed to load. Check your connection and reload. (' + (e && e.message || e) + ')'; return }

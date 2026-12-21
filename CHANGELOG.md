@@ -19,6 +19,7 @@ Jacob: "Finish Void Ace ... all the game modes and features polished and ready t
 - On a computer the automatic quality step no longer switches the glow off during a fight, a warship attack or a battle. It waits until the fight is over.
 - Tools: build script line endings fixed; the memory check skips the loading-picture folder.
 - QA: the 24-system tour, all 21 story chapters and the Showcase attract mode ran with no errors. Shader, galaxy, voice, map, story and market checks pass.
+- Speed pass (Dec 21): no more freezes in the first minute of a fight. The cockpit used to load 6 seconds into play and build its shaders on the spot (a 0.13-0.2 s freeze); it now loads behind the startup loading screen and builds them in the background. The missile shader used to be built on the first launch (another 0.1-0.15 s); every warm-up now includes a stand-in missile, drawn out of sight for 3 s so the graphics driver finishes it too. Fleet Battle at 1920x1080 (125% sharpness) on the RTX laptop: worst frame 204 ms before; after, no shader builds or texture uploads during the fight, worst frame 0-118 ms across 3 runs (the GPU was shared with other tests); typical frame 5.8-6.4 ms (about 155-170 fps).
 
 ## 0.19.6 (Dec 20, 2026; test page)
 

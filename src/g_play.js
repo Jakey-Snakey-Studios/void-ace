@@ -762,7 +762,7 @@ function buildCockpit() {
     CKP = parts; cam.add(g); COCK = g; drawCockScreen();
     /* compile its shaders and upload its textures now, while it is hidden from view, so the first switch does not stall */
     sc.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (o.material[k]) renderer.initTexture(o.material[k]) });
-    const was = g.visible; g.visible = true; try { warmCompile() } finally { g.visible = was && cockpitOn() }
+    const was = g.visible; g.visible = true; try { warmCompileAsync() } finally { g.visible = was && cockpitOn() } /* in the background (speed pass, Dec 21) */
   }).catch(e => { console.warn('cockpit', e); cockLoad = null });
 }
 // The screens' texture layout (v runs upward on the model, so each panel is drawn upside down here): left screen u .002-.394,

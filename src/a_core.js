@@ -94,7 +94,19 @@ const viaBuffers = () => glowOn() || LOCK_AA > 0; // iPads: always (their screen
 function warmCompile(S, C, both) {
   S = S || scene; C = C || cam; const prev = renderer.getRenderTarget();
   const glow = viaBuffers();
-  try { if (both || glow) { renderer.setRenderTarget(composer.readBuffer); renderer.compile(S, C) } if ((both && !LOCK_AA) || !glow) { renderer.setRenderTarget(null); renderer.compile(S, C) } } finally { renderer.setRenderTarget(prev) }
+  /* (speed pass, Dec 21) a stand-in missile rides along in every warm-up of the flight scene: missiles only exist once fired, so the
+     first launch of each fight built its shader on the spot and froze the game for 0.1-0.2 s. It then stays in the scene for 3 s, far out of
+     sight, so it is really drawn a few times: the graphics driver finishes a shader only on its first real draw (that was another 0.05-0.1 s) */
+  const wm = S === scene ? warmMis() : null; if (wm) { wm.position.set(0, -1e6, 0); S.add(wm) }
+  try { if (both || glow) { renderer.setRenderTarget(composer.readBuffer); renderer.compile(S, C) } if ((both && !LOCK_AA) || !glow) { renderer.setRenderTarget(null); renderer.compile(S, C) } } finally { renderer.setRenderTarget(prev); if (wm) { clearTimeout(warmMis.t); warmMis.t = setTimeout(() => wm.removeFromParent(), 3000) } }
+}
+function warmMis() { if (!warmMis.m) { warmMis.m = new THREE.Mesh(misGeo, misMat); warmMis.m.frustumCulled = false } return warmMis.m } /* the stand-in missile (misGeo and misMat live in c_ships.js; this only runs once the whole game has loaded) */
+/* (speed pass, Dec 21) the same warm-up for things that load during play (the cockpit), done in the background: the graphics driver
+   builds the shaders on its own threads while the game keeps drawing. The blocking version froze a fight for about 0.7 s */
+function warmCompileAsync(S, C) {
+  S = S || scene; C = C || cam; const prev = renderer.getRenderTarget(); let p = null;
+  try { renderer.setRenderTarget(viaBuffers() ? composer.readBuffer : null); p = renderer.compileAsync(S, C) } finally { renderer.setRenderTarget(prev) }
+  return p;
 }
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .4, .88); composer.addPass(bloom);
 for (const t of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) t.depthBuffer = false; // blur buffers: no depth buffer (about 6 MB on an iPad mini)
