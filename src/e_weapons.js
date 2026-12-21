@@ -184,7 +184,7 @@ function kitPart(name) { const src = MODELS.ship_kit && MODELS.ship_kit.getObjec
    ships, so only ships checked one by one in the game show parts; the rest keep their spots below, switched off until each is checked. */
 const PARTS_ON = ['Lancer'];
 const PART_MOUNTS = {
-  Lancer: { len: .2536, gun: [.0219, -.0064, .0427], mis: [.0406, -.0059, .0453], eng: [[.0098, -.0012, -.0891, .04], [-.0098, -.0012, -.0891, .04]],
+  Lancer: { len: .2536, gun: [.0186, -.006, .0427], mis: [.0406, -.0059, .0453], eng: [[.0098, -.0012, -.0891, .04], [-.0098, -.0012, -.0891, .04]],
     arm: [.022, .0038, .0375], armN: [.31, .92, -.235], shd: [0, .0039, -.0181], cargo: [0, -.0036, -.008] },
   Bob: { len: 5.612, gun: [2.169, -.3319, -.6431], mis: [4.131, -.3319, -.6431], arm: [2.169, -.1193, -.6431], armN: [.036, .999, 0], shd: [0, .9663, -.5308], cargo: [0, -.7299, -.3063], eng: [[1.05, -.1618, -1.333, .1919], [-1.05, -.1618, -1.333, .1919]] },
   Challenger: { len: 10.18, gun: [.9557, -.8215, .104], mis: [1.82, -.6612, .104], arm: [.9557, .08804, .104], armN: [0, 1.0, 0], shd: [0, 1.089, .613], cargo: [0, -.8215, 1.02], eng: [[0, .5384, -2.96, .1481]] },
@@ -212,18 +212,14 @@ function fitKit(m, def, u, fin) {
   const put = (name, p, len, n) => { const src = MODELS.ship_parts.getObjectByName(name); if (!src) return; const o = src.clone(true); o.position.set(p[0], p[1], p[2]); o.scale.setScalar(len);
     if (n) o.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(n[0], n[1], n[2]).normalize()); g.add(o); return o };
   const pair = (name, p, len, n) => { put(name, p, len, n); put(name, [2 * (mt.cx || 0) - p[0], p[1], p[2]], len, n && [-n[0], n[1], n[2]]) };
-  /* Laser Cannons: a heavy laser pod under each wing root, a little longer at levels 3 and 5 */
-  if (u.gun > 0 && mt.gun) pair('gun_pod', mt.gun, L * (u.gun >= 5 ? .28 : u.gun >= 3 ? .26 : .22));
+  /* (Jacob, Dec 20: "they need to be more subtle, not giant objects added to the ship to make it look weird"; he approved the subtle
+     style frame) small parts tucked under the wings and on the engines only. Armour, Shield and Cargo show no object on the hull. */
+  /* Laser Cannons: a small laser pod tucked under each wing root, a touch longer at levels 3 and 5 */
+  if (u.gun > 0 && mt.gun) pair('gun_pod', mt.gun, L * (u.gun >= 5 ? .14 : u.gun >= 3 ? .13 : .12));
   /* Missile Rack: a missile under each wingtip, bigger at levels 3 and 5 */
-  if (u.mis > 0 && mt.mis) pair('missile', mt.mis, L * (u.mis >= 5 ? .19 : u.mis >= 3 ? .17 : .15));
+  if (u.mis > 0 && mt.mis) pair('missile', mt.mis, L * (u.mis >= 5 ? .11 : u.mis >= 3 ? .1 : .09));
   /* Engines: a gunmetal thrust nozzle on every engine */
   if (u.eng > 0 && mt.eng) for (const e of mt.eng) { const o = put('eng_nozzle', e, L * e[3]); if (o) o.scale.z = L * M.min(e[3], .05) } /* wide engines: as wide as the engine, never a long can */
-  /* Armour Plating: a plated panel laid flat on each wing from level 2, bigger from level 4 */
-  if (u.hull >= 2 && mt.arm) pair('armor_plate', mt.arm, L * (u.hull >= 4 ? .13 : .11), mt.armN);
-  /* Shield Generator: a shield unit on the spine, a little bigger at levels 3 and 5 */
-  if (u.shd > 0 && mt.shd) put('shd_unit', mt.shd, L * (u.shd >= 5 ? .09 : u.shd >= 3 ? .08 : .07));
-  /* Cargo Hold: a cargo case on the belly from level 2, longer from level 4 */
-  if (u.cargo >= 2 && mt.cargo) put('cargo_pod', mt.cargo, L * (u.cargo >= 4 ? .17 : .15));
   if (!g.children.length) return;
   g.traverse(o => { o.userData.kit = 1 }); hull.add(g); if (fin) applyFinish(g, fin); return g;
 }
