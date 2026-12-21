@@ -46,9 +46,12 @@ function voxClip(name, off, dur) {
 }
 // 0.12.6: her voice file with the re-recorded takes sits in its own folder, so the public build's DEN timings keep pointing at the file they were made for
 const DEN_FILE = 'sfx/v126/denise.mp3';
-async function denLoad() { try { const r = await fetch(DEN_FILE); voxAdd('denise', await r.arrayBuffer()) } catch (e) { } }
+/* (Jacob, Dec 20: "imm starting to get sick of denise" ... "take it out") D.E.N.I.S.E. is out of the game: no in-flight lines, no drone
+   calls, no story lines, no voice download. Everything she announced already shows as a banner or warning on screen. */
+const DENISE_OFF = true;
+async function denLoad() { if (DENISE_OFF) return; try { const r = await fetch(DEN_FILE); voxAdd('denise', await r.arrayBuffer()) } catch (e) { } }
 function say(k, force) {
-  if (!SAVE.set.copilot || GAME.mode === 'title') return;
+  if (DENISE_OFF || !SAVE.set.copilot || GAME.mode === 'title') return;
   if (!DEN.i[k]) return;
   const tier = denTier(), tk = k + '_t' + tier, kk = tier && DEN.i[tk] && M.random() < .5 ? tk : k; // the respect arc: warmer lines as you rank up
   const L = DEN.i[kk];
@@ -142,7 +145,7 @@ function capRadio(k, c) { playClip(k, ((c && c.team === 1 ? (c.short || (GAME.ba
 const WCL = { d_drone_ready: ['D.E.N.I.S.E. AI', "Nanite swarm is charged. Say the word and I'll build you some friends.", ''], d_drone_call: ['D.E.N.I.S.E. AI', 'Releasing the swarm. Six drones, and every one of them is me.', ''],
   d_drone_down: ['D.E.N.I.S.E. AI', 'They broke one. Rebuilding it.', ''], d_drone_end: ['D.E.N.I.S.E. AI', "Swarm's spent. The nanites need to recharge.", ''] };
 function wingLoad() { for (const k in WCL) clipLoad(k) }
-function wingSay(k, force) { const L = WCL[k]; if (!L || (k[0] === 'd' && !SAVE.set.copilot)) return; wingLoad(); playClip(k, L[0], L[1], L[2], force) }
+function wingSay(k, force) { const L = WCL[k]; if (!L || (k[0] === 'd' && (DENISE_OFF || !SAVE.set.copilot))) return; wingLoad(); playClip(k, L[0], L[1], L[2], force) }
 const denTier = (r = GAME.mode === 'camp' ? rankOf() : 1) => r >= 15 ? 2 : r >= 5 ? 1 : 0; // Rank 1-4 contempt, 5-14 grudging, 15+ respect she denies
 // chatter and status callouts
 let denScanT = 1, denHadFoes = false; const _dv = new THREE.Vector3(), _dw = new THREE.Vector3();

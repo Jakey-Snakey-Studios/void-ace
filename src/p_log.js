@@ -37,7 +37,7 @@ function logTab(B) {
   }
   const nx = done < STORY.length ? STORY[done] : null;
   const head = nx ? `<div class="mis story lgNow"><h3>Now: ${chName(done)}: ${nx.t}</h3><p>${nx.brief}</p><p class="mut">Find it on the Missions board${nx.rank > rankOf() ? ` once you reach Rank ${nx.rank}` : ''}.</p></div>` : `<div class="mis story lgNow"><h3>The Ash Accord: Complete</h3><p>${ACTS[ACTS.length - 1][4]}</p></div>`;
-  const cast = Object.keys(CODEX_CAST).map(w => { const met = w === 'denise' || SAVE.met[w], c = SV.cast && SV.cast[w] || { name: w, role: '' };
+  const cast = Object.keys(CODEX_CAST).filter(w => w !== 'denise' || !DENISE_OFF).map(w => { const met = w === 'denise' || SAVE.met[w], c = SV.cast && SV.cast[w] || { name: w, role: '' };
     return met ? `<div class="lgK" style="--cc:${CAST_COL[w]}"><i>${c.ini || '?'}</i><div><b>${c.name}</b><small>${c.role}</small><p>${CODEX_CAST[w]}</p></div></div>` : `<div class="lgK off"><i>?</i><div><b>Unknown Contact</b><small>Not met yet</small><p>Keep flying the story.</p></div></div>` }).join('');
   const fac = CODEX_FAC.map(([k, n, d]) => `<div class="lgK" style="--cc:#${FAC[k].col.toString(16).padStart(6, '0')}"><i>${n[0]}</i><div><b>${n}</b><p>${d}</p></div></div>`).join('');
   const seen = Object.assign({ haven: 1 }, SAVE.denSys || {});

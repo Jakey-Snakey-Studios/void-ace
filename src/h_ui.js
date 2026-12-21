@@ -383,7 +383,7 @@ function settingsDlg() {
   <div class="setrow"><span>Effects</span><input type="range" min="0" max="1" step=".05" value="${s.sfx}" data-r="sfx"></div>
   <div class="setrow"><span>Steering Sensitivity</span><input type="range" min=".5" max="1.5" step=".05" value="${s.sens}" data-r="sens"></div>
   <div class="setrow"><span>Pitch</span>${seg('invert', ['Normal', 'Inverted'])}</div>
-  <div class="setrow"><span>Co-Pilot (D.E.N.I.S.E.)</span>${seg('copilot', ['Off', 'On'])}</div>
+
   <div class="setrow"><span>Co-Pilot Chatter</span>${seg('chat', ['Quiet', 'Normal', 'Chatty'])}</div>
   <div class="setrow"><span>Flight Assist</span>${seg('assist', ['Off', 'On'])}</div>
   <div class="setrow"><span>Camera</span>${seg('view', ['Chase', 'Cockpit'])}</div>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script>
-<meta name="build" content="1797811481">
+<meta name="build" content="1797812193">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -4969,9 +4969,12 @@ function voxClip(name, off, dur) {
 }
 // 0.12.6: her voice file with the re-recorded takes sits in its own folder, so the public build's DEN timings keep pointing at the file they were made for
 const DEN_FILE = 'sfx/v126/denise.mp3';
-async function denLoad() { try { const r = await fetch(DEN_FILE); voxAdd('denise', await r.arrayBuffer()) } catch (e) { } }
+/* (Jacob, Dec 20: "imm starting to get sick of denise" ... "take it out") D.E.N.I.S.E. is out of the game: no in-flight lines, no drone
+   calls, no story lines, no voice download. Everything she announced already shows as a banner or warning on screen. */
+const DENISE_OFF = true;
+async function denLoad() { if (DENISE_OFF) return; try { const r = await fetch(DEN_FILE); voxAdd('denise', await r.arrayBuffer()) } catch (e) { } }
 function say(k, force) {
-  if (!SAVE.set.copilot || GAME.mode === 'title') return;
+  if (DENISE_OFF || !SAVE.set.copilot || GAME.mode === 'title') return;
   if (!DEN.i[k]) return;
   const tier = denTier(), tk = k + '_t' + tier, kk = tier && DEN.i[tk] && M.random() < .5 ? tk : k; // the respect arc: warmer lines as you rank up
   const L = DEN.i[kk];
@@ -5065,7 +5068,7 @@ function capRadio(k, c) { playClip(k, ((c && c.team === 1 ? (c.short || (GAME.ba
 const WCL = { d_drone_ready: ['D.E.N.I.S.E. AI', "Nanite swarm is charged. Say the word and I'll build you some friends.", ''], d_drone_call: ['D.E.N.I.S.E. AI', 'Releasing the swarm. Six drones, and every one of them is me.', ''],
   d_drone_down: ['D.E.N.I.S.E. AI', 'They broke one. Rebuilding it.', ''], d_drone_end: ['D.E.N.I.S.E. AI', "Swarm's spent. The nanites need to recharge.", ''] };
 function wingLoad() { for (const k in WCL) clipLoad(k) }
-function wingSay(k, force) { const L = WCL[k]; if (!L || (k[0] === 'd' && !SAVE.set.copilot)) return; wingLoad(); playClip(k, L[0], L[1], L[2], force) }
+function wingSay(k, force) { const L = WCL[k]; if (!L || (k[0] === 'd' && (DENISE_OFF || !SAVE.set.copilot))) return; wingLoad(); playClip(k, L[0], L[1], L[2], force) }
 const denTier = (r = GAME.mode === 'camp' ? rankOf() : 1) => r >= 15 ? 2 : r >= 5 ? 1 : 0; // Rank 1-4 contempt, 5-14 grudging, 15+ respect she denies
 // chatter and status callouts
 let denScanT = 1, denHadFoes = false; const _dv = new THREE.Vector3(), _dw = new THREE.Vector3();
@@ -6896,7 +6899,7 @@ function settingsDlg() {
   <div class="setrow"><span>Effects</span><input type="range" min="0" max="1" step=".05" value="${s.sfx}" data-r="sfx"></div>
   <div class="setrow"><span>Steering Sensitivity</span><input type="range" min=".5" max="1.5" step=".05" value="${s.sens}" data-r="sens"></div>
   <div class="setrow"><span>Pitch</span>${seg('invert', ['Normal', 'Inverted'])}</div>
-  <div class="setrow"><span>Co-Pilot (D.E.N.I.S.E.)</span>${seg('copilot', ['Off', 'On'])}</div>
+
   <div class="setrow"><span>Co-Pilot Chatter</span>${seg('chat', ['Quiet', 'Normal', 'Chatty'])}</div>
   <div class="setrow"><span>Flight Assist</span>${seg('assist', ['Off', 'On'])}</div>
   <div class="setrow"><span>Camera</span>${seg('view', ['Chase', 'Cockpit'])}</div>
@@ -7751,7 +7754,8 @@ function commsNext() {
     if (left > 6) { try { if (DEN.src) DEN.src.stop() } catch (e) { } DEN.src = null; DEN.tok = (DEN.tok || 0) + 1 }
     clearTimeout(say.t); clearTimeout(subShow.t); $('sub').classList.remove('on');
   }
-  const it = CM.q.shift(), el = $('comms');
+  let it = CM.q.shift(); while (it && !it.raw && it[0] === 'denise' && DENISE_OFF) it = CM.q.shift(); /* her story lines are skipped; the rest of the scene plays */
+  const el = $('comms');
   if (!it) { el.classList.remove('on'); return }
   if (it.raw) { // an NPC on the radio (Dec 12): text only, no portrait voice, shorter hold
     const dur = 1.6 + it.text.length * .05; CM.log.push({ who: it.name, txt: it.text, ch: SAVE.story }); if (CM.log.length > 80) CM.log.shift();
@@ -7841,7 +7845,7 @@ function logTab(B) {
   }
   const nx = done < STORY.length ? STORY[done] : null;
   const head = nx ? `<div class="mis story lgNow"><h3>Now: ${chName(done)}: ${nx.t}</h3><p>${nx.brief}</p><p class="mut">Find it on the Missions board${nx.rank > rankOf() ? ` once you reach Rank ${nx.rank}` : ''}.</p></div>` : `<div class="mis story lgNow"><h3>The Ash Accord: Complete</h3><p>${ACTS[ACTS.length - 1][4]}</p></div>`;
-  const cast = Object.keys(CODEX_CAST).map(w => { const met = w === 'denise' || SAVE.met[w], c = SV.cast && SV.cast[w] || { name: w, role: '' };
+  const cast = Object.keys(CODEX_CAST).filter(w => w !== 'denise' || !DENISE_OFF).map(w => { const met = w === 'denise' || SAVE.met[w], c = SV.cast && SV.cast[w] || { name: w, role: '' };
     return met ? `<div class="lgK" style="--cc:${CAST_COL[w]}"><i>${c.ini || '?'}</i><div><b>${c.name}</b><small>${c.role}</small><p>${CODEX_CAST[w]}</p></div></div>` : `<div class="lgK off"><i>?</i><div><b>Unknown Contact</b><small>Not met yet</small><p>Keep flying the story.</p></div></div>` }).join('');
   const fac = CODEX_FAC.map(([k, n, d]) => `<div class="lgK" style="--cc:#${FAC[k].col.toString(16).padStart(6, '0')}"><i>${n[0]}</i><div><b>${n}</b><p>${d}</p></div></div>`).join('');
   const seen = Object.assign({ haven: 1 }, SAVE.denSys || {});

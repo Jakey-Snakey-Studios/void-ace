@@ -24,7 +24,8 @@ function commsNext() {
     if (left > 6) { try { if (DEN.src) DEN.src.stop() } catch (e) { } DEN.src = null; DEN.tok = (DEN.tok || 0) + 1 }
     clearTimeout(say.t); clearTimeout(subShow.t); $('sub').classList.remove('on');
   }
-  const it = CM.q.shift(), el = $('comms');
+  let it = CM.q.shift(); while (it && !it.raw && it[0] === 'denise' && DENISE_OFF) it = CM.q.shift(); /* her story lines are skipped; the rest of the scene plays */
+  const el = $('comms');
   if (!it) { el.classList.remove('on'); return }
   if (it.raw) { // an NPC on the radio (Dec 12): text only, no portrait voice, shorter hold
     const dur = 1.6 + it.text.length * .05; CM.log.push({ who: it.name, txt: it.text, ch: SAVE.story }); if (CM.log.length > 80) CM.log.shift();
