@@ -2,6 +2,10 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.20.3 (Dec 21, 2026; public): Pointer Rule
+
+- Public: pointer stays visible on menus; it hides only in play once a controller or light gun is used (Jacob, 21 Dec). The Space Fighter restyle stays on the test page.
+
 ## 0.20.2 (Dec 21, 2026; test page only): Pointer Rule
 
 - Pointer stays visible on menus; hides only in play once a controller or light gun is used (Jacob, 21 Dec).
