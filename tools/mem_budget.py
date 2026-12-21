@@ -71,6 +71,7 @@ for f in sorted(os.listdir(os.path.join(R, 'models'))):
     if tot: MOD[k] = tot
 SHARED = ('plates_', 'metal_', 'pnl_', 'hex_', 'fx_'); skins = 0; shared = 0; backdrop = 0
 for f in sorted(os.listdir(os.path.join(R, 'tex'))):
+    if os.path.isdir(os.path.join(R, 'tex', f)): continue  # tex/load (loading pictures) and versioned test folders
     s = img_size(open(os.path.join(R, 'tex', f), 'rb').read(64))
     if not s or f.startswith('env_'): continue
     if f.startswith('hangar_'): backdrop += mb(*s)  # the hangar backdrop is loaded at full size

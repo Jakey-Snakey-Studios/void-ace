@@ -99,7 +99,7 @@ function updBases(dt) {
     if (!P || !P.alive) continue;
     const d = P.pos.distanceTo(B.b.pos);
     if (!B.aware && d < 4200 && !B.carrierRoll) { B.carrierRoll = 1; const sm = SAVE.mission; if (M.random() < (B.b.big ? .5 : .3) && !(sm && sm.kind === 'raid' && sm.base === B.b.id)) { const cp = B.b.pos.clone().add(V3(B.R * 6, B.R * 2, -B.R * 5)); spawnWarship('pir', cp, P.pos.clone(), { tag: 'base' }); setTimeout(() => banner('Pirate Carrier', 'A carrier is guarding the base. Its hangar keeps the fighters coming'), 3500) } } // (Dec 13) a rare boss
-    if (!B.aware && d < 4200) { B.aware = true; banner(B.b.name, 'Pirate base · knock out the shield generators'); say('base_near', true); const pk = spawnPack(B.b.pos.clone().add(V3(0, B.R * 1.5, B.R * 2.5)), B.b.big ? 4 : 3, 'pir', 'base', .6); for (const s of pk) s.tgt = P }
+    if (!B.aware && d < 4200) { B.aware = true; banner(B.b.name, 'Pirate base · knock out the shield generators'); say('base_near', true); const pk = spawnPack(B.b.pos.clone().add(V3(0, B.R * 1.5, B.R * 2.5)), B.b.big ? 4 : 3, 'pir', 'base', .6, CUR.id === 'harrow' ? 'fang' : null); for (const s of pk) s.tgt = P }
     if (!B.aware || d > 6000) continue;
     // turrets
     for (const t of B.parts) {
@@ -113,7 +113,7 @@ function updBases(dt) {
     // hangars launch fighters
     if (B.parts.some(p => p.kind === 'hangar' && p.alive) && (B.spawnT -= dt) <= 0) {
       B.spawnT = B.b.big ? 30 : 40;
-      if (SHIPS_LIVE.filter(s => s.tag === 'base' && s.alive).length < (B.b.big ? 6 : 4)) { const h = B.parts.find(p => p.kind === 'hangar' && p.alive); const pk = spawnPack(h.pos.clone(), 2, 'pir', 'base', .55); for (const s of pk) s.tgt = P; feed('<b>Fighters</b> launching from the hangar') }
+      if (SHIPS_LIVE.filter(s => s.tag === 'base' && s.alive).length < (B.b.big ? 6 : 4)) { const h = B.parts.find(p => p.kind === 'hangar' && p.alive); const pk = spawnPack(h.pos.clone(), 2, 'pir', 'base', .55, CUR.id === 'harrow' ? 'fang' : null); for (const s of pk) s.tgt = P; feed('<b>Fighters</b> launching from the hangar') }
     }
   }
 }

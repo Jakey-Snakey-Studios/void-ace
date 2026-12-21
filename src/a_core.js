@@ -140,7 +140,7 @@ const MODELS = {}, TEX = {};
 // models ship as JSON-wrapped GLB (decoded here, no data: URL fetches)
 // (Dec 13) art made for 0.12.3 sits in its own folders, because the test page reads the live game's files: the live build keeps the old art
 // until this build ships. When it ships, these can move back over the old files and the two lists can go
-const NEW_MODELS = new Set(['ship_Spitfire']), NEW_TEX = new Set(['bob_orange', 'challenger_green', 'dispatcher_purple', 'executioner_blue', 'imperial_orange', 'imperial_red', 'insurgent_blue', 'insurgent_purple', 'insurgent_red', 'omen_orange', 'pancake_orange', 'spitfire_red', 'striker_blue', 'zenith_red']);
+const NEW_MODELS = new Set(), NEW_TEX = new Set(); /* (Dec 21) the v123 art was folded back over the originals; tex/v123 and models/v123 are removed once 1.0 is public */
 async function loadModel(k) { const j = await (await fetch('models/' + (NEW_MODELS.has(k) ? 'v123/' : '') + k + '.json')).json(); const b = atob(j.glb), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((res, rej) => gltfL.parse(u.buffer, '', g => { capModelTex(g.scene, k === 'hangar_kit' && !WEAK ? 1024 : TEXCAP, k === 'hangar_props' ? DETCAP : TEXCAP); res(g) }, rej)) }
 // Graphics memory: the device profile gives a largest texture size (512 on iPhones and iPads, 1024 on computers). Files are 1024, so on those
 // devices each one is scaled down once at load: a quarter of the graphics memory (5.6 MB down to 1.4 MB each, and there are about 25).

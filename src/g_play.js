@@ -316,13 +316,19 @@ function updCam(dt) {
 let demoT = 0, demoS = null;
 function updDemoCam(dt) {
   demoT -= dt;
-  if (!demoS || !demoS.alive || demoT <= 0) { const c = SHIPS_LIVE.filter(s => s.alive && s.team !== 2 && !s.player), best = c.filter(s => s.def.model !== 'Spitfire'); demoS = pick(best.length ? best : c) || null; /* the Spitfire's plain hull looks soft and boxy this close, so the title camera follows the other ships while any are flying */ demoT = rnd(7, 11); if (demoS) { camPos.copy(demoS.pos).add(V3(rnd(-60, 60), 25, rnd(-60, 60))); camQ.copy(demoS.q) } }
+  /* (Dec 21) the title shot opened pressed against a capital ship's hull (huge stretched plating: the "blocky close-up ships" on the laptop) and then
+     drifted off into empty space. Now it follows a fighter that is clear of every capital hull and has another ship near it, and cuts away when the
+     camera gets within 60 m of a hull */
+  const capNear = p => CAPS.some(c => c.alive && capPush(c, p, 60, _v2) > 0);
+  if (!demoS || !demoS.alive || demoT <= 0 || capNear(camPos)) { const c = SHIPS_LIVE.filter(s => s.alive && s.team !== 2 && !s.player), ok = c.filter(s => s.def.model !== 'Spitfire' && !capNear(s.pos) && s !== demoS), busy = ok.filter(s => c.some(o => o !== s && o.team !== s.team && o.pos.distanceToSquared(s.pos) < 600 * 600));
+    demoS = pick(busy.length ? busy : ok.length ? ok : c) || null; /* the Spitfire's plain hull looks soft and boxy this close, so the title camera follows the other ships while any are flying */ demoT = rnd(7, 11);
+    if (demoS) { camQ.copy(demoS.q); camPos.set(12, demoS.h * 1.3 + 4, -(demoS.l * 1.9 + 10)).applyQuaternion(camQ).add(demoS.pos) } }
   if (!demoS) { cam.position.set(0, 400, -3800); cam.lookAt(0, 0, 0); return }
   camQ.slerp(demoS.q, 1 - M.exp(-dt * 2));
-  _v1.set(18, demoS.h * 1.5 + 6, -(demoS.l * 2.6 + 18)).applyQuaternion(camQ).add(demoS.pos);
+  _v1.set(12, demoS.h * 1.3 + 4, -(demoS.l * 1.9 + 10)).applyQuaternion(camQ).add(demoS.pos);
   camPos.lerp(_v1, 1 - M.exp(-dt * 3)); cam.position.copy(camPos);
   _v3.set(0, 0, 60).applyQuaternion(camQ).add(demoS.pos); cam.up.copy(UP).applyQuaternion(camQ); cam.lookAt(_v3);
-  cam.fov = 62; cam.updateProjectionMatrix();
+  cam.fov = 56; cam.updateProjectionMatrix();
 }
 
 // ================= HUD =================
@@ -680,9 +686,13 @@ function drawRadar() {
   const s = UIZ > 1 ? M.round(scrRect(rc).width / UIZ) : rc.clientWidth, bw = M.round(s * M.min(3, window.devicePixelRatio || 1) * UIZ), pr = bw / s; if (s < 20) return; if (rc.width !== bw) { rc.width = rc.height = bw } rx.setTransform(pr, 0, 0, pr, 0, 0); // on a tablet the radar is drawn larger, so it gets the pixels to match
   const R = s / 2, RANGE = 3000;
   rx.clearRect(0, 0, s, s);
-  rx.fillStyle = 'rgba(6,12,24,.72)'; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.fill();
-  rx.strokeStyle = 'rgba(127,216,255,.35)'; rx.lineWidth = 1; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.stroke(); rx.beginPath(); rx.arc(R, R, R * .5, 0, TAU); rx.stroke();
-  rx.beginPath(); rx.moveTo(R, R - 8); rx.lineTo(R + 5, R + 5); rx.lineTo(R - 5, R + 5); rx.closePath(); rx.fillStyle = '#bff0ff'; rx.fill();
+  /* (Dec 21) Flight Deck look, second pass: painted steel plate, an off-white rim with deck-yellow tick marks, the player in off-white
+     (was a navy glass disc with cyan rings, from before the Dec 15 makeover) */
+  rx.fillStyle = 'rgba(21,25,28,.86)'; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.fill();
+  rx.strokeStyle = 'rgba(238,240,234,.42)'; rx.lineWidth = 2; rx.beginPath(); rx.arc(R, R, R - 1.5, 0, TAU); rx.stroke();
+  rx.strokeStyle = 'rgba(238,240,234,.14)'; rx.lineWidth = 1; rx.beginPath(); rx.arc(R, R, R * .5, 0, TAU); rx.stroke(); rx.beginPath(); rx.moveTo(R, 6); rx.lineTo(R, s - 6); rx.moveTo(6, R); rx.lineTo(s - 6, R); rx.stroke();
+  rx.strokeStyle = '#f5b301'; rx.lineWidth = 2; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 - TAU / 4; rx.beginPath(); rx.moveTo(R + M.cos(a) * (R - 2), R + M.sin(a) * (R - 2)); rx.lineTo(R + M.cos(a) * (R - 9), R + M.sin(a) * (R - 9)); rx.stroke() }
+  rx.beginPath(); rx.moveTo(R, R - 8); rx.lineTo(R + 5, R + 5); rx.lineTo(R - 5, R + 5); rx.closePath(); rx.fillStyle = '#eef0ea'; rx.fill();
   // (Jacob, Dec 16: "Remove the radar jam and replace it with periodic radar static that lasts a few seconds. Still provide radar, this is more of a graphics effect.")
   // in an ion storm or a Tarn storm cell the radar keeps working; every 6-10 s a burst of static washes over it for 2-3 s, contacts flickering faintly underneath
   const now = performance.now() / 1000; let burst = 0;
@@ -695,10 +705,10 @@ function drawRadar() {
     rx.fillStyle = col; rx.globalAlpha = _v1.y > 40 ? 1 : _v1.y < -40 ? .55 : .85;
     rx.beginPath(); if (_v1.y > 40) { rx.moveTo(x, y - sz - 1); rx.lineTo(x + sz, y + sz); rx.lineTo(x - sz, y + sz) } else rx.arc(x, y, sz, 0, TAU); rx.fill(); rx.globalAlpha = 1;
   };
-  for (const st of CUR.stations) dot(st.st.pos, '#ffbf3c', 4);
-  for (const g of CUR.gates) if (!g.gt.hole || holeFound(g.gt)) dot(g.gt.pos, g.gt.hole ? '#c08cff' : '#ffbf3c', 3);
-  for (const c of CAPS) if (c.alive) dot(c.pos, c.team === 1 ? '#ff5a4a' : '#5fe0ff', 6);
-  for (const s of SHIPS_LIVE) if (!s.player) dot(s.pos, s.team === 1 ? '#ff5a4a' : s.team === 2 ? '#d8dee6' : '#5fe0ff', s === GAME.tgt ? 3.6 : 2.4);
+  for (const st of CUR.stations) dot(st.st.pos, '#f5b301', 4);
+  for (const g of CUR.gates) if (!g.gt.hole || holeFound(g.gt)) dot(g.gt.pos, g.gt.hole ? '#c08cff' : '#f5b301', 3);
+  for (const c of CAPS) if (c.alive) dot(c.pos, c.team === 1 ? '#e0412f' : '#6fd3e6', 6);
+  for (const s of SHIPS_LIVE) if (!s.player) dot(s.pos, s.team === 1 ? '#e0412f' : s.team === 2 ? '#d8dee6' : '#6fd3e6', s === GAME.tgt ? 3.6 : 2.4);
   for (const k of MISSILES) if (k.tgt === P) dot(k.m.position, '#ffffff', 2);
   if (GAME.jam) radarStatic(R, burst);
 }

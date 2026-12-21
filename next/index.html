@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script>
-<meta name="build" content="1797812680">
+<meta name="build" content="1797821734">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -519,6 +519,8 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 .short #station .tabs button{font-size:13px!important;padding:8px 9px 6px!important}
 .short #station .perks .up p{line-height:1.25}
 
+/* (Dec 21) arrows are drawn, not typed: the stencil face has no ‹ › and the fallback glyph sat cut off on the buttons */
+.chev{width:.55em;height:.9em;vertical-align:-.08em;flex:none}.btn .chev{margin-right:.35em}.nav .chev,#yL .chev,#yR .chev{margin:0;width:.6em;height:1em}
 /* ================= Flight Deck skin (Dec 15 makeover, Jacob: "give the menus and UI a hard makeover") =================
    The world: a carrier's hangar bay and flight deck. Painted steel plates instead of glass, stencil type, deck yellow for what you act on,
    signal red for danger, shield cyan only for shields and progress. One loud motif: yellow and black hazard striping, on panel tops and the
@@ -723,7 +725,7 @@ input[type=text]{background:var(--plate2);border-color:#eef0ea2e;border-radius:2
   <div class="chead"><h2 id="stNm">Haven Station</h2><span class="sys" id="stSys">Haven System</span><span id="stCash" class="am rz" style="font-size:18px">0 cr</span></div>
   <div class="tabs" id="stTabs"><button data-t="mis" class="on">Missions</button><button data-t="yard">Shipyard</button><button data-t="load">Loadout</button><button data-t="upg">Upgrades</button><button data-t="trade">Trade</button><button data-t="perk">Perks</button><button data-t="rew">Rewards</button><button data-t="rep">Standing</button><button data-t="log">Log</button></div>
   <div class="cbody" id="stBody"></div>
-  <div class="cfoot"><button class="btn alt sm" id="stSave">‹ Hangar</button><button class="btn am" id="stLaunch">Launch</button></div>
+  <div class="cfoot"><button class="btn alt sm" id="stSave"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M7.5 2 2 8l5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>Hangar</button><button class="btn am" id="stLaunch">Launch</button></div>
 </div></div>
 
 <div id="map" class="pnl hide"><div class="card">
@@ -893,7 +895,7 @@ const MODELS = {}, TEX = {};
 // models ship as JSON-wrapped GLB (decoded here, no data: URL fetches)
 // (Dec 13) art made for 0.12.3 sits in its own folders, because the test page reads the live game's files: the live build keeps the old art
 // until this build ships. When it ships, these can move back over the old files and the two lists can go
-const NEW_MODELS = new Set(['ship_Spitfire']), NEW_TEX = new Set(['bob_orange', 'challenger_green', 'dispatcher_purple', 'executioner_blue', 'imperial_orange', 'imperial_red', 'insurgent_blue', 'insurgent_purple', 'insurgent_red', 'omen_orange', 'pancake_orange', 'spitfire_red', 'striker_blue', 'zenith_red']);
+const NEW_MODELS = new Set(), NEW_TEX = new Set(); /* (Dec 21) the v123 art was folded back over the originals; tex/v123 and models/v123 are removed once 1.0 is public */
 async function loadModel(k) { const j = await (await fetch('models/' + (NEW_MODELS.has(k) ? 'v123/' : '') + k + '.json')).json(); const b = atob(j.glb), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((res, rej) => gltfL.parse(u.buffer, '', g => { capModelTex(g.scene, k === 'hangar_kit' && !WEAK ? 1024 : TEXCAP, k === 'hangar_props' ? DETCAP : TEXCAP); res(g) }, rej)) }
 // Graphics memory: the device profile gives a largest texture size (512 on iPhones and iPads, 1024 on computers). Files are 1024, so on those
 // devices each one is scaled down once at load: a quarter of the graphics memory (5.6 MB down to 1.4 MB each, and there are about 25).
@@ -2118,7 +2120,7 @@ function shipMat(tex, det = .16, cap = 0) {
   // hull detail: a tiled plating texture projected onto the model from three sides (no UVs needed), used as
   // fine bump, a little colour variation and roughness, so the flat palette paint reads as panelled metal
   m.onBeforeCompile = sh => {
-    sh.uniforms.rimCol = RIM; sh.uniforms.detTex = { value: TEX.plates_c }; sh.uniforms.detScale = { value: det }; sh.uniforms.detAmp = { value: cap ? .1 : .35 }; sh.uniforms.rimK = { value: cap ? .1 : 0 }; // (Dec 13) fighters: no blue rim (it tinted every Quaternius ship blue; the Sketchfab ships never had it). The rest of 0.12.2's
+    sh.uniforms.rimCol = RIM; sh.uniforms.detTex = { value: TEX.plates_c }; sh.uniforms.detScale = { value: det }; sh.uniforms.detAmp = { value: cap ? .1 : .15 }; /* (Dec 21, ship finish pass, second half, one change: Jacob, "graphics textures need to be finished") fighter plating bump .35 to .15: at .35 the projected plating read as grainy stone on the Quaternius hulls next to the smooth Sketchfab ships; .15 keeps the panels and loses the grit (renders compared at .35, .15, .06). Only the bump changed: paint, gloss and plating size are as before */ sh.uniforms.rimK = { value: cap ? .1 : 0 }; // (Dec 13) fighters: no blue rim (it tinted every Quaternius ship blue; the Sketchfab ships never had it). The rest of 0.12.2's
     // shading is kept as it was: the 0.12.3 rework of gloss, bumps and plating made hulls shimmer in squares under lights and was taken back out
     sh.vertexShader = 'varying vec3 vOP; varying vec3 vON;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOP = position; vON = normal;');
     sh.fragmentShader = 'uniform vec3 rimCol; uniform sampler2D detTex; uniform float detScale, detAmp, rimK; varying vec3 vOP; varying vec3 vON;\n' +
@@ -4604,26 +4606,31 @@ function kitPart(name) { const src = MODELS.ship_kit && MODELS.ship_kit.getObjec
    eng: [x, y, z, nozzle diameter as a fraction of len]. */
 /* (Jacob, Dec 20, on the Striker: "what are all these chunky things on this ship?") the automatic spots made oversized, chunky parts on other
    ships, so only ships checked one by one in the game show parts; the rest keep their spots below, switched off until each is checked. */
-const PARTS_ON = ['Lancer'];
+/* (Jacob, Dec 21: "Ship upgrades ... need to be finished") every player ship shows its parts again. Spots re-found Dec 21 by seating each
+   part against the hull in the game itself: a ray from below finds the underside of the wing, and a spot is only kept where the hull runs
+   flat over the whole part and on both sides of it, so nothing floats. Gun pods at 22-45% of the half span, missiles at 55-85% (the
+   Zenith's under the hull, not on its ring). Engine nozzles sit at the engine glow, set three quarters into the engine so only the lip shows.
+   Each ship was checked in renders from four sides. The Wraith keeps its flat stealth vents (no nozzles). */
+const PARTS_ON = ['Lancer', 'Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Corsair', 'Delta', 'Reaper', 'Wraith', 'Northstar', 'Insurgent'];
 const PART_MOUNTS = {
   Lancer: { len: .2536, gun: [.0186, -.006, .0427], mis: [.0406, -.0059, .0453], eng: [[.0098, -.0012, -.0891, .04], [-.0098, -.0012, -.0891, .04]],
     arm: [.022, .0038, .0375], armN: [.31, .92, -.235], shd: [0, .0039, -.0181], cargo: [0, -.0036, -.008] },
-  Bob: { len: 5.612, gun: [2.169, -.3319, -.6431], mis: [4.131, -.3319, -.6431], arm: [2.169, -.1193, -.6431], armN: [.036, .999, 0], shd: [0, .9663, -.5308], cargo: [0, -.7299, -.3063], eng: [[1.05, -.1618, -1.333, .1919], [-1.05, -.1618, -1.333, .1919]] },
-  Challenger: { len: 10.18, gun: [.9557, -.8215, .104], mis: [1.82, -.6612, .104], arm: [.9557, .08804, .104], armN: [0, 1.0, 0], shd: [0, 1.089, .613], cargo: [0, -.8215, 1.02], eng: [[0, .5384, -2.96, .1481]] },
-  Corsair: { len: 11.87, cx: 0.0051, gun: [.9324, -.1493, -.5662], mis: [1.771, .08362, -.5662], arm: [.9386, .6787, -.568], armN: [.26, .962, -.079], shd: [.0051, .7473, -1.397], cargo: [.0051, -.2243, -.9224], eng: [[.2995, .5786, -5.625, .0254], [-.2893, .5786, -5.613, .0254], [.2995, -.5347, -5.625, .0254], [-.2893, -.5347, -5.613, .0254]] },
-  Delta: { len: 3.05, gun: [.3748, .1964, -.481], mis: [.7138, .1877, -.481], arm: [.3773, .535, -.4813], armN: [.41, .911, -.042], shd: [2e-05, .7246, -.3286], cargo: [2e-05, .1411, -.2066], eng: [[.1879, .4233, -1.314, .0569], [-.1878, .4233, -1.314, .0569], [.6199, .4926, -1.262, .0505], [-.6199, .4926, -1.262, .0505], [.7326, .3194, -1.265, .0505], [-.7326, .3194, -1.265, .0505]] },
-  Dispatcher: { len: 10.26, gun: [1.013, -.4433, -.1326], mis: [1.929, -.8778, -.1326], arm: [1.023, -.1884, -.1302], armN: [.509, .852, .119], shd: [-5e-05, .03311, .9963], cargo: [-5e-05, -.5225, 1.407], eng: [[.2942, -.1256, -2.052, .0441], [-.2943, -.1256, -2.052, .0441]] },
-  Executioner: { len: 9.202, gun: [1.298, -.4419, -.7773], mis: [2.472, -.5172, -.7773], arm: [1.298, .116, -.7773], armN: [0, 1.0, 0], shd: [0, .8364, .2349], cargo: [0, -.3765, .603], eng: [[1.002, .149, -2.876, .1117], [-1.002, .149, -2.876, .1117], [4.61, .2044, -3.078, .1005], [-4.61, .2044, -3.078, .1005]] },
-  Insurgent: { len: 10.95, cx: 0.00015, gun: [1.13, -.4431, .7693], mis: [2.152, -.7693, .7693], arm: [1.13, .8862, .7693], armN: [0, 1.0, 0], shd: [.00015, 1.366, .6599], cargo: [.00015, -.7524, 1.098], eng: [[.7237, .3027, -2.647, .073], [-.7234, .3027, -2.647, .073], [2.56, -.214, -2.297, .0469], [-2.56, -.214, -2.297, .0469]] },
-  Marauder: { len: 0.958, cx: -0.00171, gun: [.1403, .00248, -.1535], mis: [.2687, -.1434, -.1535], arm: [.1389, .00604, -.1539], armN: [-.735, .643, -.217], shd: [-.00171, .07927, -.1344], cargo: [-.00171, -.1222, -.09604], eng: [[.1083, .08094, -.4601, .1472], [-.1117, .08094, -.4601, .1472], [.1633, -.03192, -.4505, .103], [-.1667, -.03192, -.4505, .103]] },
-  Northstar: { len: 5.078, cx: 0.02223, gun: [.71, .1133, -.1963], mis: [1.332, .09541, -.1963], arm: [.7125, .307, -.1963], armN: [.246, .969, .001], shd: [.02223, .5084, -.7042], cargo: [.02223, -.01442, -.501], eng: [[.02223, .1868, -2.532, .0673]] },
-  Omen: { len: 12.58, gun: [1.342, -.859, -.4001], mis: [2.557, -.859, -.4001], arm: [1.353, .3254, -.4001], armN: [.42, .907, 0], shd: [0, 1.617, .6065], cargo: [0, -.962, 1.11], eng: [[0, -.2773, -3.168, .1251]] },
-  Pancake: { len: 8.233, gun: [1.617, -.8286, 1.276], mis: [3.081, -.3308, 1.276], arm: [1.617, .07669, 1.276], armN: [0, 1.0, 0], shd: [0, 1.081, -.2886], cargo: [0, -.7021, .04076], eng: [[.5251, .06471, -2.767, .1047], [-.5251, .06471, -2.767, .1047]] },
-  Reaper: { len: 32.38, gun: [5.769, .1059, 3.341], mis: [10.18, -.2786, -1.839], arm: [5.439, .6402, 3.342], armN: [.149, .989, .021], shd: [0, 1.725, -4.753], cargo: [0, -1.822, -3.458], eng: [[3.796, 1.261, -16.28, .0875], [-3.796, 1.261, -16.28, .0875]] },
-  Spitfire: { len: 7.534, gun: [1.729, -.5716, -.126], mis: [4.069, -1.755, -.126], arm: [1.628, -.4371, -.126], armN: [.026, 1.0, 0], shd: [0, .6149, -.4273], cargo: [0, -.7442, -.126], eng: [[4.42, .327, -2.281, .1719], [-4.42, .327, -2.281, .1719], [4.42, -1.323, -2.243, .1719], [-4.42, -1.323, -2.243, .1719]] },
-  Striker: { len: 8.426, gun: [1.039, -.6063, -1.423], mis: [1.98, -.96, -1.423], arm: [1.039, .1548, -1.423], armN: [0, 1.0, 0], shd: [4e-05, .6969, -.4956], cargo: [4e-05, -.4206, -.1586], eng: [[4e-05, .1781, -3.293, .0613], [1.359, -.3589, -2.29, .049], [-1.359, -.3589, -2.29, .049]] },
-  Wraith: { len: 5.797, gun: [1.231, 1.057, -.7317], mis: [2.139, .9337, -.7317], arm: [1.234, 1.362, -.7303], armN: [.239, .964, .119], shd: [0, 1.59, -1.253], cargo: [0, .9081, -1.022], eng: [[.3448, 1.169, -2.616, .0732], [-.3448, 1.169, -2.616, .0732]] },
-  Zenith: { len: 12.07, gun: [1.005, -1.339, -.5176], mis: [1.914, -.9715, -.5176], arm: [1.005, -.218, -.5176], armN: [0, 1.0, 0], shd: [5e-05, .7719, .8099], cargo: [5e-05, -1.324, 1.293], eng: [[.9568, -.1506, -3.317, .0526], [-.9567, -.1506, -3.317, .0526]] },
+  Bob: { len: 5.6123, cx: 0, gun: [1.6804, -0.62998, -0.27643], mis: [3.6758, -0.33189, -0.70483], eng: [[1.0502, -0.16185, -1.225, 0.1871], [-1.0502, -0.16185, -1.225, 0.1871]] },
+  Challenger: { len: 10.18, cx: 0, gun: [1.1552, -0.66912, 2.0077], mis: [3.0194, -0.16695, -1.8235], eng: [[0, 0.53847, -2.7143, 0.1444]] },
+  Corsair: { len: 11.874, cx: 0.00511, gun: [1.0207, -0.14524, 0.62524], mis: [1.9922, 0.14975, -0.38013], eng: [[0.29949, 0.57881, -5.5622, 0.0248], [-0.28927, 0.57881, -5.5504, 0.0248], [0.29949, -0.53464, -5.5622, 0.0248], [-0.28927, -0.53464, -5.5504, 0.0248]] },
+  Delta: { len: 3.0498, cx: 0, gun: [0.25359, 0.12033, 0.16552], mis: [0.65746, 0.24925, -0.52475], eng: [[0.18785, 0.42332, -1.2462, 0.0554], [-0.18785, 0.42332, -1.2462, 0.0554], [0.61989, 0.49258, -1.196, 0.0493], [-0.61989, 0.49258, -1.196, 0.0493], [0.7326, 0.31942, -1.199, 0.0493], [-0.7326, 0.31942, -1.199, 0.0493]] },
+  Dispatcher: { len: 10.263, cx: 0, gun: [1.0911, -0.41405, -0.67655], mis: [1.5325, -1.0433, 2.3887], eng: [[0.29423, -0.12566, -1.8674, 0.043], [-0.29423, -0.12566, -1.8674, 0.043]] },
+  Executioner: { len: 9.2022, cx: 0, gun: [1.353, -0.38679, 1.5722], mis: [3.5077, -0.51721, -1.6608], eng: [[1.0022, 0.14883, -2.6531, 0.1089], [-1.0022, 0.14883, -2.6531, 0.1089], [4.6102, 0.20424, -2.8556, 0.098], [-4.6102, 0.20424, -2.8556, 0.098]] },
+  Insurgent: { len: 10.95, cx: 0, gun: [0.96005, -0.44315, 1.5213], mis: [1.5305, -0.31342, 1.5067], eng: [[0.72352, 0.30257, -2.3582, 0.0712], [-0.72352, 0.30257, -2.3582, 0.0712], [2.5601, -0.21412, -2.0428, 0.0457], [-2.5601, -0.21412, -2.0428, 0.0457]] },
+  Marauder: { len: 0.95801, cx: -0.00171, gun: [0.10829, -0.17564, -0.00312], mis: [0.22173, -0.14178, -0.09221], eng: [[0.10829, 0.08095, -0.43614, 0.1435], [-0.11171, 0.08095, -0.43614, 0.1435], [0.16329, -0.03191, -0.42656, 0.1005], [-0.16671, -0.03191, -0.42656, 0.1005]] },
+  Northstar: { len: 5.0784, cx: 0.02223, gun: [0.55514, -0.05036, 0.16084], mis: [1.2712, 0.10606, -0.35378], eng: [[0.02223, 0.18685, -2.4055, 0.0656]] },
+  Omen: { len: 12.581, cx: 0, gun: [1.8857, -0.32071, 2.3301], mis: [4.1549, -0.88478, -1.7757], eng: [[0, -0.27726, -2.8442, 0.1219]] },
+  Pancake: { len: 8.2328, cx: 0, gun: [1.8116, -0.93531, 1.3195], mis: [3.6758, -0.33081, 0.89691], eng: [[0.52511, 0.0646, -2.5677, 0.1021], [-0.52511, 0.0646, -2.5677, 0.1021]] },
+  Reaper: { len: 32.377, cx: 0, gun: [5.9526, 0.50386, -0.31718], mis: [12.078, -0.83878, -2.249], eng: [[3.7959, 1.2618, -15.497, 0.0853], [-3.7959, 1.2618, -15.497, 0.0853]] },
+  Spitfire: { len: 7.5333, cx: 0, gun: [1.5522, -0.56719, -0.27425], mis: [3.6833, -0.61819, -0.97484], eng: [[4.42, 0.32713, -2.1057, 0.1676], [-4.42, 0.32713, -2.1057, 0.1676], [4.42, -1.3227, -2.0681, 0.1676], [-4.42, -1.3227, -2.0681, 0.1676]] },
+  Striker: { len: 8.4262, cx: 0, gun: [1.12, -0.58621, 1.2205], mis: [1.7618, -0.79704, 0.6475], eng: [[0, 0.178, -3.1068, 0.0597], [1.3591, -0.35893, -2.118, 0.0478], [-1.3591, -0.35893, -2.118, 0.0478]] },
+  Wraith: { len: 5.7969, cx: 0, gun: [1.1032, 1.0804, -0.60414], mis: [2.4132, 0.9289, -1.1916], eng: [] },
+  Zenith: { len: 12.069, cx: 0, gun: [0.97081, -1.3413, 2.1616], mis: [1.0552, -1.2887, 1.9444], eng: [[0.95674, -0.15049, -3.0258, 0.0513], [-0.95674, -0.15049, -3.0258, 0.0513]] },
 };
 function fitKit(m, def, u, fin) {
   const hull = m.children[0];
@@ -4915,7 +4922,7 @@ function updBases(dt) {
     if (!P || !P.alive) continue;
     const d = P.pos.distanceTo(B.b.pos);
     if (!B.aware && d < 4200 && !B.carrierRoll) { B.carrierRoll = 1; const sm = SAVE.mission; if (M.random() < (B.b.big ? .5 : .3) && !(sm && sm.kind === 'raid' && sm.base === B.b.id)) { const cp = B.b.pos.clone().add(V3(B.R * 6, B.R * 2, -B.R * 5)); spawnWarship('pir', cp, P.pos.clone(), { tag: 'base' }); setTimeout(() => banner('Pirate Carrier', 'A carrier is guarding the base. Its hangar keeps the fighters coming'), 3500) } } // (Dec 13) a rare boss
-    if (!B.aware && d < 4200) { B.aware = true; banner(B.b.name, 'Pirate base · knock out the shield generators'); say('base_near', true); const pk = spawnPack(B.b.pos.clone().add(V3(0, B.R * 1.5, B.R * 2.5)), B.b.big ? 4 : 3, 'pir', 'base', .6); for (const s of pk) s.tgt = P }
+    if (!B.aware && d < 4200) { B.aware = true; banner(B.b.name, 'Pirate base · knock out the shield generators'); say('base_near', true); const pk = spawnPack(B.b.pos.clone().add(V3(0, B.R * 1.5, B.R * 2.5)), B.b.big ? 4 : 3, 'pir', 'base', .6, CUR.id === 'harrow' ? 'fang' : null); for (const s of pk) s.tgt = P }
     if (!B.aware || d > 6000) continue;
     // turrets
     for (const t of B.parts) {
@@ -4929,7 +4936,7 @@ function updBases(dt) {
     // hangars launch fighters
     if (B.parts.some(p => p.kind === 'hangar' && p.alive) && (B.spawnT -= dt) <= 0) {
       B.spawnT = B.b.big ? 30 : 40;
-      if (SHIPS_LIVE.filter(s => s.tag === 'base' && s.alive).length < (B.b.big ? 6 : 4)) { const h = B.parts.find(p => p.kind === 'hangar' && p.alive); const pk = spawnPack(h.pos.clone(), 2, 'pir', 'base', .55); for (const s of pk) s.tgt = P; feed('<b>Fighters</b> launching from the hangar') }
+      if (SHIPS_LIVE.filter(s => s.tag === 'base' && s.alive).length < (B.b.big ? 6 : 4)) { const h = B.parts.find(p => p.kind === 'hangar' && p.alive); const pk = spawnPack(h.pos.clone(), 2, 'pir', 'base', .55, CUR.id === 'harrow' ? 'fang' : null); for (const s of pk) s.tgt = P; feed('<b>Fighters</b> launching from the hangar') }
     }
   }
 }
@@ -5168,11 +5175,19 @@ function aiMul(fac) { return (fac === 'pir' ? .55 : fac === 'dom' ? .7 : .8) * [
 // used to shoot the weakened raiders down during the opening film. Now the raid comes in two parts that only you fight: one raider
 // to learn on, then two more once it is down. Station guns hold fire at them (see i_loop.js)
 function tutRaid(center, n) { const raid = spawnPack(center, n, 'pir', 'tut', .25); for (const r of raid) { r.def = Object.assign({}, r.def); r.hp = r.hpMax = r.hp * .9; r.sh = r.shMax = r.sh * .8; r.misN = 0 } return raid } // no missiles on the first flight; nearly full strength so each one is a real dogfight (was 60% hull, 50% shields)
-function spawnPack(center, n, fac, tag, skill) {
-  const out = [];
+/* Batch 4 (Dec 21), factions you can read at a glance: a crew is a named outfit inside a faction, with its own ships and livery. It fights,
+   pays and counts for standing exactly as its faction does; only the hulls, paint and name change. Promised by the system notes:
+   Harrow is Red Fang country, and Dominion scouts keep probing the Vigil Array. */
+const CREWS = {
+  fang: { name: 'Red Fang', ships: [['spitfire', 'spitfire_red'], ['zenith', 'zenith_red'], ['insurgent', 'insurgent_red'], ['reaper']], banner: ['Red Fang Mercenaries Inbound', 'Hired guns. They do not take prisoners'] },
+  scout: { name: 'Dominion Scout', ships: [['wraith'], ['wraith'], ['zenith', 'zenith_red']], banner: ['Dominion Scouts Inbound', 'They are mapping the Array. Stop them reporting home'] },
+};
+const crewOf = id => id === 'harrow' ? 'fang' : id === 'vigil' ? 'scout' : null;
+function spawnPack(center, n, fac, tag, skill, crew) {
+  const out = [], C = crew && CREWS[crew];
   for (let i = 0; i < n; i++) {
-    const [t, tx] = pick(FAC[fac].ships);
-    const s = spawnShip({ mul: aiMul(fac), type: t, tex: tx, fac, pos: center.clone().add(V3(rnd(-250, 250), rnd(-80, 80), rnd(-250, 250))), look: PLAYER ? PLAYER.pos : center, skill: skill ?? rnd(.35, .7), tag, bounty: fac === 'pir' ? 200 : 300, name: FAC[fac].name + ' ' + SHIPS[t].cls });
+    const [t, tx] = pick(C ? C.ships : FAC[fac].ships);
+    const s = spawnShip({ mul: aiMul(fac), type: t, tex: tx, fac, pos: center.clone().add(V3(rnd(-250, 250), rnd(-80, 80), rnd(-250, 250))), look: PLAYER ? PLAYER.pos : center, skill: skill ?? rnd(.35, .7), tag, bounty: fac === 'pir' ? 200 : 300, name: (C ? C.name : FAC[fac].name) + ' ' + SHIPS[t].cls }); if (C) s.crew = crew;
     s.home = center.clone(); s.state = 'attack'; out.push(s);
   }
   return out;
@@ -5986,13 +6001,19 @@ function updCam(dt) {
 let demoT = 0, demoS = null;
 function updDemoCam(dt) {
   demoT -= dt;
-  if (!demoS || !demoS.alive || demoT <= 0) { const c = SHIPS_LIVE.filter(s => s.alive && s.team !== 2 && !s.player), best = c.filter(s => s.def.model !== 'Spitfire'); demoS = pick(best.length ? best : c) || null; /* the Spitfire's plain hull looks soft and boxy this close, so the title camera follows the other ships while any are flying */ demoT = rnd(7, 11); if (demoS) { camPos.copy(demoS.pos).add(V3(rnd(-60, 60), 25, rnd(-60, 60))); camQ.copy(demoS.q) } }
+  /* (Dec 21) the title shot opened pressed against a capital ship's hull (huge stretched plating: the "blocky close-up ships" on the laptop) and then
+     drifted off into empty space. Now it follows a fighter that is clear of every capital hull and has another ship near it, and cuts away when the
+     camera gets within 60 m of a hull */
+  const capNear = p => CAPS.some(c => c.alive && capPush(c, p, 60, _v2) > 0);
+  if (!demoS || !demoS.alive || demoT <= 0 || capNear(camPos)) { const c = SHIPS_LIVE.filter(s => s.alive && s.team !== 2 && !s.player), ok = c.filter(s => s.def.model !== 'Spitfire' && !capNear(s.pos) && s !== demoS), busy = ok.filter(s => c.some(o => o !== s && o.team !== s.team && o.pos.distanceToSquared(s.pos) < 600 * 600));
+    demoS = pick(busy.length ? busy : ok.length ? ok : c) || null; /* the Spitfire's plain hull looks soft and boxy this close, so the title camera follows the other ships while any are flying */ demoT = rnd(7, 11);
+    if (demoS) { camQ.copy(demoS.q); camPos.set(12, demoS.h * 1.3 + 4, -(demoS.l * 1.9 + 10)).applyQuaternion(camQ).add(demoS.pos) } }
   if (!demoS) { cam.position.set(0, 400, -3800); cam.lookAt(0, 0, 0); return }
   camQ.slerp(demoS.q, 1 - M.exp(-dt * 2));
-  _v1.set(18, demoS.h * 1.5 + 6, -(demoS.l * 2.6 + 18)).applyQuaternion(camQ).add(demoS.pos);
+  _v1.set(12, demoS.h * 1.3 + 4, -(demoS.l * 1.9 + 10)).applyQuaternion(camQ).add(demoS.pos);
   camPos.lerp(_v1, 1 - M.exp(-dt * 3)); cam.position.copy(camPos);
   _v3.set(0, 0, 60).applyQuaternion(camQ).add(demoS.pos); cam.up.copy(UP).applyQuaternion(camQ); cam.lookAt(_v3);
-  cam.fov = 62; cam.updateProjectionMatrix();
+  cam.fov = 56; cam.updateProjectionMatrix();
 }
 
 // ================= HUD =================
@@ -6350,9 +6371,13 @@ function drawRadar() {
   const s = UIZ > 1 ? M.round(scrRect(rc).width / UIZ) : rc.clientWidth, bw = M.round(s * M.min(3, window.devicePixelRatio || 1) * UIZ), pr = bw / s; if (s < 20) return; if (rc.width !== bw) { rc.width = rc.height = bw } rx.setTransform(pr, 0, 0, pr, 0, 0); // on a tablet the radar is drawn larger, so it gets the pixels to match
   const R = s / 2, RANGE = 3000;
   rx.clearRect(0, 0, s, s);
-  rx.fillStyle = 'rgba(6,12,24,.72)'; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.fill();
-  rx.strokeStyle = 'rgba(127,216,255,.35)'; rx.lineWidth = 1; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.stroke(); rx.beginPath(); rx.arc(R, R, R * .5, 0, TAU); rx.stroke();
-  rx.beginPath(); rx.moveTo(R, R - 8); rx.lineTo(R + 5, R + 5); rx.lineTo(R - 5, R + 5); rx.closePath(); rx.fillStyle = '#bff0ff'; rx.fill();
+  /* (Dec 21) Flight Deck look, second pass: painted steel plate, an off-white rim with deck-yellow tick marks, the player in off-white
+     (was a navy glass disc with cyan rings, from before the Dec 15 makeover) */
+  rx.fillStyle = 'rgba(21,25,28,.86)'; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.fill();
+  rx.strokeStyle = 'rgba(238,240,234,.42)'; rx.lineWidth = 2; rx.beginPath(); rx.arc(R, R, R - 1.5, 0, TAU); rx.stroke();
+  rx.strokeStyle = 'rgba(238,240,234,.14)'; rx.lineWidth = 1; rx.beginPath(); rx.arc(R, R, R * .5, 0, TAU); rx.stroke(); rx.beginPath(); rx.moveTo(R, 6); rx.lineTo(R, s - 6); rx.moveTo(6, R); rx.lineTo(s - 6, R); rx.stroke();
+  rx.strokeStyle = '#f5b301'; rx.lineWidth = 2; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 - TAU / 4; rx.beginPath(); rx.moveTo(R + M.cos(a) * (R - 2), R + M.sin(a) * (R - 2)); rx.lineTo(R + M.cos(a) * (R - 9), R + M.sin(a) * (R - 9)); rx.stroke() }
+  rx.beginPath(); rx.moveTo(R, R - 8); rx.lineTo(R + 5, R + 5); rx.lineTo(R - 5, R + 5); rx.closePath(); rx.fillStyle = '#eef0ea'; rx.fill();
   // (Jacob, Dec 16: "Remove the radar jam and replace it with periodic radar static that lasts a few seconds. Still provide radar, this is more of a graphics effect.")
   // in an ion storm or a Tarn storm cell the radar keeps working; every 6-10 s a burst of static washes over it for 2-3 s, contacts flickering faintly underneath
   const now = performance.now() / 1000; let burst = 0;
@@ -6365,10 +6390,10 @@ function drawRadar() {
     rx.fillStyle = col; rx.globalAlpha = _v1.y > 40 ? 1 : _v1.y < -40 ? .55 : .85;
     rx.beginPath(); if (_v1.y > 40) { rx.moveTo(x, y - sz - 1); rx.lineTo(x + sz, y + sz); rx.lineTo(x - sz, y + sz) } else rx.arc(x, y, sz, 0, TAU); rx.fill(); rx.globalAlpha = 1;
   };
-  for (const st of CUR.stations) dot(st.st.pos, '#ffbf3c', 4);
-  for (const g of CUR.gates) if (!g.gt.hole || holeFound(g.gt)) dot(g.gt.pos, g.gt.hole ? '#c08cff' : '#ffbf3c', 3);
-  for (const c of CAPS) if (c.alive) dot(c.pos, c.team === 1 ? '#ff5a4a' : '#5fe0ff', 6);
-  for (const s of SHIPS_LIVE) if (!s.player) dot(s.pos, s.team === 1 ? '#ff5a4a' : s.team === 2 ? '#d8dee6' : '#5fe0ff', s === GAME.tgt ? 3.6 : 2.4);
+  for (const st of CUR.stations) dot(st.st.pos, '#f5b301', 4);
+  for (const g of CUR.gates) if (!g.gt.hole || holeFound(g.gt)) dot(g.gt.pos, g.gt.hole ? '#c08cff' : '#f5b301', 3);
+  for (const c of CAPS) if (c.alive) dot(c.pos, c.team === 1 ? '#e0412f' : '#6fd3e6', 6);
+  for (const s of SHIPS_LIVE) if (!s.player) dot(s.pos, s.team === 1 ? '#e0412f' : s.team === 2 ? '#d8dee6' : '#6fd3e6', s === GAME.tgt ? 3.6 : 2.4);
   for (const k of MISSILES) if (k.tgt === P) dot(k.m.position, '#ffffff', 2);
   if (GAME.jam) radarStatic(R, burst);
 }
@@ -6690,8 +6715,8 @@ function stTabSet(t) {
     B.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { acceptMission(MIS_LIST[+b.dataset.i]); stTabSet('mis') });
     const ab = $('mAb'); if (ab) ab.onclick = () => { SAVE.mission = null; save(); stTabSet('mis') };
   } else if (t === 'yard') {
-    B.innerHTML = GAME.hangar ? `<div class="yard"><div class="ytree"><div class="yhd"><b id="yNm"></b><span id="yCl"></span><button class="btn alt sm" id="yL">‹</button><button class="btn alt sm" id="yR">›</button></div><div class="tree" id="yTree"></div></div><div class="stats" id="yStats"></div></div>`
-      : `<div class="yard"><div class="pvw"><canvas id="pv"></canvas><div class="lbl" id="yNm"></div><div class="cls" id="yCl"></div><button class="nav l" id="yL">‹</button><button class="nav r" id="yR">›</button><div class="drag">Drag to turn</div></div><div class="stats" id="yStats"></div></div>`;
+    B.innerHTML = GAME.hangar ? `<div class="yard"><div class="ytree"><div class="yhd"><b id="yNm"></b><span id="yCl"></span><button class="btn alt sm" id="yL" aria-label="Previous Ship"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M7.5 2 2 8l5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></button><button class="btn alt sm" id="yR" aria-label="Next Ship"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M2.5 2 8 8l-5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></button></div><div class="tree" id="yTree"></div></div><div class="stats" id="yStats"></div></div>`
+      : `<div class="yard"><div class="pvw"><canvas id="pv"></canvas><div class="lbl" id="yNm"></div><div class="cls" id="yCl"></div><button class="nav l" id="yL" aria-label="Previous Ship"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M7.5 2 2 8l5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></button><button class="nav r" id="yR" aria-label="Next Ship"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M2.5 2 8 8l-5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></button><div class="drag">Drag to turn</div></div><div class="stats" id="yStats"></div></div>`;
     yardIdx = SHIP_ORDER.indexOf(SAVE.ship); yardShow(); $('yL').onclick = () => { yardIdx = (yardIdx + SHIP_ORDER.length - 1) % SHIP_ORDER.length; yardShow() }; $('yR').onclick = () => { yardIdx = (yardIdx + 1) % SHIP_ORDER.length; yardShow() };
   } else if (t === 'load') {
     const w = WS(), sl = slotsOf(SAVE.ship), all = ['gun', 'mis', 'tur', 'util'];
@@ -6769,7 +6794,9 @@ function launch() {
   if (GAME.hangar) { hangarLaunch(doLaunch); return } doLaunch();
 }
 function doLaunch() {
-  GAME.docked = false; const st = STN;
+  /* (Dec 21, QA tour) Launch pressed before any station was docked at this session (STN unset) threw and left the pilot stuck: launch
+     from the system's first station instead */
+  const st = STN && CUR.stations.includes(STN) ? STN : CUR.stations[0]; if (!st) return; STN = st; GAME.docked = false;
   spawnPlayer(st.mouth.clone(), st.mouth.clone().add(V3(0, 0, 1000)), 110); sfx('whoosh', .5, .8); PLAYER.thr = 1; GAME.launchCam = { st, t: 0 };
   show('hud', false); $('ctl').classList.toggle('off', !IS_TOUCH); setStickHome();
   setWaypointToMission(); setObj(); sfx('boost', .6, .8); banner('Launch', st.st.name); setTimeout(() => { if (!say.intro) { say.intro = 1; say('intro', true) } else say('launch', true) }, 700);
@@ -8362,7 +8389,7 @@ Object.assign(FEAT_SYS, { pale: 'salv', scorch: 'salv', tarn: 'storm', lumen: 'i
 function featGroup() { if (!FEAT.grp) { FEAT.grp = new THREE.Group(); scene.add(FEAT.grp) } return FEAT.grp }
 function featOwn(o) { o.userData.featOwn = true; return o } // made here, so disposed here (shared ship and station materials are left alone)
 function featClear2() {
-  if (FEAT.grp) { FEAT.grp.traverse(o => { if (!o.userData.featOwn) return; if (o.geometry) o.geometry.dispose(); if (o.material && !o.userData.keepMat) o.material.dispose() }); scene.remove(FEAT.grp) }
+  if (FEAT.grp) { FEAT.grp.traverse(o => { if (!o.userData.featOwn) return; if (o.geometry && !o.userData.keepGeo) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); /* keepGeo: a loaded model's geometry, shared, never disposed here */ if (o.material && !o.userData.keepMat) o.material.dispose() }); scene.remove(FEAT.grp) }
   if (FEAT.ice) FEAT.ice.mat.dispose();
   if (FEAT._slipMat) { FEAT._slipMat.dispose(); FEAT._slipMat = null }
   if (FEAT.storm && FEAT.storm.jam) GAME.jam = false;
@@ -8441,6 +8468,28 @@ function updSalv(dt) {
 }
 
 // ---------- Tarn: skimmers and the storm lanes ----------
+/* (Dec 21, from the Dec 16 clip-reel note) lightning was a 1 px line: from inside a cell only the whiteout showed, from outside the bolt
+   was lost. Now each bolt is a glowing ribbon (a hot white core inside a wide blue glow, the way the capital ship beams are drawn), turned
+   to face the camera every frame, jagged in nine steps with a fork off the middle, and it flickers twice as it fades. */
+const BOLT_MAT = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, uniforms: { op: { value: 0 } },
+  vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: 'uniform float op; varying vec2 vU; void main(){ float d = abs(vU.y * 2. - 1.), e = smoothstep(0., .06, vU.x) * smoothstep(1., .9, vU.x);' +
+    ' vec3 c = vec3(1.6, 1.7, 2.4) * exp(-d * d * 90.) * 2.2 + vec3(.35, .45, 1.2) * exp(-d * d * 5.) * .55; gl_FragColor = vec4(c * op * e, 1.); }' });
+function boltRibbon(n) {
+  const g = new THREE.BufferGeometry(), pos = new Float32Array(n * 6), uv = new Float32Array(n * 4), idx = [];
+  for (let i = 0; i < n; i++) { uv.set([i / (n - 1), 0, i / (n - 1), 1], i * 4); if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) } }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, BOLT_MAT.clone()); m.frustumCulled = false; m.visible = false; m.userData.pts = []; m.userData.n = n; return m;
+}
+const _bt = V3(), _bv = V3(), _bs = V3();
+function boltFace(m, w) { // turn the ribbon to the camera: each point gets two corners across the view
+  const P = m.userData.pts, n = m.userData.n, a = m.geometry.attributes.position;
+  for (let i = 0; i < n; i++) { const p = P[i]; _bt.copy(P[M.min(n - 1, i + 1)]).sub(P[M.max(0, i - 1)]); _bv.copy(cam.position).sub(p);
+    const wd = w * M.max(1, _bv.length() / 1800) * (1 - .55 * i / (n - 1)); _bs.crossVectors(_bt, _bv).normalize().multiplyScalar(wd);
+    a.setXYZ(i * 2, p.x + _bs.x, p.y + _bs.y, p.z + _bs.z); a.setXYZ(i * 2 + 1, p.x - _bs.x, p.y - _bs.y, p.z - _bs.z) }
+  a.needsUpdate = true;
+}
+function boltPath(a, b, n, jag) { const j = a.distanceTo(b) * jag, pts = [a.clone()]; for (let k = 1; k < n - 1; k++) pts.push(a.clone().lerp(b, k / (n - 1)).add(V3(rnd(-j, j), rnd(-j, j), rnd(-j, j)))); pts.push(b.clone()); return pts }
 function buildStorm() {
   const g = featGroup(), pl = SYS.tarn.planet, st = CUR.stations[0], home = (st.st ? st.st.pos : st.pos).clone();
   const toSt = home.clone().sub(pl.pos).normalize(), cells = [];
@@ -8452,16 +8501,20 @@ function buildStorm() {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const cloud = featOwn(new THREE.Points(geo, new THREE.PointsMaterial({ size: 900, map: glowTex(), vertexColors: true, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })));
     cloud.position.copy(c); cloud.frustumCulled = false; g.add(cloud);
-    const bolt = featOwn(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(), V3(), V3(), V3(), V3()]), new THREE.LineBasicMaterial({ color: new THREE.Color(1.4, 1.5, 3), toneMapped: false, transparent: true })));
-    bolt.frustumCulled = false; bolt.visible = false; g.add(bolt);
-    cells.push({ c, R, cloud, bolt, zap: rnd(.5, 2) });
+    const bolt = featOwn(boltRibbon(9)), fork = featOwn(boltRibbon(5)); g.add(bolt); g.add(fork);
+    cells.push({ c, R, cloud, bolt, fork, zap: rnd(.5, 2), bt: 0 });
   }
   // three fuel skimmers on the run between the Skimworks and the cloud tops
   const sk = [];
   for (let i = 0; i < 3; i++) {
-    const { m } = shipMesh(SHIPS.pancake, 'pancake_orange'); m.scale.multiplyScalar(1.6); g.add(m);
+    /* (Dec 21: a purpose-built skimmer, not a Halo stand-in) the Sketchfab "Helios Class Cargo Ship" (Planetrix23, CC BY), a tanker hull
+       with its gas tanks along the flanks, 60 m long. Falls back to the old stand-in if the file failed to load. */
+    let m, gl = 9 * 1.6;
+    if (MODELS.sf_tanker) { m = new THREE.Group(); const hull = MODELS.sf_tanker.clone(true); hull.rotation.y = M.PI / 2; hull.scale.setScalar(30); m.add(hull); gl = 33 }
+    else { m = shipMesh(SHIPS.pancake, 'pancake_orange').m; m.scale.multiplyScalar(1.6) }
+    g.add(m);
     const down = toSt.clone().applyAxisAngle(UP, (i - 1) * .3).normalize(), a = home.clone().add(V3(rnd(-400, 400), rnd(-80, 80), rnd(-400, 400))), b = pl.pos.clone().addScaledVector(down, pl.r * .97);
-    sk.push({ m, a, b, t: i / 3, dir: i % 2 ? 1 : -1, hold: 0 });
+    sk.push({ m, a, b, t: i / 3, dir: i % 2 ? 1 : -1, hold: 0, gl });
   }
   const eng = featOwn(glowPoints(sk.map(() => V3()), new THREE.Color(1, .7, .35).multiplyScalar(1.4), 8)); scene.remove(eng); g.add(eng);
   FEAT.storm = { cells, sk, eng, inside: false, jam: false };
@@ -8475,20 +8528,23 @@ function updStorm(dt) {
     const L = s.a.distanceTo(s.b); s.t += s.dir * dt * 240 / L;
     if (s.t >= 1 || s.t <= 0) { s.t = clamp(s.t, 0, 1); s.dir *= -1; s.hold = s.t >= 1 ? 8 : 3; return }
     s.m.visible = true; s.m.position.copy(s.a).lerp(s.b, s.t); _fv1.copy(s.dir > 0 ? s.b : s.a); s.m.lookAt(_fv1);
-    _fv2.copy(_fv1).sub(s.m.position).setLength(-9 * s.m.scale.x).add(s.m.position); ep.setXYZ(i, _fv2.x, _fv2.y, _fv2.z);
+    _fv2.copy(_fv1).sub(s.m.position).setLength(-s.gl).add(s.m.position); ep.setXYZ(i, _fv2.x, _fv2.y, _fv2.z);
   });
   ep.needsUpdate = true;
   if (!P || !P.alive) return;
   let inside = false;
   for (const C of F.cells) {
-    C.cloud.rotation.y += dt * .02; C.lit = M.max(0, (C.lit || 0) - dt * 4); C.cloud.material.opacity = .1 + .22 * C.lit; const bm = C.bolt.material; bm.opacity = M.max(0, bm.opacity - dt * 5); C.bolt.visible = bm.opacity > 0;
     const d = P.pos.distanceTo(C.c); if (d < C.R + (F.inside ? 250 : 0)) inside = true; // a little give at the edge, so skimming it doesn't flip the banner and click over and over
+    /* the cloud lights up with a strike; from inside it only glows softly (it used to white out the whole screen) */
+    C.cloud.rotation.y += dt * .02; C.lit = M.max(0, (C.lit || 0) - dt * 4); C.cloud.material.opacity = .1 + (d < C.R + 300 ? .06 : .22) * C.lit;
+    C.bt = M.max(0, C.bt - dt); const op = C.bt > 0 ? (C.bt > .3 ? 1 : C.bt > .22 ? .25 : C.bt > .14 ? .9 : C.bt / .14 * .6) : 0; /* on, a flicker, back on, fade */
+    for (const r of [C.bolt, C.fork]) { r.visible = op > 0; r.material.uniforms.op.value = op * (r === C.fork ? .7 : 1); if (r.visible) boltFace(r, r === C.fork ? 5 : 9) }
     if ((C.zap -= dt) > 0 || d > C.R + 4000) continue;
     C.zap = rnd(.6, 2.2);
     const a = V3(rnd(-1, 1), rnd(-.4, .4), rnd(-1, 1)).multiplyScalar(C.R * .75).add(C.c), strike = d < C.R && M.random() < .3;
     const b = strike ? P.pos.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(30)) : a.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(300, 700)));
-    const j = a.distanceTo(b) * .08, pts = [a]; for (let k = 1; k < 4; k++) pts.push(a.clone().lerp(b, k / 4).add(V3(rnd(-j, j), rnd(-j, j), rnd(-j, j)))); pts.push(b);
-    C.bolt.geometry.setFromPoints(pts); bm.opacity = 1; C.bolt.visible = true; C.lit = 1; flash(b, [.8, .85, 2.5], 5);
+    const pts = boltPath(a, b, 9, .13); C.bolt.userData.pts = pts; const fa = pts[4], fb = fa.clone().add(b.clone().sub(a).applyAxisAngle(UP, rnd(-.9, .9)).multiplyScalar(rnd(.25, .4)));
+    C.fork.userData.pts = boltPath(fa, fb, 5, .16); C.bt = .45; C.lit = 1; flash(b, [.8, .85, 2.5], 5);
     thunder(.55 * (1 - M.min(1, b.distanceTo(P.pos) / 4000)) + .12);
     for (const s of SHIPS_LIVE) if (s.alive && s.pos.distanceTo(b) < 70) { damageShip(s, s.player ? 40 : 60, null, b.clone()); if (s.player) addTrauma(.3) }
     if (M.random() < .3) { const o = dropPod(b.clone(), 'com', { k: 'ion', q: 1 }); o.v.multiplyScalar(.2) } // charged by the strike: ion crystals
@@ -8526,15 +8582,36 @@ function buildSlips() {
     let cut = bb.max.x; if (sp.built < 1) { cut = bb.min.x + sz.x * sp.built; mat.clippingPlanes = [new THREE.Plane(V3(-1, 0, 0), cut)] }
     // the dock: pylons both sides, cross beams over and under, rails along the top
     // pale station plating for the pylons and rails, gunmetal for the cross beams: it reads as part of the yard
-    const ims = [S.hull, S.dark].map(mt => { const im = featOwn(new THREE.InstancedMesh(beamGeo, mt, 48)); im.userData.keepMat = true; im.count = 0; im.frustumCulled = false; g.add(im); return im });
-    const m4 = new THREE.Matrix4(), put = (x, y, z, sx, sy, sz2, k = 0) => { const im = ims[k]; m4.compose(V3(x, y, z), new THREE.Quaternion(), V3(sx, sy, sz2)); im.setMatrixAt(im.count++, m4); im.instanceMatrix.needsUpdate = true };
-    const z0 = bb.min.z - 40, z1 = bb.max.z + 40, y0 = bb.min.y - 45, y1 = bb.max.y + 45, steps = M.max(4, M.round(sz.x / 85));
-    for (let k = 0; k <= steps; k++) {
-      const x = bb.min.x - 20 + (sz.x + 40) * k / steps;
-      put(x, (y0 + y1) / 2, z0, 18, y1 - y0, 18); put(x, (y0 + y1) / 2, z1, 18, y1 - y0, 18); put(x, y1, (z0 + z1) / 2, 12, 12, z1 - z0, 1); put(x, y0, (z0 + z1) / 2, 12, 12, z1 - z0, 1);
-      reds.push(V3(x, y1 + 6, z0), V3(x, y1 + 6, z1));
+    const z0 = bb.min.z - 40, z1 = bb.max.z + 40, y0 = bb.min.y - 45, y1 = bb.max.y + 45;
+    /* (Dec 21: real assets, not code-drawn boxes) the dock is the Sketchfab "Truss Structure" (JanoschR, CC BY): steel portal frames, one
+       set standing over the hull and one hung upside down under it, so each section closes round the ship like a ring. The model's span
+       (x) goes across the hull, its legs (y) reach the hull's middle, and sections repeat along its length. Drawn as instances: one draw
+       call per part of the model per dock. Falls back to plain beams if the file failed to load. */
+    const TR = MODELS.sf_truss;
+    if (TR) {
+      TR.updateMatrixWorld(true); const tb = new THREE.Box3().setFromObject(TR), ts = tb.getSize(V3()), tc = tb.getCenter(V3());
+      const span = (z1 - z0) / ts.x, legs = ((y1 - y0) / 2) / ts.y, depth = span, secL = ts.z * depth, n = M.max(2, M.ceil((sz.x + 40) / secL));
+      const parts = []; TR.traverse(o => { if (o.isMesh) parts.push(o) });
+      const ims = parts.map(o => { const mt = S.hull; const im = featOwn(new THREE.InstancedMesh(o.geometry, mt, n * 2)); im.userData.keepMat = true; im.userData.keepGeo = true; im.frustumCulled = false; g.add(im); return im });
+      const m4 = new THREE.Matrix4(), sec = new THREE.Matrix4(), q = new THREE.Quaternion(), qf = new THREE.Quaternion().setFromAxisAngle(V3(1, 0, 0), M.PI), qy = new THREE.Quaternion().setFromAxisAngle(UP, M.PI / 2);
+      let k = 0;
+      for (let i = 0; i < n; i++) {
+        const x = bb.min.x - 20 + secL * (i + .5) * ((sz.x + 40) / (secL * n));
+        for (const up of [1, -1]) {
+          // centre the model on its own box, turn its depth onto the hull's length, flip the lower set
+          q.copy(qy); if (up < 0) q.premultiply(qf);
+          sec.compose(V3(x, up > 0 ? y1 : y0, c.z), q, V3(span, legs, depth)) /* the model's top sits on the dock's top (or bottom, flipped) and its legs reach the hull's middle */.multiply(new THREE.Matrix4().makeTranslation(-tc.x, -tb.max.y, -tc.z));
+          parts.forEach((o, j) => { m4.multiplyMatrices(sec, o.matrixWorld); ims[j].setMatrixAt(k, m4) }); k++;
+        }
+        reds.push(V3(x, y1 + 6, z0), V3(x, y1 + 6, z1));
+      }
+      ims.forEach(im => { im.count = k; im.instanceMatrix.needsUpdate = true });
+    } else {
+      const ims = [S.hull, S.dark].map(mt => { const im = featOwn(new THREE.InstancedMesh(beamGeo, mt, 48)); im.userData.keepMat = true; im.count = 0; im.frustumCulled = false; g.add(im); return im });
+      const m4 = new THREE.Matrix4(), put = (x, y, z, sx, sy, sz2, k = 0) => { const im = ims[k]; m4.compose(V3(x, y, z), new THREE.Quaternion(), V3(sx, sy, sz2)); im.setMatrixAt(im.count++, m4); im.instanceMatrix.needsUpdate = true };
+      const steps = M.max(4, M.round(sz.x / 85));
+      for (let k = 0; k <= steps; k++) { const x = bb.min.x - 20 + (sz.x + 40) * k / steps; put(x, (y0 + y1) / 2, z0, 18, y1 - y0, 18); put(x, (y0 + y1) / 2, z1, 18, y1 - y0, 18); put(x, y1, (z0 + z1) / 2, 12, 12, z1 - z0, 1); put(x, y0, (z0 + z1) / 2, 12, 12, z1 - z0, 1); reds.push(V3(x, y1 + 6, z0), V3(x, y1 + 6, z1)) }
     }
-    put(c.x, y1, z0, sz.x + 60, 12, 12); put(c.x, y1, z1, sz.x + 60, 12, 12); put(c.x, (y0 + y1) / 2, z0, sz.x + 60, 7, 7, 1); put(c.x, (y0 + y1) / 2, z1, sz.x + 60, 7, 7, 1);
     for (let x = bb.min.x; x <= bb.max.x; x += 40) lights.push(V3(x, y1 - 8, z0 + 8), V3(x, y1 - 8, z1 - 8));
     // you can't fly through a hull
     const rr = M.min(sz.y, sz.z) * .45; for (let x = bb.min.x + rr; x <= cut - rr * .5; x += rr) OBST.push({ pos: V3(x, c.y, c.z), r: rr });
@@ -8608,12 +8685,12 @@ function updEncounters(dt) {
     if (encBusy()) GAME.encT = rnd(25, 40); // something else is going on: try again a little later
     else if (!nearSt && M.random() < S.hostile && SHIPS_LIVE.filter(s => s.team === 1).length < 3) { encMark();
       const fw = fwdOf(PLAYER, _v4); const c = PLAYER.pos.clone().addScaledVector(fw, 1700).add(V3(rnd(-500, 500), rnd(-150, 150), rnd(-500, 500)));
-      spawnPack(c, 2 + (M.random() < S.hostile * .6 ? 1 : 0), S.ghosts ? 'dom' : 'pir', 'enc'); say('hostile'); S.ghosts ? banner('Dominion Patrol Inbound', 'They shoot on sight') : banner('Pirates Inbound', 'They want your cargo');
+      const cw = crewOf(CUR.id); spawnPack(c, 2 + (M.random() < S.hostile * .6 ? 1 : 0), S.ghosts ? 'dom' : 'pir', 'enc', undefined, cw); say('hostile'); cw ? banner(...CREWS[cw].banner) : S.ghosts ? banner('Dominion Patrol Inbound', 'They shoot on sight') : banner('Pirates Inbound', 'They want your cargo');
     }
   }
   for (const F of CUR.fields) {
     const f = F.f; if (!f.pirates || GAME.fieldsDone.has(f.name) || encBusy()) continue; /* a nest waits until the last fight is over and the quiet has passed */
-    if (PLAYER.pos.distanceTo(f.pos) < f.r + 1200) { GAME.fieldsDone.add(f.name); const n = 2 + (M.random() < S.hostile ? 1 : 0); const pk = spawnPack(f.pos.clone().add(V3(rnd(-f.r, f.r) * .4, 0, rnd(-f.r, f.r) * .4)), n, 'pir', 'nest'); for (const s of pk) { s.state = 'patrol'; s.tgt = null; s.wp = f.pos.clone() } }
+    if (PLAYER.pos.distanceTo(f.pos) < f.r + 1200) { GAME.fieldsDone.add(f.name); const n = 2 + (M.random() < S.hostile ? 1 : 0); const pk = spawnPack(f.pos.clone().add(V3(rnd(-f.r, f.r) * .4, 0, rnd(-f.r, f.r) * .4)), n, 'pir', 'nest', undefined, CUR.id === 'harrow' ? 'fang' : null); for (const s of pk) { s.state = 'patrol'; s.tgt = null; s.wp = f.pos.clone() } }
   }
   // tidy up far-away stragglers
   for (const s of [...SHIPS_LIVE]) if (s.team === 1 && s.tag !== 'mis' && s.pos.distanceTo(PLAYER.pos) > 9000) removeShip(s);
@@ -8744,7 +8821,11 @@ function qDown() {
     if (s === 'lean') { if (!glow) continue; resize.lean = true; bloom.radius = .15; bloom.setSize(W * DPR / 2, H * DPR / 2) }
     else if (s === 'aa') { const rt = composer.renderTarget2; if (!rt.samples) continue; rt.samples = 0; rt.dispose() } // the buffer is rebuilt without samples the next time it is drawn into
     else if (s === 'r9' || s === 'r8') { dprScale = s === 'r9' ? .9 : .8; resize() }
-    else { if (!glow) continue; GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)'); warmCompile(); for (const c of CAPS) if (c.alive) brkWarmShow(c) } // drawing straight to the screen needs its own shaders: build them all now, in one go
+    else { if (!glow) continue;
+      /* (Dec 21, PC first) on a computer the glow never goes off in the middle of a fight: every shader is rebuilt when it does, a visible
+         hitch at the worst moment. The step waits until the fight, its quiet period and any warship are over, then runs behind no action. */
+      if (!LOCK && (GAME.mode === 'battle' || encActive() || CAPS.some(c => c.alive))) { QL--; return false }
+      GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)'); warmCompile(); for (const c of CAPS) if (c.alive) brkWarmShow(c) } // drawing straight to the screen needs its own shaders: build them all now, in one go
     return true;
   }
   return false;
@@ -8850,7 +8931,7 @@ async function boot() {
     const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial', 'Reaper', 'Northstar', 'Delta', 'Lancer', 'Wraith', 'Corsair'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'turret_Gun_8', 'turret_Gun_9', 'turret_Long_1', 'hangar_kit', 'hangar_props']);
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     try { await loadGlb('gateway') } catch (e) { console.warn('gateway', e) } // NASA Lunar Gateway: the station model
-    await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub', 'sf_reactor', 'sf_shieldgen', 'sf_blastdoor'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
+    await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub', 'sf_reactor', 'sf_shieldgen', 'sf_blastdoor', 'sf_truss', 'sf_tanker'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
     await Promise.all(['ship_Marauder', 'ship_Resolute', 'st_module', 'ship_kit', 'ship_parts'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Meshy models (Dec 12): pirate Marauder, the Coalition cruiser Resolute, a station module
     for (const k of ['ship_Requiem', 'ship_AshWar', 'ship_PirCarrier']) loadGlb(k).catch(e => console.warn(k, e)); // (Dec 13) Meshy warship hulls load in the background; a warship spawned before they arrive uses the old hull
     if (!MODELS.ship_Marauder) FAC.pir.ships = FAC.pir.ships.filter(x => x[0] !== 'marauder'); // the file failed: pirates fly what they flew before
@@ -8868,7 +8949,7 @@ async function boot() {
     // warm up effect shaders so the first hit and kill don't hitch
     for (const e of SHB) { e.m.visible = true; e.m.position.copy(cam.position).add(V3(0, 0, -50)); e.m.scale.setScalar(.01) } shockwave(cam.position.clone().add(V3(0, 0, -60)), .01, [1, 1, 1]);
     { const ws = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), fsShellMat); ws.position.copy(cam.position).add(V3(0, 0, -70)); ws.frustumCulled = false; scene.add(ws); warmCompile(scene, cam, true); scene.remove(ws) } for (const e of SHB) e.m.visible = false;
-    try { const fa = capTex(await texL.loadAsync('tex/v123/fx_atlas.webp') /* (Jacob, Dec 13: explosions looked low quality) fire and smoke puffs rendered as real volumes in Blender, replacing Kenney's flat cartoon puffs */); fa.flipY = false; fa.generateMipmaps = true; fa.minFilter = THREE.LinearMipmapLinearFilter; pMat.uniforms.map.value = fa; pMat.uniforms.atlas.value = 1 } catch (e) { console.warn('fx atlas', e) }
+    try { const fa = capTex(await texL.loadAsync('tex/fx_atlas.webp') /* (Jacob, Dec 13: explosions looked low quality) fire and smoke puffs rendered as real volumes in Blender, replacing Kenney's flat cartoon puffs */); fa.flipY = false; fa.generateMipmaps = true; fa.minFilter = THREE.LinearMipmapLinearFilter; pMat.uniforms.map.value = fa; pMat.uniforms.atlas.value = 1 } catch (e) { console.warn('fx atlas', e) }
     try { // hangar image-based lighting: the CC0 'warehouse' HDRI (pmndrs/assets)
       const et = await texL.loadAsync('tex/env_warehouse.png'); et.colorSpace = THREE.SRGBColorSpace; et.mapping = THREE.EquirectangularReflectionMapping; HG_ENV = pmrem.fromEquirectangular(et).texture; et.dispose(); pmremTrim(); // 8-bit copy (scaled 1/4) so iPhones light it the same as desktop
     } catch (e) { console.warn('hangar env', e) }
@@ -8892,6 +8973,16 @@ Object.assign(window.__nl, { FARM, RK_SUN }); // 0.19.6 test hook: the far gas g
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Upgrade parts on every ship: laser pods, missiles and engine nozzles now sit on each hull instead of floating off it',
+  'Finer hull plating on every ship, so the older hulls match the newer models under lights',
+  'Tarn storms throw real forked lightning you can see from inside the clouds, without whiting out the screen',
+  'Meridian\'s shipyard slips are built from real truss frames, and Tarn\'s fuel skimmers are real tankers',
+  'Red Fang mercenaries in Harrow and Dominion scouts in Vigil fly their own ships and colours',
+  'Radar redrawn in the Flight Deck colours',
+  'Shipyard and Hangar arrows drawn sharp instead of cut off',
+  'The title screen follows the dogfight instead of sitting against a warship\'s hull',
+  'Launching from the hangar before opening a station no longer gets stuck',
+  'On a computer the glow no longer switches off in the middle of a fight',
   'Deeper nebula skies: folded gas clouds, bright filaments, dust lanes and real star colours in every system',
   'A huge gas giant with a glowing rim on the skyline for scale (an ice world where the system already has a gas giant), with a moon',
   'Asteroids catch a rim of sunlight along their edges',

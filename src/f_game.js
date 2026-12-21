@@ -49,11 +49,19 @@ function aiMul(fac) { return (fac === 'pir' ? .55 : fac === 'dom' ? .7 : .8) * [
 // used to shoot the weakened raiders down during the opening film. Now the raid comes in two parts that only you fight: one raider
 // to learn on, then two more once it is down. Station guns hold fire at them (see i_loop.js)
 function tutRaid(center, n) { const raid = spawnPack(center, n, 'pir', 'tut', .25); for (const r of raid) { r.def = Object.assign({}, r.def); r.hp = r.hpMax = r.hp * .9; r.sh = r.shMax = r.sh * .8; r.misN = 0 } return raid } // no missiles on the first flight; nearly full strength so each one is a real dogfight (was 60% hull, 50% shields)
-function spawnPack(center, n, fac, tag, skill) {
-  const out = [];
+/* Batch 4 (Dec 21), factions you can read at a glance: a crew is a named outfit inside a faction, with its own ships and livery. It fights,
+   pays and counts for standing exactly as its faction does; only the hulls, paint and name change. Promised by the system notes:
+   Harrow is Red Fang country, and Dominion scouts keep probing the Vigil Array. */
+const CREWS = {
+  fang: { name: 'Red Fang', ships: [['spitfire', 'spitfire_red'], ['zenith', 'zenith_red'], ['insurgent', 'insurgent_red'], ['reaper']], banner: ['Red Fang Mercenaries Inbound', 'Hired guns. They do not take prisoners'] },
+  scout: { name: 'Dominion Scout', ships: [['wraith'], ['wraith'], ['zenith', 'zenith_red']], banner: ['Dominion Scouts Inbound', 'They are mapping the Array. Stop them reporting home'] },
+};
+const crewOf = id => id === 'harrow' ? 'fang' : id === 'vigil' ? 'scout' : null;
+function spawnPack(center, n, fac, tag, skill, crew) {
+  const out = [], C = crew && CREWS[crew];
   for (let i = 0; i < n; i++) {
-    const [t, tx] = pick(FAC[fac].ships);
-    const s = spawnShip({ mul: aiMul(fac), type: t, tex: tx, fac, pos: center.clone().add(V3(rnd(-250, 250), rnd(-80, 80), rnd(-250, 250))), look: PLAYER ? PLAYER.pos : center, skill: skill ?? rnd(.35, .7), tag, bounty: fac === 'pir' ? 200 : 300, name: FAC[fac].name + ' ' + SHIPS[t].cls });
+    const [t, tx] = pick(C ? C.ships : FAC[fac].ships);
+    const s = spawnShip({ mul: aiMul(fac), type: t, tex: tx, fac, pos: center.clone().add(V3(rnd(-250, 250), rnd(-80, 80), rnd(-250, 250))), look: PLAYER ? PLAYER.pos : center, skill: skill ?? rnd(.35, .7), tag, bounty: fac === 'pir' ? 200 : 300, name: (C ? C.name : FAC[fac].name) + ' ' + SHIPS[t].cls }); if (C) s.crew = crew;
     s.home = center.clone(); s.state = 'attack'; out.push(s);
   }
   return out;

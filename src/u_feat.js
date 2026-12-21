@@ -159,7 +159,7 @@ Object.assign(FEAT_SYS, { pale: 'salv', scorch: 'salv', tarn: 'storm', lumen: 'i
 function featGroup() { if (!FEAT.grp) { FEAT.grp = new THREE.Group(); scene.add(FEAT.grp) } return FEAT.grp }
 function featOwn(o) { o.userData.featOwn = true; return o } // made here, so disposed here (shared ship and station materials are left alone)
 function featClear2() {
-  if (FEAT.grp) { FEAT.grp.traverse(o => { if (!o.userData.featOwn) return; if (o.geometry) o.geometry.dispose(); if (o.material && !o.userData.keepMat) o.material.dispose() }); scene.remove(FEAT.grp) }
+  if (FEAT.grp) { FEAT.grp.traverse(o => { if (!o.userData.featOwn) return; if (o.geometry && !o.userData.keepGeo) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); /* keepGeo: a loaded model's geometry, shared, never disposed here */ if (o.material && !o.userData.keepMat) o.material.dispose() }); scene.remove(FEAT.grp) }
   if (FEAT.ice) FEAT.ice.mat.dispose();
   if (FEAT._slipMat) { FEAT._slipMat.dispose(); FEAT._slipMat = null }
   if (FEAT.storm && FEAT.storm.jam) GAME.jam = false;
@@ -238,6 +238,28 @@ function updSalv(dt) {
 }
 
 // ---------- Tarn: skimmers and the storm lanes ----------
+/* (Dec 21, from the Dec 16 clip-reel note) lightning was a 1 px line: from inside a cell only the whiteout showed, from outside the bolt
+   was lost. Now each bolt is a glowing ribbon (a hot white core inside a wide blue glow, the way the capital ship beams are drawn), turned
+   to face the camera every frame, jagged in nine steps with a fork off the middle, and it flickers twice as it fades. */
+const BOLT_MAT = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, uniforms: { op: { value: 0 } },
+  vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: 'uniform float op; varying vec2 vU; void main(){ float d = abs(vU.y * 2. - 1.), e = smoothstep(0., .06, vU.x) * smoothstep(1., .9, vU.x);' +
+    ' vec3 c = vec3(1.6, 1.7, 2.4) * exp(-d * d * 90.) * 2.2 + vec3(.35, .45, 1.2) * exp(-d * d * 5.) * .55; gl_FragColor = vec4(c * op * e, 1.); }' });
+function boltRibbon(n) {
+  const g = new THREE.BufferGeometry(), pos = new Float32Array(n * 6), uv = new Float32Array(n * 4), idx = [];
+  for (let i = 0; i < n; i++) { uv.set([i / (n - 1), 0, i / (n - 1), 1], i * 4); if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) } }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, BOLT_MAT.clone()); m.frustumCulled = false; m.visible = false; m.userData.pts = []; m.userData.n = n; return m;
+}
+const _bt = V3(), _bv = V3(), _bs = V3();
+function boltFace(m, w) { // turn the ribbon to the camera: each point gets two corners across the view
+  const P = m.userData.pts, n = m.userData.n, a = m.geometry.attributes.position;
+  for (let i = 0; i < n; i++) { const p = P[i]; _bt.copy(P[M.min(n - 1, i + 1)]).sub(P[M.max(0, i - 1)]); _bv.copy(cam.position).sub(p);
+    const wd = w * M.max(1, _bv.length() / 1800) * (1 - .55 * i / (n - 1)); _bs.crossVectors(_bt, _bv).normalize().multiplyScalar(wd);
+    a.setXYZ(i * 2, p.x + _bs.x, p.y + _bs.y, p.z + _bs.z); a.setXYZ(i * 2 + 1, p.x - _bs.x, p.y - _bs.y, p.z - _bs.z) }
+  a.needsUpdate = true;
+}
+function boltPath(a, b, n, jag) { const j = a.distanceTo(b) * jag, pts = [a.clone()]; for (let k = 1; k < n - 1; k++) pts.push(a.clone().lerp(b, k / (n - 1)).add(V3(rnd(-j, j), rnd(-j, j), rnd(-j, j)))); pts.push(b.clone()); return pts }
 function buildStorm() {
   const g = featGroup(), pl = SYS.tarn.planet, st = CUR.stations[0], home = (st.st ? st.st.pos : st.pos).clone();
   const toSt = home.clone().sub(pl.pos).normalize(), cells = [];
@@ -249,16 +271,20 @@ function buildStorm() {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const cloud = featOwn(new THREE.Points(geo, new THREE.PointsMaterial({ size: 900, map: glowTex(), vertexColors: true, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })));
     cloud.position.copy(c); cloud.frustumCulled = false; g.add(cloud);
-    const bolt = featOwn(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(), V3(), V3(), V3(), V3()]), new THREE.LineBasicMaterial({ color: new THREE.Color(1.4, 1.5, 3), toneMapped: false, transparent: true })));
-    bolt.frustumCulled = false; bolt.visible = false; g.add(bolt);
-    cells.push({ c, R, cloud, bolt, zap: rnd(.5, 2) });
+    const bolt = featOwn(boltRibbon(9)), fork = featOwn(boltRibbon(5)); g.add(bolt); g.add(fork);
+    cells.push({ c, R, cloud, bolt, fork, zap: rnd(.5, 2), bt: 0 });
   }
   // three fuel skimmers on the run between the Skimworks and the cloud tops
   const sk = [];
   for (let i = 0; i < 3; i++) {
-    const { m } = shipMesh(SHIPS.pancake, 'pancake_orange'); m.scale.multiplyScalar(1.6); g.add(m);
+    /* (Dec 21: a purpose-built skimmer, not a Halo stand-in) the Sketchfab "Helios Class Cargo Ship" (Planetrix23, CC BY), a tanker hull
+       with its gas tanks along the flanks, 60 m long. Falls back to the old stand-in if the file failed to load. */
+    let m, gl = 9 * 1.6;
+    if (MODELS.sf_tanker) { m = new THREE.Group(); const hull = MODELS.sf_tanker.clone(true); hull.rotation.y = M.PI / 2; hull.scale.setScalar(30); m.add(hull); gl = 33 }
+    else { m = shipMesh(SHIPS.pancake, 'pancake_orange').m; m.scale.multiplyScalar(1.6) }
+    g.add(m);
     const down = toSt.clone().applyAxisAngle(UP, (i - 1) * .3).normalize(), a = home.clone().add(V3(rnd(-400, 400), rnd(-80, 80), rnd(-400, 400))), b = pl.pos.clone().addScaledVector(down, pl.r * .97);
-    sk.push({ m, a, b, t: i / 3, dir: i % 2 ? 1 : -1, hold: 0 });
+    sk.push({ m, a, b, t: i / 3, dir: i % 2 ? 1 : -1, hold: 0, gl });
   }
   const eng = featOwn(glowPoints(sk.map(() => V3()), new THREE.Color(1, .7, .35).multiplyScalar(1.4), 8)); scene.remove(eng); g.add(eng);
   FEAT.storm = { cells, sk, eng, inside: false, jam: false };
@@ -272,20 +298,23 @@ function updStorm(dt) {
     const L = s.a.distanceTo(s.b); s.t += s.dir * dt * 240 / L;
     if (s.t >= 1 || s.t <= 0) { s.t = clamp(s.t, 0, 1); s.dir *= -1; s.hold = s.t >= 1 ? 8 : 3; return }
     s.m.visible = true; s.m.position.copy(s.a).lerp(s.b, s.t); _fv1.copy(s.dir > 0 ? s.b : s.a); s.m.lookAt(_fv1);
-    _fv2.copy(_fv1).sub(s.m.position).setLength(-9 * s.m.scale.x).add(s.m.position); ep.setXYZ(i, _fv2.x, _fv2.y, _fv2.z);
+    _fv2.copy(_fv1).sub(s.m.position).setLength(-s.gl).add(s.m.position); ep.setXYZ(i, _fv2.x, _fv2.y, _fv2.z);
   });
   ep.needsUpdate = true;
   if (!P || !P.alive) return;
   let inside = false;
   for (const C of F.cells) {
-    C.cloud.rotation.y += dt * .02; C.lit = M.max(0, (C.lit || 0) - dt * 4); C.cloud.material.opacity = .1 + .22 * C.lit; const bm = C.bolt.material; bm.opacity = M.max(0, bm.opacity - dt * 5); C.bolt.visible = bm.opacity > 0;
     const d = P.pos.distanceTo(C.c); if (d < C.R + (F.inside ? 250 : 0)) inside = true; // a little give at the edge, so skimming it doesn't flip the banner and click over and over
+    /* the cloud lights up with a strike; from inside it only glows softly (it used to white out the whole screen) */
+    C.cloud.rotation.y += dt * .02; C.lit = M.max(0, (C.lit || 0) - dt * 4); C.cloud.material.opacity = .1 + (d < C.R + 300 ? .06 : .22) * C.lit;
+    C.bt = M.max(0, C.bt - dt); const op = C.bt > 0 ? (C.bt > .3 ? 1 : C.bt > .22 ? .25 : C.bt > .14 ? .9 : C.bt / .14 * .6) : 0; /* on, a flicker, back on, fade */
+    for (const r of [C.bolt, C.fork]) { r.visible = op > 0; r.material.uniforms.op.value = op * (r === C.fork ? .7 : 1); if (r.visible) boltFace(r, r === C.fork ? 5 : 9) }
     if ((C.zap -= dt) > 0 || d > C.R + 4000) continue;
     C.zap = rnd(.6, 2.2);
     const a = V3(rnd(-1, 1), rnd(-.4, .4), rnd(-1, 1)).multiplyScalar(C.R * .75).add(C.c), strike = d < C.R && M.random() < .3;
     const b = strike ? P.pos.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(30)) : a.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(300, 700)));
-    const j = a.distanceTo(b) * .08, pts = [a]; for (let k = 1; k < 4; k++) pts.push(a.clone().lerp(b, k / 4).add(V3(rnd(-j, j), rnd(-j, j), rnd(-j, j)))); pts.push(b);
-    C.bolt.geometry.setFromPoints(pts); bm.opacity = 1; C.bolt.visible = true; C.lit = 1; flash(b, [.8, .85, 2.5], 5);
+    const pts = boltPath(a, b, 9, .13); C.bolt.userData.pts = pts; const fa = pts[4], fb = fa.clone().add(b.clone().sub(a).applyAxisAngle(UP, rnd(-.9, .9)).multiplyScalar(rnd(.25, .4)));
+    C.fork.userData.pts = boltPath(fa, fb, 5, .16); C.bt = .45; C.lit = 1; flash(b, [.8, .85, 2.5], 5);
     thunder(.55 * (1 - M.min(1, b.distanceTo(P.pos) / 4000)) + .12);
     for (const s of SHIPS_LIVE) if (s.alive && s.pos.distanceTo(b) < 70) { damageShip(s, s.player ? 40 : 60, null, b.clone()); if (s.player) addTrauma(.3) }
     if (M.random() < .3) { const o = dropPod(b.clone(), 'com', { k: 'ion', q: 1 }); o.v.multiplyScalar(.2) } // charged by the strike: ion crystals
@@ -323,15 +352,36 @@ function buildSlips() {
     let cut = bb.max.x; if (sp.built < 1) { cut = bb.min.x + sz.x * sp.built; mat.clippingPlanes = [new THREE.Plane(V3(-1, 0, 0), cut)] }
     // the dock: pylons both sides, cross beams over and under, rails along the top
     // pale station plating for the pylons and rails, gunmetal for the cross beams: it reads as part of the yard
-    const ims = [S.hull, S.dark].map(mt => { const im = featOwn(new THREE.InstancedMesh(beamGeo, mt, 48)); im.userData.keepMat = true; im.count = 0; im.frustumCulled = false; g.add(im); return im });
-    const m4 = new THREE.Matrix4(), put = (x, y, z, sx, sy, sz2, k = 0) => { const im = ims[k]; m4.compose(V3(x, y, z), new THREE.Quaternion(), V3(sx, sy, sz2)); im.setMatrixAt(im.count++, m4); im.instanceMatrix.needsUpdate = true };
-    const z0 = bb.min.z - 40, z1 = bb.max.z + 40, y0 = bb.min.y - 45, y1 = bb.max.y + 45, steps = M.max(4, M.round(sz.x / 85));
-    for (let k = 0; k <= steps; k++) {
-      const x = bb.min.x - 20 + (sz.x + 40) * k / steps;
-      put(x, (y0 + y1) / 2, z0, 18, y1 - y0, 18); put(x, (y0 + y1) / 2, z1, 18, y1 - y0, 18); put(x, y1, (z0 + z1) / 2, 12, 12, z1 - z0, 1); put(x, y0, (z0 + z1) / 2, 12, 12, z1 - z0, 1);
-      reds.push(V3(x, y1 + 6, z0), V3(x, y1 + 6, z1));
+    const z0 = bb.min.z - 40, z1 = bb.max.z + 40, y0 = bb.min.y - 45, y1 = bb.max.y + 45;
+    /* (Dec 21: real assets, not code-drawn boxes) the dock is the Sketchfab "Truss Structure" (JanoschR, CC BY): steel portal frames, one
+       set standing over the hull and one hung upside down under it, so each section closes round the ship like a ring. The model's span
+       (x) goes across the hull, its legs (y) reach the hull's middle, and sections repeat along its length. Drawn as instances: one draw
+       call per part of the model per dock. Falls back to plain beams if the file failed to load. */
+    const TR = MODELS.sf_truss;
+    if (TR) {
+      TR.updateMatrixWorld(true); const tb = new THREE.Box3().setFromObject(TR), ts = tb.getSize(V3()), tc = tb.getCenter(V3());
+      const span = (z1 - z0) / ts.x, legs = ((y1 - y0) / 2) / ts.y, depth = span, secL = ts.z * depth, n = M.max(2, M.ceil((sz.x + 40) / secL));
+      const parts = []; TR.traverse(o => { if (o.isMesh) parts.push(o) });
+      const ims = parts.map(o => { const mt = S.hull; const im = featOwn(new THREE.InstancedMesh(o.geometry, mt, n * 2)); im.userData.keepMat = true; im.userData.keepGeo = true; im.frustumCulled = false; g.add(im); return im });
+      const m4 = new THREE.Matrix4(), sec = new THREE.Matrix4(), q = new THREE.Quaternion(), qf = new THREE.Quaternion().setFromAxisAngle(V3(1, 0, 0), M.PI), qy = new THREE.Quaternion().setFromAxisAngle(UP, M.PI / 2);
+      let k = 0;
+      for (let i = 0; i < n; i++) {
+        const x = bb.min.x - 20 + secL * (i + .5) * ((sz.x + 40) / (secL * n));
+        for (const up of [1, -1]) {
+          // centre the model on its own box, turn its depth onto the hull's length, flip the lower set
+          q.copy(qy); if (up < 0) q.premultiply(qf);
+          sec.compose(V3(x, up > 0 ? y1 : y0, c.z), q, V3(span, legs, depth)) /* the model's top sits on the dock's top (or bottom, flipped) and its legs reach the hull's middle */.multiply(new THREE.Matrix4().makeTranslation(-tc.x, -tb.max.y, -tc.z));
+          parts.forEach((o, j) => { m4.multiplyMatrices(sec, o.matrixWorld); ims[j].setMatrixAt(k, m4) }); k++;
+        }
+        reds.push(V3(x, y1 + 6, z0), V3(x, y1 + 6, z1));
+      }
+      ims.forEach(im => { im.count = k; im.instanceMatrix.needsUpdate = true });
+    } else {
+      const ims = [S.hull, S.dark].map(mt => { const im = featOwn(new THREE.InstancedMesh(beamGeo, mt, 48)); im.userData.keepMat = true; im.count = 0; im.frustumCulled = false; g.add(im); return im });
+      const m4 = new THREE.Matrix4(), put = (x, y, z, sx, sy, sz2, k = 0) => { const im = ims[k]; m4.compose(V3(x, y, z), new THREE.Quaternion(), V3(sx, sy, sz2)); im.setMatrixAt(im.count++, m4); im.instanceMatrix.needsUpdate = true };
+      const steps = M.max(4, M.round(sz.x / 85));
+      for (let k = 0; k <= steps; k++) { const x = bb.min.x - 20 + (sz.x + 40) * k / steps; put(x, (y0 + y1) / 2, z0, 18, y1 - y0, 18); put(x, (y0 + y1) / 2, z1, 18, y1 - y0, 18); put(x, y1, (z0 + z1) / 2, 12, 12, z1 - z0, 1); put(x, y0, (z0 + z1) / 2, 12, 12, z1 - z0, 1); reds.push(V3(x, y1 + 6, z0), V3(x, y1 + 6, z1)) }
     }
-    put(c.x, y1, z0, sz.x + 60, 12, 12); put(c.x, y1, z1, sz.x + 60, 12, 12); put(c.x, (y0 + y1) / 2, z0, sz.x + 60, 7, 7, 1); put(c.x, (y0 + y1) / 2, z1, sz.x + 60, 7, 7, 1);
     for (let x = bb.min.x; x <= bb.max.x; x += 40) lights.push(V3(x, y1 - 8, z0 + 8), V3(x, y1 - 8, z1 - 8));
     // you can't fly through a hull
     const rr = M.min(sz.y, sz.z) * .45; for (let x = bb.min.x + rr; x <= cut - rr * .5; x += rr) OBST.push({ pos: V3(x, c.y, c.z), r: rr });

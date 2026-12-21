@@ -58,6 +58,11 @@ Textures downsized; the missile's fins recoloured to grey and the thruster repai
 - Shield units: "Shield Generator" by mmkh — https://sketchfab.com/3d-models/ee57a0f9dcb944148ebf2bd559dae668
 - Cargo cases: "Sci-Fi crate / ammunition box (2)" by ul1tka — https://sketchfab.com/3d-models/342efe4d70f94d37a4edd66a15c39502
 
+## System Landmarks (Sketchfab, CC Attribution 4.0)
+Licence: https://creativecommons.org/licenses/by/4.0/
+- Meridian shipyard slip trusses: "Truss Structure" by JanoschR, vertices welded — https://sketchfab.com/3d-models/5d4285d6ba444b648d5fb9407a337b16
+- Tarn fuel skimmers: "Helios Class Cargo Ship" by Planetrix23, textures downsized — https://sketchfab.com/3d-models/95ce29579566436d8225d3e7637a1e8e
+
 ## Station Guns and Pirate Hub (Sketchfab, CC Attribution 4.0)
 Textures downsized for phones; the point-defence gun repainted in metal plating. Licence: https://creativecommons.org/licenses/by/4.0/
 - Station railgun cannons: "Railgun turret" by Obi-Wanya — https://sketchfab.com/3d-models/dec38c449d5c45b68201c7e7c4d14bb4

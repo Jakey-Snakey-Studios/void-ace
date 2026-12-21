@@ -511,6 +511,8 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 .short #station .tabs button{font-size:13px!important;padding:8px 9px 6px!important}
 .short #station .perks .up p{line-height:1.25}
 
+/* (Dec 21) arrows are drawn, not typed: the stencil face has no ‹ › and the fallback glyph sat cut off on the buttons */
+.chev{width:.55em;height:.9em;vertical-align:-.08em;flex:none}.btn .chev{margin-right:.35em}.nav .chev,#yL .chev,#yR .chev{margin:0;width:.6em;height:1em}
 /* ================= Flight Deck skin (Dec 15 makeover, Jacob: "give the menus and UI a hard makeover") =================
    The world: a carrier's hangar bay and flight deck. Painted steel plates instead of glass, stencil type, deck yellow for what you act on,
    signal red for danger, shield cyan only for shields and progress. One loud motif: yellow and black hazard striping, on panel tops and the
@@ -715,7 +717,7 @@ input[type=text]{background:var(--plate2);border-color:#eef0ea2e;border-radius:2
   <div class="chead"><h2 id="stNm">Haven Station</h2><span class="sys" id="stSys">Haven System</span><span id="stCash" class="am rz" style="font-size:18px">0 cr</span></div>
   <div class="tabs" id="stTabs"><button data-t="mis" class="on">Missions</button><button data-t="yard">Shipyard</button><button data-t="load">Loadout</button><button data-t="upg">Upgrades</button><button data-t="trade">Trade</button><button data-t="perk">Perks</button><button data-t="rew">Rewards</button><button data-t="rep">Standing</button><button data-t="log">Log</button></div>
   <div class="cbody" id="stBody"></div>
-  <div class="cfoot"><button class="btn alt sm" id="stSave">‹ Hangar</button><button class="btn am" id="stLaunch">Launch</button></div>
+  <div class="cfoot"><button class="btn alt sm" id="stSave"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M7.5 2 2 8l5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>Hangar</button><button class="btn am" id="stLaunch">Launch</button></div>
 </div></div>
 
 <div id="map" class="pnl hide"><div class="card">

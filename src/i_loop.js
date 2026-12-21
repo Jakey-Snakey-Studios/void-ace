@@ -51,12 +51,12 @@ function updEncounters(dt) {
     if (encBusy()) GAME.encT = rnd(25, 40); // something else is going on: try again a little later
     else if (!nearSt && M.random() < S.hostile && SHIPS_LIVE.filter(s => s.team === 1).length < 3) { encMark();
       const fw = fwdOf(PLAYER, _v4); const c = PLAYER.pos.clone().addScaledVector(fw, 1700).add(V3(rnd(-500, 500), rnd(-150, 150), rnd(-500, 500)));
-      spawnPack(c, 2 + (M.random() < S.hostile * .6 ? 1 : 0), S.ghosts ? 'dom' : 'pir', 'enc'); say('hostile'); S.ghosts ? banner('Dominion Patrol Inbound', 'They shoot on sight') : banner('Pirates Inbound', 'They want your cargo');
+      const cw = crewOf(CUR.id); spawnPack(c, 2 + (M.random() < S.hostile * .6 ? 1 : 0), S.ghosts ? 'dom' : 'pir', 'enc', undefined, cw); say('hostile'); cw ? banner(...CREWS[cw].banner) : S.ghosts ? banner('Dominion Patrol Inbound', 'They shoot on sight') : banner('Pirates Inbound', 'They want your cargo');
     }
   }
   for (const F of CUR.fields) {
     const f = F.f; if (!f.pirates || GAME.fieldsDone.has(f.name) || encBusy()) continue; /* a nest waits until the last fight is over and the quiet has passed */
-    if (PLAYER.pos.distanceTo(f.pos) < f.r + 1200) { GAME.fieldsDone.add(f.name); const n = 2 + (M.random() < S.hostile ? 1 : 0); const pk = spawnPack(f.pos.clone().add(V3(rnd(-f.r, f.r) * .4, 0, rnd(-f.r, f.r) * .4)), n, 'pir', 'nest'); for (const s of pk) { s.state = 'patrol'; s.tgt = null; s.wp = f.pos.clone() } }
+    if (PLAYER.pos.distanceTo(f.pos) < f.r + 1200) { GAME.fieldsDone.add(f.name); const n = 2 + (M.random() < S.hostile ? 1 : 0); const pk = spawnPack(f.pos.clone().add(V3(rnd(-f.r, f.r) * .4, 0, rnd(-f.r, f.r) * .4)), n, 'pir', 'nest', undefined, CUR.id === 'harrow' ? 'fang' : null); for (const s of pk) { s.state = 'patrol'; s.tgt = null; s.wp = f.pos.clone() } }
   }
   // tidy up far-away stragglers
   for (const s of [...SHIPS_LIVE]) if (s.team === 1 && s.tag !== 'mis' && s.pos.distanceTo(PLAYER.pos) > 9000) removeShip(s);
@@ -187,7 +187,11 @@ function qDown() {
     if (s === 'lean') { if (!glow) continue; resize.lean = true; bloom.radius = .15; bloom.setSize(W * DPR / 2, H * DPR / 2) }
     else if (s === 'aa') { const rt = composer.renderTarget2; if (!rt.samples) continue; rt.samples = 0; rt.dispose() } // the buffer is rebuilt without samples the next time it is drawn into
     else if (s === 'r9' || s === 'r8') { dprScale = s === 'r9' ? .9 : .8; resize() }
-    else { if (!glow) continue; GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)'); warmCompile(); for (const c of CAPS) if (c.alive) brkWarmShow(c) } // drawing straight to the screen needs its own shaders: build them all now, in one go
+    else { if (!glow) continue;
+      /* (Dec 21, PC first) on a computer the glow never goes off in the middle of a fight: every shader is rebuilt when it does, a visible
+         hitch at the worst moment. The step waits until the fight, its quiet period and any warship are over, then runs behind no action. */
+      if (!LOCK && (GAME.mode === 'battle' || encActive() || CAPS.some(c => c.alive))) { QL--; return false }
+      GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)'); warmCompile(); for (const c of CAPS) if (c.alive) brkWarmShow(c) } // drawing straight to the screen needs its own shaders: build them all now, in one go
     return true;
   }
   return false;
@@ -293,7 +297,7 @@ async function boot() {
     const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial', 'Reaper', 'Northstar', 'Delta', 'Lancer', 'Wraith', 'Corsair'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'turret_Gun_8', 'turret_Gun_9', 'turret_Long_1', 'hangar_kit', 'hangar_props']);
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     try { await loadGlb('gateway') } catch (e) { console.warn('gateway', e) } // NASA Lunar Gateway: the station model
-    await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub', 'sf_reactor', 'sf_shieldgen', 'sf_blastdoor'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
+    await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub', 'sf_reactor', 'sf_shieldgen', 'sf_blastdoor', 'sf_truss', 'sf_tanker'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
     await Promise.all(['ship_Marauder', 'ship_Resolute', 'st_module', 'ship_kit', 'ship_parts'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Meshy models (Dec 12): pirate Marauder, the Coalition cruiser Resolute, a station module
     for (const k of ['ship_Requiem', 'ship_AshWar', 'ship_PirCarrier']) loadGlb(k).catch(e => console.warn(k, e)); // (Dec 13) Meshy warship hulls load in the background; a warship spawned before they arrive uses the old hull
     if (!MODELS.ship_Marauder) FAC.pir.ships = FAC.pir.ships.filter(x => x[0] !== 'marauder'); // the file failed: pirates fly what they flew before
@@ -311,7 +315,7 @@ async function boot() {
     // warm up effect shaders so the first hit and kill don't hitch
     for (const e of SHB) { e.m.visible = true; e.m.position.copy(cam.position).add(V3(0, 0, -50)); e.m.scale.setScalar(.01) } shockwave(cam.position.clone().add(V3(0, 0, -60)), .01, [1, 1, 1]);
     { const ws = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), fsShellMat); ws.position.copy(cam.position).add(V3(0, 0, -70)); ws.frustumCulled = false; scene.add(ws); warmCompile(scene, cam, true); scene.remove(ws) } for (const e of SHB) e.m.visible = false;
-    try { const fa = capTex(await texL.loadAsync('tex/v123/fx_atlas.webp') /* (Jacob, Dec 13: explosions looked low quality) fire and smoke puffs rendered as real volumes in Blender, replacing Kenney's flat cartoon puffs */); fa.flipY = false; fa.generateMipmaps = true; fa.minFilter = THREE.LinearMipmapLinearFilter; pMat.uniforms.map.value = fa; pMat.uniforms.atlas.value = 1 } catch (e) { console.warn('fx atlas', e) }
+    try { const fa = capTex(await texL.loadAsync('tex/fx_atlas.webp') /* (Jacob, Dec 13: explosions looked low quality) fire and smoke puffs rendered as real volumes in Blender, replacing Kenney's flat cartoon puffs */); fa.flipY = false; fa.generateMipmaps = true; fa.minFilter = THREE.LinearMipmapLinearFilter; pMat.uniforms.map.value = fa; pMat.uniforms.atlas.value = 1 } catch (e) { console.warn('fx atlas', e) }
     try { // hangar image-based lighting: the CC0 'warehouse' HDRI (pmndrs/assets)
       const et = await texL.loadAsync('tex/env_warehouse.png'); et.colorSpace = THREE.SRGBColorSpace; et.mapping = THREE.EquirectangularReflectionMapping; HG_ENV = pmrem.fromEquirectangular(et).texture; et.dispose(); pmremTrim(); // 8-bit copy (scaled 1/4) so iPhones light it the same as desktop
     } catch (e) { console.warn('hangar env', e) }
@@ -335,6 +339,16 @@ Object.assign(window.__nl, { FARM, RK_SUN }); // 0.19.6 test hook: the far gas g
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Upgrade parts on every ship: laser pods, missiles and engine nozzles now sit on each hull instead of floating off it',
+  'Finer hull plating on every ship, so the older hulls match the newer models under lights',
+  'Tarn storms throw real forked lightning you can see from inside the clouds, without whiting out the screen',
+  'Meridian\'s shipyard slips are built from real truss frames, and Tarn\'s fuel skimmers are real tankers',
+  'Red Fang mercenaries in Harrow and Dominion scouts in Vigil fly their own ships and colours',
+  'Radar redrawn in the Flight Deck colours',
+  'Shipyard and Hangar arrows drawn sharp instead of cut off',
+  'The title screen follows the dogfight instead of sitting against a warship\'s hull',
+  'Launching from the hangar before opening a station no longer gets stuck',
+  'On a computer the glow no longer switches off in the middle of a fight',
   'Deeper nebula skies: folded gas clouds, bright filaments, dust lanes and real star colours in every system',
   'A huge gas giant with a glowing rim on the skyline for scale (an ice world where the system already has a gas giant), with a moon',
   'Asteroids catch a rim of sunlight along their edges',

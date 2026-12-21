@@ -147,8 +147,8 @@ function stTabSet(t) {
     B.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { acceptMission(MIS_LIST[+b.dataset.i]); stTabSet('mis') });
     const ab = $('mAb'); if (ab) ab.onclick = () => { SAVE.mission = null; save(); stTabSet('mis') };
   } else if (t === 'yard') {
-    B.innerHTML = GAME.hangar ? `<div class="yard"><div class="ytree"><div class="yhd"><b id="yNm"></b><span id="yCl"></span><button class="btn alt sm" id="yL">‹</button><button class="btn alt sm" id="yR">›</button></div><div class="tree" id="yTree"></div></div><div class="stats" id="yStats"></div></div>`
-      : `<div class="yard"><div class="pvw"><canvas id="pv"></canvas><div class="lbl" id="yNm"></div><div class="cls" id="yCl"></div><button class="nav l" id="yL">‹</button><button class="nav r" id="yR">›</button><div class="drag">Drag to turn</div></div><div class="stats" id="yStats"></div></div>`;
+    B.innerHTML = GAME.hangar ? `<div class="yard"><div class="ytree"><div class="yhd"><b id="yNm"></b><span id="yCl"></span><button class="btn alt sm" id="yL" aria-label="Previous Ship"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M7.5 2 2 8l5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></button><button class="btn alt sm" id="yR" aria-label="Next Ship"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M2.5 2 8 8l-5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></button></div><div class="tree" id="yTree"></div></div><div class="stats" id="yStats"></div></div>`
+      : `<div class="yard"><div class="pvw"><canvas id="pv"></canvas><div class="lbl" id="yNm"></div><div class="cls" id="yCl"></div><button class="nav l" id="yL" aria-label="Previous Ship"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M7.5 2 2 8l5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></button><button class="nav r" id="yR" aria-label="Next Ship"><svg class="chev" viewBox="0 0 10 16" aria-hidden="true"><path d="M2.5 2 8 8l-5.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></button><div class="drag">Drag to turn</div></div><div class="stats" id="yStats"></div></div>`;
     yardIdx = SHIP_ORDER.indexOf(SAVE.ship); yardShow(); $('yL').onclick = () => { yardIdx = (yardIdx + SHIP_ORDER.length - 1) % SHIP_ORDER.length; yardShow() }; $('yR').onclick = () => { yardIdx = (yardIdx + 1) % SHIP_ORDER.length; yardShow() };
   } else if (t === 'load') {
     const w = WS(), sl = slotsOf(SAVE.ship), all = ['gun', 'mis', 'tur', 'util'];
@@ -226,7 +226,9 @@ function launch() {
   if (GAME.hangar) { hangarLaunch(doLaunch); return } doLaunch();
 }
 function doLaunch() {
-  GAME.docked = false; const st = STN;
+  /* (Dec 21, QA tour) Launch pressed before any station was docked at this session (STN unset) threw and left the pilot stuck: launch
+     from the system's first station instead */
+  const st = STN && CUR.stations.includes(STN) ? STN : CUR.stations[0]; if (!st) return; STN = st; GAME.docked = false;
   spawnPlayer(st.mouth.clone(), st.mouth.clone().add(V3(0, 0, 1000)), 110); sfx('whoosh', .5, .8); PLAYER.thr = 1; GAME.launchCam = { st, t: 0 };
   show('hud', false); $('ctl').classList.toggle('off', !IS_TOUCH); setStickHome();
   setWaypointToMission(); setObj(); sfx('boost', .6, .8); banner('Launch', st.st.name); setTimeout(() => { if (!say.intro) { say.intro = 1; say('intro', true) } else say('launch', true) }, 700);

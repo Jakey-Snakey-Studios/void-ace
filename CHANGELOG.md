@@ -2,6 +2,24 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.20.0 (Dec 21, 2026; test page): Release Candidate
+
+Jacob: "Finish Void Ace ... all the game modes and features polished and ready to ship as done. Ship upgrades and graphics textures need to be finished."
+
+- Upgrade parts on all 17 ships, seated on the hull. A new placement tool casts rays at each hull to find the wing underside, the spine and the engine bells, so the laser pods hang flush under the wings, the missiles sit against the wing roots and the nozzles are set 75% into the engine housings. Checked in renders of every ship. The Wraith keeps its flat stealth vents (no nozzles), and the Zenith's missiles sit on the body, not its ring. Armour, Shield and Cargo still change the numbers only, as agreed on Dec 20.
+- Hull plating finish, the one change of the second half: the fine plating bump on the older hulls is down from .35 to .15 (.10 on capped quality), so they read like the Sketchfab ships under lights. Compared in renders at .35, .15 and .06.
+- The 0.19.x test textures (fx atlas, Spitfire hull and the texture set kept apart for the test page) are now the game's textures. The old copies stay until 1.0 is public, because the live page still reads them.
+- Tarn storm lightning (found making the 0.13 clip reel). Each strike is a real bolt now: a bright core with a glow around it, jagged, with a fork, turning to face the camera. From inside a cell, the cloud flash is a third as bright, so the bolt shows and the screen no longer whites out.
+- Meridian shipyard slips are built from a real truss model ("Truss Structure" by JanoschR, Sketchfab, CC BY), upper and lower frames around each slip. Tarn's gas skimmers are a real tanker ("Helios Class Cargo Ship" by Planetrix23, Sketchfab, CC BY), 60 m long. Both are credited in CREDITS.md.
+- Factions you can read at a glance (Batch 4). Harrow's pirates are Red Fang mercenaries (red Spitfires, Zeniths and Insurgents with Reapers; "Red Fang Mercenaries Inbound") at encounters, nests and base defences. Vigil's raiders are Dominion scouts (Wraiths with a red Zenith; "Dominion Scouts Inbound").
+- Radar in the Flight Deck look: dark plate, off-white rim, deck-yellow ticks, stations and gates in deck yellow, enemies red, allies cyan. The cockpit screens were already in it.
+- Shipyard and Hangar arrows drawn as sharp shapes. The stencil font has no arrow glyphs, so they showed cut off.
+- Title screen (laptop: "close-up ships looked blocky"). The camera was following fighters as they launched beside a warship and sat against its hull: the stretched plating and deck markings were the blocky look. It now follows a fighter clear of every warship hull, with another ship nearby, cuts away if it comes within 60 m of a hull, and frames the ship a little closer.
+- Launch from the hangar before any station was opened threw an error and left you stuck (found by the 24-system QA tour). It now launches from the system's station.
+- On a computer the automatic quality step no longer switches the glow off during a fight, a warship attack or a battle. It waits until the fight is over.
+- Tools: build script line endings fixed; the memory check skips the loading-picture folder.
+- QA: the 24-system tour, all 21 story chapters and the Showcase attract mode ran with no errors. Shader, galaxy, voice, map, story and market checks pass.
+
 ## 0.19.6 (Dec 20, 2026; test page)
 
 - Deeper skies ("deep nebula backdrop with planets"). Every system's nebula is repainted with the method of the open-source BinaryConstruct Skybox Editor (MIT, credited): twisting, folded gas clouds with bright filaments running through them, dark dust lanes across the band, and wide empty reaches of deep space between the clouds. Stars are round points in real star colours, from red dwarfs to blue giants, thicker along the band. Veil and Solace, the nebula systems, stay full of gas.
