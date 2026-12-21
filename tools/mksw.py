@@ -15,7 +15,7 @@ for d in ['models', 'sfx', 'tex', 'music', 'lib']:
         for n in sorted(names):
             if n.startswith('.') or n.endswith('.txt'): continue
             p = os.path.join(root, n); files[up + os.path.relpath(p, repo).replace(os.sep, '/')] = fp(p)
-for n in ['manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'jss-dev.js', 'jss-cursor.js']:
+for n in ['manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'jss-dev.js', 'jss-cursor.js', 'jss-cursor2.js']:
     p = os.path.join(repo, n)
     if os.path.exists(p): files[up + n] = fp(p)
 pagefile = os.path.join(repo, page, 'index.html')

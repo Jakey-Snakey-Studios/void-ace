@@ -2,6 +2,10 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.20.2 (Dec 21, 2026; test page only): Pointer Rule
+
+- Pointer stays visible on menus; hides only in play once a controller or light gun is used (Jacob, 21 Dec).
+
 ## 0.20.1 (Dec 21, 2026; test page only): Space Fighter Interface
 
 Jacob: "Stage it". The "no yellow" restyle, on top of 0.20.0, for Jacob to judge on the test page. The public game keeps the 0.20.0 look.

@@ -196,6 +196,7 @@ function qDown() {
   }
   return false;
 }
+let jcpOn = false;
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - last) / 1000; last = now; if (dt > .25) dt = 1 / 60; dt = M.min(dt, 1 / 24);
@@ -204,6 +205,7 @@ function frame(now) {
   try { padUI(dt) } catch (e) { }
   const station = !$('station').classList.contains('hide');
   const paused = GAME.paused || !$('map').classList.contains('hide') || !$('dlg').classList.contains('hide') && GAME.mode !== 'title';
+  { const jcp = GAME.mode !== 'title' && !paused && !station && !LDS_ON && !GAME.hangar; if (jcp !== jcpOn) { jcpOn = jcp; window.jssCursor && jssCursor.play(jcp) } }
   if (PRESS.has('pause') && GAME.mode !== 'title') { GAME.paused ? closePause() : (!anyPanel() && openPause()) }
   if (PRESS.has('map') && GAME.mode !== 'title' && !GAME.docked) { $('map').classList.contains('hide') ? (!anyPanel() && openMap()) : show('map', false) }
   if (station && !GAME.hangar) {
@@ -342,6 +344,7 @@ Object.assign(window.__nl, { FARM, RK_SUN }); // 0.19.6 test hook: the far gas g
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Pointer stays visible on menus; it hides only in flight once a controller or light gun is used',
   'Upgrade parts on every ship: laser pods, missiles and engine nozzles now sit on each hull instead of floating off it',
   'Finer hull plating on every ship, so the older hulls match the newer models under lights',
   'Tarn storms throw real forked lightning you can see from inside the clouds, without whiting out the screen',
