@@ -486,7 +486,7 @@ function capBreak(c) {
   const p = c.pos.clone(), fw = V3(0, 0, 1).applyQuaternion(c.q), up = V3(0, 1, 0).applyQuaternion(c.q), cut = rnd(-.15, .2) * c.L;
   // flash, shockwave shell, sound
   boom(p, 14, false); emit(p, null, .7, c.L * .7, c.L * 2.4, [3, 2.6, 2.2], 1); emit(p, null, 1.6, c.L * .4, c.L * 1.4, [2.4, 1.1, .4], 1);
-  sfx('capboom', 1, 1); HUDS.white = M.max(HUDS.white || 0, clamp(1.4 - p.distanceTo(cam.position) / 5000, .25, 1));
+  sfx('capboom', 1, 1); HUDS.white = M.max(HUDS.white || 0, clamp(.75 - p.distanceTo(cam.position) / 9000, .12, .5)); /* (Dec 20) was up to a full white-out for half a second, hiding the blast itself */
   addTrauma(clamp(1.2 - p.distanceTo(cam.position) / 6000, .3, 1));
   const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), fsShellMat.clone()); shell.position.copy(p); shell.visible = false; scene.add(shell); // (Jacob, Dec 13: "I thought I saw the shield over the broken pieces") the sphere still sizes the shockwave's reach; the flat ring is what you see
   // two burning halves, cut where the hull gave way, drifting apart and tumbling
@@ -508,13 +508,17 @@ function capBreak(c) {
   }
   // salvage in the wreckage
   if (c.team === 1 && GAME.mode !== 'title') for (let i = 0; i < 5; i++) { const o = dropPod(_v1.copy(p).add(V3(rnd(-1, 1) * c.w, rnd(-1, 1) * c.h, rnd(-1, 1) * c.L * .4)), 'box', { name: 'Warship Salvage', items: rollBox('cap', 6 + M.floor(M.random() * 5)) }); o.life = 240; o.v.multiplyScalar(.3) }
-  WRECKS.push({ halves, shell, p, t: 0, hitSet: new Set(), L: c.L, team: c.team, fw, R: capBlastR(c) });
+  WRECKS.push({ halves, shell, p, t: 0, hitSet: new Set(), L: c.L, team: c.team, fw, R: capBlastR(c), pops: [.5, .9, 1.4, 1.8, 2.4, 2.9, 3.6, 4.4].map(t => [t, M.random() < .5 ? 0 : 1, V3(rnd(-.3, .3) * c.w, rnd(-.3, .3) * c.h, rnd(-.25, .25) * c.L)]) }); /* (Dec 20) aftershocks on the halves */
   // the reactor blast: every fighter inside it is destroyed outright (either side); you take a beating scaled by how close you were
   for (const s of [...SHIPS_LIVE]) { if (!s.alive || s.vcap) continue; const d = s.pos.distanceTo(p); if (d > capBlastR(c)) continue; if (s.player) { damageShip(s, (s.shMax + s.hpMax) * (1.15 - .75 * d / capBlastR(c)), null, s.pos); addTrauma(1) } else killShip(s, null) }
   // the epic part: one huge rolling fireball from a handful of giant puffs (not hundreds of little ones), a white-hot core, and a flat ring
   const BR = capBlastR(c);
-  for (let i = 0; i < 12; i++) { _ws.set(rnd(-1, 1), rnd(-.6, .6), rnd(-1, 1)).normalize(); _v1.copy(p).addScaledVector(_ws, BR * rnd(.05, .25)); emit(_v1, _ws.multiplyScalar(BR * rnd(.06, .14)), rnd(2.8, 3.8), BR * rnd(.6, .8), BR * rnd(1.5, 1.9), [1.5, .85, .4], 1, .45, FIRE()) }
-  for (let i = 0; i < 3; i++) emit(p, null, 1.2 + i * .5, BR * (.8 + i * .3), BR * (1.8 + i * .6), [2.6, 2.2, 1.7], .9 - i * .2);
+  /* (Dec 20) it used to be one even orange cloud. Now: a white-hot core, fire in mixed colours that cools as it rolls, dark soot rolling out
+     behind, spark streaks, dozens of burning streamers, the shock shell, then the two halves keep blowing apart for a few seconds */
+  for (let i = 0; i < 14; i++) { _ws.set(rnd(-1, 1), rnd(-.6, .6), rnd(-1, 1)).normalize(); _v1.copy(p).addScaledVector(_ws, BR * rnd(.05, .25)); const h = M.random(); emit(_v1, _ws.multiplyScalar(BR * rnd(.06, .16)), rnd(2.6, 4), BR * rnd(.45, .7), BR * rnd(1.3, 1.8), h < .25 ? [1.3, .8, .38] : h < .65 ? [1.1, .46, .16] : [.78, .2, .07], 1, .45, FIRE()) }
+  for (let i = 0; i < 12; i++) { _ws.set(rnd(-1, 1), rnd(-.6, .6), rnd(-1, 1)).normalize(); _v1.copy(p).addScaledVector(_ws, BR * rnd(.3, .6)); emit(_v1, _ws.multiplyScalar(BR * rnd(.08, .2)), rnd(5, 8), BR * rnd(.4, .6), BR * rnd(1.6, 2.4), [.055, .048, .045], .75, .3, SMOKE()) }
+  for (let i = 0; i < 2; i++) emit(p, null, .7 + i * .5, BR * (.45 + i * .25), BR * (1.1 + i * .4), [2.4, 1.9, 1.4], .75 - i * .25);
+  bigBlast(p, BR * .35, { n: 2, ej: 36, shock: 3.6 });
   { const rg = new THREE.Mesh(CAP_RING_GEO, CAP_RING_MAT.clone()); // a copy shares the compiled shader
     rg.position.copy(p); rg.quaternion.setFromUnitVectors(V3(0, 0, 1), up.clone().applyAxisAngle(fw, rnd(-.25, .25))); rg.frustumCulled = false; scene.add(rg); WRECKS[WRECKS.length - 1].ring = rg }
   setTimeout(() => sfx('breakup', .8, .8, p), 900);
@@ -523,6 +527,7 @@ const _wq = new THREE.Quaternion(), _wm = new THREE.Matrix4(), _ws = V3();
 function updWrecks(dt) {
   for (let i = WRECKS.length - 1; i >= 0; i--) {
     const W = WRECKS[i]; W.t += dt;
+    while (W.pops && W.pops.length && W.t >= W.pops[0][0]) { const [, hi, o] = W.pops.shift(), h = W.halves[hi]; if (h) { const at = h.g.position.clone().add(o); bigBlast(at, W.L * rnd(.06, .1), { ej: 3, vel: h.v, shock: 1.3 }); sfx('bigboom', .55, rnd(.75, .95), at, .1) } }
     // shockwave: a glowing shell racing outward; ships it passes are battered and thrown
     if (W.shell) {
       const R = (W.R || W.L * 1.9) * 1.25 * (1 - M.exp(-W.t * 1.1)); W.shell.scale.setScalar(R); W.shell.material.uniforms.uA.value = M.max(0, 1 - W.t / 3.2);

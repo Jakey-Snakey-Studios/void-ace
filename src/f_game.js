@@ -79,7 +79,7 @@ function startBattle(solo) {
   GAME.onCapDie = (c, by) => {
     if (c.team === 1) {
       B.won = true; GAME.frontWon = performance.now(); setObj();
-      B.winT = CAP_DIE_T + 3.5; // after the cascade and the blast (Reactor Critical shows first)
+      B.winT = CAP_DIE_T + 7; // after the cascade, the blast and its aftershocks (Reactor Critical shows first; was + 3.5, which cut the blast off)
       for (const s of SHIPS_LIVE) if (s.fac === 'dom') { s.tgt = null; s.wp = c.pos.clone().add(V3(0, 0, 8000)); s.vcap = 160 }
       setTimeout(() => { for (const s of [...SHIPS_LIVE]) if (s.fac === 'dom') killShip(s, null) }, 7000);
       const pay = B.solo ? 0 : 15000 * CR; if (pay) { SAVE.cash += pay; feed(`<b>+${fmt(pay)} cr</b> Fleet victory`) }

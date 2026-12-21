@@ -374,10 +374,10 @@ function capSectionBlast(c, k) {
   const p = c.parts.find(p => p.alive && p.kind !== 'reactor'), off = p ? p.off.clone() : V3(rnd(-.4, .4) * c.w, rnd(-.25, .45) * c.h, rnd(-.48, .48) * c.L);
   if (p) { p.alive = false; if (p.obj) p.obj.visible = false }
   capWorld(c, off, _v1); const at = _v1.clone(), sz = 9 + 7 * k;
-  boom(at, sz, false); emit(at, null, .3, 60 * sz, 140 * sz, [2.2, 1.8, 1.3], .9); // a big blast and its flash
+  bigBlast(at, c.L * (.1 + .08 * k), { ej: 3 + (k * 4 | 0), shock: 1.7 }); /* (Dec 20) layered warship blast (d_fx.js) in place of a scaled fighter boom */
   sfx('bigboom', .8, rnd(.7, .9), at, .08); if (M.random() < .5) setTimeout(() => sfx('breakup', .5, rnd(.8, 1.1), at), 300);
   const out = off.clone(); out.z *= .3; out.normalize(); // vent roughly out of the hull's side
-  c.vents.push({ off, dir: out, t: rnd(3, 5), s: .8 + .8 * k });
+  c.vents.push({ off, dir: out, t: rnd(4.5, 7), s: 1.3 + 1.3 * k }); /* (Dec 20) wounds vent bigger and longer */
   // burning hull plating thrown clear
   for (let i = 0; i < 8; i++) { const v = _v2.copy(out).applyQuaternion(c.q).multiplyScalar(rnd(40, 120)).add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(40)); if (DEBS.length >= DEB_N) DEBS.shift(); DEBS.push({ p: at.clone(), v: v.clone(), q: new THREE.Quaternion().random(), w: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(rnd(.5, 2)), s: rnd(3, 10), burn: rnd(3, 7), t: 0 }) }
   const L = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; L.l.position.copy(at); L.l.intensity = 9000; L.l.distance = 2500; L.t = 1.2;

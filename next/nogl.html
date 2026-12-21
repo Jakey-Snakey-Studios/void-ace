@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0},nx=function(k){return String(k).indexOf('next:')===0?k:'next:'+k};S.setItem=function(k,v){s.call(this,ok(k)?k:nx(k),v)};S.getItem=function(k){if(ok(k)||String(k).indexOf('next:')===0)return g.call(this,k);var v=g.call(this,nx(k));if(v===null&&g.call(this,'next:fresh')===null){v=g.call(this,k);if(v!==null)s.call(this,nx(k),v)}return v};S.removeItem=function(k){r.call(this,ok(k)?k:nx(k))};S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k&&k.indexOf('next:')===0)r.call(this,k)}}})()}catch(e){}</script><script>/* no-3D test page (tools/mknogl.py) */(function(){var q=new URLSearchParams(location.search);try{window.AudioContext=undefined;window.webkitAudioContext=undefined;HTMLMediaElement.prototype.play=function(){return Promise.resolve()}}catch(e){}if(q.get('touch')==='1')window.ontouchstart=null;if(q.get('seed')==='rich'){var R="{\"v\": 1, \"rep\": {\"coal\": 42, \"trd\": 30, \"pir\": -60, \"dom\": -80}, \"name\": \"Ace\", \"cash\": 2500000, \"ship\": \"lancer\", \"owned\": [\"striker\", \"lancer\", \"challenger\", \"omen\", \"northstar\"], \"upg\": {\"gun\": 3, \"shd\": 5, \"hull\": 2, \"eng\": 1, \"mis\": 2, \"cargo\": 1}, \"nano\": 3, \"bat\": 2, \"sys\": \"haven\", \"st\": \"haven_st\", \"mission\": null, \"done\": 14, \"kills\": 120, \"xp\": 9000, \"story\": 9, \"storyV2\": 1, \"started\": 1, \"crV2\": 1, \"supV2\": 1, \"xpV2\": 1, \"set\": {\"diff\": 1, \"music\": 0.7, \"sfx\": 0.9, \"invert\": 0, \"shake\": 1, \"glow\": 1, \"aim\": 1, \"sens\": 1, \"auto\": 1, \"view\": 0, \"copilot\": 1, \"chat\": 1, \"assist\": 1}}",g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return k==='novalanes1'?R:g.call(this,k)}}window.addEventListener('error',function(e){var d=document.getElementById('noglErr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'noglErr'}));d.style.cssText='position:fixed;left:0;bottom:0;z-index:99999;background:#400;color:#fff;font:12px monospace;padding:2px 6px;max-width:100vw';d.textContent='Script error: '+e.message+' @'+e.lineno});})()</script>
-<meta name="build" content="1797812193">
+<meta name="build" content="1797812358">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -109,7 +109,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797812196","three/addons/":"./lib/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./next/nogl_three.js?v=1797812359","three/addons/":"./lib/jsm/"}}</script>
 <style>
 :root{--vw:1vw;--vh:1vh}/* one hundredth of the app's width and height: the screen's own, except when a device is held upright and the app is turned a quarter (set in resize) */
 /* Void Ace type (Dec 15 makeover): Big Shoulders Display and Stencil (Patric King, OFL) for headings and the logo, Barlow Semi Condensed (Jeremy Tribby, OFL) for text.
@@ -2582,6 +2582,7 @@ function emit(p, v, life, s0, s1, c, a = 1, drag = 0, kind = 0) {
   P.life[i] = P.max[i] = life; P.s0[i] = s0; P.s1[i] = s1; P.r[i] = c[0]; P.g[i] = c[1]; P.b[i] = c[2]; P.a[i] = a; P.drag[i] = drag; P.k[i] = kind; P.rot[i] = kind ? M.random() * TAU : 0; P.spin[i] = kind ? rnd(-.5, .5) : 0;
 }
 function updParticles(dt) {
+  updEjecta(dt);
   let i = 0;
   while (i < P.n) {
     P.life[i] -= dt;
@@ -2785,16 +2786,18 @@ function vShellMat(c, edge) {
     fragmentShader: `uniform float a;uniform vec3 c;varying vec3 vN,vV;void main(){float f=max(1.-abs(dot(vN,vV)),0.);float rim=pow(f,${edge.toFixed(1)})*1.7+pow(f,2.)*.1;gl_FragColor=vec4(c*rim*a,rim*a);}` });
 }
 const VOL_POOL = []; // reused, never disposed: no shader recompiles mid-fight
+function volMake() {
+  const shell = new THREE.Mesh(vShellGeo, vShellMat([1.7, .85, .35], 6)); shell.frustumCulled = false; scene.add(shell);
+  const heat = new THREE.Mesh(vShellGeo, vShellMat([1.4, .35, .1], 2.5)); heat.frustumCulled = false; scene.add(heat); // slower hot wave behind the shock
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: vGlowTex, color: new THREE.Color(6, 3.6, 2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); scene.add(core);
+  const w = { shell, heat, core }; VOL_POOL.push(w); return w;
+}
+/* (Dec 20) the whole pool is built at load, parked far off and drawn at zero strength, so its shaders compile with the rest of the scene
+   instead of stalling the frame of the first warship blast that uses one */
+for (let i = 0; i < 4; i++) { const w = volMake(); w.shell.material.uniforms.a.value = 0; w.heat.material.uniforms.a.value = 0; w.core.material.opacity = 0; for (const o of [w.shell, w.heat, w.core]) o.position.set(0, -1e7, 0) }
 function volShock(p, R) {
   let w = VOL_POOL.find(x => !x.on);
-  if (!w) {
-    if (VOL_POOL.length >= 4) { w = VSW.shift(); } else {
-      const shell = new THREE.Mesh(vShellGeo, vShellMat([1.7, .85, .35], 6)); shell.frustumCulled = false; scene.add(shell);
-      const heat = new THREE.Mesh(vShellGeo, vShellMat([1.4, .35, .1], 2.5)); heat.frustumCulled = false; scene.add(heat); // slower hot wave behind the shock
-      const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: vGlowTex, color: new THREE.Color(6, 3.6, 2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); scene.add(core);
-      w = { shell, heat, core }; VOL_POOL.push(w);
-    }
-  }
+  if (!w) w = VOL_POOL.length >= 4 ? VSW.shift() : volMake();
   w.on = true; w.t = 0; w.R = R; for (const o of [w.shell, w.heat, w.core]) { o.position.copy(p); o.scale.setScalar(1); o.visible = true }
   VSW.push(w);
 }
@@ -2811,6 +2814,29 @@ function updVol(dt) {
     w.core.material.color.setRGB(6, 3.6 - M.min(2.4, ct * 6), 2 - M.min(1.8, ct * 5));
     if (u > 1.15 && hu > 1 && ct > .9) { w.shell.visible = w.heat.visible = w.core.visible = false; w.on = false; VSW.splice(i, 1) }
   }
+}
+/* ================= warship-scale blasts (Jacob, Dec 20: "more dynamic and epic space explosion. It was good at one point but it changed") =================
+   A warship blast is built in layers instead of a scaled-up fighter boom (whose grey smoke puffs, blown up to warship size, read as flat
+   grey discs): a white-hot core, fire in mixed oranges and deep reds that cools as it rolls out, dark soot that rolls out behind it and
+   hangs, fast spark streaks, burning streamers flung clear, and the travelling shock shell. R is the fireball radius in metres. */
+const EJ = [];
+function bigBlast(p, R, opt = {}) {
+  const n = opt.n || 1;
+  for (let i = 0; i < 2; i++) emit(p, null, .22 + i * .2, R * (.3 + .25 * i), R * (1.1 + .5 * i), [3, 2.6, 2.1], 1);
+  for (let i = 0; i < 14 * n; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(); const hot = M.random(); const c = hot < .3 ? [1.35, .82, .4] : hot < .7 ? [1.15, .48, .17] : [.8, .22, .07];
+    emit(_pv2.copy(p).addScaledVector(_pv, R * rnd(0, .35)), _pv.clone().multiplyScalar(R * rnd(.35, 1.1)), rnd(.9, 1.9), R * rnd(.22, .4), R * rnd(.75, 1.15), c, 1, 1.5, FIRE()) }
+  for (let i = 0; i < 8 * n; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize();
+    emit(_pv2.copy(p).addScaledVector(_pv, R * rnd(.2, .6)), _pv.clone().multiplyScalar(R * rnd(.15, .45)), rnd(2.6, 4.4), R * rnd(.3, .5), R * rnd(1.2, 1.8), [.06, .052, .048], .8, .7, SMOKE()) }
+  for (let i = 0; i < 26 * n; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(R * rnd(1.8, 4.5)); emit(p, _pv, rnd(.45, 1.1), R * .035, R * .01, [1.9, 1.3, .7], 1, .35) }
+  for (let i = 0; i < (opt.ej || 0); i++) { const v = V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(R * rnd(.9, 2.2)); if (opt.vel) v.add(opt.vel); EJ.push({ p: p.clone(), v, t: 0, T: rnd(1.4, 2.8), s: R * rnd(.08, .14), acc: 0 }) }
+  if (EJ.length > 80) EJ.splice(0, EJ.length - 80);
+  if (opt.shock !== false) volShock(p, R * (opt.shock || 1.5));
+}
+/* burning streamers: a chunk thrown out of the blast, leaving a fire trail that cools to smoke and dies out */
+function updEjecta(dt) {
+  for (let i = EJ.length - 1; i >= 0; i--) { const e = EJ[i]; e.t += dt; if (e.t >= e.T) { EJ.splice(i, 1); continue }
+    e.v.multiplyScalar(M.exp(-dt * .35)); e.p.addScaledVector(e.v, dt); const k = 1 - e.t / e.T; e.acc += dt * 45;
+    while (e.acc >= 1) { e.acc--; emit(e.p, _pv.copy(e.v).multiplyScalar(.08), rnd(.5, .9) * (.5 + k), e.s * (.5 + k), e.s * (1.4 + 1.6 * k), k > .45 ? [1.5, .75 + .3 * k, .3] : [.12, .1, .09], k > .45 ? 1 : .5, 1, k > .45 ? FIRE() : SMOKE()) } }
 }
 // damaged ships trail smoke and fire
 function damageFx(s, dt) {
@@ -3271,10 +3297,10 @@ function capSectionBlast(c, k) {
   const p = c.parts.find(p => p.alive && p.kind !== 'reactor'), off = p ? p.off.clone() : V3(rnd(-.4, .4) * c.w, rnd(-.25, .45) * c.h, rnd(-.48, .48) * c.L);
   if (p) { p.alive = false; if (p.obj) p.obj.visible = false }
   capWorld(c, off, _v1); const at = _v1.clone(), sz = 9 + 7 * k;
-  boom(at, sz, false); emit(at, null, .3, 60 * sz, 140 * sz, [2.2, 1.8, 1.3], .9); // a big blast and its flash
+  bigBlast(at, c.L * (.1 + .08 * k), { ej: 3 + (k * 4 | 0), shock: 1.7 }); /* (Dec 20) layered warship blast (d_fx.js) in place of a scaled fighter boom */
   sfx('bigboom', .8, rnd(.7, .9), at, .08); if (M.random() < .5) setTimeout(() => sfx('breakup', .5, rnd(.8, 1.1), at), 300);
   const out = off.clone(); out.z *= .3; out.normalize(); // vent roughly out of the hull's side
-  c.vents.push({ off, dir: out, t: rnd(3, 5), s: .8 + .8 * k });
+  c.vents.push({ off, dir: out, t: rnd(4.5, 7), s: 1.3 + 1.3 * k }); /* (Dec 20) wounds vent bigger and longer */
   // burning hull plating thrown clear
   for (let i = 0; i < 8; i++) { const v = _v2.copy(out).applyQuaternion(c.q).multiplyScalar(rnd(40, 120)).add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(40)); if (DEBS.length >= DEB_N) DEBS.shift(); DEBS.push({ p: at.clone(), v: v.clone(), q: new THREE.Quaternion().random(), w: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(rnd(.5, 2)), s: rnd(3, 10), burn: rnd(3, 7), t: 0 }) }
   const L = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; L.l.position.copy(at); L.l.intensity = 9000; L.l.distance = 2500; L.t = 1.2;
@@ -3919,7 +3945,7 @@ function capBreak(c) {
   const p = c.pos.clone(), fw = V3(0, 0, 1).applyQuaternion(c.q), up = V3(0, 1, 0).applyQuaternion(c.q), cut = rnd(-.15, .2) * c.L;
   // flash, shockwave shell, sound
   boom(p, 14, false); emit(p, null, .7, c.L * .7, c.L * 2.4, [3, 2.6, 2.2], 1); emit(p, null, 1.6, c.L * .4, c.L * 1.4, [2.4, 1.1, .4], 1);
-  sfx('capboom', 1, 1); HUDS.white = M.max(HUDS.white || 0, clamp(1.4 - p.distanceTo(cam.position) / 5000, .25, 1));
+  sfx('capboom', 1, 1); HUDS.white = M.max(HUDS.white || 0, clamp(.75 - p.distanceTo(cam.position) / 9000, .12, .5)); /* (Dec 20) was up to a full white-out for half a second, hiding the blast itself */
   addTrauma(clamp(1.2 - p.distanceTo(cam.position) / 6000, .3, 1));
   const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), fsShellMat.clone()); shell.position.copy(p); shell.visible = false; scene.add(shell); // (Jacob, Dec 13: "I thought I saw the shield over the broken pieces") the sphere still sizes the shockwave's reach; the flat ring is what you see
   // two burning halves, cut where the hull gave way, drifting apart and tumbling
@@ -3941,13 +3967,17 @@ function capBreak(c) {
   }
   // salvage in the wreckage
   if (c.team === 1 && GAME.mode !== 'title') for (let i = 0; i < 5; i++) { const o = dropPod(_v1.copy(p).add(V3(rnd(-1, 1) * c.w, rnd(-1, 1) * c.h, rnd(-1, 1) * c.L * .4)), 'box', { name: 'Warship Salvage', items: rollBox('cap', 6 + M.floor(M.random() * 5)) }); o.life = 240; o.v.multiplyScalar(.3) }
-  WRECKS.push({ halves, shell, p, t: 0, hitSet: new Set(), L: c.L, team: c.team, fw, R: capBlastR(c) });
+  WRECKS.push({ halves, shell, p, t: 0, hitSet: new Set(), L: c.L, team: c.team, fw, R: capBlastR(c), pops: [.5, .9, 1.4, 1.8, 2.4, 2.9, 3.6, 4.4].map(t => [t, M.random() < .5 ? 0 : 1, V3(rnd(-.3, .3) * c.w, rnd(-.3, .3) * c.h, rnd(-.25, .25) * c.L)]) }); /* (Dec 20) aftershocks on the halves */
   // the reactor blast: every fighter inside it is destroyed outright (either side); you take a beating scaled by how close you were
   for (const s of [...SHIPS_LIVE]) { if (!s.alive || s.vcap) continue; const d = s.pos.distanceTo(p); if (d > capBlastR(c)) continue; if (s.player) { damageShip(s, (s.shMax + s.hpMax) * (1.15 - .75 * d / capBlastR(c)), null, s.pos); addTrauma(1) } else killShip(s, null) }
   // the epic part: one huge rolling fireball from a handful of giant puffs (not hundreds of little ones), a white-hot core, and a flat ring
   const BR = capBlastR(c);
-  for (let i = 0; i < 12; i++) { _ws.set(rnd(-1, 1), rnd(-.6, .6), rnd(-1, 1)).normalize(); _v1.copy(p).addScaledVector(_ws, BR * rnd(.05, .25)); emit(_v1, _ws.multiplyScalar(BR * rnd(.06, .14)), rnd(2.8, 3.8), BR * rnd(.6, .8), BR * rnd(1.5, 1.9), [1.5, .85, .4], 1, .45, FIRE()) }
-  for (let i = 0; i < 3; i++) emit(p, null, 1.2 + i * .5, BR * (.8 + i * .3), BR * (1.8 + i * .6), [2.6, 2.2, 1.7], .9 - i * .2);
+  /* (Dec 20) it used to be one even orange cloud. Now: a white-hot core, fire in mixed colours that cools as it rolls, dark soot rolling out
+     behind, spark streaks, dozens of burning streamers, the shock shell, then the two halves keep blowing apart for a few seconds */
+  for (let i = 0; i < 14; i++) { _ws.set(rnd(-1, 1), rnd(-.6, .6), rnd(-1, 1)).normalize(); _v1.copy(p).addScaledVector(_ws, BR * rnd(.05, .25)); const h = M.random(); emit(_v1, _ws.multiplyScalar(BR * rnd(.06, .16)), rnd(2.6, 4), BR * rnd(.45, .7), BR * rnd(1.3, 1.8), h < .25 ? [1.3, .8, .38] : h < .65 ? [1.1, .46, .16] : [.78, .2, .07], 1, .45, FIRE()) }
+  for (let i = 0; i < 12; i++) { _ws.set(rnd(-1, 1), rnd(-.6, .6), rnd(-1, 1)).normalize(); _v1.copy(p).addScaledVector(_ws, BR * rnd(.3, .6)); emit(_v1, _ws.multiplyScalar(BR * rnd(.08, .2)), rnd(5, 8), BR * rnd(.4, .6), BR * rnd(1.6, 2.4), [.055, .048, .045], .75, .3, SMOKE()) }
+  for (let i = 0; i < 2; i++) emit(p, null, .7 + i * .5, BR * (.45 + i * .25), BR * (1.1 + i * .4), [2.4, 1.9, 1.4], .75 - i * .25);
+  bigBlast(p, BR * .35, { n: 2, ej: 36, shock: 3.6 });
   { const rg = new THREE.Mesh(CAP_RING_GEO, CAP_RING_MAT.clone()); // a copy shares the compiled shader
     rg.position.copy(p); rg.quaternion.setFromUnitVectors(V3(0, 0, 1), up.clone().applyAxisAngle(fw, rnd(-.25, .25))); rg.frustumCulled = false; scene.add(rg); WRECKS[WRECKS.length - 1].ring = rg }
   setTimeout(() => sfx('breakup', .8, .8, p), 900);
@@ -3956,6 +3986,7 @@ const _wq = new THREE.Quaternion(), _wm = new THREE.Matrix4(), _ws = V3();
 function updWrecks(dt) {
   for (let i = WRECKS.length - 1; i >= 0; i--) {
     const W = WRECKS[i]; W.t += dt;
+    while (W.pops && W.pops.length && W.t >= W.pops[0][0]) { const [, hi, o] = W.pops.shift(), h = W.halves[hi]; if (h) { const at = h.g.position.clone().add(o); bigBlast(at, W.L * rnd(.06, .1), { ej: 3, vel: h.v, shock: 1.3 }); sfx('bigboom', .55, rnd(.75, .95), at, .1) } }
     // shockwave: a glowing shell racing outward; ships it passes are battered and thrown
     if (W.shell) {
       const R = (W.R || W.L * 1.9) * 1.25 * (1 - M.exp(-W.t * 1.1)); W.shell.scale.setScalar(R); W.shell.material.uniforms.uA.value = M.max(0, 1 - W.t / 3.2);
@@ -5171,7 +5202,7 @@ function startBattle(solo) {
   GAME.onCapDie = (c, by) => {
     if (c.team === 1) {
       B.won = true; GAME.frontWon = performance.now(); setObj();
-      B.winT = CAP_DIE_T + 3.5; // after the cascade and the blast (Reactor Critical shows first)
+      B.winT = CAP_DIE_T + 7; // after the cascade, the blast and its aftershocks (Reactor Critical shows first; was + 3.5, which cut the blast off)
       for (const s of SHIPS_LIVE) if (s.fac === 'dom') { s.tgt = null; s.wp = c.pos.clone().add(V3(0, 0, 8000)); s.vcap = 160 }
       setTimeout(() => { for (const s of [...SHIPS_LIVE]) if (s.fac === 'dom') killShip(s, null) }, 7000);
       const pay = B.solo ? 0 : 15000 * CR; if (pay) { SAVE.cash += pay; feed(`<b>+${fmt(pay)} cr</b> Fleet victory`) }

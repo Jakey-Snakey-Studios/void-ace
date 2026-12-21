@@ -40,6 +40,7 @@ function emit(p, v, life, s0, s1, c, a = 1, drag = 0, kind = 0) {
   P.life[i] = P.max[i] = life; P.s0[i] = s0; P.s1[i] = s1; P.r[i] = c[0]; P.g[i] = c[1]; P.b[i] = c[2]; P.a[i] = a; P.drag[i] = drag; P.k[i] = kind; P.rot[i] = kind ? M.random() * TAU : 0; P.spin[i] = kind ? rnd(-.5, .5) : 0;
 }
 function updParticles(dt) {
+  updEjecta(dt);
   let i = 0;
   while (i < P.n) {
     P.life[i] -= dt;
@@ -243,16 +244,18 @@ function vShellMat(c, edge) {
     fragmentShader: `uniform float a;uniform vec3 c;varying vec3 vN,vV;void main(){float f=max(1.-abs(dot(vN,vV)),0.);float rim=pow(f,${edge.toFixed(1)})*1.7+pow(f,2.)*.1;gl_FragColor=vec4(c*rim*a,rim*a);}` });
 }
 const VOL_POOL = []; // reused, never disposed: no shader recompiles mid-fight
+function volMake() {
+  const shell = new THREE.Mesh(vShellGeo, vShellMat([1.7, .85, .35], 6)); shell.frustumCulled = false; scene.add(shell);
+  const heat = new THREE.Mesh(vShellGeo, vShellMat([1.4, .35, .1], 2.5)); heat.frustumCulled = false; scene.add(heat); // slower hot wave behind the shock
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: vGlowTex, color: new THREE.Color(6, 3.6, 2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); scene.add(core);
+  const w = { shell, heat, core }; VOL_POOL.push(w); return w;
+}
+/* (Dec 20) the whole pool is built at load, parked far off and drawn at zero strength, so its shaders compile with the rest of the scene
+   instead of stalling the frame of the first warship blast that uses one */
+for (let i = 0; i < 4; i++) { const w = volMake(); w.shell.material.uniforms.a.value = 0; w.heat.material.uniforms.a.value = 0; w.core.material.opacity = 0; for (const o of [w.shell, w.heat, w.core]) o.position.set(0, -1e7, 0) }
 function volShock(p, R) {
   let w = VOL_POOL.find(x => !x.on);
-  if (!w) {
-    if (VOL_POOL.length >= 4) { w = VSW.shift(); } else {
-      const shell = new THREE.Mesh(vShellGeo, vShellMat([1.7, .85, .35], 6)); shell.frustumCulled = false; scene.add(shell);
-      const heat = new THREE.Mesh(vShellGeo, vShellMat([1.4, .35, .1], 2.5)); heat.frustumCulled = false; scene.add(heat); // slower hot wave behind the shock
-      const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: vGlowTex, color: new THREE.Color(6, 3.6, 2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); scene.add(core);
-      w = { shell, heat, core }; VOL_POOL.push(w);
-    }
-  }
+  if (!w) w = VOL_POOL.length >= 4 ? VSW.shift() : volMake();
   w.on = true; w.t = 0; w.R = R; for (const o of [w.shell, w.heat, w.core]) { o.position.copy(p); o.scale.setScalar(1); o.visible = true }
   VSW.push(w);
 }
@@ -269,6 +272,29 @@ function updVol(dt) {
     w.core.material.color.setRGB(6, 3.6 - M.min(2.4, ct * 6), 2 - M.min(1.8, ct * 5));
     if (u > 1.15 && hu > 1 && ct > .9) { w.shell.visible = w.heat.visible = w.core.visible = false; w.on = false; VSW.splice(i, 1) }
   }
+}
+/* ================= warship-scale blasts (Jacob, Dec 20: "more dynamic and epic space explosion. It was good at one point but it changed") =================
+   A warship blast is built in layers instead of a scaled-up fighter boom (whose grey smoke puffs, blown up to warship size, read as flat
+   grey discs): a white-hot core, fire in mixed oranges and deep reds that cools as it rolls out, dark soot that rolls out behind it and
+   hangs, fast spark streaks, burning streamers flung clear, and the travelling shock shell. R is the fireball radius in metres. */
+const EJ = [];
+function bigBlast(p, R, opt = {}) {
+  const n = opt.n || 1;
+  for (let i = 0; i < 2; i++) emit(p, null, .22 + i * .2, R * (.3 + .25 * i), R * (1.1 + .5 * i), [3, 2.6, 2.1], 1);
+  for (let i = 0; i < 14 * n; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(); const hot = M.random(); const c = hot < .3 ? [1.35, .82, .4] : hot < .7 ? [1.15, .48, .17] : [.8, .22, .07];
+    emit(_pv2.copy(p).addScaledVector(_pv, R * rnd(0, .35)), _pv.clone().multiplyScalar(R * rnd(.35, 1.1)), rnd(.9, 1.9), R * rnd(.22, .4), R * rnd(.75, 1.15), c, 1, 1.5, FIRE()) }
+  for (let i = 0; i < 8 * n; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize();
+    emit(_pv2.copy(p).addScaledVector(_pv, R * rnd(.2, .6)), _pv.clone().multiplyScalar(R * rnd(.15, .45)), rnd(2.6, 4.4), R * rnd(.3, .5), R * rnd(1.2, 1.8), [.06, .052, .048], .8, .7, SMOKE()) }
+  for (let i = 0; i < 26 * n; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(R * rnd(1.8, 4.5)); emit(p, _pv, rnd(.45, 1.1), R * .035, R * .01, [1.9, 1.3, .7], 1, .35) }
+  for (let i = 0; i < (opt.ej || 0); i++) { const v = V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(R * rnd(.9, 2.2)); if (opt.vel) v.add(opt.vel); EJ.push({ p: p.clone(), v, t: 0, T: rnd(1.4, 2.8), s: R * rnd(.08, .14), acc: 0 }) }
+  if (EJ.length > 80) EJ.splice(0, EJ.length - 80);
+  if (opt.shock !== false) volShock(p, R * (opt.shock || 1.5));
+}
+/* burning streamers: a chunk thrown out of the blast, leaving a fire trail that cools to smoke and dies out */
+function updEjecta(dt) {
+  for (let i = EJ.length - 1; i >= 0; i--) { const e = EJ[i]; e.t += dt; if (e.t >= e.T) { EJ.splice(i, 1); continue }
+    e.v.multiplyScalar(M.exp(-dt * .35)); e.p.addScaledVector(e.v, dt); const k = 1 - e.t / e.T; e.acc += dt * 45;
+    while (e.acc >= 1) { e.acc--; emit(e.p, _pv.copy(e.v).multiplyScalar(.08), rnd(.5, .9) * (.5 + k), e.s * (.5 + k), e.s * (1.4 + 1.6 * k), k > .45 ? [1.5, .75 + .3 * k, .3] : [.12, .1, .09], k > .45 ? 1 : .5, 1, k > .45 ? FIRE() : SMOKE()) } }
 }
 // damaged ships trail smoke and fire
 function damageFx(s, dt) {
