@@ -2,6 +2,16 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.20.1 (Dec 21, 2026; test page only): Space Fighter Interface
+
+Jacob: "Stage it". The "no yellow" restyle, on top of 0.20.0, for Jacob to judge on the test page. The public game keeps the 0.20.0 look.
+
+- One accent: ice cyan replaces every yellow in menus, the HUD and the map. Panels are deep navy glass. Orange and red are kept for caution and danger only.
+- Hazard stripes are gone, replaced by thin HUD rails. Launch and Dock are lit cyan plates.
+- Radar (redrawn in 0.20.0) recoloured to match: navy plate, cyan rim and ticks.
+- Fix: opening the station panel no longer shifts the whole screen 58 px sideways.
+- Left warm on purpose: Legendary loot colour, comms voice colours, the Junk Dealer's radio.
+
 ## 0.20.0 (Dec 21, 2026; public): Release Candidate
 
 Jacob: "Finish Void Ace ... all the game modes and features polished and ready to ship as done. Ship upgrades and graphics textures need to be finished."

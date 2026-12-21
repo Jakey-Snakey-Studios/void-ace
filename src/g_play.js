@@ -421,8 +421,8 @@ function drawMarks(P) {
   oc.font = ofn(13); oc.textAlign = 'center';
   if (EV && EV.label && EV.kind !== 'storm' || (EV && EV.kind === 'storm' && EV.pos.distanceTo(P.pos) > EV.storm.R)) { // random event marker: always labelled
     const d = EV.pos.distanceTo(P.pos), [x, y, on, bh] = proj(EV.pos), lab = `${EV.label || 'Signal'} · ${fmtD(d)}`, pul = .6 + .4 * M.sin(performance.now() / 200);
-    if (on) { oc.strokeStyle = '#ffbf3c'; oc.lineWidth = 2; oc.globalAlpha = pul; oc.beginPath(); oc.moveTo(x, y - 11); oc.lineTo(x + 11, y); oc.lineTo(x, y + 11); oc.lineTo(x - 11, y); oc.closePath(); oc.stroke(); oc.globalAlpha = 1; tagText(lab, x, y - 17, '#ffbf3c') }
-    else { arrowAngs.push(M.atan2(y - H / 2, x - W / 2)); edgeArrow(x, y, bh, '#ffbf3c', lab, .8) }
+    if (on) { oc.strokeStyle = '#62dcff'; oc.lineWidth = 2; oc.globalAlpha = pul; oc.beginPath(); oc.moveTo(x, y - 11); oc.lineTo(x + 11, y); oc.lineTo(x, y + 11); oc.lineTo(x - 11, y); oc.closePath(); oc.stroke(); oc.globalAlpha = 1; tagText(lab, x, y - 17, '#62dcff') }
+    else { arrowAngs.push(M.atan2(y - H / 2, x - W / 2)); edgeArrow(x, y, bh, '#62dcff', lab, .8) }
   }
   const wp = GAME.wp && GAME.wp.sys === CUR.id ? GAME.wp.pos : null;
   // stations, gates, lane entries, fields
@@ -536,7 +536,7 @@ function drawOverlay() {
       if (!partOpen(c, p)) continue; // shields up: only the generators are marked
       if (!on && p.kind === 'shield' && !arrowed.has('shield') && arrowed.add('shield')) { edgeArrow(x, y, bh, '#7fd8ff', 'Shield Gen'); continue }
       if (d > HP_RANGE || !partVisible(c, p, P.pos)) continue; // hidden behind the hull: no marker
-      const col = p.kind === 'reactor' || p.kind === 'shield' ? '#ffbf3c' : '#ff7a6a';
+      const col = p.kind === 'reactor' || p.kind === 'shield' ? '#62dcff' : '#ff7a6a';
       if (!on) { if (p.kind !== 'turret' && !arrowed.has(p.kind) && arrowed.add(p.kind)) edgeArrow(x, y, bh, col, partName(p)); continue }
       oc.strokeStyle = col; oc.fillStyle = col;
       const s = p.kind === 'turret' || p.kind === 'flak' ? 7 : 11;
@@ -553,7 +553,7 @@ function drawOverlay() {
     for (const p of B.parts) {
       if (!p.alive || (up && p.kind !== 'gen')) continue;
       const [x, y, on, bh] = proj(p.pos); const d = p.pos.distanceTo(P.pos), key = 'b' + p.kind;
-      const col = p.kind === 'gen' || p.kind === 'core' ? '#ffbf3c' : '#ff7a6a', nm = p.kind === 'gen' ? 'Shield Generator' : p.kind === 'core' ? 'Base Core' : p.kind === 'hangar' ? 'Fighter Hangar' : 'Turret';
+      const col = p.kind === 'gen' || p.kind === 'core' ? '#62dcff' : '#ff7a6a', nm = p.kind === 'gen' ? 'Shield Generator' : p.kind === 'core' ? 'Base Core' : p.kind === 'hangar' ? 'Fighter Hangar' : 'Turret';
       if (!on) { if (p.kind !== 'tur' && !arrowed.has(key) && arrowed.add(key)) edgeArrow(x, y, bh, col, nm); continue }
       oc.strokeStyle = col; oc.fillStyle = col; const s = p.kind === 'tur' ? 7 : 11;
       oc.beginPath(); oc.moveTo(x, y - s); oc.lineTo(x + s, y); oc.lineTo(x, y + s); oc.lineTo(x - s, y); oc.closePath(); oc.stroke();
@@ -566,7 +566,7 @@ function drawOverlay() {
   if (W8) {
     const n = apNext() || { pos: W8.pos, label: W8.label };
     const [x, y, on, bh] = proj(n.pos); const d = n.pos.distanceTo(P.pos);
-    const col = '#ffbf3c';
+    const col = '#62dcff';
     if (on) { oc.strokeStyle = col; oc.beginPath(); oc.moveTo(x, y - 9); oc.lineTo(x + 9, y); oc.lineTo(x, y + 9); oc.lineTo(x - 9, y); oc.closePath(); oc.stroke(); oc.fillStyle = col; oc.fillText(`${n.label} · ${fmtD(d)}`, x, y - 14) } // its spot was reserved before the place names were drawn
     else edgeArrow(x, y, bh, col, fmtD(d));
   }
@@ -581,16 +581,16 @@ function drawOverlay() {
       oc.strokeStyle = col; oc.lineWidth = 2;
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { oc.beginPath(); oc.moveTo(x + sx * r, y + sy * (r - 7)); oc.lineTo(x + sx * r, y + sy * r); oc.lineTo(x + sx * (r - 7), y + sy * r); oc.stroke() }
       // lock ring
-      if (P.lockT > 0) { const lk = M.min(1, P.lockT); oc.strokeStyle = lk >= 1 ? '#ff2a2a' : '#ffbf3c'; oc.beginPath(); oc.arc(x, y, r + 26 * (1 - lk) + 6, 0, TAU); oc.stroke(); if (lk >= 1) { oc.fillStyle = '#ff2a2a'; oc.font = ofn(12, 1); oc.fillText('LOCKED', x, y + r + 34) } }
+      if (P.lockT > 0) { const lk = M.min(1, P.lockT); oc.strokeStyle = lk >= 1 ? '#ff2a2a' : '#62dcff'; oc.beginPath(); oc.arc(x, y, r + 26 * (1 - lk) + 6, 0, TAU); oc.stroke(); if (lk >= 1) { oc.fillStyle = '#ff2a2a'; oc.font = ofn(12, 1); oc.fillText('LOCKED', x, y + r + 34) } }
       // name and bars
       oc.font = ofn(12); oc.fillStyle = '#fff';
       const nm = t.isRock ? t.name : t.pos ? t.name : partName(t);
       oc.fillText(`${nm} · ${fmtD(d)}`, x, y - r - 18);
-      if (t.cap && t.cap.hullMax < 1e8) { const c = t.cap; oc.fillStyle = '#0009'; oc.fillRect(x - 40, y + r + 8, 80, 12); oc.fillStyle = '#ffbf3c'; oc.fillRect(x - 40, y + r + 8, 80 * c.hull / c.hullMax, 4); oc.fillStyle = '#ff7a6a'; oc.fillRect(x - 40, y + r + 14, 80 * M.max(0, t.hp) / t.hpMax, 3); oc.font = ofn(10); oc.fillStyle = '#ffd9a0'; oc.fillText(`Hull ${M.ceil(c.hull / c.hullMax * 100)}%${capShieldsUp(c) ? ' · shielded' : ''}`, x, y + r + 30); oc.font = ofn(12) }
+      if (t.cap && t.cap.hullMax < 1e8) { const c = t.cap; oc.fillStyle = '#0009'; oc.fillRect(x - 40, y + r + 8, 80, 12); oc.fillStyle = '#62dcff'; oc.fillRect(x - 40, y + r + 8, 80 * c.hull / c.hullMax, 4); oc.fillStyle = '#ff7a6a'; oc.fillRect(x - 40, y + r + 14, 80 * M.max(0, t.hp) / t.hpMax, 3); oc.font = ofn(10); oc.fillStyle = '#dff6ff'; oc.fillText(`Hull ${M.ceil(c.hull / c.hullMax * 100)}%${capShieldsUp(c) ? ' · shielded' : ''}`, x, y + r + 30); oc.font = ofn(12) }
       if (t.shMax) { oc.fillStyle = '#0009'; oc.fillRect(x - 30, y - r - 13, 60, 7); oc.fillStyle = '#5fe0ff'; oc.fillRect(x - 30, y - r - 13, 60 * t.sh / t.shMax, 3); oc.fillStyle = '#8ff0b0'; oc.fillRect(x - 30, y - r - 9, 60 * M.max(0, t.hp) / t.hpMax, 3) }
       // lead pip: aim here
       const lp = leadPoint(t), [lx, ly, lon] = proj(lp);
-      if (lon && d < 2200) { oc.strokeStyle = '#ffbf3c'; oc.lineWidth = 1.6; oc.beginPath(); oc.arc(lx, ly, 7, 0, TAU); oc.moveTo(lx - 11, ly); oc.lineTo(lx - 4, ly); oc.moveTo(lx + 4, ly); oc.lineTo(lx + 11, ly); oc.stroke(); oc.setLineDash([3, 4]); oc.beginPath(); oc.moveTo(x, y); oc.lineTo(lx, ly); oc.stroke(); oc.setLineDash([]) }
+      if (lon && d < 2200) { oc.strokeStyle = '#62dcff'; oc.lineWidth = 1.6; oc.beginPath(); oc.arc(lx, ly, 7, 0, TAU); oc.moveTo(lx - 11, ly); oc.lineTo(lx - 4, ly); oc.moveTo(lx + 4, ly); oc.lineTo(lx + 11, ly); oc.stroke(); oc.setLineDash([3, 4]); oc.beginPath(); oc.moveTo(x, y); oc.lineTo(lx, ly); oc.stroke(); oc.setLineDash([]) }
     } else edgeArrow(x, y, bh, col, fmtD(d));
   }
   oc.restore();
@@ -646,7 +646,7 @@ function bossBar(P) {
   const w = W < 600 ? W * .86 : W < 900 ? W * .37 : M.min(W * .46, 460 * UIZ), h = 8 * UIZ, x = (W - w) / 2, y = M.max(ob.bottom, sr ? sr.bottom : 0) + 24 * UIZ;
   const dying = c.dying > 0, open = c.rOpen && !dying;
   oc.save(); oc.textBaseline = 'alphabetic'; oc.lineJoin = 'round'; oc.lineWidth = 3 * UIZ; oc.strokeStyle = '#000c';
-  oc.font = ofn(14, 1); oc.textAlign = 'left'; oc.fillStyle = dying ? '#ff8a5a' : '#ffd9a0'; const nm = dying ? `${c.short || c.name} · Reactor Critical` : c.name; oc.strokeText(nm, x, y - 5 * UIZ); oc.fillText(nm, x, y - 5 * UIZ);
+  oc.font = ofn(14, 1); oc.textAlign = 'left'; oc.fillStyle = dying ? '#ff8a5a' : '#dff6ff'; const nm = dying ? `${c.short || c.name} · Reactor Critical` : c.name; oc.strokeText(nm, x, y - 5 * UIZ); oc.fillText(nm, x, y - 5 * UIZ);
   oc.textAlign = 'right'; oc.fillStyle = '#fff'; const pc = `Hull ${M.ceil(k * 100)}%`; oc.strokeText(pc, x + w, y - 5 * UIZ); oc.fillText(pc, x + w, y - 5 * UIZ);
   oc.fillStyle = '#000b'; oc.fillRect(x - 2, y - 2, w + 4, h + 4);
   oc.fillStyle = '#fff'; oc.fillRect(x + w * k, y, w * (c.trail - k), h); // the damage trail
@@ -656,10 +656,10 @@ function bossBar(P) {
   if (c.reactor) { oc.fillStyle = c.rOpen ? '#ff5a4a' : '#ffffffcc'; oc.fillRect(x + w * .5 - 1, y - 3 * UIZ, 2, h + 6 * UIZ) } // the reactor opens here
   const gens = c.parts.filter(p => p.kind === 'shield'), gl = gens.filter(p => p.alive).length, guns = c.parts.filter(p => p.kind === 'turret' || p.kind === 'flak' || p.kind === 'beam'), gu = guns.filter(p => p.alive).length;
   const up = gl && !(c.ovT > 0), heat = up ? c.heat || 0 : 0;
-  if (gl && !dying && (c.ovT > 0 || heat > 0)) { const kk = c.ovT > 0 ? c.ovT / (c.ovTMax || OV_T) : heat; oc.fillStyle = c.ovT > 0 ? '#6fd3e6' : '#f5b301'; oc.fillRect(x, y + h + 2 * UIZ, w * kk, 3 * UIZ) } // shield overload: heat building, or the time the shields stay down
+  if (gl && !dying && (c.ovT > 0 || heat > 0)) { const kk = c.ovT > 0 ? c.ovT / (c.ovTMax || OV_T) : heat; oc.fillStyle = c.ovT > 0 ? '#6fd3e6' : kk > .75 ? '#ff9f43' : '#dff6ff'; oc.fillRect(x, y + h + 2 * UIZ, w * kk, 3 * UIZ) } // shield overload: heat building, or the time the shields stay down
   const st = dying ? `Get ${fmtD(capBlastR(c))} clear` : open ? 'Reactor Exposed · Hit The Stern' : !gens.length ? '' : !gl ? 'Shields Down · Every Hit Counts' : c.ovT > 0 ? `Shields Down · Every Hit Counts · ${M.ceil(c.ovT)} s` : heat > 0 ? `Shield Overload ${M.floor(heat * 100)}%${c.closeT > 0 ? ' · Close Range ×2' : ''}` : `Shields Up · ${gl} Generator${gl > 1 ? 's' : ''}`;
   oc.font = ofn(11); oc.textAlign = 'left'; oc.fillStyle = open || dying ? '#ff8a6a' : c.ovT > 0 || !gl ? '#8ff0ff' : '#9fd8ff'; oc.strokeText(st, x, y + h + 14 * UIZ); oc.fillText(st, x, y + h + 14 * UIZ);
-  if (guns.length && !dying) { oc.textAlign = 'right'; oc.fillStyle = '#ffd9a0'; const g = `Guns ${gu}/${guns.length}`; oc.strokeText(g, x + w, y + h + 14 * UIZ); oc.fillText(g, x + w, y + h + 14 * UIZ) }
+  if (guns.length && !dying) { oc.textAlign = 'right'; oc.fillStyle = '#dff6ff'; const g = `Guns ${gu}/${guns.length}`; oc.strokeText(g, x + w, y + h + 14 * UIZ); oc.fillText(g, x + w, y + h + 14 * UIZ) }
   oc.restore(); return c;
 }
 // "Break" over each part you shoot off, rising and fading, with the bite it took out of the hull
@@ -669,12 +669,12 @@ function breakCalls() {
     const b = BREAKS[i], a = (now - b.t0) / 1300; if (a >= 1) { BREAKS.splice(i, 1); continue }
     const [x, y0, on] = proj(b.p); if (!on) continue; const y = y0 - 40 * UIZ * M.sqrt(a), s = 1 + .5 * M.max(0, 1 - a * 6);
     oc.save(); oc.globalAlpha = a < .7 ? 1 : 1 - (a - .7) / .3; oc.textAlign = 'center'; oc.lineJoin = 'round'; oc.strokeStyle = '#000d';
-    oc.font = ofn(32 * s, 1); oc.lineWidth = 5 * UIZ; oc.fillStyle = '#ffc93c'; oc.strokeText('Break', x, y); oc.fillText('Break', x, y);
+    oc.font = ofn(32 * s, 1); oc.lineWidth = 5 * UIZ; oc.fillStyle = '#9ff0ff'; oc.strokeText('Break', x, y); oc.fillText('Break', x, y);
     oc.font = ofn(12); oc.lineWidth = 3 * UIZ; oc.fillStyle = '#fff'; const t = `${b.n} · Hull −${b.k}%`; oc.strokeText(t, x, y + 18 * UIZ); oc.fillText(t, x, y + 18 * UIZ); oc.restore();
   }
 }
 function ovMeter(o) {
-  const down = o.ovT > 0, k = down ? o.ovT / (o.ovTMax || OV_T) : (o.heat || 0), w = 150 * UIZ, h = 6 * UIZ, x = W / 2 - w / 2, y = H * .5 - M.min(H * .2, 140), col = down ? '#6fd3e6' : '#f5b301'; // above the reticle: below it sits on your own ship in the chase view
+  const down = o.ovT > 0, k = down ? o.ovT / (o.ovTMax || OV_T) : (o.heat || 0), w = 150 * UIZ, h = 6 * UIZ, x = W / 2 - w / 2, y = H * .5 - M.min(H * .2, 140), col = down ? '#6fd3e6' : k > .75 ? '#ff9f43' : '#dff6ff'; // above the reticle: below it sits on your own ship in the chase view
   oc.save(); oc.globalAlpha = down || k > 0 ? .95 : .55; oc.fillStyle = '#000a'; oc.fillRect(x - 2, y - 2, w + 4, h + 4); oc.fillStyle = col; oc.fillRect(x, y, w * k, h);
   oc.font = ofn(13); oc.textAlign = 'center'; oc.lineWidth = 3 * UIZ; oc.strokeStyle = '#000c'; oc.lineJoin = 'round'; const tx = down ? `Shields Down \u00b7 ${M.ceil(o.ovT)} s` : `Shield Overload ${M.floor(k * 100)}%${o.closeT > 0 ? ' \u00b7 Close Range \u00d72' : ''}`; oc.strokeText(tx, W / 2, y - 6 * UIZ); oc.fillText(tx, W / 2, y - 6 * UIZ); oc.restore();
 }
@@ -688,11 +688,11 @@ function drawRadar() {
   rx.clearRect(0, 0, s, s);
   /* (Dec 21) Flight Deck look, second pass: painted steel plate, an off-white rim with deck-yellow tick marks, the player in off-white
      (was a navy glass disc with cyan rings, from before the Dec 15 makeover) */
-  rx.fillStyle = 'rgba(21,25,28,.86)'; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.fill();
-  rx.strokeStyle = 'rgba(238,240,234,.42)'; rx.lineWidth = 2; rx.beginPath(); rx.arc(R, R, R - 1.5, 0, TAU); rx.stroke();
-  rx.strokeStyle = 'rgba(238,240,234,.14)'; rx.lineWidth = 1; rx.beginPath(); rx.arc(R, R, R * .5, 0, TAU); rx.stroke(); rx.beginPath(); rx.moveTo(R, 6); rx.lineTo(R, s - 6); rx.moveTo(6, R); rx.lineTo(s - 6, R); rx.stroke();
-  rx.strokeStyle = '#f5b301'; rx.lineWidth = 2; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 - TAU / 4; rx.beginPath(); rx.moveTo(R + M.cos(a) * (R - 2), R + M.sin(a) * (R - 2)); rx.lineTo(R + M.cos(a) * (R - 9), R + M.sin(a) * (R - 9)); rx.stroke() }
-  rx.beginPath(); rx.moveTo(R, R - 8); rx.lineTo(R + 5, R + 5); rx.lineTo(R - 5, R + 5); rx.closePath(); rx.fillStyle = '#eef0ea'; rx.fill();
+  rx.fillStyle = 'rgba(6,16,26,.86)'; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.fill();
+  rx.strokeStyle = 'rgba(98,220,255,.42)'; rx.lineWidth = 2; rx.beginPath(); rx.arc(R, R, R - 1.5, 0, TAU); rx.stroke();
+  rx.strokeStyle = 'rgba(98,220,255,.14)'; rx.lineWidth = 1; rx.beginPath(); rx.arc(R, R, R * .5, 0, TAU); rx.stroke(); rx.beginPath(); rx.moveTo(R, 6); rx.lineTo(R, s - 6); rx.moveTo(6, R); rx.lineTo(s - 6, R); rx.stroke();
+  rx.strokeStyle = '#62dcff'; rx.lineWidth = 2; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 - TAU / 4; rx.beginPath(); rx.moveTo(R + M.cos(a) * (R - 2), R + M.sin(a) * (R - 2)); rx.lineTo(R + M.cos(a) * (R - 9), R + M.sin(a) * (R - 9)); rx.stroke() }
+  rx.beginPath(); rx.moveTo(R, R - 8); rx.lineTo(R + 5, R + 5); rx.lineTo(R - 5, R + 5); rx.closePath(); rx.fillStyle = '#dff6ff'; rx.fill();
   // (Jacob, Dec 16: "Remove the radar jam and replace it with periodic radar static that lasts a few seconds. Still provide radar, this is more of a graphics effect.")
   // in an ion storm or a Tarn storm cell the radar keeps working; every 6-10 s a burst of static washes over it for 2-3 s, contacts flickering faintly underneath
   const now = performance.now() / 1000; let burst = 0;
@@ -705,10 +705,10 @@ function drawRadar() {
     rx.fillStyle = col; rx.globalAlpha = _v1.y > 40 ? 1 : _v1.y < -40 ? .55 : .85;
     rx.beginPath(); if (_v1.y > 40) { rx.moveTo(x, y - sz - 1); rx.lineTo(x + sz, y + sz); rx.lineTo(x - sz, y + sz) } else rx.arc(x, y, sz, 0, TAU); rx.fill(); rx.globalAlpha = 1;
   };
-  for (const st of CUR.stations) dot(st.st.pos, '#f5b301', 4);
-  for (const g of CUR.gates) if (!g.gt.hole || holeFound(g.gt)) dot(g.gt.pos, g.gt.hole ? '#c08cff' : '#f5b301', 3);
-  for (const c of CAPS) if (c.alive) dot(c.pos, c.team === 1 ? '#e0412f' : '#6fd3e6', 6);
-  for (const s of SHIPS_LIVE) if (!s.player) dot(s.pos, s.team === 1 ? '#e0412f' : s.team === 2 ? '#d8dee6' : '#6fd3e6', s === GAME.tgt ? 3.6 : 2.4);
+  for (const st of CUR.stations) dot(st.st.pos, '#62dcff', 4);
+  for (const g of CUR.gates) if (!g.gt.hole || holeFound(g.gt)) dot(g.gt.pos, g.gt.hole ? '#c08cff' : '#62dcff', 3);
+  for (const c of CAPS) if (c.alive) dot(c.pos, c.team === 1 ? '#ff5a4a' : '#5fe0ff', 6);
+  for (const s of SHIPS_LIVE) if (!s.player) dot(s.pos, s.team === 1 ? '#ff5a4a' : s.team === 2 ? '#d8dee6' : '#5fe0ff', s === GAME.tgt ? 3.6 : 2.4);
   for (const k of MISSILES) if (k.tgt === P) dot(k.m.position, '#ffffff', 2);
   if (GAME.jam) radarStatic(R, burst);
 }
@@ -770,7 +770,7 @@ function buildCockpit() {
 function ckPanel(x, u0, u1, v0, v1, fn) { const S = 512, X = u0 * S, Y = v0 * S, W = (u1 - u0) * S, H = (v1 - v0) * S; x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip(); x.translate(X, Y + H); x.scale(1, -1); fn(W, H); x.restore() }
 function drawCockScreen() {
   const x = cockCtx, P = PLAYER; if (!x || !P) return;
-  const CY = '#6fd3e6', AM = '#f5b301', RD = '#ff5a4a', MU = '#7f93a6', BG = '#06101a';
+  const CY = '#6fd3e6', AM = '#dff6ff', RD = '#ff5a4a', MU = '#7f93a6', BG = '#06101a';
   x.fillStyle = BG; x.fillRect(0, 0, 512, 512);
   const frame = (W, H) => { x.fillStyle = BG; x.fillRect(0, 0, W, H); x.strokeStyle = '#6fd3e640'; x.lineWidth = 3; x.strokeRect(5, 5, W - 10, H - 10); for (let y = 0; y < H; y += 4) { x.fillStyle = '#ffffff06'; x.fillRect(0, y, W, 1) } };
   // left: shields, hull, boost, missiles
