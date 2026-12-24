@@ -2,6 +2,10 @@
 
 Newest first. Plain language: what a player would notice.
 
+## Controller Feel (Dec 24, 2026; test page only)
+Jacob, 24 Dec: "Remap the controls and optimise. Trigger shoot, bumpers do whatever." The right trigger already shoots here, so this is feel only.
+- Steering and roll use a round dead zone with no jump at its edge and finer control near the centre. The game reads the controller in use, not the first one listed. The controller rumbles on hits.
+
 ## 0.20.3 (Dec 21, 2026; public): Pointer Rule
 
 - Public: pointer stays visible on menus; it hides only in play once a controller or light gun is used (Jacob, 21 Dec). The Space Fighter restyle stays on the test page.
