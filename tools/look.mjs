@@ -23,14 +23,15 @@ try {
     await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html${mode === 'old' ? '?look=0' : ''}`);
     await pg.waitForFunction(() => window.__nl && __nl.CUR, null, { timeout: 90000 }); await pg.waitForTimeout(5000);
     for (const [name, secs] of SHOTS) {
-      await pg.evaluate(n => { if (window.__raf) { window.requestAnimationFrame = window.__raf; window.__raf(window.__frame) } __nl.SAVE.started = 1; document.getElementById("title").classList.add("hide");
+      await pg.evaluate(n => { if (window.__raf) { window.requestAnimationFrame = window.__raf; window.__raf(window.__frame) } __nl.SAVE.started = 1; document.getElementById('title').style.display = 'none';
         if (n === 'battle') __nl.startMode('battle'); else if (n === 'hangar') { __nl.SAVE.sys = 'ashgate'; __nl.startMode('campaign') }   /* a system with no station, on purpose: Continue Campaign must still open the last station */
         else __nl.jumpNow(n) }, name);
       await pg.waitForTimeout(secs * 1000);
+      await pg.screenshot({ path: `${OUT}/${name}_${mode}_live.jpg`, type: 'jpeg', quality: 92 });   /* the game's own frame: the hangar and menus are only in this one */
       const got = await pg.evaluate(async () => { window.__raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => { window.__frame = f; return 0 }; await new Promise(r => setTimeout(r, 80));
         const R = __nl.renderer, g = R.getContext(), px = new Uint8Array(4), one = () => { __nl.drawNow(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px) }, T = [];
-        for (let i = 0; i < 6; i++) one();
-        for (let n = 0; n < 7; n++) { const a = performance.now(); for (let i = 0; i < 6; i++) one(); T.push((performance.now() - a) / 6); await new Promise(r => setTimeout(r, 400)) }
+        { const t = performance.now(); let k = 0; while (performance.now() - t < 1200) { one(); if (++k % 20 === 0) await new Promise(r => setTimeout(r, 0)) } }   /* an idle card runs at a low clock: wake it first, then measure without long gaps */
+        for (let n = 0; n < 7; n++) { const a = performance.now(); for (let i = 0; i < 15; i++) one(); T.push((performance.now() - a) / 15); await new Promise(r => setTimeout(r, 5)) }
         const w = g.drawingBufferWidth, h = g.drawingBufferHeight; __nl.drawNow(); let s = 0; for (let y = 1; y < 12; y++) for (let x = 1; x < 20; x++) { g.readPixels(w * x / 20 | 0, h * y / 12 | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); s += px[0] + px[1] + px[2] }
         return { T, lum: +(s / 209 / 3).toFixed(1), look: !!__nl.LOOK, gpu: (() => { const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '' })() } });
       await pg.evaluate(() => new Promise(r => window.__raf(() => { __nl.drawNow(); window.__raf(r) }))); await pg.screenshot({ path: `${OUT}/${name}_${mode}.jpg`, type: 'jpeg', quality: 92 });
