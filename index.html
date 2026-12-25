@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1797871592">
+<meta name="build" content="1798187188">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -651,6 +651,75 @@ input[type=text]{background:var(--plate2);border-color:#eef0ea2e;border-radius:2
 .padf{outline-color:var(--am)!important}
 @media (max-height:500px){#title{gap:6px}#title h1::after{height:8px;margin-top:8px}#title .tag{margin-bottom:0;font-size:14px}#title .col{gap:5px}#title .col .btn{font-size:19px;min-height:46px}#title .bd{margin:0 0 4px;font-size:13px;line-height:1.3}}
 .short .hgTop{padding-left:24px}.short .hgId h2{font-size:22px}.short #hgCash{font-size:20px}.short .hgShip b{font-size:26px}.short .hs b{font-size:15px!important}.short .chead h2{font-size:20px}
+/* ================= Space Fighter skin (Dec 20, Jacob on the Shipyard: "dont like the yellow make it more space fighter themed")
+   Cockpit glass instead of painted deck plates: deep navy panels, ice-cyan accent and lines, white ice for credits and highlights,
+   thin HUD rails with tick marks instead of hazard stripes. Warm colours are kept for danger only (--warn caution, --red critical). */
+:root{--bg:#050a12;--pan:#08111cf0;--pan2:#12223a;--plate:#0a1520;--plate2:#12223a;--line:#8cdcff24;--ink:#e6f5ff;--mut:#8ca7c2;--cy:#6fd3e6;--cy2:#2a8fc4;
+  --am:#62dcff;--am2:#2aa8de;--ice:#dff6ff;--warn:#ff9f43;--red:#ff4d3d;--glow:0 0 14px #62dcff55;
+  --haz:linear-gradient(90deg,#62dcff 0 30%,transparent 30% 31%,#62dcff99 31% 33%,transparent 33% 34%,#62dcff55 34% 36%,transparent 36% 37%,#62dcff26 37%)}
+.am{color:var(--am)}
+/* buttons: primary is a lit ice-cyan plate with a white edge light, secondary is dark glass with a cyan rim */
+.btn{background:linear-gradient(180deg,#132438f2,#0a1522f2);color:var(--ink);box-shadow:inset 0 0 0 1px #8cdcff38,inset 0 1px 0 #ffffff14}
+.btn:hover,.btn:focus-visible{box-shadow:inset 0 0 0 1px var(--am),0 0 16px #62dcff40;color:#fff}
+.btn.am{background:linear-gradient(180deg,#8fe9ff,#33b8ea);color:#021220;padding-left:28px;box-shadow:inset 0 1px 0 #ffffffaa,inset 0 -3px 0 #0068a066,0 0 22px #62dcff44}
+.btn.am{padding-left:24px;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.btn.am::before{display:none}
+.btn.am:hover,.btn.am:focus-visible{background:linear-gradient(180deg,#b5f2ff,#4cc6f2);color:#021220;box-shadow:inset 0 1px 0 #fff,0 0 28px #62dcff88}
+.hgGo{padding-left:32px}
+.btn:focus-visible{outline-color:var(--am)}
+/* rails: a bright lead segment then dashed ticks fading out */
+#title h1::after{height:4px;margin-top:16px;box-shadow:0 0 10px #62dcff66}
+#lds h1::after{height:4px}
+.card::before{height:3px;box-shadow:0 0 8px #62dcff66}
+#ldBar i,#ldsBar i{background:linear-gradient(90deg,#2aa8de,#9cecff);box-shadow:0 0 10px #62dcff88}
+#title .tag,#load .sub,#hyper span,#lds .k{color:var(--am)}
+#app{overflow:clip} /* focus moving into the sliding station panel scrolled the whole app 58 px sideways; clip can't be scrolled */
+/* hangar */
+.hgTop{background:linear-gradient(90deg,#08121ee8,#08121e70);border-left:0;box-shadow:inset 0 -1px 0 #8cdcff22}
+.hgTop::before{width:3px;background:var(--am);box-shadow:0 0 10px var(--am)}
+#hgCash,#stCash{color:var(--ice);text-shadow:0 0 12px #62dcff88}
+.xb i{background:linear-gradient(90deg,#2aa8de,#9cecff)}
+.hgMenu button:hover,.hgMenu button:focus-visible{border-left-color:var(--am);background:linear-gradient(90deg,#14283ee8,#14283e80)}
+.hs{background:linear-gradient(180deg,#0e2034ee,#07111de8);border:1px solid #62dcff55;border-top:2px solid var(--am);border-radius:2px;color:var(--ink);box-shadow:0 6px 20px #000a,0 0 18px #62dcff22;backdrop-filter:blur(4px)}
+.hs::after{background:linear-gradient(180deg,var(--am),#62dcff00);width:2px}
+.hs b{color:#f2fbff}.hs small,.hs span{color:var(--am)!important}
+.hs:hover,.hs:focus-visible{background:linear-gradient(180deg,#163452f2,#0b1a2cee);border:1px solid var(--am);border-top:2px solid #e9fbff;box-shadow:0 6px 22px #000a,0 0 24px #62dcff66}
+.hs:hover b,.hs.go b{color:#fff}.hs.go{border-color:#62dcff99}
+.hgShip span{color:var(--am)}
+/* station panel: tabs, lists, prices */
+.tabs button.on{color:#fff;border-color:var(--am);background:linear-gradient(0deg,#62dcff22,transparent 75%);text-shadow:0 0 10px #62dcff88}
+.mis.act,.mis.story{border-left-color:var(--am);background:linear-gradient(90deg,#62dcff14,transparent 60%),var(--plate)}
+.mis .pay{color:var(--ice)}
+.rew.got{border-color:#62dcff66;border-left-color:var(--am)}.rew.got i{color:var(--am)}
+.legN{color:#ffd36a;text-shadow:0 0 10px #ffbf3c55}
+.mkNow{color:var(--am)}
+.mkTag.lock{border-color:#62dcff66;color:#bfeeff;background:#62dcff12}
+.mkTag.max{border-color:#62dcff99;color:#e6faff;background:#62dcff1c}
+.pips.sm i.on,.st .tr s{background:var(--am)}
+.tn.buy i{border-color:var(--am);color:var(--am)}
+.wbar i{background:linear-gradient(90deg,#2aa8de,#9cecff)}
+#lds .tags span.a{color:var(--am);border-color:#62dcff66}
+input[type=range]{accent-color:var(--am)}
+#newPanel{background:#08121ee8;border-left-color:var(--am)}
+#heroBtn.ready{color:#021220;background:linear-gradient(180deg,#8fe9ff,#33b8ea);border-color:#bff2ff}
+@keyframes heroP{50%{box-shadow:0 0 18px #62dcffaa}}
+/* HUD: cockpit glass chips with a cyan edge light */
+#obj{border-top:2px solid var(--am);background:linear-gradient(180deg,#0b1a2ad8,#07111cc0);box-shadow:0 0 18px #62dcff22}
+#obj b{color:var(--am);text-shadow:0 0 10px #62dcff66}
+#stat{border-left:2px solid var(--am);background:linear-gradient(90deg,#0b1a2ad8,#07111cb0)}
+#stat .bs em{color:var(--ice)}
+#bsB i{background:linear-gradient(90deg,#2aa8de,#9cecff)}
+#cash{background:linear-gradient(180deg,#0b1a2ad8,#07111cc0);color:var(--ice);text-shadow:0 0 10px #62dcff88;box-shadow:inset 0 -2px 0 #62dcff66}
+#spd.cruise,#lock,#sub b,#feed div b{color:var(--am)}
+#feed div,#hint,#sub{background:linear-gradient(90deg,#0b1a2ad8,#07111cb0)}
+#hint .hk b{background:var(--ink);color:#021220}#hint .hk.am b{background:var(--am)}
+@keyframes hpulse{50%{border-color:var(--am);box-shadow:0 0 14px #62dcff55}}
+.ib{background:#08121ed8;border:1px solid #8cdcff33}.ib:active{background:#163452}
+.cbtn em,#bRep.cd em{color:#021220;background:var(--am)}
+.lgH,.lgNow h3,.pvw .cls{color:var(--am)}
+.padf{outline-color:var(--am)!important;box-shadow:0 0 0 5px #62dcff33,0 0 22px #62dcff88!important}
+#padRing{border-color:var(--am);box-shadow:0 0 0 3px #62dcff30,0 0 18px #62dcffaa,inset 0 0 12px #62dcff55}
+html.jssc #bMis em.jssc-n,html.jssc #bRep.cd em.jssc-n{background:var(--am)!important;color:#021220!important}
 </style>
 <script src="jss-dev.js"></script>
 </head>
@@ -764,6 +833,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { createParts } from './lib/jss-look.js';
 // Sun glare cap (Jacob, Dec 13: "same extra shine in the same places" in the capital battle). Measured: the white sheets on warship decks
 // and on the player's wing are the sun's highlight on flat panels, which the glow then spreads; the sun alone accounts for all of it,
 // hull colour and reflections barely matter. So every lit surface's direct highlight is capped: it still reads as a sheen, never a white-out.
@@ -826,19 +896,29 @@ scene.add(cam);
    iPhones the sharpness is chosen once at launch and never changes during play: resolution steps showed as a shaky picture.
    The iPad mini draws at 1.4x; before this it drew at 2x (twice the pixels) with no edge smoothing on the glow path, then
    stepped the resolution down mid-fight when frames ran slow. Tablets get the profile's edge smoothing on the glow buffer instead. */
-const composer = LOCK_AA ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: LOCK_AA })) : new EffectComposer(renderer);
+/* The shared studio look (lib/jss-look.js, the same specs as Steel Badge and Hollis Street): contact shadows, worn paint and grime, sharpening, smoother edges.
+   Gaming PCs only: a mouse or controller, and not Intel or software graphics. The game keeps its own glow, tone curve and colours. ?look=0 draws the old picture. */
+const GPU_NAME = (() => { try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '' } catch (e) { return '' } })();
+const LOOK = createParts({ cam, lite: LOCK || WEAK || !matchMedia('(pointer:fine)').matches || !GPU_NAME || /intel|swiftshader|llvmpipe|basic render/i.test(GPU_NAME),
+  mood: { scale: 2, ao: { radius: .8, power: 1.6, strength: .85, far: 300 }, wear: { photos: true, rough: .3, dirt: .35, size: 1.4 }, sharpen: .2 } });
+function lookRT() { const t = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }); t.depthTexture = new THREE.DepthTexture(2, 2, THREE.UnsignedIntType); return t }
+const composer = LOOK.on ? new EffectComposer(renderer, lookRT()) : LOCK_AA ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: LOCK_AA })) : new EffectComposer(renderer);
 renderer.info.autoReset = false; // the frame loop resets the counters once a frame, so draw calls and triangles add up over every pass
 const rpass = new RenderPass(scene, cam); composer.addPass(rpass);
 // The scene is always drawn into the composer's second buffer (the passes swap twice a frame); the first only ever takes full-screen passes,
 // so it does not need edge-smoothing samples. On an iPad mini that is about 33 MB of graphics memory back.
-if (LOCK_AA) composer.renderTarget1.samples = 0;
+if (LOCK_AA || LOOK.on) composer.renderTarget1.samples = 0;
+if (LOOK.on) composer.renderTarget1.depthTexture = null; /* only the scene's own buffer needs depth */
+if (LOOK.contact) { Object.defineProperty(LOOK.contact, 'cam', { get: () => rpass.camera }); composer.addPass(LOOK.contact) } /* the hangar draws through the same passes with its own camera */
 composer.renderTarget1.depthBuffer = false; // full-screen passes need no depth buffer either (about 7 MB on an iPad mini)
 // (Dec 13, Jacob: "broken squares of light" by the engines) the cap was 40: a laser or muzzle light on a glossy hull panel came out
 // 45 times over the glow threshold and the glow blur spread it into hard squares. Capped at 8, still well over every glow colour the game draws (6 at most)
 // guard before the glow: a light touching a hull can overflow the half-float buffer (Inf), and the bloom blur turns one
 // bad pixel into a fully black frame. Clamp it and zero any NaN/Inf.
-composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);/* written as min(max(x,0),8): where a graphics driver drops the test above, a not-a-number still comes out as 0 here and not as 40 */gl_FragColor=vec4(min(max(c.rgb,vec3(0.)),vec3(8.)),c.a);}' }));
+const guard = new ShaderPass({ uniforms: { tDiffuse: { value: null }, tAO: { value: null }, jssPx: { value: new THREE.Vector2(1, 1) } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'uniform sampler2D tDiffuse,tAO;uniform vec2 jssPx;varying vec2 vUv;vec4 cap8(vec2 u){vec4 t=texture2D(tDiffuse,u);t.rgb=min(max(t.rgb,vec3(0.)),vec3(8.));return t;}void main(){vec4 c=' + (LOOK.on ? 'cap8(vUv);' + LOOK.sharpen('tDiffuse', 'vUv', 'c').replaceAll('texture2D(tDiffuse, ', 'cap8(') /* the four neighbours are capped the same as the middle, or hot highlights get dark specks */ : 'texture2D(tDiffuse,vUv);') + (LOOK.contact ? 'c.rgb*=mix(texture2D(tAO,vUv).r,1.,smoothstep(.8,2.,max(c.r,max(c.g,c.b))));' : '') + 'bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);/* written as min(max(x,0),8): where a graphics driver drops the test above, a not-a-number still comes out as 0 here and not as 40 */gl_FragColor=vec4(min(max(c.rgb,vec3(0.)),vec3(8.)),c.a);}' });
+if (LOOK.contact) guard.uniforms.tAO.value = LOOK.contact.out.texture; /* set on the pass itself: a pass copies its settings, and a copy drops this picture */
+composer.addPass(guard);
 // shader warm-up must compile for the buffer the game really draws into: with glow on that is the composer's
 // linear off-screen buffer, with glow off it is the screen. Programs built for the wrong one get rebuilt mid-fight (a hitch)
 // glowOn: the player's Glow setting, unless the automatic quality steps have switched it off for this session.
@@ -889,7 +969,7 @@ function resize() {
   { const rs = document.documentElement.style; if (ROT) { rs.setProperty('--vw', W / 100 + 'px'); rs.setProperty('--vh', H / 100 + 'px'); rs.setProperty('--k', W >= 900 && H >= 600 ? '1.2' : '1') } else { rs.removeProperty('--vw'); rs.removeProperty('--vh'); rs.removeProperty('--k') } } // held upright the app is turned a quarter, so the style sheet's screen units must follow the app, not the screen
   DPR = M.min(window.devicePixelRatio || 1, IS_PC ? 2 : WEAK ? 1.5 : 2, LOCK ? JSS_DEV.dpr : 9) * dprScale; // dprScale stays 1 on profile devices
   const rk = W + 'x' + H + '@' + DPR; if (rk !== resize.k) { resize.k = rk;   // setting a canvas size blanks it: only when it really changes
-  renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); composer.setPixelRatio(DPR); composer.setSize(W, H);
+  renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); composer.setPixelRatio(DPR); composer.setSize(W, H); guard.uniforms.jssPx.value.set(1 / (W * DPR), 1 / (H * DPR));
   bloom.resolution.set(W * DPR / 2, H * DPR / 2); if (resize.lean) bloom.setSize(W * DPR / 2, H * DPR / 2) } // lean glow (a quality step, see i_loop.js): the glow is blurred at half its usual size
   cam.aspect = W / H; cam.updateProjectionMatrix();
   const od = M.min(window.devicePixelRatio || 1, 3); if (ov.width !== M.floor(W * od) || ov.height !== M.floor(H * od)) { ov.width = W * od; ov.height = H * od } oc.setTransform(ov.width / W, 0, 0, ov.height / H, 0, 0);
@@ -979,13 +1059,13 @@ cv.addEventListener('pointerup', tapUp); cv.addEventListener('pointercancel', ta
 let GP = null, gpPrev = {};
 function readPad() {
   const pads = navigator.getGamepads ? navigator.getGamepads() : []; GP = null;
-  for (const p of pads) if (p && p.connected) { GP = p; break }
+  for (const p of pads) if (p && p.connected && (!GP || (p.mapping === 'standard') > (GP.mapping === 'standard') || p.mapping === GP.mapping && p.timestamp > GP.timestamp)) GP = p; /* the pad in use, not the first one listed */
   if (!GP) return null;
-  const b = i => !!(GP.buttons[i] && GP.buttons[i].pressed), ax = i => { const v = GP.axes[i] || 0; return M.abs(v) < .14 ? 0 : v };
+  const b = i => !!(GP.buttons[i] && GP.buttons[i].pressed), st = (i, d) => { const x = GP.axes[i] || 0, y = GP.axes[i + 1] || 0, l = M.hypot(x, y); if (l < d) return [0, 0]; const n = M.min(1, (l - d) / (.96 - d)), k = (n * .55 + n * n * .45) / l; return [x * k, y * k] }, L = st(0, .14), R = st(2, .16); /* round dead zone, no jump at its edge, fine aim near the centre */
   const edge = (i, act) => { const p = b(i); if (p && !gpPrev[i]) PRESS.add(act); gpPrev[i] = p };
   edge(0, 'ctx'); edge(1, 'evade'); edge(2, 'rep'); edge(3, 'map'); edge(4, 'tgt'); edge(5, 'mis'); edge(8, 'map'); edge(9, 'pause'); edge(10, 'cruise'); edge(11, 'view'); edge(12, 'ctx'); edge(13, 'rep'); edge(14, 'sub'); edge(15, 'hero'); // (Dec 20) the drone swarm and subsystem targeting had no pad button
   for (let i = 0; i < 16; i++) if (b(i)) DEV = 'pad';
-  return { x: ax(0), y: ax(1), rx: ax(2), ry: ax(3), fire: b(7) || (GP.buttons[7] && GP.buttons[7].value > .3), boost: b(6) || (GP.buttons[6] && GP.buttons[6].value > .3) };
+  return { x: L[0], y: L[1], rx: R[0], ry: R[1], fire: b(7) || (GP.buttons[7] && GP.buttons[7].value > .3), boost: b(6) || (GP.buttons[6] && GP.buttons[6].value > .3) };
 }
 
 // whichever device you touched last is in charge, so mouse, keys, stick and pad never fight
@@ -1141,7 +1221,7 @@ const Music = {
 document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) { AC.suspend(); for (const k in Music.ch) Music.ch[k].el.pause() } else { AC.resume(); const c = Music.ch[Music.mood]; c && c.on && c.el.play().catch(() => { }) } });
 
 // haptics (App Store build bridges this; browsers that support vibrate get a tick)
-function buzz(ms = 12) { try { if (window.APP_NATIVE && APP_NATIVE.haptic) APP_NATIVE.haptic(ms); else if (navigator.vibrate && IS_TOUCH) navigator.vibrate(ms) } catch (e) { } }
+function buzz(ms = 12) { try { if (DEV === 'pad' && GP) { const v = GP.vibrationActuator; if (v && v.playEffect) v.playEffect('dual-rumble', { duration: M.min(320, ms * 3), strongMagnitude: ms > 40 ? .9 : .4, weakMagnitude: .5 }).catch(() => {}); return } if (window.APP_NATIVE && APP_NATIVE.haptic) APP_NATIVE.haptic(ms); else if (navigator.vibrate && IS_TOUCH) navigator.vibrate(ms) } catch (e) { } }
 
 
 // ================= star systems =================
@@ -1870,6 +1950,7 @@ function rockAssets() {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); rkSmooth(g); ROCK_GEOS.push(g);
   }
   ROCK_MAT = rockShade(new THREE.MeshStandardMaterial({ color: 0xc8b8a8, roughness: .92, metalness: .02, vertexColors: true, envMapIntensity: .35 }));
+  ROCK_MAT.defines.JSS_SOFT = ""; /* stone: uneven tone, no dust or bare metal */
 }
 function buildField(f, tint) {
   rockAssets();
@@ -6118,8 +6199,8 @@ function drawMarks(P) {
   oc.font = ofn(13); oc.textAlign = 'center';
   if (EV && EV.label && EV.kind !== 'storm' || (EV && EV.kind === 'storm' && EV.pos.distanceTo(P.pos) > EV.storm.R)) { // random event marker: always labelled
     const d = EV.pos.distanceTo(P.pos), [x, y, on, bh] = proj(EV.pos), lab = `${EV.label || 'Signal'} · ${fmtD(d)}`, pul = .6 + .4 * M.sin(performance.now() / 200);
-    if (on) { oc.strokeStyle = '#ffbf3c'; oc.lineWidth = 2; oc.globalAlpha = pul; oc.beginPath(); oc.moveTo(x, y - 11); oc.lineTo(x + 11, y); oc.lineTo(x, y + 11); oc.lineTo(x - 11, y); oc.closePath(); oc.stroke(); oc.globalAlpha = 1; tagText(lab, x, y - 17, '#ffbf3c') }
-    else { arrowAngs.push(M.atan2(y - H / 2, x - W / 2)); edgeArrow(x, y, bh, '#ffbf3c', lab, .8) }
+    if (on) { oc.strokeStyle = '#62dcff'; oc.lineWidth = 2; oc.globalAlpha = pul; oc.beginPath(); oc.moveTo(x, y - 11); oc.lineTo(x + 11, y); oc.lineTo(x, y + 11); oc.lineTo(x - 11, y); oc.closePath(); oc.stroke(); oc.globalAlpha = 1; tagText(lab, x, y - 17, '#62dcff') }
+    else { arrowAngs.push(M.atan2(y - H / 2, x - W / 2)); edgeArrow(x, y, bh, '#62dcff', lab, .8) }
   }
   const wp = GAME.wp && GAME.wp.sys === CUR.id ? GAME.wp.pos : null;
   // stations, gates, lane entries, fields
@@ -6233,7 +6314,7 @@ function drawOverlay() {
       if (!partOpen(c, p)) continue; // shields up: only the generators are marked
       if (!on && p.kind === 'shield' && !arrowed.has('shield') && arrowed.add('shield')) { edgeArrow(x, y, bh, '#7fd8ff', 'Shield Gen'); continue }
       if (d > HP_RANGE || !partVisible(c, p, P.pos)) continue; // hidden behind the hull: no marker
-      const col = p.kind === 'reactor' || p.kind === 'shield' ? '#ffbf3c' : '#ff7a6a';
+      const col = p.kind === 'reactor' || p.kind === 'shield' ? '#62dcff' : '#ff7a6a';
       if (!on) { if (p.kind !== 'turret' && !arrowed.has(p.kind) && arrowed.add(p.kind)) edgeArrow(x, y, bh, col, partName(p)); continue }
       oc.strokeStyle = col; oc.fillStyle = col;
       const s = p.kind === 'turret' || p.kind === 'flak' ? 7 : 11;
@@ -6250,7 +6331,7 @@ function drawOverlay() {
     for (const p of B.parts) {
       if (!p.alive || (up && p.kind !== 'gen')) continue;
       const [x, y, on, bh] = proj(p.pos); const d = p.pos.distanceTo(P.pos), key = 'b' + p.kind;
-      const col = p.kind === 'gen' || p.kind === 'core' ? '#ffbf3c' : '#ff7a6a', nm = p.kind === 'gen' ? 'Shield Generator' : p.kind === 'core' ? 'Base Core' : p.kind === 'hangar' ? 'Fighter Hangar' : 'Turret';
+      const col = p.kind === 'gen' || p.kind === 'core' ? '#62dcff' : '#ff7a6a', nm = p.kind === 'gen' ? 'Shield Generator' : p.kind === 'core' ? 'Base Core' : p.kind === 'hangar' ? 'Fighter Hangar' : 'Turret';
       if (!on) { if (p.kind !== 'tur' && !arrowed.has(key) && arrowed.add(key)) edgeArrow(x, y, bh, col, nm); continue }
       oc.strokeStyle = col; oc.fillStyle = col; const s = p.kind === 'tur' ? 7 : 11;
       oc.beginPath(); oc.moveTo(x, y - s); oc.lineTo(x + s, y); oc.lineTo(x, y + s); oc.lineTo(x - s, y); oc.closePath(); oc.stroke();
@@ -6263,7 +6344,7 @@ function drawOverlay() {
   if (W8) {
     const n = apNext() || { pos: W8.pos, label: W8.label };
     const [x, y, on, bh] = proj(n.pos); const d = n.pos.distanceTo(P.pos);
-    const col = '#ffbf3c';
+    const col = '#62dcff';
     if (on) { oc.strokeStyle = col; oc.beginPath(); oc.moveTo(x, y - 9); oc.lineTo(x + 9, y); oc.lineTo(x, y + 9); oc.lineTo(x - 9, y); oc.closePath(); oc.stroke(); oc.fillStyle = col; oc.fillText(`${n.label} · ${fmtD(d)}`, x, y - 14) } // its spot was reserved before the place names were drawn
     else edgeArrow(x, y, bh, col, fmtD(d));
   }
@@ -6278,16 +6359,16 @@ function drawOverlay() {
       oc.strokeStyle = col; oc.lineWidth = 2;
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { oc.beginPath(); oc.moveTo(x + sx * r, y + sy * (r - 7)); oc.lineTo(x + sx * r, y + sy * r); oc.lineTo(x + sx * (r - 7), y + sy * r); oc.stroke() }
       // lock ring
-      if (P.lockT > 0) { const lk = M.min(1, P.lockT); oc.strokeStyle = lk >= 1 ? '#ff2a2a' : '#ffbf3c'; oc.beginPath(); oc.arc(x, y, r + 26 * (1 - lk) + 6, 0, TAU); oc.stroke(); if (lk >= 1) { oc.fillStyle = '#ff2a2a'; oc.font = ofn(12, 1); oc.fillText('LOCKED', x, y + r + 34) } }
+      if (P.lockT > 0) { const lk = M.min(1, P.lockT); oc.strokeStyle = lk >= 1 ? '#ff2a2a' : '#62dcff'; oc.beginPath(); oc.arc(x, y, r + 26 * (1 - lk) + 6, 0, TAU); oc.stroke(); if (lk >= 1) { oc.fillStyle = '#ff2a2a'; oc.font = ofn(12, 1); oc.fillText('LOCKED', x, y + r + 34) } }
       // name and bars
       oc.font = ofn(12); oc.fillStyle = '#fff';
       const nm = t.isRock ? t.name : t.pos ? t.name : partName(t);
       oc.fillText(`${nm} · ${fmtD(d)}`, x, y - r - 18);
-      if (t.cap && t.cap.hullMax < 1e8) { const c = t.cap; oc.fillStyle = '#0009'; oc.fillRect(x - 40, y + r + 8, 80, 12); oc.fillStyle = '#ffbf3c'; oc.fillRect(x - 40, y + r + 8, 80 * c.hull / c.hullMax, 4); oc.fillStyle = '#ff7a6a'; oc.fillRect(x - 40, y + r + 14, 80 * M.max(0, t.hp) / t.hpMax, 3); oc.font = ofn(10); oc.fillStyle = '#ffd9a0'; oc.fillText(`Hull ${M.ceil(c.hull / c.hullMax * 100)}%${capShieldsUp(c) ? ' · shielded' : ''}`, x, y + r + 30); oc.font = ofn(12) }
+      if (t.cap && t.cap.hullMax < 1e8) { const c = t.cap; oc.fillStyle = '#0009'; oc.fillRect(x - 40, y + r + 8, 80, 12); oc.fillStyle = '#62dcff'; oc.fillRect(x - 40, y + r + 8, 80 * c.hull / c.hullMax, 4); oc.fillStyle = '#ff7a6a'; oc.fillRect(x - 40, y + r + 14, 80 * M.max(0, t.hp) / t.hpMax, 3); oc.font = ofn(10); oc.fillStyle = '#dff6ff'; oc.fillText(`Hull ${M.ceil(c.hull / c.hullMax * 100)}%${capShieldsUp(c) ? ' · shielded' : ''}`, x, y + r + 30); oc.font = ofn(12) }
       if (t.shMax) { oc.fillStyle = '#0009'; oc.fillRect(x - 30, y - r - 13, 60, 7); oc.fillStyle = '#5fe0ff'; oc.fillRect(x - 30, y - r - 13, 60 * t.sh / t.shMax, 3); oc.fillStyle = '#8ff0b0'; oc.fillRect(x - 30, y - r - 9, 60 * M.max(0, t.hp) / t.hpMax, 3) }
       // lead pip: aim here
       const lp = leadPoint(t), [lx, ly, lon] = proj(lp);
-      if (lon && d < 2200) { oc.strokeStyle = '#ffbf3c'; oc.lineWidth = 1.6; oc.beginPath(); oc.arc(lx, ly, 7, 0, TAU); oc.moveTo(lx - 11, ly); oc.lineTo(lx - 4, ly); oc.moveTo(lx + 4, ly); oc.lineTo(lx + 11, ly); oc.stroke(); oc.setLineDash([3, 4]); oc.beginPath(); oc.moveTo(x, y); oc.lineTo(lx, ly); oc.stroke(); oc.setLineDash([]) }
+      if (lon && d < 2200) { oc.strokeStyle = '#62dcff'; oc.lineWidth = 1.6; oc.beginPath(); oc.arc(lx, ly, 7, 0, TAU); oc.moveTo(lx - 11, ly); oc.lineTo(lx - 4, ly); oc.moveTo(lx + 4, ly); oc.lineTo(lx + 11, ly); oc.stroke(); oc.setLineDash([3, 4]); oc.beginPath(); oc.moveTo(x, y); oc.lineTo(lx, ly); oc.stroke(); oc.setLineDash([]) }
     } else edgeArrow(x, y, bh, col, fmtD(d));
   }
   oc.restore();
@@ -6343,7 +6424,7 @@ function bossBar(P) {
   const w = W < 600 ? W * .86 : W < 900 ? W * .37 : M.min(W * .46, 460 * UIZ), h = 8 * UIZ, x = (W - w) / 2, y = M.max(ob.bottom, sr ? sr.bottom : 0) + 24 * UIZ;
   const dying = c.dying > 0, open = c.rOpen && !dying;
   oc.save(); oc.textBaseline = 'alphabetic'; oc.lineJoin = 'round'; oc.lineWidth = 3 * UIZ; oc.strokeStyle = '#000c';
-  oc.font = ofn(14, 1); oc.textAlign = 'left'; oc.fillStyle = dying ? '#ff8a5a' : '#ffd9a0'; const nm = dying ? `${c.short || c.name} · Reactor Critical` : c.name; oc.strokeText(nm, x, y - 5 * UIZ); oc.fillText(nm, x, y - 5 * UIZ);
+  oc.font = ofn(14, 1); oc.textAlign = 'left'; oc.fillStyle = dying ? '#ff8a5a' : '#dff6ff'; const nm = dying ? `${c.short || c.name} · Reactor Critical` : c.name; oc.strokeText(nm, x, y - 5 * UIZ); oc.fillText(nm, x, y - 5 * UIZ);
   oc.textAlign = 'right'; oc.fillStyle = '#fff'; const pc = `Hull ${M.ceil(k * 100)}%`; oc.strokeText(pc, x + w, y - 5 * UIZ); oc.fillText(pc, x + w, y - 5 * UIZ);
   oc.fillStyle = '#000b'; oc.fillRect(x - 2, y - 2, w + 4, h + 4);
   oc.fillStyle = '#fff'; oc.fillRect(x + w * k, y, w * (c.trail - k), h); // the damage trail
@@ -6353,10 +6434,10 @@ function bossBar(P) {
   if (c.reactor) { oc.fillStyle = c.rOpen ? '#ff5a4a' : '#ffffffcc'; oc.fillRect(x + w * .5 - 1, y - 3 * UIZ, 2, h + 6 * UIZ) } // the reactor opens here
   const gens = c.parts.filter(p => p.kind === 'shield'), gl = gens.filter(p => p.alive).length, guns = c.parts.filter(p => p.kind === 'turret' || p.kind === 'flak' || p.kind === 'beam'), gu = guns.filter(p => p.alive).length;
   const up = gl && !(c.ovT > 0), heat = up ? c.heat || 0 : 0;
-  if (gl && !dying && (c.ovT > 0 || heat > 0)) { const kk = c.ovT > 0 ? c.ovT / (c.ovTMax || OV_T) : heat; oc.fillStyle = c.ovT > 0 ? '#6fd3e6' : '#f5b301'; oc.fillRect(x, y + h + 2 * UIZ, w * kk, 3 * UIZ) } // shield overload: heat building, or the time the shields stay down
+  if (gl && !dying && (c.ovT > 0 || heat > 0)) { const kk = c.ovT > 0 ? c.ovT / (c.ovTMax || OV_T) : heat; oc.fillStyle = c.ovT > 0 ? '#6fd3e6' : kk > .75 ? '#ff9f43' : '#dff6ff'; oc.fillRect(x, y + h + 2 * UIZ, w * kk, 3 * UIZ) } // shield overload: heat building, or the time the shields stay down
   const st = dying ? `Get ${fmtD(capBlastR(c))} clear` : open ? 'Reactor Exposed · Hit The Stern' : !gens.length ? '' : !gl ? 'Shields Down · Every Hit Counts' : c.ovT > 0 ? `Shields Down · Every Hit Counts · ${M.ceil(c.ovT)} s` : heat > 0 ? `Shield Overload ${M.floor(heat * 100)}%${c.closeT > 0 ? ' · Close Range ×2' : ''}` : `Shields Up · ${gl} Generator${gl > 1 ? 's' : ''}`;
   oc.font = ofn(11); oc.textAlign = 'left'; oc.fillStyle = open || dying ? '#ff8a6a' : c.ovT > 0 || !gl ? '#8ff0ff' : '#9fd8ff'; oc.strokeText(st, x, y + h + 14 * UIZ); oc.fillText(st, x, y + h + 14 * UIZ);
-  if (guns.length && !dying) { oc.textAlign = 'right'; oc.fillStyle = '#ffd9a0'; const g = `Guns ${gu}/${guns.length}`; oc.strokeText(g, x + w, y + h + 14 * UIZ); oc.fillText(g, x + w, y + h + 14 * UIZ) }
+  if (guns.length && !dying) { oc.textAlign = 'right'; oc.fillStyle = '#dff6ff'; const g = `Guns ${gu}/${guns.length}`; oc.strokeText(g, x + w, y + h + 14 * UIZ); oc.fillText(g, x + w, y + h + 14 * UIZ) }
   oc.restore(); return c;
 }
 // "Break" over each part you shoot off, rising and fading, with the bite it took out of the hull
@@ -6366,12 +6447,12 @@ function breakCalls() {
     const b = BREAKS[i], a = (now - b.t0) / 1300; if (a >= 1) { BREAKS.splice(i, 1); continue }
     const [x, y0, on] = proj(b.p); if (!on) continue; const y = y0 - 40 * UIZ * M.sqrt(a), s = 1 + .5 * M.max(0, 1 - a * 6);
     oc.save(); oc.globalAlpha = a < .7 ? 1 : 1 - (a - .7) / .3; oc.textAlign = 'center'; oc.lineJoin = 'round'; oc.strokeStyle = '#000d';
-    oc.font = ofn(32 * s, 1); oc.lineWidth = 5 * UIZ; oc.fillStyle = '#ffc93c'; oc.strokeText('Break', x, y); oc.fillText('Break', x, y);
+    oc.font = ofn(32 * s, 1); oc.lineWidth = 5 * UIZ; oc.fillStyle = '#9ff0ff'; oc.strokeText('Break', x, y); oc.fillText('Break', x, y);
     oc.font = ofn(12); oc.lineWidth = 3 * UIZ; oc.fillStyle = '#fff'; const t = `${b.n} · Hull −${b.k}%`; oc.strokeText(t, x, y + 18 * UIZ); oc.fillText(t, x, y + 18 * UIZ); oc.restore();
   }
 }
 function ovMeter(o) {
-  const down = o.ovT > 0, k = down ? o.ovT / (o.ovTMax || OV_T) : (o.heat || 0), w = 150 * UIZ, h = 6 * UIZ, x = W / 2 - w / 2, y = H * .5 - M.min(H * .2, 140), col = down ? '#6fd3e6' : '#f5b301'; // above the reticle: below it sits on your own ship in the chase view
+  const down = o.ovT > 0, k = down ? o.ovT / (o.ovTMax || OV_T) : (o.heat || 0), w = 150 * UIZ, h = 6 * UIZ, x = W / 2 - w / 2, y = H * .5 - M.min(H * .2, 140), col = down ? '#6fd3e6' : k > .75 ? '#ff9f43' : '#dff6ff'; // above the reticle: below it sits on your own ship in the chase view
   oc.save(); oc.globalAlpha = down || k > 0 ? .95 : .55; oc.fillStyle = '#000a'; oc.fillRect(x - 2, y - 2, w + 4, h + 4); oc.fillStyle = col; oc.fillRect(x, y, w * k, h);
   oc.font = ofn(13); oc.textAlign = 'center'; oc.lineWidth = 3 * UIZ; oc.strokeStyle = '#000c'; oc.lineJoin = 'round'; const tx = down ? `Shields Down \u00b7 ${M.ceil(o.ovT)} s` : `Shield Overload ${M.floor(k * 100)}%${o.closeT > 0 ? ' \u00b7 Close Range \u00d72' : ''}`; oc.strokeText(tx, W / 2, y - 6 * UIZ); oc.fillText(tx, W / 2, y - 6 * UIZ); oc.restore();
 }
@@ -6385,11 +6466,11 @@ function drawRadar() {
   rx.clearRect(0, 0, s, s);
   /* (Dec 21) Flight Deck look, second pass: painted steel plate, an off-white rim with deck-yellow tick marks, the player in off-white
      (was a navy glass disc with cyan rings, from before the Dec 15 makeover) */
-  rx.fillStyle = 'rgba(21,25,28,.86)'; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.fill();
-  rx.strokeStyle = 'rgba(238,240,234,.42)'; rx.lineWidth = 2; rx.beginPath(); rx.arc(R, R, R - 1.5, 0, TAU); rx.stroke();
-  rx.strokeStyle = 'rgba(238,240,234,.14)'; rx.lineWidth = 1; rx.beginPath(); rx.arc(R, R, R * .5, 0, TAU); rx.stroke(); rx.beginPath(); rx.moveTo(R, 6); rx.lineTo(R, s - 6); rx.moveTo(6, R); rx.lineTo(s - 6, R); rx.stroke();
-  rx.strokeStyle = '#f5b301'; rx.lineWidth = 2; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 - TAU / 4; rx.beginPath(); rx.moveTo(R + M.cos(a) * (R - 2), R + M.sin(a) * (R - 2)); rx.lineTo(R + M.cos(a) * (R - 9), R + M.sin(a) * (R - 9)); rx.stroke() }
-  rx.beginPath(); rx.moveTo(R, R - 8); rx.lineTo(R + 5, R + 5); rx.lineTo(R - 5, R + 5); rx.closePath(); rx.fillStyle = '#eef0ea'; rx.fill();
+  rx.fillStyle = 'rgba(6,16,26,.86)'; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.fill();
+  rx.strokeStyle = 'rgba(98,220,255,.42)'; rx.lineWidth = 2; rx.beginPath(); rx.arc(R, R, R - 1.5, 0, TAU); rx.stroke();
+  rx.strokeStyle = 'rgba(98,220,255,.14)'; rx.lineWidth = 1; rx.beginPath(); rx.arc(R, R, R * .5, 0, TAU); rx.stroke(); rx.beginPath(); rx.moveTo(R, 6); rx.lineTo(R, s - 6); rx.moveTo(6, R); rx.lineTo(s - 6, R); rx.stroke();
+  rx.strokeStyle = '#62dcff'; rx.lineWidth = 2; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 - TAU / 4; rx.beginPath(); rx.moveTo(R + M.cos(a) * (R - 2), R + M.sin(a) * (R - 2)); rx.lineTo(R + M.cos(a) * (R - 9), R + M.sin(a) * (R - 9)); rx.stroke() }
+  rx.beginPath(); rx.moveTo(R, R - 8); rx.lineTo(R + 5, R + 5); rx.lineTo(R - 5, R + 5); rx.closePath(); rx.fillStyle = '#dff6ff'; rx.fill();
   // (Jacob, Dec 16: "Remove the radar jam and replace it with periodic radar static that lasts a few seconds. Still provide radar, this is more of a graphics effect.")
   // in an ion storm or a Tarn storm cell the radar keeps working; every 6-10 s a burst of static washes over it for 2-3 s, contacts flickering faintly underneath
   const now = performance.now() / 1000; let burst = 0;
@@ -6402,10 +6483,10 @@ function drawRadar() {
     rx.fillStyle = col; rx.globalAlpha = _v1.y > 40 ? 1 : _v1.y < -40 ? .55 : .85;
     rx.beginPath(); if (_v1.y > 40) { rx.moveTo(x, y - sz - 1); rx.lineTo(x + sz, y + sz); rx.lineTo(x - sz, y + sz) } else rx.arc(x, y, sz, 0, TAU); rx.fill(); rx.globalAlpha = 1;
   };
-  for (const st of CUR.stations) dot(st.st.pos, '#f5b301', 4);
-  for (const g of CUR.gates) if (!g.gt.hole || holeFound(g.gt)) dot(g.gt.pos, g.gt.hole ? '#c08cff' : '#f5b301', 3);
-  for (const c of CAPS) if (c.alive) dot(c.pos, c.team === 1 ? '#e0412f' : '#6fd3e6', 6);
-  for (const s of SHIPS_LIVE) if (!s.player) dot(s.pos, s.team === 1 ? '#e0412f' : s.team === 2 ? '#d8dee6' : '#6fd3e6', s === GAME.tgt ? 3.6 : 2.4);
+  for (const st of CUR.stations) dot(st.st.pos, '#62dcff', 4);
+  for (const g of CUR.gates) if (!g.gt.hole || holeFound(g.gt)) dot(g.gt.pos, g.gt.hole ? '#c08cff' : '#62dcff', 3);
+  for (const c of CAPS) if (c.alive) dot(c.pos, c.team === 1 ? '#ff5a4a' : '#5fe0ff', 6);
+  for (const s of SHIPS_LIVE) if (!s.player) dot(s.pos, s.team === 1 ? '#ff5a4a' : s.team === 2 ? '#d8dee6' : '#5fe0ff', s === GAME.tgt ? 3.6 : 2.4);
   for (const k of MISSILES) if (k.tgt === P) dot(k.m.position, '#ffffff', 2);
   if (GAME.jam) radarStatic(R, burst);
 }
@@ -6467,7 +6548,7 @@ function buildCockpit() {
 function ckPanel(x, u0, u1, v0, v1, fn) { const S = 512, X = u0 * S, Y = v0 * S, W = (u1 - u0) * S, H = (v1 - v0) * S; x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip(); x.translate(X, Y + H); x.scale(1, -1); fn(W, H); x.restore() }
 function drawCockScreen() {
   const x = cockCtx, P = PLAYER; if (!x || !P) return;
-  const CY = '#6fd3e6', AM = '#f5b301', RD = '#ff5a4a', MU = '#7f93a6', BG = '#06101a';
+  const CY = '#6fd3e6', AM = '#dff6ff', RD = '#ff5a4a', MU = '#7f93a6', BG = '#06101a';
   x.fillStyle = BG; x.fillRect(0, 0, 512, 512);
   const frame = (W, H) => { x.fillStyle = BG; x.fillRect(0, 0, W, H); x.strokeStyle = '#6fd3e640'; x.lineWidth = 3; x.strokeRect(5, 5, W - 10, H - 10); for (let y = 0; y < H; y += 4) { x.fillStyle = '#ffffff06'; x.fillRect(0, y, W, 1) } };
   // left: shields, hull, boost, missiles
@@ -6886,12 +6967,12 @@ function drawMap() {
     for (const f of S.fields) { const [fx, fy] = P(f.pos); x.setLineDash([3, 4]); x.strokeStyle = f.pirates ? 'rgba(255,90,74,.5)' : 'rgba(200,180,160,.5)'; x.beginPath(); x.arc(fx, fy, f.r * sc, 0, TAU); x.stroke(); x.setLineDash([]); x.fillStyle = '#c8b8a8'; x.font = '600 11px "VA Body"'; x.textAlign = 'center'; x.fillText(f.name, fx, fy + 3); mapItems.push({ x: fx, y: fy, kind: 'field', name: f.name, pos: f.pos, desc: f.pirates ? 'Asteroid field. Pirates hide here.' : 'Asteroid field.' }) }
     for (const L of CUR.lanes) { const [ax, ay] = P(L.ln.a), [bx, by] = P(L.ln.b); x.strokeStyle = '#47d7ff'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); x.lineWidth = 1; for (const r of L.rings) { const [rx2, ry] = P(r); x.fillStyle = '#bff0ff'; x.beginPath(); x.arc(rx2, ry, 2, 0, TAU); x.fill() } mapItems.push({ x: (ax + bx) / 2, y: (ay + by) / 2, kind: 'lane', name: L.ln.name, pos: L.ln.a.clone().lerp(L.ln.b, .5), desc: 'Trade lane. Fly into either end ring to ride it at 2,500 m/s.' }) }
     for (const b of S.bases || []) { if (baseDead(b.id)) continue; const [bx, by] = P(b.pos); x.strokeStyle = '#ff5a4a'; x.lineWidth = 2; x.strokeRect(bx - 7, by - 7, 14, 14); x.fillStyle = '#ff7a6a'; x.font = '600 12px "VA Body"'; x.textAlign = 'center'; lbl(b.name, bx, by + 22); mapItems.push({ x: bx, y: by, pos: b.pos, name: b.name, kind: 'base' }) }
-    for (const g of S.gates) { if (g.hole && !holeFound(g)) continue; const [gx, gy] = P(g.pos); x.strokeStyle = '#ffbf3c'; x.lineWidth = 2.5; x.beginPath(); x.arc(gx, gy, 9, 0, TAU); x.stroke(); x.fillStyle = '#ffbf3c'; x.font = '600 12px "VA Body"'; lbl(g.name, gx, gy - 14); mapItems.push({ x: gx, y: gy, kind: 'gate', name: g.name, pos: g.pos, to: g.to, desc: `Jump gate to the ${SYS[g.to].name} system. Fly through the middle.` }) }
-    for (const s of S.stations) { const [sx, sy] = P(s.pos); x.fillStyle = '#ffbf3c'; x.fillRect(sx - 7, sy - 7, 14, 14); x.fillStyle = '#fff'; x.font = '600 12px "VA Body"'; lbl(s.name, sx, sy - 13); mapItems.push({ x: sx, y: sy, kind: 'st', name: s.name, pos: s.pos.clone().add(V3(0, 0, 420)), desc: 'Station. Dock to take missions, buy ships and upgrades, and repair for free.' }) }
+    for (const g of S.gates) { if (g.hole && !holeFound(g)) continue; const [gx, gy] = P(g.pos); x.strokeStyle = '#62dcff'; x.lineWidth = 2.5; x.beginPath(); x.arc(gx, gy, 9, 0, TAU); x.stroke(); x.fillStyle = '#62dcff'; x.font = '600 12px "VA Body"'; lbl(g.name, gx, gy - 14); mapItems.push({ x: gx, y: gy, kind: 'gate', name: g.name, pos: g.pos, to: g.to, desc: `Jump gate to the ${SYS[g.to].name} system. Fly through the middle.` }) }
+    for (const s of S.stations) { const [sx, sy] = P(s.pos); x.fillStyle = '#62dcff'; x.fillRect(sx - 7, sy - 7, 14, 14); x.fillStyle = '#fff'; x.font = '600 12px "VA Body"'; lbl(s.name, sx, sy - 13); mapItems.push({ x: sx, y: sy, kind: 'st', name: s.name, pos: s.pos.clone().add(V3(0, 0, 420)), desc: 'Station. Dock to take missions, buy ships and upgrades, and repair for free.' }) }
     if (S.battle) { for (const c of CAPS) { const [qx, qy] = P(c.pos); x.fillStyle = c.team ? '#ff5a4a' : '#5fe0ff'; x.beginPath(); x.ellipse(qx, qy, 12, 5, 0, 0, TAU); x.fill(); lbl(c.name, qx, qy - 10) } }
     for (const s of SHIPS_LIVE) { if (s.player) continue; const [sx, sy] = P(s.pos); x.fillStyle = s.team === 1 ? '#ff5a4a' : s.team === 2 ? '#d8dee6' : '#5fe0ff'; x.beginPath(); x.arc(sx, sy, 2.2, 0, TAU); x.fill() }
-    const m = SAVE.mission; if (m && m.sys === CUR.id) { const mp = missionPos(m), [mx, my] = P(mp); x.strokeStyle = '#ffbf3c'; x.lineWidth = 2; x.beginPath(); x.moveTo(mx, my - 10); x.lineTo(mx + 10, my); x.lineTo(mx, my + 10); x.lineTo(mx - 10, my); x.closePath(); x.stroke(); mapItems.push({ x: mx, y: my, kind: 'mis', name: m.title, pos: mp, desc: m.desc }) }
-    if (GAME.wp && GAME.wp.sys === CUR.id) { const [wx, wy] = P(GAME.wp.pos); x.strokeStyle = '#ffbf3c'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(...P(PLAYER ? PLAYER.pos : V3())); x.lineTo(wx, wy); x.stroke(); x.setLineDash([]) }
+    const m = SAVE.mission; if (m && m.sys === CUR.id) { const mp = missionPos(m), [mx, my] = P(mp); x.strokeStyle = '#62dcff'; x.lineWidth = 2; x.beginPath(); x.moveTo(mx, my - 10); x.lineTo(mx + 10, my); x.lineTo(mx, my + 10); x.lineTo(mx - 10, my); x.closePath(); x.stroke(); mapItems.push({ x: mx, y: my, kind: 'mis', name: m.title, pos: mp, desc: m.desc }) }
+    if (GAME.wp && GAME.wp.sys === CUR.id) { const [wx, wy] = P(GAME.wp.pos); x.strokeStyle = '#62dcff'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(...P(PLAYER ? PLAYER.pos : V3())); x.lineTo(wx, wy); x.stroke(); x.setLineDash([]) }
     if (PLAYER) { const [px, py] = P(PLAYER.pos), f = fwdOf(PLAYER, _v4); const a = M.atan2(f.z, f.x); x.save(); x.translate(px, py); x.rotate(a); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(10, 0); x.lineTo(-6, -6); x.lineTo(-3, 0); x.lineTo(-6, 6); x.fill(); x.restore() }
     if (mapSel) { x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.arc(mapSel.x, mapSel.y, 16, 0, TAU); x.stroke() }
     const sel = mapSel;
@@ -6908,7 +6989,7 @@ function drawMap() {
     const P = s => [padX + (s.gal[0] - x0) * sc + (w - padX * 2 - (x1 - x0) * sc) / 2, padT + (s.gal[1] - y0) * sc + (h - padT - padB - (y1 - y0) * sc) / 2];
     const F1 = `400 ${f1.toFixed(1)}px 'VA Head'`, F2 = `600 ${f2.toFixed(1)}px 'VA Body'`, law = S => S.battle ? 'Warzone' : S.hostile > .6 ? 'Lawless' : S.hostile > .35 ? 'Some pirates' : 'Patrolled';
     x.lineWidth = 2;
-    for (const k of ks) for (const g of SYS[k].gates) { if (!known(g.to) || (g.hole && !holeFound(g))) continue; const [ax, ay] = P(SYS[k]), [bx, by] = P(SYS[g.to]); x.strokeStyle = g.hole ? 'rgba(192,140,255,.7)' : 'rgba(255,191,60,.45)'; x.setLineDash(g.hole ? [6, 6] : []); x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke() }
+    for (const k of ks) for (const g of SYS[k].gates) { if (!known(g.to) || (g.hole && !holeFound(g))) continue; const [ax, ay] = P(SYS[k]), [bx, by] = P(SYS[g.to]); x.strokeStyle = g.hole ? 'rgba(192,140,255,.7)' : 'rgba(98,220,255,.45)'; x.setLineDash(g.hole ? [6, 6] : []); x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke() }
     x.setLineDash([]);
     // Each label goes under its system unless it would cover a neighbour; then it moves above, beside or to a corner, whichever is clear.
     // On a very small screen there is no room for the second line, so the name takes its colour instead.
@@ -6923,9 +7004,9 @@ function drawMap() {
       const g = x.createRadialGradient(px, py, 0, px, py, 40 * kz); g.addColorStop(0, col + 'aa'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.beginPath(); x.arc(px, py, 40 * kz, 0, TAU); x.fill();
       x.fillStyle = col; x.beginPath(); x.arc(px, py, 10 * kz, 0, TAU); x.fill();
       if (k === CUR.id) { x.strokeStyle = '#fff'; x.beginPath(); x.arc(px, py, 16 * kz, 0, TAU); x.stroke() }
-      if (mapSel && mapSel.sys === k && k !== CUR.id) { x.strokeStyle = '#ffbf3c'; x.beginPath(); x.arc(px, py, 16 * kz, 0, TAU); x.stroke() }
+      if (mapSel && mapSel.sys === k && k !== CUR.id) { x.strokeStyle = '#62dcff'; x.beginPath(); x.arc(px, py, 16 * kz, 0, TAU); x.stroke() }
       const lft = b.side === 2 || b.side === 4 || b.side === 6, rgt = b.side === 3 || b.side === 5 || b.side === 7, tx = lft ? b.lab[0] : rgt ? b.lab[2] : px; x.textAlign = lft ? 'left' : rgt ? 'right' : 'center';
-      const lc = S.battle ? '#ff7a6a' : S.hostile > .6 ? '#ffbf3c' : '#8ea3bd';
+      const lc = S.battle ? '#ff7a6a' : S.hostile > .6 ? '#ff9f43' : '#8ea3bd';
       // A dark edge round each label keeps it readable where a gate line runs behind it.
       x.lineJoin = 'round'; x.strokeStyle = 'rgba(3,7,14,.92)'; x.lineWidth = 3.5;
       x.fillStyle = tight && (S.battle || S.hostile > .6) ? lc : '#fff'; x.font = F1; x.strokeText(S.name, tx, b.lab[1] + f1); x.fillText(S.name, tx, b.lab[1] + f1);
@@ -7007,7 +7088,7 @@ $('tBattle').onclick = () => { unlockAudio(); sfx('click', .5); startMode('battl
 function startMode(mode) {
   show('title', false); show('credits', false); for (const id of ['station', 'map', 'pause', 'dlg', 'hgUI']) show(id, false); hangarClose();
   GAME.paused = false; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.intro = null; GAME.ap = null; GAME.wp = null; tunnel.visible = false;
-  const cSys = SAVE.sys && SYS[SAVE.sys] && !SYS[SAVE.sys].battle ? SAVE.sys : stationSys(SAVE.st), cSt = SYS[cSys].stations.find(s => s.id === SAVE.st) || SYS[cSys].stations[0];
+  const cSys = SAVE.sys && SYS[SAVE.sys] && !SYS[SAVE.sys].battle && SYS[SAVE.sys].stations.length ? SAVE.sys : stationSys(SAVE.st), cSt = SYS[cSys].stations.find(s => s.id === SAVE.st) || SYS[cSys].stations[0];
   loadScreen(mode === 'battle' ? { k: 'Fleet Battle', sys: 'front', s: 'Capital Ship Assault', min: 1.8 }
     : { k: SAVE.started ? 'Continuing Campaign' : 'New Campaign', sys: cSys, s: cSt ? (SAVE.started ? 'Docked At ' : 'Defend ') + cSt.name : '', min: 1.8 }, () => {
     GAME.mode = mode;
@@ -7019,7 +7100,7 @@ function startMode(mode) {
       battleIntro();
     } else {
       const first = !SAVE.started; SAVE.started = 1; save();
-      const sys = SAVE.sys && SYS[SAVE.sys] && !SYS[SAVE.sys].battle ? SAVE.sys : stationSys(SAVE.st);
+      const sys = SAVE.sys && SYS[SAVE.sys] && !SYS[SAVE.sys].battle && SYS[SAVE.sys].stations.length ? SAVE.sys : stationSys(SAVE.st);
       enterSystem(sys);
       const st = CUR.stations.find(s => s.st.id === SAVE.st) || CUR.stations[0];
       if (first) {
@@ -8980,7 +9061,7 @@ async function boot() {
   if (QS.has('auto')) setTimeout(() => startMode(QS.get('auto')), 600);
 }
 // test hook
-window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgts: () => targetables(), hitP: (p, d) => hitPart(p, d, PLAYER, p.wpos), fireBolt, useRepair, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, FEAT, SHIP_ORDER, WPN, BOLTS, fireBolt, OBST, inShade, IN, drawNow: () => { if (viaBuffers()) { bloom.enabled = glowOn(); composer.render() } else renderer.render(scene, cam); return { glow: glowOn(), buf: viaBuffers() } }, damageShip, fitKit, shipMesh, SHIPS, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, stTab: t => stTabSet(t), boom: (p, s, sh) => boom(p, s, sh), shockwave, storyMission: () => storyMission(), acceptMission: m => acceptMission(m), completeMission: () => completeMission(), commsSkip: () => commsSkip(), CM, gainXP: n => gainXP(n), grantRewards: () => grantRewards(), applyFinish: (o, k) => applyFinish(o, k), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
+window.__nl = { LOOK: LOOK.on, raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgts: () => targetables(), hitP: (p, d) => hitPart(p, d, PLAYER, p.wpos), fireBolt, useRepair, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, FEAT, SHIP_ORDER, WPN, BOLTS, fireBolt, OBST, inShade, IN, drawNow: () => { if (viaBuffers()) { bloom.enabled = glowOn(); composer.render() } else renderer.render(scene, cam); return { glow: glowOn(), buf: viaBuffers() } }, damageShip, fitKit, shipMesh, SHIPS, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, stTab: t => stTabSet(t), boom: (p, s, sh) => boom(p, s, sh), shockwave, storyMission: () => storyMission(), acceptMission: m => acceptMission(m), completeMission: () => completeMission(), commsSkip: () => commsSkip(), CM, gainXP: n => gainXP(n), grantRewards: () => grantRewards(), applyFinish: (o, k) => applyFinish(o, k), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 Object.assign(window.__nl, { FT, VENDORS, radio, hail, openVendor, nearVendor, cargoUsed, cargoCap, dropPod, COM, CM, updCruiseFx }); // Dec 12 test hooks: far traffic, junk dealers, radio
 Object.assign(window.__nl, { shipMesh, shipMat, SHIPS, SHIP_ORDER, TEX, PROTO }); // Dec 13 test hooks: ship lineup for the shading pass
