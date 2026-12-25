@@ -9,6 +9,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { createParts } from './lib/jss-look.js';
 // Sun glare cap (Jacob, Dec 13: "same extra shine in the same places" in the capital battle). Measured: the white sheets on warship decks
 // and on the player's wing are the sun's highlight on flat panels, which the glow then spreads; the sun alone accounts for all of it,
 // hull colour and reflections barely matter. So every lit surface's direct highlight is capped: it still reads as a sheen, never a white-out.
@@ -71,19 +72,29 @@ scene.add(cam);
    iPhones the sharpness is chosen once at launch and never changes during play: resolution steps showed as a shaky picture.
    The iPad mini draws at 1.4x; before this it drew at 2x (twice the pixels) with no edge smoothing on the glow path, then
    stepped the resolution down mid-fight when frames ran slow. Tablets get the profile's edge smoothing on the glow buffer instead. */
-const composer = LOCK_AA ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: LOCK_AA })) : new EffectComposer(renderer);
+/* The shared studio look (lib/jss-look.js, the same specs as Steel Badge and Hollis Street): contact shadows, worn paint and grime, sharpening, smoother edges.
+   Gaming PCs only: a mouse or controller, and not Intel or software graphics. The game keeps its own glow, tone curve and colours. ?look=0 draws the old picture. */
+const GPU_NAME = (() => { try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '' } catch (e) { return '' } })();
+const LOOK = createParts({ cam, lite: LOCK || WEAK || !matchMedia('(pointer:fine)').matches || !GPU_NAME || /intel|swiftshader|llvmpipe|basic render/i.test(GPU_NAME),
+  mood: { scale: 2, ao: { radius: .8, power: 1.6, strength: .85, far: 300 }, wear: { photos: true, rough: .3, dirt: .35, size: 1.4 }, sharpen: .2 } });
+function lookRT() { const t = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }); t.depthTexture = new THREE.DepthTexture(2, 2, THREE.UnsignedIntType); return t }
+const composer = LOOK.on ? new EffectComposer(renderer, lookRT()) : LOCK_AA ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: LOCK_AA })) : new EffectComposer(renderer);
 renderer.info.autoReset = false; // the frame loop resets the counters once a frame, so draw calls and triangles add up over every pass
 const rpass = new RenderPass(scene, cam); composer.addPass(rpass);
 // The scene is always drawn into the composer's second buffer (the passes swap twice a frame); the first only ever takes full-screen passes,
 // so it does not need edge-smoothing samples. On an iPad mini that is about 33 MB of graphics memory back.
-if (LOCK_AA) composer.renderTarget1.samples = 0;
+if (LOCK_AA || LOOK.on) composer.renderTarget1.samples = 0;
+if (LOOK.on) composer.renderTarget1.depthTexture = null; /* only the scene's own buffer needs depth */
+if (LOOK.contact) { Object.defineProperty(LOOK.contact, 'cam', { get: () => rpass.camera }); composer.addPass(LOOK.contact) } /* the hangar draws through the same passes with its own camera */
 composer.renderTarget1.depthBuffer = false; // full-screen passes need no depth buffer either (about 7 MB on an iPad mini)
 // (Dec 13, Jacob: "broken squares of light" by the engines) the cap was 40: a laser or muzzle light on a glossy hull panel came out
 // 45 times over the glow threshold and the glow blur spread it into hard squares. Capped at 8, still well over every glow colour the game draws (6 at most)
 // guard before the glow: a light touching a hull can overflow the half-float buffer (Inf), and the bloom blur turns one
 // bad pixel into a fully black frame. Clamp it and zero any NaN/Inf.
-composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);/* written as min(max(x,0),8): where a graphics driver drops the test above, a not-a-number still comes out as 0 here and not as 40 */gl_FragColor=vec4(min(max(c.rgb,vec3(0.)),vec3(8.)),c.a);}' }));
+const guard = new ShaderPass({ uniforms: { tDiffuse: { value: null }, tAO: { value: null }, jssPx: { value: new THREE.Vector2(1, 1) } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'uniform sampler2D tDiffuse,tAO;uniform vec2 jssPx;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);' + (LOOK.on ? 'c.rgb=min(max(c.rgb,vec3(0.)),vec3(8.));' + LOOK.sharpen('tDiffuse', 'vUv', 'c') : '') + (LOOK.contact ? 'c.rgb*=mix(texture2D(tAO,vUv).r,1.,smoothstep(.8,2.,max(c.r,max(c.g,c.b))));' : '') + 'bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);/* written as min(max(x,0),8): where a graphics driver drops the test above, a not-a-number still comes out as 0 here and not as 40 */gl_FragColor=vec4(min(max(c.rgb,vec3(0.)),vec3(8.)),c.a);}' });
+if (LOOK.contact) guard.uniforms.tAO.value = LOOK.contact.out.texture; /* set on the pass itself: a pass copies its settings, and a copy drops this picture */
+composer.addPass(guard);
 // shader warm-up must compile for the buffer the game really draws into: with glow on that is the composer's
 // linear off-screen buffer, with glow off it is the screen. Programs built for the wrong one get rebuilt mid-fight (a hitch)
 // glowOn: the player's Glow setting, unless the automatic quality steps have switched it off for this session.
@@ -134,7 +145,7 @@ function resize() {
   { const rs = document.documentElement.style; if (ROT) { rs.setProperty('--vw', W / 100 + 'px'); rs.setProperty('--vh', H / 100 + 'px'); rs.setProperty('--k', W >= 900 && H >= 600 ? '1.2' : '1') } else { rs.removeProperty('--vw'); rs.removeProperty('--vh'); rs.removeProperty('--k') } } // held upright the app is turned a quarter, so the style sheet's screen units must follow the app, not the screen
   DPR = M.min(window.devicePixelRatio || 1, IS_PC ? 2 : WEAK ? 1.5 : 2, LOCK ? JSS_DEV.dpr : 9) * dprScale; // dprScale stays 1 on profile devices
   const rk = W + 'x' + H + '@' + DPR; if (rk !== resize.k) { resize.k = rk;   // setting a canvas size blanks it: only when it really changes
-  renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); composer.setPixelRatio(DPR); composer.setSize(W, H);
+  renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); composer.setPixelRatio(DPR); composer.setSize(W, H); guard.uniforms.jssPx.value.set(1 / (W * DPR), 1 / (H * DPR));
   bloom.resolution.set(W * DPR / 2, H * DPR / 2); if (resize.lean) bloom.setSize(W * DPR / 2, H * DPR / 2) } // lean glow (a quality step, see i_loop.js): the glow is blurred at half its usual size
   cam.aspect = W / H; cam.updateProjectionMatrix();
   const od = M.min(window.devicePixelRatio || 1, 3); if (ov.width !== M.floor(W * od) || ov.height !== M.floor(H * od)) { ov.width = W * od; ov.height = H * od } oc.setTransform(ov.width / W, 0, 0, ov.height / H, 0, 0);

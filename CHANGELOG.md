@@ -2,6 +2,10 @@
 
 Newest first. Plain language: what a player would notice.
 
+## Shared Studio Look (Dec 24, 2026; branch claude/studio-look, not tested yet)
+Jacob: "I want all of our games to share the same design specs, like an engine."
+- On gaming PCs: contact shadows where parts meet, worn paint and grime on ships and stations, a sharper picture and smoother edges. Phones, tablets and Intel graphics keep the old picture.
+
 ## Controller Feel (Dec 24, 2026; test page only)
 Jacob, 24 Dec: "Remap the controls and optimise. Trigger shoot, bumpers do whatever." The right trigger already shoots here, so this is feel only.
 - Steering and roll use a round dead zone with no jump at its edge and finer control near the centre. The game reads the controller in use, not the first one listed. The controller rumbles on hits.

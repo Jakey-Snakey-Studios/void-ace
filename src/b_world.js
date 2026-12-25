@@ -725,6 +725,7 @@ function rockAssets() {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); rkSmooth(g); ROCK_GEOS.push(g);
   }
   ROCK_MAT = rockShade(new THREE.MeshStandardMaterial({ color: 0xc8b8a8, roughness: .92, metalness: .02, vertexColors: true, envMapIntensity: .35 }));
+  ROCK_MAT.defines.JSS_SOFT = ""; /* stone: uneven tone, no dust or bare metal */
 }
 function buildField(f, tint) {
   rockAssets();
