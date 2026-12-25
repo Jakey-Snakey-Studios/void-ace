@@ -7,6 +7,10 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return } r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); r.end(d) }) });
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const br = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] }), errs = [];
+/* 60 frames a second at most while a game plays itself in here: uncapped, the card passes 85 C (Jacob's rule) */
+const CAP60 = () => { const raf = window.requestAnimationFrame.bind(window); let q = new Map(), on = false, last = 0, id = 0;
+  const pump = t => { if (t - last < 15.5) return raf(pump); last = t; on = false; const l = q; q = new Map(); for (const f of l.values()) { try { f(t) } catch (e) { setTimeout(() => { throw e }) } } };
+  window.requestAnimationFrame = f => { q.set(++id, f); if (!on) { on = true; raf(pump) } return id }; window.cancelAnimationFrame = i => q.delete(i) };
 const mid = l => { const s = [...l].sort((a, b) => a - b); return +s[s.length >> 1].toFixed(2) };
 const SHOTS = [['battle', 12], ['ashgate', 7], ['hangar', 6]];   /* place, seconds in */
 let bad = 0;
@@ -15,6 +19,7 @@ try {
     const pg = await br.newPage({ viewport: { width: 1920, height: 1080 } });
     pg.on('pageerror', e => errs.push(mode + ' ' + e.message)); pg.on('console', m => /error|warning/.test(m.type()) && !/404/.test(m.text()) && errs.push(mode + ' ' + m.text().slice(0, 400)));
     await pg.addInitScript(() => { let s = 12345; Math.random = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 } });
+  await pg.addInitScript(CAP60);
     await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html${mode === 'old' ? '?look=0' : ''}`);
     await pg.waitForFunction(() => window.__nl && __nl.CUR, null, { timeout: 90000 }); await pg.waitForTimeout(5000);
     for (const [name, secs] of SHOTS) {
