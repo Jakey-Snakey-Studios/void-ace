@@ -2,8 +2,9 @@
 
 Newest first. Plain language: what a player would notice.
 
-## Shared Studio Look (Dec 24, 2026; branch claude/studio-look, not tested yet)
+## Shared Studio Look (Dec 25, 2026; test page only)
 Jacob: "I want all of our games to share the same design specs, like an engine."
+- Continue Campaign works again if you last quit in a system with no station: you start docked at the last station you visited.
 - On gaming PCs: contact shadows where parts meet, worn paint and grime on ships and stations, a sharper picture and smoother edges. Phones, tablets and Intel graphics keep the old picture.
 
 ## Controller Feel (Dec 24, 2026; test page only)

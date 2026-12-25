@@ -12,7 +12,7 @@ const CAP60 = () => { const raf = window.requestAnimationFrame.bind(window); let
   const pump = t => { if (t - last < 15.5) return raf(pump); last = t; on = false; const l = q; q = new Map(); for (const f of l.values()) { try { f(t) } catch (e) { setTimeout(() => { throw e }) } } };
   window.requestAnimationFrame = f => { q.set(++id, f); if (!on) { on = true; raf(pump) } return id }; window.cancelAnimationFrame = i => q.delete(i) };
 const mid = l => { const s = [...l].sort((a, b) => a - b); return +s[s.length >> 1].toFixed(2) };
-const SHOTS = [['battle', 12], ['ashgate', 7], ['hangar', 6]];   /* place, seconds in */
+const SHOTS = [['hangar', 9], ['battle', 12]];   /* place, seconds in */
 let bad = 0;
 try {
   for (const mode of ['old', 'new']) {
@@ -23,8 +23,9 @@ try {
     await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html${mode === 'old' ? '?look=0' : ''}`);
     await pg.waitForFunction(() => window.__nl && __nl.CUR, null, { timeout: 90000 }); await pg.waitForTimeout(5000);
     for (const [name, secs] of SHOTS) {
-      await pg.evaluate(n => { if (window.__raf) { window.requestAnimationFrame = window.__raf; window.__raf(window.__frame) } __nl.SAVE.started = 1;
-        if (n === 'battle') __nl.startMode('battle'); else if (n === 'hangar') __nl.startMode('campaign'); else __nl.jumpNow(n) }, name);
+      await pg.evaluate(n => { if (window.__raf) { window.requestAnimationFrame = window.__raf; window.__raf(window.__frame) } __nl.SAVE.started = 1; document.getElementById("title").classList.add("hide");
+        if (n === 'battle') __nl.startMode('battle'); else if (n === 'hangar') { __nl.SAVE.sys = 'ashgate'; __nl.startMode('campaign') }   /* a system with no station, on purpose: Continue Campaign must still open the last station */
+        else __nl.jumpNow(n) }, name);
       await pg.waitForTimeout(secs * 1000);
       const got = await pg.evaluate(async () => { window.__raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => { window.__frame = f; return 0 }; await new Promise(r => setTimeout(r, 80));
         const R = __nl.renderer, g = R.getContext(), px = new Uint8Array(4), one = () => { __nl.drawNow(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px) }, T = [];

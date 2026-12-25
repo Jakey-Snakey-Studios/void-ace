@@ -427,7 +427,7 @@ $('tBattle').onclick = () => { unlockAudio(); sfx('click', .5); startMode('battl
 function startMode(mode) {
   show('title', false); show('credits', false); for (const id of ['station', 'map', 'pause', 'dlg', 'hgUI']) show(id, false); hangarClose();
   GAME.paused = false; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.intro = null; GAME.ap = null; GAME.wp = null; tunnel.visible = false;
-  const cSys = SAVE.sys && SYS[SAVE.sys] && !SYS[SAVE.sys].battle ? SAVE.sys : stationSys(SAVE.st), cSt = SYS[cSys].stations.find(s => s.id === SAVE.st) || SYS[cSys].stations[0];
+  const cSys = SAVE.sys && SYS[SAVE.sys] && !SYS[SAVE.sys].battle && SYS[SAVE.sys].stations.length ? SAVE.sys : stationSys(SAVE.st), cSt = SYS[cSys].stations.find(s => s.id === SAVE.st) || SYS[cSys].stations[0];
   loadScreen(mode === 'battle' ? { k: 'Fleet Battle', sys: 'front', s: 'Capital Ship Assault', min: 1.8 }
     : { k: SAVE.started ? 'Continuing Campaign' : 'New Campaign', sys: cSys, s: cSt ? (SAVE.started ? 'Docked At ' : 'Defend ') + cSt.name : '', min: 1.8 }, () => {
     GAME.mode = mode;
@@ -439,7 +439,7 @@ function startMode(mode) {
       battleIntro();
     } else {
       const first = !SAVE.started; SAVE.started = 1; save();
-      const sys = SAVE.sys && SYS[SAVE.sys] && !SYS[SAVE.sys].battle ? SAVE.sys : stationSys(SAVE.st);
+      const sys = SAVE.sys && SYS[SAVE.sys] && !SYS[SAVE.sys].battle && SYS[SAVE.sys].stations.length ? SAVE.sys : stationSys(SAVE.st);
       enterSystem(sys);
       const st = CUR.stations.find(s => s.st.id === SAVE.st) || CUR.stations[0];
       if (first) {
