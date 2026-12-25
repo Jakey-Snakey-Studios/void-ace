@@ -2,7 +2,8 @@
 
 Newest first. Plain language: what a player would notice.
 
-## Shared Studio Look (Dec 25, 2026; test page only)
+## 0.21.0 (Dec 25, 2026; public): Shared Studio Look
+Jacob, 25 Dec: "all live." Also takes the Space Fighter interface (0.20.1) and Controller Feel, below, from the test page to the public game.
 Jacob: "I want all of our games to share the same design specs, like an engine."
 - Continue Campaign works again if you last quit in a system with no station: you start docked at the last station you visited.
 - On gaming PCs: contact shadows where parts meet, worn paint and grime on ships and stations, a sharper picture and smoother edges. Phones, tablets and Intel graphics keep the old picture.

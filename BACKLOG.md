@@ -3,7 +3,7 @@
 Target device (Jacob, Dec 20, 2026): **PC first.** Build, tune and sign off on the RTX laptop in a desktop browser (1920x1080, mouse and keyboard, controller where the game has one, 60 fps cap). The iPad mini is no longer the target or the release gate: keep touch play working where it exists, but never trade PC quality for it. Only Scrap Dome stays iPad mini first.
 
 Stage: Release Candidate (0.20.0, Dec 21): every mode and feature finished; waiting on Jacob's PC sign-off for 1.0.0
-Current version: 0.20.0 public (Dec 21; Jacob: "Ship 0.20.0")
+Current version: 0.21.0 public (Dec 25; Jacob: "all live")
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
